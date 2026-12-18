@@ -1,0 +1,121 @@
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: 1.05rem;
+  font-weight: 780;
+  letter-spacing: -.035em;
+}
+.wordmark::before {
+  content: "";
+  width: 1.45rem;
+  height: 1.45rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, #aeff91 25%, #163024 29% 47%, #aeff91 51% 66%, transparent 69%);
+}
+[data-team="0"] { --team: #7edbff; }
+[data-team="1"] { --team: #ffbf70; }
+.score-display {
+  position: relative;
+  color: #f5f9f5;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.standings {
+  display: grid;
+  grid-template-columns: repeat(min(var(--teams), 3), minmax(0,1fr));
+  gap: .75rem;
+}
+.standing { min-width: 0; }
+.standing h3 {
+  font-size: .95rem;
+  color: var(--team);
+  overflow-wrap: anywhere;
+  margin: 0;
+  font-weight: 730;
+}
+.standing strong, .match-time {
+  display: block;
+  letter-spacing: -.055em;
+  font-weight: 760;
+  line-height: 1.05;
+}
+.standing strong { font-size: 3rem; margin: .2rem 0; }
+.standing span { color: #bfcbc7; font-size: .85rem; }
+.match-phase { font-size: .7rem; font-weight: 750; text-transform: uppercase; letter-spacing: .16em; color: #acc2b8; }
+[data-phase="play"] .match-phase { color: #adff93; }
+.match-time { font-size: 2rem; margin-top: .25rem; }
+.match-result { color: #b7ff9e; font-size: 1.1rem; font-weight: 730; overflow-wrap: anywhere; }
+.match-result:empty { display: none; }
+.score-display:not([data-phase="idle"]) .leader strong { color: var(--team); }
+.spectator {
+  color-scheme: dark;
+  min-height: 100svh;
+  box-sizing: border-box;
+  padding: 3vmin 4vw;
+  margin: 0;
+  color: white;
+  background: radial-gradient(ellipse at 50% 100%, #16332b, transparent 74%), #081310;
+  font: 500 1rem/1.25 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+}
+.spectator header { display: flex; align-items: center; gap: 1.5rem; color: #c3d2cb; font-size: .9rem; }
+.spectator button {
+  margin-left: auto;
+  background: none;
+  border: 1px solid #4a6056;
+  padding: .65rem 1rem;
+  color: inherit;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+.spectator h1 { font-size: clamp(1.3rem, 3.5vmin, 4rem); margin: 3vh 0 1vh; text-align: center; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.spectator .match-phase { font-size: clamp(.9rem, 2.5vmin, 3rem); }
+.spectator .match-time { font-size: 10vmin; }
+.spectator .standings { gap: 2vw; margin: 4vh 0 3vh; }
+.spectator .standing {
+  border-radius: 3vmin;
+  padding: 4vh 1vw;
+  border: 1px solid color-mix(in srgb, var(--team) 30%, transparent);
+  border-top: .6vmin solid var(--team);
+  background: linear-gradient(150deg, color-mix(in srgb,var(--team) 12%, transparent), #08131080);
+}
+.spectator .standing h3 { font-size: 5vmin; }
+.spectator .standing strong { font-size: clamp(3rem, min(17vw, 23vh), 32rem); margin: 1vh 0; overflow-wrap: anywhere; }
+.spectator .standing span { font-size: 3.5vmin; }
+.spectator .match-result { font-size: 6vmin; }
+.spectator #signal { text-align: center; margin: 3vh auto; color: #ffd396; }
+@media (max-width: 580px) {
+  .spectator header { gap: .5rem; font-size: .75rem; }
+  .spectator .wordmark { font-size: .9rem; }
+  .spectator .standing { padding: 3vh 0; }
+  .spectator .standing span { font-size: 1rem; }
+}
+
+.match-time:empty { display:none; }
+.score-extras:not(:empty) { display:flex; flex-wrap:wrap; gap:.6em 1.5em; justify-content:center; margin-top:.75em; color:#c0d3c9; }
+.score-extras b { color:#e6ffaf; font-variant-numeric:tabular-nums; text-transform:capitalize; }
+.spectator .score-extras { font-size:4vmin; }
+
+
+.live-instruction:not(:empty) {
+  margin: .7em auto 0;
+  padding: .62em .85em;
+  background: #243f30;
+  border: 1px solid #53835b;
+  border-radius: .65em;
+  color: #e5ffda;
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  font-weight: 700;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.spectator .live-instruction:not(:empty) { font-size: clamp(1.15rem, 4.4vmin, 4rem); }
+.standing .live-instruction:not(:empty) { font-size: .95em; }
+.spectator .standing .live-instruction:not(:empty) { font-size: clamp(1rem, 3vmin, 3rem); }
+
+.score-display.large-field .standing { padding:1.1vmin; min-width:0; overflow-wrap:anywhere }
+.score-display.large-field .standing h3 { font-size:clamp(.95rem,2.5vmin,2rem) }
+.score-display.large-field .standing strong { font-size:clamp(1.6rem,5vmin,4rem); margin:.3vh 0 }
+.score-display.large-field .standing span { font-size:clamp(.8rem,1.7vmin,1.4rem) }
+.score-display.large-field .standings { gap:1vmin; margin:1.2vh 0 }

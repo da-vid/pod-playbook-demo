@@ -1,0 +1,240 @@
+{
+  "settings": {
+    "rounds": {"label":"Turns per player","type":"integer","min":1,"default":3,"max":6},
+    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+  },
+  "version": 4,
+  "name": "Bank or Bust",
+  "instructions": "Tap blue to start. Each fading green target you hit adds a point to the pot. Tap gold to bank or green to risk another try. Miss and lose the pot. Most banked points wins.",
+  "guide": {
+    "summary": "Keep the points or risk the whole pot for one more hit.",
+    "players": "2 players taking turns",
+    "objective": "How many points will you risk for one more shot at a faster light?",
+    "setup": "Put three targets in a shallow arc. Place E near left and D near right, 6 ft apart. Start behind D facing the arc.",
+    "briefing": "Hit green before it fades. Gold keeps your points. Green risks them for another. Miss and you lose the pot.",
+    "example": "Player 1 banks 3 on the first turn. Next time Player 1 gets 2 in the pot, taps green D to continue and runs out of time. The 2 at risk disappear, the bank stays at 3.",
+    "coaching": "Ask how many points it takes to catch the leader. Would you bank now?",
+    "variation": "Start with an extra second on each target, then remove it for the rematch.",
+    "overview": "Tap blue D to start unless the coach starts your turn. Chase the fading green target. Every hit adds a point to your pot.\n\nNow choose. Tap gold E to bank the pot and end your turn, or green D to chase another target. Take your time deciding. A miss or wrong target costs the whole pot. At ten hits, bank all ten.",
+    "equipment": "Five floor pods.",
+    "scoring": "Most banked points wins. The default is three turns each. Targets get faster from 3 seconds down to 1. Extra time adds a second throughout.",
+    "adaptation": "Bring the arc closer for shorter trips. Keep both decision pods together at the opposite end."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Reaction","Decision making"],
+    "format": "Turn taking",
+    "intensity": "High",
+    "supervision": "Independent",
+    "audience": ["Youth","Adults"]
+  },
+  "scenarios": [
+    {
+      "name": "Risk the pot",
+      "demo": true,
+      "choices": ["B",0,"A",0],
+      "steps": [
+        {"caption":"Begin behind D. Tap blue or wait for the coach to start your turn."},
+        {"ms":500,"tap":"D","caption":"The turn begins. Watch green B fade.","expect":{"lit":["B"]},"move":{"active":[8,7]}},
+        {
+          "ms": 1600,
+          "tap": "B",
+          "afterMs": 310,
+          "move": {"active":[5,2.8]},
+          "expect": {"extra":{"At risk":1},"lit":["D","E"]},
+          "caption": "Tap B before it fades. Gold E saves your point, green D gives you another try."
+        },
+        {
+          "ms": 1300,
+          "tap": "D",
+          "move": {"active":[7,5]},
+          "expect": {"lit":["A"]},
+          "caption": "Try again by tapping D. Reach A before time runs out."
+        },
+        {
+          "ms": 3900,
+          "move": {"active":[4,4]},
+          "expect": {"points":{"blue":0},"extra":{"At risk":0}},
+          "caption": "Time runs out. The unbanked point disappears. Check the scoreboard for the next turn."
+        }
+      ]
+    },
+    {
+      "name": "Bank safely",
+      "steps": [{"tap":"D"},{"ms":500,"tap":"A","afterMs":320},{"tap":"E","expect":{"points":{"blue":1},"extra":{"At risk":0}}}]
+    }
+  ],
+  "illustration": {
+    "background": "#e0ccfa",
+    "ink": "#704097",
+    "court": "grid",
+    "lights": {"D":"#85fc51","E":"#ffcf25"},
+    "players": [[7,7.9],[0,4]],
+    "paths": [{"from":[7,7.9],"to":"B"},{"from":"B","to":"E"}]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 10,
+    "depth": 8,
+    "mount": "floor",
+    "positions": {"A":[2,2],"B":[5,1],"C":[8,2],"D":[8,6],"E":[2,6]},
+    "markers": {
+      "active": {"kind":"player","label":"Start here","at":[7,7.9],"face":"up"},
+      "waiting": {"kind":"waiting","label":"Waiting area","at":[0,4],"face":"right"}
+    },
+    "spacing": "recommended",
+    "routes": [{"kind":"move","from":"active","to":"B","via":[5,5]},{"kind":"return","from":"B","to":"E","via":[3,3]}]
+  },
+  "lanes": [{"id":"targets","pods":["A","B","C"]},{"id":"play","pods":["D"]},{"id":"bank","pods":["E"]}],
+  "rows": {"blue":"Player 1","orange":"Player 2"},
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "D",
+    "rotation": {"rounds":"=setting.rounds","starts":["opening","handoff"]},
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 10,
+          "depth": 8,
+          "mount": "floor",
+          "positions": {"A":[2,2],"B":[8,2],"D":[8,6],"E":[2,6]},
+          "markers": {
+            "active": {"kind":"player","label":"Start here","at":[7,7.9],"face":"up"},
+            "waiting": {"kind":"waiting","label":"Waiting area","at":[0,4],"face":"right"}
+          },
+          "spacing": "recommended",
+          "routes": [{"kind":"move","from":"active","to":"B","via":[6,4]},{"kind":"return","from":"B","to":"E","via":[3,3]}]
+        },
+        "lanes": [{"id":"targets","pods":["A","B"]},{"id":"play","pods":["D"]},{"id":"bank","pods":["E"]}],
+        "rows": {"blue":"Player 1","orange":"Player 2"},
+        "instructions": "Chase the fading green target. Tap gold E to save or green D to risk another try.",
+        "guide": {
+          "setup": "Put A and B at the far end, E near left and D near right. Start behind D.",
+          "overview": "Tap blue D or wait for the coach to start. Catch a fading green target before time runs out. Each hit adds one point to the pot. Choose gold E to bank it or green D to risk it. The next target is always on the other side and gets faster. You can take as long as you like to decide.",
+          "scoring": "Most banked points wins. The default is three turns each. Targets get faster from 3 seconds down to 1. Extra time adds a second throughout.",
+          "equipment": "Four floor pods.",
+          "adaptation": "Shorten the runs by bringing both far targets closer."
+        },
+        "scenarios": [
+          {
+            "name": "Risk the pot",
+            "demo": true,
+            "choices": ["B",0,"A",0],
+            "steps": [
+              {"caption":"Begin behind D. Tap blue or wait for the coach to start your turn."},
+              {"ms":500,"tap":"D","caption":"The turn begins. Watch green B fade.","expect":{"lit":["B"]},"move":{"active":[8,7]}},
+              {
+                "ms": 1600,
+                "tap": "B",
+                "afterMs": 310,
+                "move": {"active":[8,3.5]},
+                "expect": {"extra":{"At risk":1},"lit":["D","E"]},
+                "caption": "Tap B before it fades. Gold E saves your point, green D gives you another try."
+              },
+              {
+                "ms": 1300,
+                "tap": "D",
+                "move": {"active":[7,5]},
+                "expect": {"lit":["A"]},
+                "caption": "Try again by tapping D. Reach A before time runs out."
+              },
+              {
+                "ms": 3900,
+                "move": {"active":[4,4]},
+                "expect": {"points":{"blue":0},"extra":{"At risk":0}},
+                "caption": "Time runs out. The unbanked point disappears. Check the scoreboard for the next turn."
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scope": "match",
+  "match": {"after":"podium"},
+  "memory": {
+    "previous": {"type":"pod","initial":"D"},
+    "pot": {"type":"integer","public":true,"initial":0,"min":0,"max":10},
+    "turn": {"type":"integer","public":true,"initial":0,"min":0,"max":11}
+  },
+  "derive": {
+    "lastTurn": "=(2 * setting.rounds) - 1",
+    "active": "=at(['blue', 'orange'], (turn % 2))",
+    "baseMs": "=setting.extra ? (at([3000, 2780, 2560, 2330, 2110, 1890, 1670, 1440, 1220, 1000], pot) - -1000) : at([3000, 2780, 2560, 2330, 2110, 1890, 1670, 1440, 1220, 1000], pot)"
+  },
+  "start": "opening",
+  "states": {
+    "opening": {
+      "instruction": "Tap blue to start.",
+      "lights": [{"pods":"D","color":"#0000FF"}],
+      "on": [{"event":"tap","when":"=pod == 'D'","go":"chase"}]
+    },
+    "chase": {
+      "draw": [{"from":"=group.targets","exclude":["=previous"],"as":["target"]},{"range":[-60,60],"as":["trimMs"]}],
+      "lights": [{"pods":"=draw.target","color":"#00FF00","effect":"fade"}],
+      "on": [
+        {
+          "event": "tap",
+          "feedback": "correct",
+          "when": "=pod == draw.target",
+          "do": [{"set":"previous","value":"=pod"},{"add":"pot","by":1}],
+          "go": "=(pot == 10) ? 'bankOnly' : 'decide'"
+        },
+        {
+          "event": "tap",
+          "feedback": "wrong",
+          "when": "=includes(group.targets, pod)",
+          "do": [{"set":"pot","value":0}],
+          "go": "=(turn == lastTurn) ? end : 'handoff'"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=includes([0, 9], pot) ? baseMs : (baseMs - draw.trimMs)",
+          "do": [{"set":"pot","value":0}],
+          "go": "=(turn == lastTurn) ? 'lastTimeout' : 'timeout'"
+        }
+      ]
+    },
+    "decide": {
+      "instruction": "Tap gold to bank or green to continue.",
+      "lights": [{"pods":"E","color":"#FFBF00"},{"pods":"D","color":"#00FF00"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'E'",
+          "to": "=active",
+          "points": "=pot",
+          "do": [{"set":"pot","value":0}],
+          "go": "=(turn == lastTurn) ? end : 'handoff'"
+        },
+        {"event":"tap","when":"=pod == 'D'","go":"chase"}
+      ]
+    },
+    "bankOnly": {
+      "instruction": "10 points at risk. Tap gold to bank.",
+      "lights": [{"pods":"E","color":"#FFBF00"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'E'",
+          "to": "=active",
+          "points": "=pot",
+          "do": [{"set":"pot","value":0}],
+          "go": "=(turn == lastTurn) ? end : 'handoff'"
+        }
+      ]
+    },
+    "timeout": {"cue":"timeout","after":[{"ms":800,"go":"handoff"}]},
+    "lastTimeout": {"cue":"timeout","after":[{"ms":800,"go":"=end"}]},
+    "handoff": {
+      "instruction": "Tap blue to start your turn.",
+      "enter": [{"add":"turn","by":1},{"set":"previous","value":"D"}],
+      "lights": [{"pods":"D","color":"#0000FF"}],
+      "on": [{"event":"tap","when":"=pod == 'D'","go":"chase"}]
+    }
+  },
+  "presentation": {"spotlight":"At risk","sounds":{"timeout":"bust","lastTimeout":"bust"}},
+  "scoreboard": {"show":["points"],"labels":{"points":"Banked"},"rankBy":"points","extra":{"Turn owner":"=active","At risk":"=pot"}}
+}

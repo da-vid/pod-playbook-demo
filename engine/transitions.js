@@ -1,0 +1,90 @@
+import {measure} from "./rep.js";
+import { lightColor } from "./visual-cues.js?v=35";
+import { drawValues, rangeValue } from "./random-draw.js";
+import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=56";
+import { drawPool } from "./format-3.js?v=56";
+
+// Format 3 lane rules. All times in a lane are relative to Go.
+export function newLane({ id, pods, groups }, name) {
+  return {
+    id, pods, ...(groups && { groups }), state: null, draw: {}, lights: [], entry: 0, dueMs: null, lastTapped: null, last: null,
+    score: { id, name, points: 0, attempts: 0, hits: 0, wrong: 0, misses: 0, hitStreak: 0, bestStreak: 0, bestMs: null, bestSource: null },
+  };
+}
+
+export function enter(lane, name, at, { states, choose, runId, match }) {
+  const state = states[name];
+  if(state.rep)lane={...lane,score:measure(lane.score,state.rep,at)};
+  const entry = lane.entry + 1;
+  let index = 0;
+  const request = spec => choose({lane:lane.id,entry,index:index++,...spec});
+  const ms = state.after?.[0].ms;
+  const delay = () => ms?.range ? rangeValue(ms,request)
+    : ms?.if ? ms.if[lane.score.hitStreak >= ms.if[0].gte[1] ? 1 : 2] : ms;
+  if (!state.draw) {
+    return { ...lane, state: name, entry, draw: {}, lights: [], enteredMs: at, dueMs: at + delay() };
+  }
+  const [draw] = state.draw;
+  const mixes = { ...lane.mixes };
+  const choices = drawValues(draw,drawPool(lane,draw.from),draw.exclude?.length ? [lane.lastTapped] : [],
+    mixes,name,request);
+  const durationMs=ms === undefined ? null : delay();
+  const lights = state.lights.map(({ pods, color, mode = "held", effect }) => {
+    const pod = choices[pods.slice("$draw.".length)];
+    return { pod, color:lightColor(color,match.palette), mode, ...(effect && {effect,enteredMs:at,durationMs}),
+      ...(!state.after && match.pulseChoices !== false && pulse(at)), cueId: `${runId}:${lane.id}:${entry}:${pod}` };
+  });
+  return { ...lane, state: name, draw: choices, mixes, entry, lights, enteredMs: at, dueMs: durationMs === null ? null : at + durationMs };
+}
+
+export function tapLane(lane, pod, deviceMs, at, context) {
+  if (lane.feedback) return lane;
+  const state = context.states[lane.state];
+  const rule = state.on?.find(({ when }) => !when || lane.draw[when.eq[1].slice("$draw.".length)] === pod);
+  if (!rule) return lane;
+  return resolve({ ...lane, lastTapped: pod }, rule, deviceMs, at, context);
+}
+
+export function expire(lane, context) {
+  if (lane.feedback) return lane.resume;
+  const [timer] = context.states[lane.state].after;
+  return resolve({ ...lane, expiredMs: lane.dueMs }, timer, null, lane.dueMs, context);
+}
+
+function resolve(lane, rule, deviceMs, at, context) {
+  if(rule.rep)lane={...lane,score:measure(lane.score,rule.rep,at)};
+  if (!rule.record) return enter({ ...lane, last: null }, rule.go, at, context);
+  const score = { ...lane.score };
+  score.attempts++;
+  score.points += rule.points ?? 0;
+  const last = { outcome: rule.record, ms: null, source: null };
+  if (rule.record === "hit") {
+    score.hits++;
+    score.hitStreak++;
+    score.bestStreak = Math.max(score.bestStreak, score.hitStreak);
+    // Only omitted timing denotes a virtual tap. Null is a physical tap
+    // without a trustworthy interval.
+    if (deviceMs === undefined) {
+      last.ms = Math.round(at - lane.enteredMs);
+      last.source = "virtual";
+    } else if (Number.isSafeInteger(deviceMs) && deviceMs >= 0) {
+      last.ms = deviceMs;
+      last.source = "device";
+    }
+    if (last.ms !== null && (score.bestMs === null || last.ms < score.bestMs)) {
+      score.bestMs = last.ms;
+      score.bestSource = last.source;
+    }
+  } else {
+    if (rule.record === "miss") score.misses++;
+    else score.wrong++;
+    score.hitStreak = 0;
+  }
+  const result = context.match.tapFeedback !== false && tapResult(rule);
+  if (!result) return enter({ ...lane, score, last }, rule.go, at, context);
+  // Validate the next draw atomically, but expose it only after feedback.
+  const dueMs = at + FEEDBACK_MS;
+  const resume = enter({ ...lane, score, last }, rule.go, dueMs, context);
+  return { ...lane, score, last, feedback:result, resume, enteredMs:at, dueMs,
+    state:null, draw:{}, lights:resultLights(result,lane.pods,lane.lastTapped,at,context.match.palette) };
+}

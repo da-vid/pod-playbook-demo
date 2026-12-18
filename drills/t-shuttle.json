@@ -1,0 +1,170 @@
+{
+  "version": 4,
+  "name": "T Shuttle",
+  "scope": "match",
+  "instructions": "Tap green at the junction, shuffle to the lit end, cross to the opposite end, then return through the junction. Tap yellow at home to score. Complete as many trips as you can.",
+  "guide": {
+    "summary": "Which end first? Read the light, shuffle across the T and bring the point home.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Finish as many full T shuttles as you can before time runs out. Read the first end, change direction under control and turn to face home.",
+    "overview": "Move forward and tap green C lightly with your foot. Shuffle to the green end and tap it. Cross all the way to the other end, passing C without touching it.\n\nTap C on the way back, then turn and tap yellow A at home to score. If you skip a stop, the light waits for you.",
+    "setup": "Place B, C and D across the front, 3 ft apart. Put A 4 ft behind C. Stand just behind and left of A, facing C.",
+    "equipment": "4 floor pods.",
+    "briefing": "Up to the middle, out to green, all the way across, middle again, then home to yellow.",
+    "example": "Tap C. B lights first. Tap B and start across. You reach for C out of habit, but D is still green. Keep going to D, tap it, then come back to tap C. Turn toward A and tap yellow to finish. You still earn the point.",
+    "scoring": "Each complete T earns 1 point. Most points wins. The clock defaults to 45 seconds. The first side is random unless you turn that option off. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+    "coaching": "Watch for an early turn at C on the way across. Cue “Far end first, middle on the way back.”",
+    "variation": "Turn off Random first side to learn the route starting left. Turn it on to test the first step.",
+    "adaptation": "Shorten the stem for a tighter space. Outdoors try 6 ft between neighbors and an 8 ft stem."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Agility","Footwork","Change of direction"],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,7],"B":[3,3],"C":[6,3],"D":[9,3]},
+    "markers": {"runner":{"kind":"player","label":"Player 1","at":[4.75,8],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"runner","to":[4.75,4.25]},
+      {"kind":"move","from":[4.75,4.25],"to":[3,4.25]},
+      {"kind":"move","from":[3,4.25],"to":[9,4.25],"via":[6,5]},
+      {"kind":"return","from":[9,4.25],"to":[5.5,4.25]},
+      {"kind":"return","from":[5.5,4.25],"to":[4.75,7],"via":[4.75,5.25]}
+    ]
+  },
+  "illustration": {
+    "background": "#F2E8CF",
+    "ink": "#163447",
+    "court": "grid",
+    "lights": {"C":"#00FF00"},
+    "players": [[4.75,8]],
+    "paths": [{"from":[4.75,8],"to":[4.75,4.25],"arrow":true}]
+  },
+  "lanes": [{"id":"stem","pods":["A","C"]},{"id":"ends","pods":["B","D"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Turn length","unit":"s","min":20,"max":300,"default":45},
+    "randomSide": {"label":"Random first side","type":"boolean","default":true}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","tapFeedback":false},
+  "memory": {"across":{"type":"pod","initial":"D"}},
+  "start": "forward",
+  "states": {
+    "forward": {
+      "instruction": "Face the junction. Move forward beside the pods and tap green.",
+      "lights": [{"pods":"C","color":"target"}],
+      "on": [{"event":"tap","when":"=pod == 'C'","feedback":"correct","go":"firstEnd"}],
+      "rep": "start"
+    },
+    "firstEnd": {
+      "instruction": "Shuffle to the green end and tap it.",
+      "draw": [{"from":"=group.ends","as":["first","other"]}],
+      "enter": [{"set":"across","value":"=setting.randomSide ? draw.other : 'D'"}],
+      "lights": [{"pods":"=setting.randomSide ? draw.first : 'B'","color":"target"}],
+      "on": [{"event":"tap","when":"=pod == (setting.randomSide ? draw.first : 'B')","feedback":"correct","go":"cross"}]
+    },
+    "cross": {
+      "instruction": "Shuffle all the way across and tap green. Pass the middle.",
+      "lights": [{"pods":"=across","color":"target"}],
+      "on": [{"event":"tap","when":"=pod == across","feedback":"correct","go":"backToJunction"}]
+    },
+    "backToJunction": {
+      "instruction": "Shuffle back to the junction and tap green.",
+      "lights": [{"pods":"C","color":"target"}],
+      "on": [{"event":"tap","when":"=pod == 'C'","feedback":"correct","go":"home"}]
+    },
+    "home": {
+      "instruction": "Turn to face home. Tap yellow for one point.",
+      "lights": [{"pods":"A","color":"attention"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":1,"go":"forward","rep":"finish"}]
+    }
+  },
+  "scoreboard": {"show":["points"]},
+  "scenarios": [
+    {
+      "name": "Left first, recover at the crossing and score",
+      "demo": true,
+      "choices": ["B","D"],
+      "steps": [
+        {
+          "caption": "Start behind A on its left. Face the green junction.",
+          "expect": {"state":"forward","lit":["C"],"colors":{"C":"#00FF00"},"points":{"player":0}}
+        },
+        {
+          "ms": 1500,
+          "move": {"runner":[4.75,4.25]},
+          "tap": "C",
+          "caption": "Move forward beside the stem and tap C. The left end lights first this time.",
+          "expect": {"state":"firstEnd","lit":["B"]}
+        },
+        {
+          "ms": 1100,
+          "move": {"runner":[3,4.25]},
+          "tap": "B",
+          "caption": "Shuffle left and tap B. Look across to D.",
+          "expect": {"state":"cross","lit":["D"]}
+        },
+        {
+          "ms": 1000,
+          "move": {"runner":[6,4.25]},
+          "caption": "You stop at the middle too soon. D is still green. Keep shuffling across.",
+          "expect": {"state":"cross","lit":["D"],"points":{"player":0}}
+        },
+        {
+          "ms": 1200,
+          "move": {"runner":[9,4.25]},
+          "tap": "D",
+          "caption": "Tap D. Now the junction turns green again.",
+          "expect": {"state":"backToJunction","lit":["C"]}
+        },
+        {
+          "ms": 1400,
+          "move": {"runner":[5.5,4.25]},
+          "tap": "C",
+          "caption": "Shuffle back to tap C. Turn to face yellow A before moving home.",
+          "expect": {"state":"home","lit":["A"],"colors":{"A":"#FFBF00"},"points":{"player":0}}
+        },
+        {
+          "ms": 1800,
+          "move": {"runner":[4.75,7]},
+          "tap": "A",
+          "caption": "Tap A from beside it for one point. Turn toward C to start another shuttle.",
+          "expect": {"state":"forward","lit":["C"],"points":{"player":1}}
+        }
+      ]
+    },
+    {
+      "name": "Right first, wrong location ignored and a partial second trip",
+      "settings": {"seconds":20},
+      "choices": ["D","B","B","D"],
+      "steps": [
+        {"ms":1500,"tap":"C","expect":{"state":"firstEnd","lit":["D"]}},
+        {"ms":1200,"tap":"D","expect":{"state":"cross","lit":["B"]}},
+        {"ms":800,"tap":"C","expect":{"state":"cross","lit":["B"],"points":{"player":0}}},
+        {"ms":1100,"tap":"B","expect":{"state":"backToJunction","lit":["C"]}},
+        {"ms":1400,"tap":"C","expect":{"state":"home","lit":["A"]}},
+        {"ms":1700,"tap":"A","expect":{"state":"forward","points":{"player":1}}},
+        {"ms":1700,"tap":"C","expect":{"state":"firstEnd","lit":["B"]}},
+        {"ms":12000,"expect":{"phase":"done","points":{"player":1}}}
+      ]
+    },
+    {
+      "name": "No response on the longest turn",
+      "settings": {"seconds":60},
+      "steps": [
+        {"ms":59900,"expect":{"phase":"play","state":"forward","lit":["C"],"points":{"player":0}}},
+        {"ms":100,"expect":{"phase":"finish"}},
+        {"ms":3750,"expect":{"phase":"done","points":{"player":0}}}
+      ]
+    }
+  ]
+}

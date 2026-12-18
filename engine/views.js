@@ -1,0 +1,106 @@
+import { arenaView } from "./presentation.js?v=56";
+// Separate projections. The virtual court is private to the coach.
+export function courtView(snapshot) {
+  return snapshot.lanes.flatMap(lane => lane.pods.map(pod => {
+    const light = lane.lights.find(l => l.pod === pod);
+    if (snapshot.definition.scope === "match" || snapshot.definition.parallel || lane.feedback) return { lane:lane.id, pod, color:light?.color ?? null, symbol:"",
+      cueId:light?.cueId, frames:light?.frames, effect:light?.effect, durationMs:light?.durationMs, enteredMs:light?.enteredMs };
+    const state = snapshot.definition.states[lane.state];
+    const rule = state?.on?.find(r => !r.when || lane.draw[r.when.eq[1].slice("$draw.".length)] === pod);
+    return { lane: lane.id, pod, color: light?.color ?? null, cueId: light?.cueId,
+      effect:light?.effect, durationMs:light?.durationMs, enteredMs:light?.enteredMs,
+      symbol: !light ? "" : rule && !rule.record ? "↩" : rule?.record === "hit" ? "✓" : "×" };
+  }));
+}
+
+export function publicView({ definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet }) {
+  const show = definition.scoreboard.show;
+  // Project just the active public message, never the source state or other choices.
+  function message(name) {
+    const instruction = phase === "play" && name && definition.states[name]?.instruction;
+    return instruction ? {instruction} : {};
+  }
+  return {
+    title: definition.name, phase, remaining, elapsedMs, runId: runId ?? 0,
+    showGo: !waiting && definition.match.before === "readySetGo",
+    ...(typeof goalMet==="boolean" && !series && {goalMet}),
+    ...(physical && { physical: true }),
+    ...(definition.scope==="match" && message(state)),
+    ...(phase==="play" && instruction && {instruction}),
+    ...(waiting && {waiting:true}),
+    ...(intermission && {intermission}),
+    ...(definition.scope === "match" && {
+      extra: Object.fromEntries(Object.keys(definition.scoreboard.extra ?? {}).map(key => [key,extra[key]])),
+      labels: {...definition.scoreboard.labels,...(series && metric && {points:metric})},
+    }),
+    rows: scores.map(score => ({
+      name: score.name,
+      ...(score.lastRepMs!==undefined && {lastRepMs:score.lastRepMs,bestRepMs:score.bestRepMs}),
+      ...(score.multiplier && {multiplier:score.multiplier}),
+      ...(definition.scope === "lane" && (!series || score.laneId) && message(lanes?.find(l => l.id === (score.laneId ?? score.id))?.state)),
+      ...((series || show.includes("points")) && { points: score.points }),
+      ...(!physical && show.includes("bestMs") && { bestMs: score.bestMs }),
+      ...(definition.scope === "match" && Object.fromEntries(show.map(key => [key,score[key]]))),
+      leading: leaders.includes(score.id),
+    })),
+  };
+}
+
+// Shared matches can expose either a ranked row or just a public counter.
+export function scoreSummary(view, row) {
+  if(row.heldMs!==undefined)return {value:(row.heldMs/1000).toFixed(1),caption:"Seconds held"};
+  const labels = {points:"Points", attempts:"Attempts", misses:"Misses", bestStreak:"Best streak",
+    hitStreak:"Hit streak", ...view.labels};
+  const keys = Object.keys(row).filter(k => k !== "name" && k !== "leading" && k !== "multiplier" && k !== "lastRepMs" && k !== "bestRepMs");
+  if (!keys.length) {
+    const [caption,value] = Object.entries(view.extra)[0];
+    return {caption,value,usedExtra:caption};
+  }
+  const [main,...others] = keys;
+  const singular = { attempts:"Attempt", misses:"Miss" };
+  const details = others.map(k => {
+    const label = row[k] === 1 && !view.labels[k] && singular[k] || labels[k];
+    return row[k] + " " + label.toLowerCase();
+  });
+  return {value:row[main],caption:[labels[main],...details].join(" · ")};
+}
+
+export function resultText(view) {
+  if (view.phase === "stopped") return "Stopped";
+  if (!["done", "finish"].includes(view.phase)) return "";
+  if(view.intermission) return view.intermission;
+  if(typeof view.goalMet==="boolean")return view.goalMet ? "You win!" : "Try again";
+  const winners = view.rows.filter(row => row.leading);
+  if (winners.length > 1) return "Tie game";
+  return winners.length && view.rows.length > 1 ? winners[0].name + " wins" : "Match complete";
+}
+
+// Only extrapolate presentation time. The runner owns every phase change.
+export function viewTime(view, age) {
+  const seconds = Math.ceil(Math.max(0, view.remaining - (view.phase === "play" ? age : 0)) / 1000);
+  const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  const stage = view.waiting && view.phase==="play" ? "Up next" : view.phase === "countdown" ? (age < 1000 ? "Ready" : "Set")
+    : view.phase === "play" && view.showGo && view.elapsedMs + age < 650 ? "Go"
+    : ({ idle: "Ready", play: "Live", paused: "Paused", stopped: "Stopped", finish: "Finish", done: "Final" })[view.phase];
+  return { clock: view.remaining === null ? "" : clock, stage };
+}
+
+// Sequence spans all runs within one private channel. Refresh reuses the
+// exact frame and time origin, without asking the engine to publish again.
+export function scoreboardFeed() {
+  let latest, sequence = 0;
+  return {
+    publish(snapshot, at, settings) {
+      latest = { type: "score", sequence: ++sequence, at, view: publicView(snapshot) };
+      if (settings) latest.view.arena=arenaView(snapshot,settings);
+      return latest;
+    },
+    hide() { latest = { type: "away" }; return latest; },
+    receive(message) { return message?.type === "ready" ? latest : undefined; },
+    accept(message) {
+      if (message?.type !== "score" || !Number.isSafeInteger(message.sequence) || message.sequence <= sequence) return false;
+      sequence = message.sequence;
+      return true;
+    },
+  };
+}

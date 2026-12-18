@@ -1,0 +1,202 @@
+{
+  "version": 4,
+  "name": "Jump the Route",
+  "scope": "match",
+  "instructions": "Face three routes from the middle. Yellow is a pump fake. Hold your ground. A real pass shows one green route, with or without a fake first. Break to green and give it a light foot tap for 2 points. Any tap on a fake or red costs 1 and ends the play. A late break scores zero. Get back to center in the dark. Beat your best before time expires.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Defender","Interceptions","Reading the quarterback"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 26,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[3,4],"B":[6,3],"C":[9,4],"D":[17,4],"E":[20,3],"F":[23,4]},
+          "markers": {
+            "defender": {"kind":"player","label":"Defender","at":[6,7],"face":"up"},
+            "defenderTwo": {"kind":"player","label":"Player 2","at":[20,7],"face":"up"}
+          },
+          "routes": [
+            {"kind":"move","from":"defender","to":[9,5.5]},
+            {"kind":"return","from":[9,5.5],"to":"defender"},
+            {"kind":"move","from":"defenderTwo","to":[23,5.5]},
+            {"kind":"return","from":[23,5.5],"to":"defenderTwo"}
+          ]
+        },
+        "lanes": [{"id":"field","pods":["A","B","C"]},{"id":"second","pods":["D","E","F"]}],
+        "rows": {"field":"Player 1","second":"Player 2"},
+        "instructions": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Face three routes from the middle. Yellow is a pump fake. Hold your ground. A real pass shows one green route, with or without a fake first. Break to green and give it a light foot tap for 2 points. Any tap on a fake or red costs 1 and ends the play. A late break scores zero. Get back to center in the dark. Most points wins.",
+        "guide": {
+          "players": "Two players side by side",
+          "equipment": "Six floor pods.",
+          "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Set A and C 6 ft apart with B centered 1 ft farther upfield. Repeat with D and F either side of E. Start 4 ft behind your own middle pod (B or E), facing your three routes.",
+          "overview": "Read your own three routes. Stay put on a yellow pump fake. Break to green and tap it lightly with your foot. Any tap on a fake or a red light costs a point. Recover to the middle before your next read. Your opponent may get a different pass.",
+          "scoring": "A pick earns 2 points. A tap during a fake or on red costs 1, even below zero. A missed pass scores zero. Each play ends on a tap or a late read. Only the tap is scored. The clock includes 3.2 seconds to reset after each play.",
+          "adaptation": "In a wider room, shift each outside route 1 ft toward its sideline. Keep at least 3 ft clear beyond each target. Start on the longer pass window. Narrow the arc if you cannot reset before the next read."
+        },
+        "scenarios": [
+          {
+            "name": "Two separate courts",
+            "demo": true,
+            "steps": [
+              {
+                "caption": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Both start together.",
+                "ms": 0,
+                "expect": {"points":{"field":0,"second":0}}
+              },
+              {
+                "caption": "Player 1 taps A. Player 2 still has an independent clock.",
+                "ms": 2200,
+                "tap": "A",
+                "move": {"defender":[3,4.5]},
+                "expect": {"points":{"field":2,"second":0}}
+              }
+            ]
+          },
+          {"name":"Independent timeouts","steps":[{"ms":8000,"expect":{"points":{"field":0,"second":0}}}]}
+        ],
+        "parallel": true
+      }
+    ]
+  },
+  "guide": {
+    "summary": "Can you sit on the pump fake and still get there in time for the pick?",
+    "players": "1 defender at a time, up to 12 taking turns",
+    "objective": "Keep your weight centered until you read a throw. Cut in front of the receiver and finish under control.",
+    "equipment": "3 floor pods. No ball needed.",
+    "setup": "On a 12 × 10 ft floor, set A on the left and C on the right, 6 ft apart. Place B midway between them and 1 ft farther upfield. Start centered 4 ft behind B, facing all three. Leave 3 ft clear around the outside.",
+    "overview": "Start in coverage. After the countdown, watch all three routes. Half the time the quarterback looks off the defense with a yellow pump fake. Stay put. Any tap during the fake gives up a point and ends that play.\n\nThe pass can come straight away, back to the fake or to a different route. Break only when you see green. Beat the receiver to that spot with a light foot tap. Finish tall enough to see the field. Red means stay away.\n\nAfter a pick, wrong read or timeout, get back to your start while the lights are out. See how many points you can earn before time runs out.\n\nTaking turns? Tap blue A before your countdown, then set up in the middle.",
+    "briefing": "Read the quarterback. Yellow means hold. Green means jump that route. Take a short first step and tap green. Leave red alone. Back to the middle when dark.",
+    "example": "Yellow flashes up on the left. You stay home. Green appears on the right. Tap C for two. Next play you bite on yellow B and give one back.",
+    "scoring": "A pick earns 2 points. A tap during a fake or on red costs 1, even below zero. A missed pass scores zero. Each play ends on a tap or a late read. Only the tap is scored. The clock includes 3.2 seconds to reset after each play.",
+    "coaching": "Watch for a lean toward yellow. Keep your nose over your belt until the throw. Drive off the opposite foot, then shorten your steps to brake.",
+    "variation": "Lengthen the pass window on a bigger field. The pump fake also lasts longer at the usual pace than at the fastest setting.",
+    "adaptation": "In a wider room, shift each outside route 1 ft toward its sideline. Keep at least 3 ft clear beyond each target. Start on the longer pass window. Narrow the arc if you cannot reset before the next read. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[3,4],"B":[6,3],"C":[9,4]},
+    "markers": {"defender":{"kind":"player","label":"Defender","at":[6,7],"face":"up"}},
+    "routes": [{"kind":"move","from":"defender","to":[9,5.5]},{"kind":"return","from":[9,5.5],"to":"defender"}]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#13283D",
+    "ink": "#7194AF",
+    "players": [[6,7]],
+    "lights": {"A":"#FF0000","B":"#FF0000","C":"#00FF00"},
+    "paths": [{"from":[6,7],"to":[9,5.5]}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Round length","unit":"s","default":45,"min":15,"max":300},
+    "moveMs": {"label":"Time to reach the pass","type":"integer","unit":"ms","min":1900,"default":2600,"max":6000}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "scoreboard": {"show":["points"]},
+  "start": "snap",
+  "states": {
+    "snap": {
+      "instruction": "Set in the middle and read the quarterback.",
+      "draw": [{"from":["fake","throw"],"as":["play"]}],
+      "after": [{"ms":500,"go":"=(draw.play == 'fake') ? 'pump' : 'pass'"}]
+    },
+    "pump": {
+      "instruction": "Hold your ground on yellow.",
+      "draw": [{"from":"=all","as":["look"]}],
+      "lights": [
+        {"pods":"A","color":"=(draw.look == 'A') ? 'attention' : 'avoid'"},
+        {"pods":"B","color":"=(draw.look == 'B') ? 'attention' : 'avoid'"},
+        {"pods":"C","color":"=(draw.look == 'C') ? 'attention' : 'avoid'"}
+      ],
+      "on": [{"event":"tap","record":"wrong","points":-1,"go":"reset"}],
+      "after": [{"ms":"=min(1200, setting.moveMs - 1000)","go":"pass"}]
+    },
+    "pass": {
+      "instruction": "Break to green for the pick.",
+      "draw": [{"from":"=all","as":["route"]}],
+      "lights": [
+        {"pods":"A","color":"=(draw.route == 'A') ? 'target' : 'avoid'","effect":"countdown"},
+        {"pods":"B","color":"=(draw.route == 'B') ? 'target' : 'avoid'","effect":"countdown"},
+        {"pods":"C","color":"=(draw.route == 'C') ? 'target' : 'avoid'","effect":"countdown"}
+      ],
+      "on": [
+        {"event":"tap","when":"=pod == draw.route","record":"correct","points":2,"go":"reset"},
+        {"event":"tap","record":"wrong","points":-1,"go":"reset"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset"}]
+    },
+    "reset": {"instruction":"Return to the middle and face the routes.","after":[{"ms":3200,"go":"snap"}]}
+  },
+  "scenarios": [
+    {
+      "name": "Look left and throw right",
+      "demo": true,
+      "choices": ["fake","A","C","throw","B"],
+      "steps": [
+        {
+          "caption": "Yellow on the left. Keep your feet under you and wait.",
+          "ms": 600,
+          "expect": {"state":"pump","colors":{"A":"#FFBF00","B":"#FF0000","C":"#FF0000"}}
+        },
+        {"caption":"Green on the right. Cut in front of the receiver.","ms":1200,"expect":{"state":"pass","colors":{"C":"#00FF00"}}},
+        {
+          "caption": "Tap C for the interception. Two points.",
+          "ms": 1450,
+          "move": {"defender":[9,5.5]},
+          "tap": "C",
+          "afterMs": 350,
+          "expect": {"state":"reset","points":{"player":2},"lit":[]}
+        },
+        {
+          "caption": "Get back to your starting spot.",
+          "ms": 2200,
+          "move": {"defender":[6,7]},
+          "expect": {"state":"reset","points":{"player":2},"lit":[]}
+        },
+        {"caption":"No fake this time. The throw goes up the middle.","ms":1600,"expect":{"state":"pass","colors":{"B":"#00FF00"}}},
+        {
+          "caption": "Step forward and tap B. Two picks for four points.",
+          "ms": 1200,
+          "move": {"defender":[6,4.5]},
+          "tap": "B",
+          "afterMs": 350,
+          "expect": {"state":"reset","points":{"player":4},"lit":[]}
+        }
+      ]
+    },
+    {
+      "name": "Biting on a fake costs one",
+      "choices": ["fake","B"],
+      "steps": [
+        {"ms":600,"expect":{"state":"pump","colors":{"B":"#FFBF00"}}},
+        {"ms":850,"tap":"B","afterMs":350,"expect":{"state":"reset","points":{"player":-1},"lit":[]}}
+      ]
+    },
+    {
+      "name": "Quick throw goes unanswered",
+      "settings": {"moveMs":1900},
+      "choices": ["throw","C","fake"],
+      "steps": [
+        {"ms":600,"expect":{"state":"pass","colors":{"C":"#00FF00"}}},
+        {"ms":2200,"expect":{"state":"reset","points":{"player":0},"lit":[]}},
+        {"ms":3000,"expect":{"state":"snap","points":{"player":0},"lit":[]}}
+      ]
+    }
+  ]
+}

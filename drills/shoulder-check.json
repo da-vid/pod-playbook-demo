@@ -1,0 +1,183 @@
+{
+  "version": 4,
+  "name": "Shoulder Check",
+  "scope": "match",
+  "instructions": "Work the ball in the middle. Peek behind you, dribble toward the matching front light, stop the ball and tap lightly with your free foot. Bring the ball back and touch blue behind you to reset. Beat your best score.",
+  "tags": {
+    "designedFor": ["Soccer"],
+    "skills": ["Scanning","Dribbling"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "equipment": ["Soccer ball"]
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "C",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 26,
+          "depth": 10,
+          "mount": "floor",
+          "positions": {"A":[3,3],"B":[9,3],"C":[6,8],"D":[17,3],"E":[23,3],"F":[20,8]},
+          "markers": {
+            "runner": {"kind":"player","label":"Player 1","at":[6,6],"face":"up"},
+            "ball": {"kind":"ball","label":"Ball","at":[6,5]},
+            "runnerTwo": {"kind":"player","label":"Player 2","at":[20,6],"face":"up"},
+            "ballTwo": {"kind":"ball","label":"Ball 2","at":[20,5]}
+          },
+          "routes": [
+            {"kind":"look","from":"runner","to":"C"},
+            {"kind":"move","from":"runner","to":[4,4]},
+            {"kind":"ball","from":"ball","to":[5,3.4]},
+            {"kind":"return","from":[4,4],"to":"runner","via":[5.5,4.5]},
+            {"kind":"look","from":"runnerTwo","to":"F"},
+            {"kind":"move","from":"runnerTwo","to":[18,4]},
+            {"kind":"ball","from":"ballTwo","to":[19,3.4]},
+            {"kind":"return","from":[18,4],"to":"runnerTwo","via":[19.5,4.5]}
+          ]
+        },
+        "lanes": [{"id":"field","pods":["A","B","C"]},{"id":"second","pods":["D","E","F"]}],
+        "rows": {"field":"Player 1","second":"Player 2"},
+        "instructions": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Each player needs a ball. Work the ball in the middle. Peek behind you, dribble toward the matching front light, stop the ball and tap lightly with your free foot. Bring the ball back and touch blue behind you to reset. Most points wins.",
+        "guide": {
+          "players": "Two players side by side",
+          "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Place A and B 6 ft apart, 3 ft from the front edge. Center C behind them, 2 ft from the back edge. Repeat with D and E in front of F. Start 2 ft in front of C or F with the ball, facing your front pair.",
+          "equipment": "Six floor pods. Two soccer balls.",
+          "overview": "Take small touches. When both front lights appear, glance over your shoulder at your own rear pod (C or F). Take the ball left for green or right for purple. Stop just inside that light and tap with your free foot. After a choice or timeout, dribble back to your rear pod, stop the ball and tap blue. Face forward and keep the ball moving while you wait.",
+          "scoring": "Score 1 for matching the rear light within the limit, 6 seconds by default. A wrong choice or timeout sends you home without a point. Highest score wins. The default turn lasts 45 seconds.",
+          "adaptation": "In a larger room, spread the front pair to 10 ft apart and move them 2 ft farther forward. Preserve at least 3 ft of clear space beyond them. Start with the six-second window."
+        },
+        "scenarios": [
+          {
+            "name": "Two separate courts",
+            "demo": true,
+            "steps": [
+              {
+                "caption": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Each player needs a ball. Both start together.",
+                "ms": 0,
+                "expect": {"points":{"field":0,"second":0}}
+              },
+              {
+                "caption": "Stop the ball, then tap A. Player 2 still has an independent clock.",
+                "ms": 1500,
+                "tap": "A",
+                "move": {"runner":[3,3.5],"ball":[4,3]},
+                "expect": {"points":{"field":1,"second":0}}
+              }
+            ]
+          },
+          {"name":"Independent timeouts","steps":[{"ms":8000,"expect":{"points":{"field":0,"second":0}}}]}
+        ],
+        "parallel": true
+      }
+    ]
+  },
+  "guide": {
+    "summary": "Check your shoulder between touches, then carry the ball to the matching color.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Glance behind you between touches, then take your first touch toward the open side.",
+    "setup": "Set A to the left and B to the right, 6 ft apart and 3 ft from the front edge. Center C 2 ft from the back edge. Start 2 ft in front of C facing the gap between A and B, ball just ahead.",
+    "equipment": "3 floor pods and a soccer ball.",
+    "overview": "Start with little inside touches. When both front lights come on, glance over your shoulder at C. Turn back and take the ball left for green or right for purple. Stop the ball just inside the light and tap it lightly with your free foot.\n\nAfter a choice or a timeout, C turns blue. Turn and dribble back to C. Stop the ball, tap blue and face front again. Keep touching the ball through the two-second wait. Taking turns? Tap blue C to start your countdown.",
+    "briefing": "Small touches. See two lights, peek behind you. Carry to the same color, stop the ball and tap with your free foot. Come back with the ball and touch blue to go again.",
+    "example": "You see purple behind you but take the ball left and touch green. No point. Bring it back, touch blue and scan again.",
+    "scoring": "Score 1 for matching the rear light within the limit, 6 seconds by default. A wrong choice or timeout sends you home without a point. Highest score wins. The default turn lasts 45 seconds.",
+    "coaching": "If the ball runs away while you look back, soften the touch before the glance.",
+    "variation": "Extend the window if the player stops looking over their shoulder to hurry the dribble.",
+    "adaptation": "In a larger room, spread the front pair to 10 ft apart and move them 2 ft farther forward. Preserve at least 3 ft of clear space beyond them. Start with the six-second window. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "positions": {"A":[3,3],"B":[9,3],"C":[6,8]},
+    "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,5]}},
+    "routes": [
+      {"kind":"look","from":"runner","to":"C"},
+      {"kind":"move","from":"runner","to":[4,4]},
+      {"kind":"ball","from":"ball","to":[5,3.4]},
+      {"kind":"return","from":[4,4],"to":"runner","via":[5.5,4.5]}
+    ]
+  },
+  "illustration": {
+    "court": "soccer",
+    "background": "#123B52",
+    "ink": "#CEECFF",
+    "lights": {"A":"#00FF00","B":"#A000A0","C":"#00FF00"},
+    "paths": [{"from":"C","to":"A","via":[4,8]}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C"]}],
+  "rows": {"solo":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Turn length","unit":"s","min":20,"max":300,"default":45},
+    "moveMs": {"label":"Time to scan and dribble","type":"integer","unit":"ms","min":4000,"default":6000,"max":12000}
+  },
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "start": "scan",
+  "states": {
+    "scan": {
+      "instruction": "Check behind you and carry to the matching front light.",
+      "draw": [{"from":["A","B"],"as":["side"]}],
+      "lights": [
+        {"pods":"A","color":"target","effect":"countdown"},
+        {"pods":"B","color":"special","effect":"countdown"},
+        {"pods":"C","color":"=(draw.side == 'A') ? '#00FF00' : '#A000A0'"}
+      ],
+      "on": [
+        {"event":"tap","when":"=pod == draw.side","record":"correct","points":1,"go":"home"},
+        {"event":"tap","when":"=includes(['A', 'B'], pod)","record":"wrong","go":"home"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"home"}]
+    },
+    "home": {
+      "instruction": "Bring the ball back and tap blue behind you.",
+      "lights": [{"pods":"C","color":"instruction"}],
+      "on": [{"event":"tap","when":"=pod == 'C'","go":"ready"}]
+    },
+    "ready": {"instruction":"Face front and keep the ball moving.","after":[{"ms":2000,"go":"scan"}]}
+  },
+  "scoreboard": {"show":["points"]},
+  "scenarios": [
+    {
+      "name": "Scan left and reset",
+      "demo": true,
+      "steps": [
+        {"caption":"Keep the ball close. Check the light behind you.","expect":{"colors":{"C":"#00FF00"}}},
+        {
+          "ms": 3100,
+          "tap": "A",
+          "move": {"runner":[4,4],"ball":[5,3.4]},
+          "afterMs": 350,
+          "caption": "Green. Carry left, stop the ball and tap A with your free foot.",
+          "expect": {"points":{"solo":1},"lit":["C"]}
+        },
+        {
+          "ms": 3200,
+          "tap": "C",
+          "move": {"runner":[6,6],"ball":[6,5]},
+          "caption": "Dribble back to C. Tap blue and turn to face the front pair.",
+          "expect": {"state":"ready"}
+        },
+        {"ms":2100,"caption":"Face front. Scan again when both options light.","expect":{"state":"scan"}}
+      ]
+    },
+    {
+      "name": "Wrong side",
+      "choices": ["B"],
+      "steps": [{"ms":2900,"tap":"A","afterMs":350,"expect":{"points":{"solo":0},"state":"home","colors":{"C":"#0000FF"}}}]
+    },
+    {"name":"Late read","settings":{"moveMs":4000},"steps":[{"ms":4100,"expect":{"state":"home","points":{"solo":0}}}]},
+    {
+      "name": "Purple on the right",
+      "choices": ["B"],
+      "steps": [
+        {"expect":{"colors":{"A":"#00FF00","B":"#A000A0","C":"#A000A0"}}},
+        {"ms":2700,"tap":"B","afterMs":350,"expect":{"points":{"solo":1},"state":"home"}}
+      ]
+    }
+  ]
+}

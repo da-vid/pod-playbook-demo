@@ -1,0 +1,95 @@
+{
+  "version": 4,
+  "name": "Save the Rebound",
+  "scope": "match",
+  "instructions": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss.",
+  "tags": {"designedFor":["Soccer"],"skills":["Goalkeeping","Footwork"],"format":"Solo","intensity":"Moderate","supervision":"Independent"},
+  "practice": {"maxPlayers":12,"startPod":"B"},
+  "guide": {
+    "summary": "Cover the near and far posts. A surprise rebound can come straight back or fly across goal.",
+    "players": "1 keeper at a time, up to 12 taking turns",
+    "objective": "Stay balanced enough to make a second save. Collect the most points before time runs out.",
+    "equipment": "3 floor pods. No ball.",
+    "setup": "Face the row from behind B, between the left post A and right post C. Stay behind the row and make saves at a natural height.",
+    "overview": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss.",
+    "briefing": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss.",
+    "example": "Green left, then gold right. Recover across goal and make the second save. Report green for 3.",
+    "scoring": "A single save earns 1. A two-save play earns 3 if you make both. Report a missed play for zero before returning to center. Only reports before the horn count.",
+    "coaching": "Recover your stance after the first save so you can go either way.",
+    "variation": "Start with room to recover. The rebound allows slightly less time than the first shot.",
+    "adaptation": "Widen the posts outdoors. Keep the default shot time until you can recover across goal."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[3,4],"B":[6,4],"C":[9,4]},
+    "markers": {"keeper":{"kind":"player","label":"Keeper","at":[6,5],"face":"up"}},
+    "routes": [{"kind":"move","from":"keeper","to":[3,5]},{"kind":"move","from":"keeper","to":[9,5]}]
+  },
+  "illustration": {
+    "court": "soccer",
+    "background": "#133D34",
+    "ink": "#B6E3BB",
+    "lights": {"A":"#00FF00"},
+    "paths": [{"from":"B","to":"A","via":[4.5,8]},{"from":"A","to":"C","via":[6,1]}]
+  },
+  "lanes": [{"id":"goal","pods":["A","B","C"]}],
+  "rows": {"saves":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Turn length","unit":"s","min":10,"max":300,"default":30},
+    "moveMs": {"label":"Time for the first save","type":"integer","unit":"ms","min":1600,"default":2400,"max":6000}
+  },
+  "match": {"before":"readySetGo","after":"finish","durationSeconds":"=setting.seconds","tapFeedback":false},
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Set in the middle and tap white.",
+      "lights": [{"pods":"B","color":"emphasis"}],
+      "on": [{"event":"tap","when":"=pod == 'B'","feedback":"none","go":"shot"}]
+    },
+    "shot": {
+      "instruction": "Shuffle to green and mime a save.",
+      "draw": [{"from":["A","C"],"as":["post"]},{"from":["double","single"],"weights":[2,3],"as":["play"]}],
+      "lights": [{"pods":"=draw.post","color":"target","effect":"countdown"}],
+      "after": [{"ms":"=setting.moveMs","go":"=draw.play == 'double' ? 'rebound' : 'report'"}],
+      "enter": [{"set":"value","value":1}]
+    },
+    "rebound": {
+      "instruction": "Recover to gold for a second save.",
+      "lights": [{"pods":"=draw.call","color":"attention","effect":"countdown"}],
+      "draw": [{"from":["A","B","C"],"as":["call"]}],
+      "enter": [{"set":"value","value":3}],
+      "after": [{"ms":"=max(1500, setting.moveMs - 200)","go":"report"}]
+    },
+    "report": {
+      "instruction": "Report the whole play. Green A for clean, red C for missed.",
+      "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
+      "on": [
+        {"event":"tap","go":"ready","when":"=pod == 'A'","record":"correct","points":"=value"},
+        {"event":"tap","go":"ready","when":"=pod == 'C'","record":"wrong"}
+      ]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "scenarios": [
+    {
+      "name": "Recovery save",
+      "demo": true,
+      "steps": [
+        {"caption":"Set behind B.","ms":0,"expect":{"lit":["B"]}},
+        {"caption":"Start the shot.","ms":600,"tap":"B","move":{"keeper":[6,5]},"expect":{"lit":["A"]}},
+        {"caption":"Set left and mime the first save.","ms":1400,"move":{"keeper":[3,5]}},
+        {"caption":"Rebound across goal!","ms":1000,"expect":{"lit":["C"]}},
+        {"caption":"Recover right and save again.","ms":1600,"move":{"keeper":[9,5]}},
+        {"caption":"Now report both saves.","ms":900,"expect":{"state":"report"}},
+        {"caption":"Tap A for a clean double.","ms":2100,"tap":"A","move":{"keeper":[3,5]},"expect":{"points":{"saves":3}}}
+      ],
+      "choices": ["A","double","C"]
+    },
+    {"name":"Miss","steps":[{"tap":"B"},{"ms":5100,"tap":"C","expect":{"points":{"saves":0}}}]}
+  ],
+  "memory": {"value":{"type":"integer","initial":1,"min":0,"max":3}}
+}

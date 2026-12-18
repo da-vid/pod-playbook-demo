@@ -1,0 +1,209 @@
+{
+  "version": 4,
+  "name": "Beat the Clock Together",
+  "instructions": "Player 1 taps three greens. Exit right on blue. Once clear, the next runner taps blue A and follows three new greens. Repeat in order. Beat your previous route total.",
+  "scope": "match",
+  "guide": {
+    "summary": "Beat the clock as a relay team. Each three-tap route buys time for the next runner, but the bonus shrinks as you go.",
+    "players": "2 to 12 players, one runner at a time",
+    "objective": "Finish as many three-stop routes as possible. Beat your team’s previous total with quick changes and clean taps.",
+    "overview": "Player 1 starts on the first green light after the countdown. Tap it to reveal the next green. The third green tap completes the route and gives the team one point and extra time immediately.\n\nWhen A turns blue, the runner clears the court to the right and joins the back of the line. The next player taps blue to reveal a fresh route. The clock keeps running through the changeover. After the last player, Player 1 goes again. Follow the line order because the pods sense taps only.\n\nKeep going until the finish lights. No phone input is needed between runners. Compare the final route count with your last run.",
+    "setup": "Arrange two rows of three, four feet apart both ways. Facing the far row D, E, F, put A, B, C left to right in the near row. Player 1 starts between A and B, one step back. Player 2 waits behind A. Line up everyone else beyond the near edge on the left. Leave the right edge clear for exits.",
+    "equipment": "Six floor pods and a controller. Keep the previous route total handy for comparison.",
+    "briefing": "Use light foot taps. First runner, chase three greens. On blue, exit right and join the back. Next runner, wait for a clear court, tap blue and chase your three. Keep the same order. Time runs even on blue. Stop at the finish lights.",
+    "example": "Player 1 finishes B, C, F with 11 seconds left. The team has one route and 16 seconds. Player 2 forgets blue and heads for E. No route starts until Player 2 comes back to tap A. The lost seconds stay lost.",
+    "scoring": "Set Players to your group size (default 2). Start with 15 seconds. Score one point per complete route. By default each route adds five seconds to start. The bonus drops by one second every four routes until it reaches one. Next bonus shows the award before limits. The clock holds up to 30 seconds and the whole run ends within 2 minutes. A partial route or a tap at the horn earns nothing. Record the total before replaying.",
+    "coaching": "If the next player chases the previous runner, cue “Blue, clear, go.” Have the outgoing player call “Clear” from the right edge.",
+    "variation": "Try a ten-second bonus for longer routes and handoffs. For a challenge, cut the bonus every two routes instead of four.",
+    "adaptation": "For a tighter room, shorten both gaps and use quick walking steps. Keep the waiting line outside the court and walk around the back to rejoin it. If the group cannot queue safely, take the same two rows outdoors."
+  },
+  "tags": {"general":true,"skills":["Agility","Reaction","Teamwork"],"format":"Relay","intensity":"High","supervision":"Independent"},
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[2,6],"B":[6,6],"C":[10,6],"D":[2,2],"E":[6,2],"F":[10,2]},
+    "markers": {
+      "first": {"kind":"player","label":"Player 1","at":[4,7],"face":"up"},
+      "next": {"kind":"player","label":"Player 2","at":[2,9],"face":"up"}
+    },
+    "routes": [{"kind":"move","from":"first","to":"B"},{"kind":"move","from":"next","to":"A"}]
+  },
+  "illustration": {"court":"grid","background":"#102039","ink":"#89BACD","lights":{"B":"#00FF00"},"paths":[{"from":[4,7],"to":"B","arrow":true}]},
+  "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
+  "rows": {"team":"Team 1"},
+  "settings": {
+    "runners": {"type":"integer","min":2,"max":12,"default":2,"label":"Players"},
+    "bonusSeconds": {"type":"integer","unit":"s","min":5,"max":12,"default":5,"label":"First route bonus"},
+    "startSeconds": {"type":"integer","unit":"s","min":10,"max":30,"default":15,"label":"Starting time"},
+    "hard": {"type":"boolean","label":"Lower the bonus every two routes","default":false}
+  },
+  "memory": {
+    "secondPod": {"type":"pod","initial":"C"},
+    "lastPod": {"type":"pod","initial":"D"},
+    "runner": {"type":"integer","min":1,"max":12,"initial":1,"public":true},
+    "completed": {"type":"integer","min":0,"max":1000000,"initial":0},
+    "bonus": {"type":"integer","min":1,"max":12,"initial":"=setting.bonusSeconds","public":true}
+  },
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "durationSeconds": "=setting.startSeconds",
+    "timeBank": {"capSeconds":30,"limitSeconds":120},
+    "tapFeedback": false,
+    "litOnly": true,
+    "pulseChoices": false
+  },
+  "start": "first",
+  "states": {
+    "first": {
+      "instruction": "First stop. Tap green.",
+      "lights": [{"pods":"=draw.one","color":"target"}],
+      "on": [{"event":"tap","when":"=pod == draw.one","go":"second"}],
+      "draw": [{"from":["B","C","D","E","F"],"as":["one","two","three"]}],
+      "enter": [{"set":"secondPod","value":"=draw.two"},{"set":"lastPod","value":"=draw.three"}]
+    },
+    "second": {
+      "instruction": "Second stop. Tap green.",
+      "lights": [{"pods":"=secondPod","color":"target"}],
+      "on": [{"event":"tap","when":"=pod == secondPod","go":"third"}]
+    },
+    "third": {
+      "instruction": "Tap the last green, then exit right.",
+      "lights": [{"pods":"=lastPod","color":"target"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == lastPod",
+          "go": "handoff",
+          "points": 1,
+          "do": [
+            {"awardMs":"=bonus * 1000"},
+            {"add":"completed","by":1},
+            {"set":"bonus","value":"=max(1, (bonus - 1))","when":"=(completed % (setting.hard ? 2 : 4)) == 0"},
+            {"set":"runner","value":"=1 + (runner % setting.runners)"}
+          ]
+        }
+      ]
+    },
+    "handoff": {
+      "instruction": "Next runner, tap blue when the court is clear.",
+      "lights": [{"pods":"A","color":"instruction","effect":"slowPulse"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","go":"first"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"labels":{"points":"Routes"},"extra":{"Next bonus (s)":"=bonus","Runner":"=runner"}},
+  "scenarios": [
+    {
+      "name": "Two routes and a changeover",
+      "demo": true,
+      "choices": ["B","C","F","E","D","B"],
+      "steps": [
+        {
+          "caption": "Player 1 starts on green B. Player 2 waits behind A. There are 15 seconds on the clock.",
+          "ms": 0,
+          "expect": {"points":{"team":0},"extra":{"Runner":1,"Next bonus (s)":5},"lit":["B"],"colors":{"B":"#00FF00"}}
+        },
+        {
+          "caption": "Player 1 taps B. Follow green to C.",
+          "ms": 1200,
+          "tap": "B",
+          "move": {"first":[5,7]},
+          "expect": {"lit":["C"],"colors":{"C":"#00FF00"}}
+        },
+        {
+          "caption": "Two stops in. F lights up for the last tap.",
+          "ms": 1400,
+          "tap": "C",
+          "move": {"first":[9,7]},
+          "expect": {"points":{"team":0},"lit":["F"],"colors":{"F":"#00FF00"}}
+        },
+        {
+          "caption": "Player 1 completes the route with 11 seconds left. Five more seconds bring the clock to 16. Blue means change runners.",
+          "ms": 1400,
+          "tap": "F",
+          "move": {"first":[9,3]},
+          "expect": {"points":{"team":1},"extra":{"Runner":2,"Next bonus (s)":5},"lit":["A"],"colors":{"A":"#0000FF"}}
+        },
+        {
+          "caption": "Player 1 clears the court on the right. The clock keeps running.",
+          "ms": 1700,
+          "move": {"first":[10,9]},
+          "expect": {"lit":["A"],"colors":{"A":"#0000FF"}}
+        },
+        {
+          "caption": "Player 2 taps blue to reveal a new first stop. The handoff earns no points.",
+          "ms": 900,
+          "tap": "A",
+          "move": {"next":[2,7]},
+          "expect": {"points":{"team":1},"lit":["E"],"colors":{"E":"#00FF00"}}
+        },
+        {
+          "caption": "Player 2 taps E. Follow green left to D.",
+          "ms": 1600,
+          "tap": "E",
+          "move": {"next":[5,3]},
+          "expect": {"lit":["D"],"colors":{"D":"#00FF00"}}
+        },
+        {
+          "caption": "Player 2 taps D. One stop to go.",
+          "ms": 1300,
+          "tap": "D",
+          "move": {"next":[3,3]},
+          "expect": {"lit":["B"],"colors":{"B":"#00FF00"}}
+        },
+        {
+          "caption": "Two routes! Player 1 is next again. Wait until the court is clear to tap blue.",
+          "ms": 1700,
+          "tap": "B",
+          "move": {"next":[7,6]},
+          "expect": {"points":{"team":2},"extra":{"Runner":1,"Next bonus (s)":5},"lit":["A"],"colors":{"A":"#0000FF"}}
+        }
+      ]
+    },
+    {
+      "name": "No third tap before the horn",
+      "steps": [
+        {"ms":1700,"tap":"B"},
+        {"ms":1800,"tap":"C","expect":{"lit":["D"]}},
+        {"ms":11500,"afterMs":800,"expect":{"phase":"done","points":{"team":0}}}
+      ]
+    },
+    {
+      "name": "Fourth route fills the clock and reduces the next bonus",
+      "settings": {"runners":12},
+      "steps": [
+        {"ms":300,"tap":"B"},
+        {"ms":300,"tap":"C"},
+        {"ms":300,"tap":"D"},
+        {"ms":300,"tap":"A"},
+        {"ms":300,"tap":"B"},
+        {"ms":300,"tap":"C"},
+        {"ms":300,"tap":"D"},
+        {"ms":300,"tap":"A"},
+        {"ms":300,"tap":"B"},
+        {"ms":300,"tap":"C"},
+        {"ms":300,"tap":"D"},
+        {"ms":300,"tap":"A"},
+        {"ms":300,"tap":"B"},
+        {"ms":300,"tap":"C"},
+        {"ms":300,"tap":"D","expect":{"points":{"team":4},"lit":["A"],"extra":{"Next bonus (s)":4,"Runner":5}}},
+        {"ms":29999,"expect":{"phase":"play"}},
+        {"ms":751,"expect":{"phase":"done","points":{"team":4}}}
+      ]
+    },
+    {
+      "name": "Waiting for blue uses the bonus",
+      "steps": [
+        {"ms":1200,"tap":"B"},
+        {"ms":1400,"tap":"C"},
+        {"ms":1400,"tap":"D"},
+        {"ms":15999,"expect":{"lit":["A"],"phase":"play"}},
+        {"ms":801,"expect":{"points":{"team":1},"phase":"done"}}
+      ]
+    }
+  ],
+  "practice": {"maxPlayers":12,"group":{"min":2,"default":2,"setting":"runners"}}
+}

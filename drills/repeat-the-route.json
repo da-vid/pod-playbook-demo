@@ -1,0 +1,305 @@
+{
+  "version": 4,
+  "name": "Repeat the Route",
+  "scope": "match",
+  "instructions": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
+  "guide": {
+    "summary": "Remember two blue clues. Can you replay the route in the right order?",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Remember two locations, wait for white and tap both spots in order. Try for ten clean routes or beat the other players' scores.",
+    "overview": "Stand inside the U facing the front row. Watch two pods light blue, one at a time. Remember both locations.\n\nWhen all the pods turn white, move to the first spot and tap it. Yellow means tap the second. Get both right to score. A wrong tap or a miss ends that route. You have three seconds to return to center before the next pair.",
+    "setup": "Place A–D in a row 2 ft apart. Put E 3 ft behind A and F 3 ft behind D. Stand halfway between E and F facing the row.",
+    "equipment": "6 floor pods.",
+    "briefing": "Watch two blues. On white, tap the first spot. On yellow, tap the second. Back to center for the next pair.",
+    "example": "B flashes blue, then F. Wait for white and tap B. On yellow you tap E by mistake. E flashes red. No point. Return to center. Next you see A, then D. On white tap A, on yellow tap D. That's one point after two routes.",
+    "scoring": "Each correct pair earns 1 point. Highest score wins. The default is 10 routes with 3 seconds per tap. Longer reaches gives you 5 seconds per tap.",
+    "coaching": "Watch for a player leaning too soon. Cue “See both, wait for white.”",
+    "variation": "Widen the U outdoors and turn on Longer reaches.",
+    "adaptation": "Narrow the U if getting back to center takes more than three seconds."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Agility","Footwork","Memory"],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[3,3],"B":[6,3],"C":[9,3],"D":[3,6],"E":[9,6]},
+          "markers": {"mover":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+          "routes": [{"kind":"move","from":"mover","to":"A"},{"kind":"move","from":"A","to":"B"}]
+        },
+        "lanes": [{"id":"floor","pods":["A","B","C","D","E"]}],
+        "rows": {"solo":"Player 1"},
+        "instructions": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
+        "guide": {
+          "setup": "Stand at the center facing A and B.",
+          "equipment": "5 floor pods.",
+          "overview": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
+          "example": "Watch A, then B. Wait for white before tapping A then B.",
+          "adaptation": "Allow longer reaches outdoors.",
+          "variation": "Spread the targets out."
+        },
+        "scenarios": [
+          {
+            "name": "Left then right",
+            "demo": true,
+            "steps": [
+              {"caption":"Remember A.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Now remember B.","ms":1500,"expect":{"lit":["B"]}},
+              {"caption":"White means go.","ms":1500,"expect":{"lit":["A","B","C","D","E"]}},
+              {"caption":"Tap A first.","ms":900,"tap":"A","move":{"mover":[3,3]},"expect":{"points":{"solo":0}}},
+              {"caption":"Then B for one.","ms":1700,"tap":"B","move":{"mover":[6,3]},"expect":{"points":{"solo":1}}}
+            ]
+          },
+          {"name":"First location missed","steps":[{"ms":6200,"expect":{"state":"tooLate"}}]}
+        ]
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[3,3],"B":[9,3],"C":[3,6],"D":[9,6]},
+          "markers": {"mover":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+          "routes": [{"kind":"move","from":"mover","to":"A"},{"kind":"move","from":"A","to":"B"}]
+        },
+        "lanes": [{"id":"floor","pods":["A","B","C","D"]}],
+        "rows": {"solo":"Player 1"},
+        "instructions": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
+        "guide": {
+          "setup": "Stand at the center facing A and B.",
+          "equipment": "4 floor pods.",
+          "overview": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
+          "example": "Watch A, then B. Wait for white before tapping A then B.",
+          "adaptation": "Allow longer reaches outdoors.",
+          "variation": "Spread the targets out."
+        },
+        "scenarios": [
+          {
+            "name": "Left then right",
+            "demo": true,
+            "steps": [
+              {"caption":"Remember A.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Now remember B.","ms":1500,"expect":{"lit":["B"]}},
+              {"caption":"White means go.","ms":1500,"expect":{"lit":["A","B","C","D"]}},
+              {"caption":"Tap A first.","ms":900,"tap":"A","move":{"mover":[3,3]},"expect":{"points":{"solo":0}}},
+              {"caption":"Then B for one.","ms":1700,"tap":"B","move":{"mover":[9,3]},"expect":{"points":{"solo":1}}}
+            ]
+          },
+          {"name":"First location missed","steps":[{"ms":6200,"expect":{"state":"tooLate"}}]}
+        ]
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[3,3],"B":[9,3],"C":[6,7]},
+          "markers": {"mover":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+          "routes": [{"kind":"move","from":"mover","to":"A"},{"kind":"move","from":"A","to":"B"}]
+        },
+        "lanes": [{"id":"floor","pods":["A","B","C"]}],
+        "rows": {"solo":"Player 1"},
+        "instructions": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
+        "guide": {
+          "setup": "Stand at the center facing A and B.",
+          "equipment": "3 floor pods.",
+          "overview": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
+          "example": "Watch A, then B. Wait for white before tapping A then B.",
+          "adaptation": "Allow longer reaches outdoors.",
+          "variation": "Spread the targets out."
+        },
+        "scenarios": [
+          {
+            "name": "Left then right",
+            "demo": true,
+            "steps": [
+              {"caption":"Remember A.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Now remember B.","ms":1500,"expect":{"lit":["B"]}},
+              {"caption":"White means go.","ms":1500,"expect":{"lit":["A","B","C"]}},
+              {"caption":"Tap A first.","ms":900,"tap":"A","move":{"mover":[3,3]},"expect":{"points":{"solo":0}}},
+              {"caption":"Then B for one.","ms":1700,"tap":"B","move":{"mover":[9,3]},"expect":{"points":{"solo":1}}}
+            ]
+          },
+          {"name":"First location missed","steps":[{"ms":6200,"expect":{"state":"tooLate"}}]}
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[3,3],"B":[5,3],"C":[7,3],"D":[9,3],"E":[3,6],"F":[9,6]},
+    "markers": {"mover":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"mover","to":[5,4]},
+      {"kind":"move","from":[5,4],"to":[8,5.5]},
+      {"kind":"return","from":[8,5.5],"to":"mover"}
+    ]
+  },
+  "illustration": {
+    "background": "#FDE7A6",
+    "ink": "#17364B",
+    "court": "plain",
+    "lights": {"B":"#0000FF"},
+    "players": [[6,6]],
+    "paths": [{"from":[6,6],"to":"B","arrow":true}]
+  },
+  "lanes": [{"id":"floor","pods":["A","B","C","D","E","F"]}],
+  "rows": {"solo":"Player 1"},
+  "settings": {
+    "longer": {"type":"boolean","label":"Longer reaches (5 seconds per tap)","default":false},
+    "routes": {"label":"Routes per player","type":"integer","min":1,"default":10,"max":10}
+  },
+  "match": {"before":"readySetGo","after":"finish"},
+  "memory": {
+    "firstPod": {"type":"pod","initial":"A"},
+    "secondPod": {"type":"pod","initial":"B"},
+    "route": {"type":"integer","min":0,"max":10,"initial":0,"public":true}
+  },
+  "start": "firstClue",
+  "states": {
+    "firstClue": {
+      "instruction": "Stand still. Remember the first blue light.",
+      "draw": [{"from":"=all","as":["one","two"]}],
+      "enter": [{"add":"route","by":1},{"set":"firstPod","value":"=draw.one"},{"set":"secondPod","value":"=draw.two"}],
+      "lights": [{"pods":"=draw.one","color":"instruction"}],
+      "after": [{"ms":1000,"go":"clueGap"}]
+    },
+    "clueGap": {"instruction":"Stay still and keep watching.","after":[{"ms":500,"go":"secondClue"}]},
+    "secondClue": {
+      "instruction": "Remember the second blue light. Stay still.",
+      "lights": [{"pods":"=secondPod","color":"instruction"}],
+      "after": [{"ms":1000,"go":"waitForWhite"}]
+    },
+    "waitForWhite": {"instruction":"Hold your position until all lights turn white.","after":[{"ms":500,"go":"firstTap"}]},
+    "firstTap": {
+      "instruction": "Go! Tap the first location.",
+      "lights": [{"pods":"=all","color":"emphasis","effect":"countdown"}],
+      "on": [
+        {"event":"tap","when":"=pod == firstPod","feedback":"correct","go":"secondTap"},
+        {"event":"tap","record":"wrong","go":"=(route == setting.routes) ? end : 'resetFeet'"}
+      ],
+      "after": [{"ms":"=setting.longer ? 5000 : 3000","record":"miss","go":"tooLate"}]
+    },
+    "secondTap": {
+      "instruction": "Tap the second location.",
+      "lights": [{"pods":"=all","color":"attention","effect":"countdown"}],
+      "on": [
+        {"event":"tap","when":"=pod == secondPod","record":"correct","points":1,"go":"=(route == setting.routes) ? end : 'resetFeet'"},
+        {"event":"tap","record":"wrong","go":"=(route == setting.routes) ? end : 'resetFeet'"}
+      ],
+      "after": [{"ms":"=setting.longer ? 5000 : 3000","record":"miss","go":"tooLate"}]
+    },
+    "tooLate": {
+      "instruction": "Time is up. Stop tapping and return to center.",
+      "lights": [{"pods":"=all","color":"avoid"}],
+      "after": [{"ms":800,"go":"=(route == setting.routes) ? end : 'resetFeet'"}]
+    },
+    "resetFeet": {"instruction":"Return to center and watch for blue.","after":[{"ms":3000,"go":"firstClue"}]}
+  },
+  "presentation": {"progress":{"metric":"Route","total":"=setting.routes"}},
+  "scoreboard": {"show":["points"],"extra":{"Route":"=route"}},
+  "scenarios": [
+    {
+      "name": "A wrong turn and a clean route",
+      "demo": true,
+      "choices": ["B","F","A","D"],
+      "steps": [
+        {
+          "caption": "Stay in the middle. B is the first blue clue.",
+          "expect": {"state":"firstClue","lit":["B"],"colors":{"B":"#0000FF"},"extra":{"Route":1}}
+        },
+        {"ms":1000,"caption":"Half a second of darkness separates the clues. Stay still.","expect":{"lit":[],"state":"clueGap"}},
+        {"ms":500,"caption":"F is the second blue clue. Remember B, then F.","expect":{"lit":["F"],"colors":{"F":"#0000FF"}}},
+        {"ms":1000,"caption":"Wait through the second dark gap.","expect":{"lit":[],"state":"waitForWhite"}},
+        {
+          "ms": 500,
+          "caption": "All white means go. Move toward B.",
+          "expect": {"state":"firstTap","lit":["A","B","C","D","E","F"],"colors":{"A":"#FFFFFF","B":"#FFFFFF","F":"#FFFFFF"}}
+        },
+        {
+          "ms": 1000,
+          "tap": "B",
+          "move": {"mover":[5,4]},
+          "afterMs": 350,
+          "caption": "Tap B. Yellow means find the second location. No point yet.",
+          "expect": {"state":"secondTap","colors":{"B":"#FFBF00","F":"#FFBF00"},"points":{"solo":0}}
+        },
+        {
+          "ms": 1300,
+          "tap": "E",
+          "move": {"mover":[4,5.5]},
+          "afterMs": 350,
+          "caption": "Oops, E instead of F. No point this time.",
+          "expect": {"state":"resetFeet","lit":[],"points":{"solo":0}}
+        },
+        {"ms":1400,"move":{"mover":[6,6]},"caption":"Walk back to the middle and get set.","expect":{"state":"resetFeet","lit":[]}},
+        {"ms":1650,"caption":"A new route begins. Watch A.","expect":{"state":"firstClue","lit":["A"],"extra":{"Route":2}}},
+        {"ms":1500,"caption":"After the dark gap, D lights up second.","expect":{"state":"secondClue","lit":["D"]}},
+        {"ms":1500,"caption":"Now all six are white. Start toward A.","expect":{"state":"firstTap","lit":["A","B","C","D","E","F"]}},
+        {
+          "ms": 1200,
+          "tap": "A",
+          "move": {"mover":[4,4]},
+          "afterMs": 350,
+          "caption": "Tap A. On yellow, move across to D.",
+          "expect": {"state":"secondTap","points":{"solo":0}}
+        },
+        {
+          "ms": 1600,
+          "tap": "D",
+          "move": {"mover":[8,4]},
+          "afterMs": 350,
+          "caption": "Tap D. One point! Return to center for the next route.",
+          "expect": {"state":"resetFeet","points":{"solo":1},"extra":{"Route":2}}
+        }
+      ]
+    },
+    {
+      "name": "Ten unanswered routes end the turn",
+      "steps": [
+        {"ms":6000,"expect":{"state":"tooLate","lit":["A","B","C","D","E","F"],"colors":{"A":"#FF0000"},"points":{"solo":0}}},
+        {"ms":800,"expect":{"state":"resetFeet","lit":[]}},
+        {"ms":3000,"expect":{"state":"firstClue","extra":{"Route":2}}},
+        {"ms":78400,"expect":{"state":"firstClue","extra":{"Route":10}}},
+        {"ms":6000,"expect":{"state":"tooLate","points":{"solo":0}}},
+        {"ms":800,"expect":{"phase":"finish"}},
+        {"ms":750,"expect":{"phase":"done","points":{"solo":0},"extra":{"Route":10}}}
+      ]
+    },
+    {
+      "name": "Longer reaches extends both windows",
+      "settings": {"longer":true},
+      "choices": ["C","E"],
+      "steps": [
+        {"ms":7000,"tap":"C","afterMs":350,"expect":{"state":"secondTap","points":{"solo":0}}},
+        {"ms":3800,"expect":{"state":"secondTap"}},
+        {"ms":1200,"expect":{"state":"tooLate","points":{"solo":0}}}
+      ]
+    },
+    {
+      "name": "Wrong first location ends the route",
+      "choices": ["D","B"],
+      "steps": [{"ms":4100,"tap":"B","afterMs":350,"expect":{"state":"resetFeet","lit":[],"points":{"solo":0}}}]
+    }
+  ]
+}

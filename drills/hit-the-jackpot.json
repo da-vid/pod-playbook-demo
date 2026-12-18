@@ -1,0 +1,215 @@
+{
+  "version": 4,
+  "name": "Hit the Jackpot",
+  "scope": "match",
+  "instructions": "Player 1 taps blue. Player 2 taps green. Tap your color. Steady pays 1, slow pulses 2, fast pulses 3. A flip gives the rival a chance at 3. Every tap pays the lit color. Most points wins.",
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 20,
+    "depth": 10,
+    "positions": {"A":[2,5],"B":[5,5],"C":[8,5],"D":[11,5],"E":[14,5],"F":[17,5]},
+    "spacing": "recommended",
+    "markers": {
+      "blue": {"kind":"player","label":"Blue","at":[5,8],"face":"up"},
+      "green": {"kind":"player","label":"Green","at":[14,2],"face":"down"}
+    }
+  },
+  "tags": {"general":true,"skills":["Decision making","Reaction"],"format":"Head to head","intensity":"High","supervision":"Independent"},
+  "illustration": {
+    "court": "plain",
+    "background": "#132444",
+    "ink": "#FFFFFF",
+    "lights": {"A":"#0000FF","B":"#0000FF","C":"#0000FF","D":"#00FF00","E":"#00FF00","F":"#00FF00"}
+  },
+  "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
+  "rows": {"blue":"Player 1","green":"Player 2"},
+  "practice": {"maxPlayers":2},
+  "settings": {
+    "waves": {"type":"integer","label":"Waves","min":1,"max":10,"default":10},
+    "fastMs": {"type":"integer","label":"Fastest stage","unit":"ms","min":1000,"max":4000,"default":1000}
+  },
+  "match": {"before":"readySetGo","after":"podium","tapFeedback":false,"pulseChoices":false,"litOnly":true},
+  "memory": {
+    "order": {"type":"pods","initial":[],"maxLength":6},
+    "speed": {"type":"pods","initial":[],"maxLength":6},
+    "left": {"type":"integer","initial":0,"min":0,"max":6},
+    "wave": {"type":"integer","initial":1,"min":1,"max":10,"public":true}
+  },
+  "timers": {
+    "one": {"keys":"=all","limit":6},
+    "two": {"keys":"=all","limit":6},
+    "three": {"keys":"=all","limit":6},
+    "steal": {"keys":"=all","limit":6}
+  },
+  "start": "play",
+  "states": {
+    "play": {
+      "instruction": "Tap your color. Steady pays 1, slow pulses 2, fast pulses or a fading steal 3.",
+      "enter": [
+        {"set":"left","value":6},
+        {"permute":"order","from":"=all","shuffle":true},
+        {"permute":"speed","from":"=all","shuffle":true},
+        {"forEach":"=speed","do":[{"arm":"one","key":"=item","ms":"=setting.fastMs + (index * 200)","ifFull":"skip"}]}
+      ],
+      "lights": [
+        {"each":"=pending.one","pods":"=item","color":"=(index(order, item) < 3) ? '#0000FF' : '#00FF00'","effect":"steady"},
+        {"each":"=pending.two","pods":"=item","color":"=(index(order, item) < 3) ? '#0000FF' : '#00FF00'","effect":"slowPulse"},
+        {"each":"=pending.three","pods":"=item","color":"=(index(order, item) < 3) ? '#0000FF' : '#00FF00'","effect":"fastPulse"},
+        {
+          "each": "=pending.steal",
+          "pods": "=item",
+          "color": "=(index(order, item) < 3) ? '#00FF00' : '#0000FF'",
+          "effect": "timerFade",
+          "timer": "steal"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=(index(order, pod) < 3) == includes(pending.steal, pod)",
+          "to": "green",
+          "points": "=includes(pending.one, pod) ? 1 : (includes(pending.two, pod) ? 2 : 3)",
+          "do": [
+            {"cancel":"one","key":"=pod"},
+            {"cancel":"two","key":"=pod"},
+            {"cancel":"three","key":"=pod"},
+            {"cancel":"steal","key":"=pod"},
+            {"add":"left","by":-1}
+          ],
+          "go": "=(left == 0) ? ((wave == setting.waves) ? end : 'gap') : stay"
+        },
+        {
+          "event": "tap",
+          "to": "blue",
+          "points": "=includes(pending.one, pod) ? 1 : (includes(pending.two, pod) ? 2 : 3)",
+          "do": [
+            {"cancel":"one","key":"=pod"},
+            {"cancel":"two","key":"=pod"},
+            {"cancel":"three","key":"=pod"},
+            {"cancel":"steal","key":"=pod"},
+            {"add":"left","by":-1}
+          ],
+          "go": "=(left == 0) ? ((wave == setting.waves) ? end : 'gap') : stay"
+        },
+        {"event":"expire.one","do":[{"arm":"two","key":"=pod","ms":"=setting.fastMs + (index(speed, pod) * 200)","ifFull":"skip"}]},
+        {"event":"expire.two","do":[{"arm":"three","key":"=pod","ms":"=setting.fastMs + (index(speed, pod) * 200)","ifFull":"skip"}]},
+        {"event":"expire.three","do":[{"arm":"steal","key":"=pod","ms":"=setting.fastMs","ifFull":"skip"}]},
+        {"event":"expire.steal","do":[{"add":"left","by":-1}],"go":"=(left == 0) ? ((wave == setting.waves) ? end : 'gap') : stay"}
+      ]
+    },
+    "gap": {
+      "instruction": "Lights out. Stay on your side and watch for six new lights.",
+      "after": [{"ms":1000,"go":"play","do":[{"add":"wave","by":1}]}]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points","extra":{"Wave":"=wave"}},
+  "guide": {
+    "summary": "Take a sure point or wait for three. Miss the last pulse and your rival gets a chance to steal.",
+    "players": "2 rivals, Blue and Green",
+    "objective": "Outscore your rival by choosing when to cash in each light and spotting chances to steal.",
+    "overview": "Player 1 takes blue and Player 2 takes green. Both players go together. Six pods light up, three blue and three green. Stay on your side of the line and tap your own color. A steady light earns one point and goes dark.\n\nLeave it alone and it starts pulsing for two points. Rapid pulses pay three. The six pods speed up at different times, so watch the whole line.\n\nIf you wait through the rapid pulses, the pod switches to your rival’s color. They can take three points before it fades. A tap always pays the color showing, whoever taps.\n\nWhen all six go dark, pause for one second. A fresh mix starts the next wave. After ten waves the higher score wins.",
+    "setup": "Space A through F in one line, 3 ft apart. Blue faces the line from below B and Green from above E on the map. Each moves along their own side. Walk the line first and check both players can reach every pod without stepping across.",
+    "equipment": "Six floor pods and a controller. Use a clear strip with room to slow down beyond both ends.",
+    "briefing": "Both go at once. Use light foot taps and stay on your side. Steady pays one, slow pulses two, fast pulses three. If it flips, the new color can steal three. Tap their color and they get the points! When all go dark, get ready for the next wave.",
+    "example": "Blue takes B for one. Green waits for E to pulse and takes two. Blue taps C for three, then reaches A too late. It has flipped to green, so Blue’s tap gives Green three.",
+    "scoring": "The displayed color earns 1, 2 or 3 points. A fading steal pays 3. A missed steal earns nothing. Every pod pays at most once per wave. Highest total wins, equal totals tie. The match starts at 10 waves and can be set from 1 to 10. Fastest stage sets the shortest pulse stage and the steal window. Both start at one second. Each other pod adds 0.2 seconds to its stages.",
+    "coaching": "A player watching one steady pod can miss a three next door. Cue a glance along the line whenever a light changes rhythm.",
+    "variation": "For a first round, try three waves with Fastest stage at two seconds. Then shorten the stages as both players recognize the pulses.",
+    "adaptation": "Shorten the gaps for a smaller space. Keep one straight line with a clear lane on either side. If both players converge on a flip, the player who lost the color yields."
+  },
+  "scenarios": [
+    {
+      "name": "A late tap pays the rival",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Three lights each. Blue can take B now or wait for more.",
+          "expect": {"lit":["A","B","C","D","E","F"],"colors":{"A":"#0000FF","B":"#0000FF","C":"#0000FF","D":"#00FF00","E":"#00FF00","F":"#00FF00"}}
+        },
+        {
+          "ms": 500,
+          "tap": "B",
+          "move": {"blue":[5,6.5]},
+          "caption": "Blue takes the steady B for one. It stays dark.",
+          "expect": {"points":{"blue":1,"green":0},"lit":["A","C","D","E","F"]}
+        },
+        {
+          "ms": 1400,
+          "caption": "E has begun pulsing slowly. Green goes for two. Blue lines up C.",
+          "move": {"blue":[8,7.5],"green":[14,3]},
+          "expect": {"colors":{"E":"#00FF00","C":"#0000FF"}}
+        },
+        {
+          "ms": 100,
+          "tap": "E",
+          "move": {"green":[14,3.5]},
+          "caption": "Green collects two. A is already pulsing fast.",
+          "expect": {"points":{"blue":1,"green":2}}
+        },
+        {
+          "ms": 850,
+          "tap": "C",
+          "move": {"blue":[8,6.5]},
+          "caption": "Blue waits for fast pulses on C and collects three.",
+          "expect": {"points":{"blue":4,"green":2}}
+        },
+        {
+          "ms": 300,
+          "move": {"blue":[5,7]},
+          "caption": "A has flipped to green. Blue should leave it alone.",
+          "expect": {"colors":{"A":"#00FF00"}}
+        },
+        {
+          "ms": 550,
+          "tap": "A",
+          "move": {"blue":[2,6.5]},
+          "caption": "Too late! Blue taps the fading green light. Green gets all three points.",
+          "expect": {"points":{"blue":4,"green":5}}
+        },
+        {
+          "ms": 1200,
+          "move": {"blue":[10,7],"green":[16,2]},
+          "caption": "D just changed to blue. Blue has a second to steal.",
+          "expect": {"colors":{"D":"#0000FF","F":"#00FF00"}}
+        },
+        {
+          "ms": 300,
+          "tap": "D",
+          "move": {"blue":[11,6.5]},
+          "caption": "Blue grabs the steal for three and leads by two.",
+          "expect": {"points":{"blue":7,"green":5},"lit":["F"]}
+        },
+        {
+          "ms": 1800,
+          "caption": "Nobody takes F. The wave ends as its steal expires.",
+          "expect": {"state":"gap","lit":[],"points":{"blue":7,"green":5}}
+        },
+        {
+          "ms": 1000,
+          "caption": "Six fresh lights start the next wave. Scores carry over.",
+          "expect": {"state":"play","lit":["A","B","C","D","E","F"],"points":{"blue":7,"green":5},"extra":{"Wave":2}}
+        }
+      ]
+    },
+    {
+      "name": "All six expire at the slowest setting",
+      "settings": {"waves":1,"fastMs":4000},
+      "steps": [{"ms":18500,"expect":{"lit":["F"],"colors":{"F":"#0000FF"}}},{"ms":1750,"expect":{"phase":"done","points":{"blue":0,"green":0}}}]
+    },
+    {
+      "name": "Six quick taps finish the match",
+      "settings": {"waves":1},
+      "steps": [
+        {"ms":120,"tap":"A"},
+        {"ms":120,"tap":"B"},
+        {"ms":120,"tap":"C"},
+        {"ms":120,"tap":"D"},
+        {"ms":120,"tap":"E"},
+        {"ms":120,"tap":"F"},
+        {"ms":750,"expect":{"phase":"done","points":{"blue":3,"green":3}}}
+      ]
+    }
+  ],
+  "presentation": {"accent":"ice","rival":"lime"}
+}

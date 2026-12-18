@@ -1,0 +1,95 @@
+{
+  "version": 4,
+  "name": "Out or Slant",
+  "scope": "match",
+  "instructions": "Tap blue A. On white, run straight toward B. Read the break in stride. Green left means an out, green right means a slant. Finish balanced, show hands, then use a light foot tap on green.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Wide Receiver","Route Running","Change of Direction"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Sell a straight stem until the lights call a left out or a right slant. Finish on green to score.",
+    "players": "1 receiver, or up to 12 taking turns",
+    "objective": "Stay square through the stem so you can break either way. Finish balanced enough to show both hands.",
+    "setup": "Face up the map from just behind A. Put B 3 ft straight ahead of A. Set C 3 ft left of B for the out and D 3 ft right and 2 ft farther up for the slant. Leave the space beyond both cuts clear.",
+    "equipment": "4 floor pods. No ball needed.",
+    "overview": "Tap blue A. On white, run straight toward B. Read the break in stride. Green left means an out, green right means a slant. Finish balanced, show hands, then use a light foot tap on green.",
+    "briefing": "Tap blue A. On white, run straight toward B. Read the break in stride. Green left means an out, green right means a slant. Finish balanced, show hands, then use a light foot tap on green.",
+    "example": "White starts your stem. C turns green as you approach B. Break left to C for one.",
+    "scoring": "Each green finish earns 1. A red finish or a timeout earns zero.",
+    "coaching": "Make both routes look alike until the break.",
+    "variation": "Adjust the reveal so you see the call just before the break. Allow more time for a wider cut.",
+    "adaptation": "Lengthen the stem outdoors and delay the reveal."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,8],"B":[6,5],"C":[3,5],"D":[9,3]},
+    "markers": {"receiver":{"kind":"player","label":"Receiver","at":[6,10],"face":"up"}},
+    "routes": [{"kind":"move","from":"receiver","to":"B"},{"kind":"move","from":"B","to":"C"},{"kind":"move","from":"B","to":"D"}]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#F3F6FC",
+    "ink": "#243551",
+    "lights": {"C":"#00FF00","D":"#FF0000"},
+    "players": [[6,10]],
+    "paths": [{"from":"A","to":"B","arrow":true},{"from":"B","to":"C","arrow":true}]
+  },
+  "lanes": [{"id":"route","pods":["A","B","C","D"],"groups":{"line":["A"],"stem":["B"],"cuts":["C","D"]}}],
+  "rows": {"route":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Turn length","unit":"s","min":15,"default":30,"max":300},
+    "moveMs": {"label":"Time to finish the cut","type":"integer","unit":"ms","min":1800,"default":2600,"max":6500},
+    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"}
+  },
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Tap blue at the line.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [{"event":"tap","go":"set","when":"=pod == 'A'"}]
+    },
+    "set": {"instruction":"Get set.","after":[{"ms":{"range":[500,900],"step":100},"go":"stem"}]},
+    "stem": {
+      "instruction": "Run straight past white and read the break.",
+      "lights": [{"pods":"B","color":"emphasis"}],
+      "after": [{"ms":"=setting.revealMs","go":"cut"}]
+    },
+    "cut": {
+      "instruction": "Break to green. Tap once balanced.",
+      "lights": [{"pods":"=draw.open","color":"target","effect":"countdown"},{"pods":"=draw.closed","color":"avoid"}],
+      "on": [
+        {"event":"tap","go":"recover","when":"=pod == draw.open","points":1,"record":"correct"},
+        {"event":"tap","go":"recover","when":"=pod == draw.closed","record":"wrong"}
+      ],
+      "draw": [{"from":["C","D"],"as":["open","closed"]}],
+      "after": [{"ms":"=setting.moveMs","go":"recover","record":"miss"}]
+    },
+    "recover": {"instruction":"Show hands and walk back to the line.","after":[{"ms":1800,"go":"ready"}]}
+  },
+  "scenarios": [
+    {
+      "name": "Read in stride",
+      "demo": true,
+      "steps": [
+        {"caption":"Set at the line.","ms":0,"expect":{"lit":["A"]}},
+        {"caption":"Tap blue to begin.","ms":700,"tap":"A","move":{"receiver":[6,9]}},
+        {"caption":"Run toward white. Stay in stride.","ms":1200,"move":{"receiver":[6,6]},"expect":{"lit":["B"]}},
+        {"caption":"Break left on green.","ms":200,"expect":{"colors":{"C":"#00FF00"}}},
+        {"caption":"Settle and tap the finish.","ms":1500,"tap":"C","move":{"receiver":[3,6]},"expect":{"points":{"route":1}}}
+      ],
+      "choices": [500,"C","D"]
+    },
+    {"name":"Wrong finish","steps":[{"tap":"A"},{"ms":2000,"tap":"D","expect":{"points":{"route":0}}}],"choices":[500,"C","D"]}
+  ]
+}

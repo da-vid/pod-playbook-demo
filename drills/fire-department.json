@@ -1,0 +1,216 @@
+{
+  "version": 4,
+  "scope": "match",
+  "name": "Fire Department",
+  "instructions": "Tap yellow once. Tap red, wait through blue and tap yellow again. Survive 60 seconds without six reds. Change crews at 20 and 40 seconds.",
+  "guide": {
+    "summary": "Fight spreading fires with a crew. Cool red buildings, clear yellow warnings and keep one building safe for a minute.",
+    "players": "2–6 teammates, up to 3 active at once",
+    "objective": "Keep all six buildings from turning red at once. Call out the next one to save and count how often your crew clears the whole ring.",
+    "overview": "Start with two yellow warnings. Tap yellow once to clear it. At the default pace an untouched warning turns red after three seconds. Tap red to cool it. Wait through one second of blue, then tap the new yellow to finish. Anyone on the crew can take that second tap.\n\nAt the usual pace, every three seconds each red building lights one clear neighbor yellow. It picks randomly if both are clear and skips if neither is clear. Fire never jumps a building. A blue building cannot spread fire or take another warning.\n\nBy default new warnings land on clear buildings every two seconds. At 20 seconds they come every second. At 40 seconds they come in pairs every second. Any that cannot fit are skipped.\n\nWith six players, exchange all three responders with their partners at 20 and 40 seconds. Have a waiting player call the changes from the clock. The outgoing player steps aside before the partner moves in. The clock keeps running.\n\nBy default, survive one minute without six fires at once. For longer rounds the final pace continues until time runs out.",
+    "setup": "Outdoors, make a six-building ring with A and B across the top, then C through F clockwise. Work from outside. Players 1–3 cover AB, CD and EF. Players 4–6 wait behind them. With four or five, change only staffed pairs. With two, start above A and below D and cover FAB and CDE. Walk the routes before speeding up.",
+    "equipment": "Six floor pods and a controller. Keep the controller outside the ring where a waiting teammate can watch the clock.",
+    "briefing": "Use light foot taps. Clear yellow. Cool red first if it's about to spread. Blue means wait. Call who will finish it when yellow returns. Stay on your arc unless you agree to hand off. If we hit the fire limit, we lose. Let's empty the ring!",
+    "example": "B is red, A is yellow and C is clear. Clearing A first gives B another place to spread if its three seconds are nearly up. Cool B, clear A, then finish B when it turns yellow. Call for help if you need someone to take the last tap.",
+    "scoring": "Burning counts red buildings. Until loss shows how many more would end the run. Stay below the fire limit (six by default, adjustable down to four) until time runs out. Each time you clear the last active building you earn a clean sweep. Warning time also applies after cooling.",
+    "coaching": "Watch for players waiting over blue while a nearby red spreads. Call the color and letter of the next threat, then name who will finish the cooling building.",
+    "variation": "For a wider ring, try three seconds between waves and six seconds of yellow. Waves start twice as far apart as the setting. Red spreads two seconds slower than the selected interval.",
+    "adaptation": "Keep the same clockwise order. Shorten the gaps if one responder cannot reach the ends of an arc in time. Leave room outside each arc for changes. If partners trade a building, have the first player step back before the second approaches."
+  },
+  "tags": {"general":true,"skills":["Communication","Agility"],"format":"Teams","intensity":"High","supervision":"Independent"},
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 22,
+    "depth": 22,
+    "positions": {"A":[8,6],"B":[14,6],"C":[17,11],"D":[14,16],"E":[8,16],"F":[5,11]},
+    "markers": {
+      "p1": {"kind":"player","label":"Player 1","at":[11,4],"face":"down"},
+      "p4": {"kind":"waiting","label":"Player 4","at":[11,1],"face":"down"},
+      "p2": {"kind":"player","label":"Player 2","at":[18,14],"face":"left"},
+      "p5": {"kind":"waiting","label":"Player 5","at":[21,15],"face":"left"},
+      "p3": {"kind":"player","label":"Player 3","at":[4,14],"face":"right"},
+      "p6": {"kind":"waiting","label":"Player 6","at":[1,15],"face":"right"}
+    }
+  },
+  "illustration": {"court":"grid","background":"#102534","ink":"#D8EBF6","lights":{"A":"#FFBF00","B":"#FF0000"}},
+  "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
+  "rows": {"team":"Team 1"},
+  "settings": {
+    "waveSeconds": {"label":"Time between waves after 20 s","type":"integer","unit":"s","min":1,"default":1,"max":4},
+    "warningMs": {"label":"Warning time","type":"integer","unit":"ms","min":2000,"max":8000,"default":3000},
+    "seconds": {"type":"integer","unit":"s","min":35,"max":300,"default":60,"label":"Match length"},
+    "fireLimit": {"type":"integer","label":"Fire limit","min":4,"max":6,"default":6}
+  },
+  "match": {"before":"readySetGo","after":"finish","durationSeconds":"=setting.seconds","tapFeedback":false,"litOnly":true},
+  "timers": {"warning":{"keys":"=all","limit":6},"fire":{"keys":"=all","limit":6},"cool":{"keys":"=all","limit":6}},
+  "memory": {
+    "burning": {"type":"integer","min":0,"max":6,"initial":0,"public":true},
+    "sweeps": {"type":"integer","min":0,"max":300,"initial":0,"public":true},
+    "safe": {"type":"integer","min":0,"max":6,"initial":"=setting.fireLimit","public":true}
+  },
+  "start": "watch",
+  "states": {
+    "watch": {
+      "instruction": "Clear yellow. Cool red, then wait for yellow to finish the job.",
+      "enter": [
+        {
+          "arm": "warning",
+          "pickFrom": "=without(without(without(all, pending.warning), pending.fire), pending.cool)",
+          "ms": "=setting.warningMs",
+          "ifFull": "skip"
+        },
+        {
+          "arm": "warning",
+          "pickFrom": "=without(without(without(all, pending.warning), pending.fire), pending.cool)",
+          "ms": "=setting.warningMs",
+          "ifFull": "skip",
+          "when": "=(elapsed == 0) ? true : (elapsed >= 40000)"
+        }
+      ],
+      "lights": [
+        {"pods":"=pending.warning","color":"attention"},
+        {"pods":"=pending.fire","color":"avoid","effect":"steady"},
+        {"pods":"=pending.cool","color":"instruction","effect":"steady"}
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=includes(pending.warning, pod)",
+          "do": [
+            {"cancel":"warning","key":"=pod"},
+            {"add":"sweeps","by":1,"when":"=count(without(without(without(all, pending.warning), pending.fire), pending.cool)) == 6"}
+          ]
+        },
+        {
+          "event": "tap",
+          "when": "=includes(pending.fire, pod)",
+          "do": [
+            {"cancel":"fire","key":"=pod"},
+            {"add":"burning","by":-1},
+            {"arm":"cool","key":"=pod","ms":1000,"ifFull":"skip"},
+            {"add":"safe","by":1}
+          ]
+        },
+        {
+          "event": "expire.warning",
+          "do": [{"arm":"fire","key":"=pod","ms":"=(setting.waveSeconds + 2) * 1000","ifFull":"skip"},{"add":"burning","by":1},{"add":"safe","by":-1}],
+          "go": "=lost ? end : stay"
+        },
+        {"event":"expire.cool","do":[{"arm":"warning","key":"=pod","ms":"=setting.warningMs","ifFull":"skip"}]},
+        {
+          "event": "expire.fire",
+          "do": [
+            {"arm":"fire","key":"=pod","ms":"=(setting.waveSeconds + 2) * 1000","ifFull":"skip"},
+            {
+              "arm": "warning",
+              "pickFrom": "=without(without(without(at([['F', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'E'], ['D', 'F'], ['E', 'A']], index(all, pod)), pending.warning), pending.fire), pending.cool)",
+              "ms": "=setting.warningMs",
+              "ifFull": "skip"
+            }
+          ]
+        }
+      ],
+      "after": [{"ms":"=setting.waveSeconds * (elapsed < 20000 ? 2000 : 1000)","go":"watch"}]
+    }
+  },
+  "scoreboard": {"show":[],"extra":{"Burning":"=burning","Clean sweeps":"=sweeps","Until loss":"=safe"}},
+  "scenarios": [
+    {
+      "name": "Cool first or clear first?",
+      "demo": true,
+      "steps": [
+        {"caption":"A and B start yellow. Player 1 covers both. The other two watch their arcs.","ms":0,"expect":{"lit":["A","B"]}},
+        {"caption":"Player 1 clears A but leaves B too long.","ms":800,"tap":"A","move":{"p1":[8,4.5]},"expect":{"lit":["B"]}},
+        {
+          "caption": "A lights again. B turns red. Clear A first and B could spread to it on the next spread tick.",
+          "ms": 2300,
+          "expect": {"colors":{"A":"#FFBF00","B":"#FF0000"},"extra":{"Burning":1}}
+        },
+        {
+          "caption": "Cool B first. Blue buys a second to deal with A.",
+          "ms": 200,
+          "tap": "B",
+          "move": {"p1":[14,4.5]},
+          "expect": {"colors":{"B":"#0000FF"},"extra":{"Burning":0}}
+        },
+        {
+          "caption": "B has already returned to yellow by the time Player 1 reaches A. Clear A.",
+          "ms": 1100,
+          "tap": "A",
+          "move": {"p1":[8,4.5]},
+          "expect": {"colors":{"B":"#FFBF00"}}
+        },
+        {
+          "caption": "C lit up during the cooldown. Player 2 takes C while Player 1 heads back to B.",
+          "ms": 100,
+          "expect": {"colors":{"B":"#FFBF00","C":"#FFBF00"}}
+        },
+        {"caption":"Player 2 clears C.","ms":200,"tap":"C","move":{"p2":[18.5,11]},"expect":{"lit":["B"]}},
+        {
+          "caption": "Player 1 finishes B. One clean sweep. Stay ready for the next warning.",
+          "ms": 900,
+          "tap": "B",
+          "move": {"p1":[14,4.5]},
+          "expect": {"lit":[],"extra":{"Clean sweeps":1}}
+        }
+      ]
+    },
+    {
+      "name": "No response ends the run",
+      "steps": [
+        {"ms":3000,"expect":{"extra":{"Burning":2}}},
+        {"ms":3000,"expect":{"colors":{"F":"#FFBF00","E":"#FFBF00"},"extra":{"Burning":3}}},
+        {"ms":3800,"expect":{"phase":"done","extra":{"Burning":6}}}
+      ]
+    },
+    {
+      "name": "A blue tap cannot finish the job",
+      "settings": {"warningMs":2000},
+      "steps": [
+        {"ms":2100,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":400,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":600,"expect":{"colors":{"A":"#FFBF00"}}}
+      ]
+    },
+    {
+      "name": "Extra time keeps the warning yellow",
+      "settings": {"warningMs":3600},
+      "steps": [{"ms":3400,"expect":{"colors":{"B":"#FFBF00"}}},{"ms":250,"expect":{"colors":{"B":"#FF0000"}}}]
+    },
+    {
+      "name": "Rescue two buildings in turns through all three waves",
+      "steps": [
+        {"ms":6100,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2200,"tap":"B","expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":2200,"tap":"A","expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":2000,"expect":{"phase":"done","extra":{"Burning":4}}}
+      ]
+    }
+  ],
+  "presentation": {"goal":{"metric":"Until loss","min":1}},
+  "practice": {"maxPlayers":6,"group":{"min":2,"default":3}},
+  "derive": {"lost":"=safe == 0"}
+}

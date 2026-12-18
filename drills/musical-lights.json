@@ -1,0 +1,201 @@
+{
+  "version": 4,
+  "name": "Musical Lights",
+  "scope": "match",
+  "instructions": "Walk clockwise outside the blue chase. At green, tap one green pod and stay beside it. White means taken. After the coach confirms, the player without a spot steps out. The last player wins.",
+  "layout": {
+    "unit": "ft",
+    "width": 30,
+    "depth": 32,
+    "mount": "floor",
+    "positions": {"A":[15,6],"B":[24,11],"C":[24,21],"D":[15,26],"E":[6,21],"F":[6,11]},
+    "spacing": "recommended",
+    "markers": {
+      "p1": {"kind":"player","label":"Player 1","at":[15,3],"face":"right"},
+      "p2": {"kind":"player","label":"Player 2","at":[27,10],"face":"down"},
+      "p3": {"kind":"player","label":"Player 3","at":[27,22],"face":"down"},
+      "p4": {"kind":"player","label":"Player 4","at":[15,29],"face":"left"},
+      "p5": {"kind":"player","label":"Player 5","at":[3,22],"face":"up"},
+      "ref": {"kind":"coach","label":"Coach","at":[2,3],"face":"right"}
+    },
+    "routes": [{"kind":"move","from":"p5","via":[2,8],"to":[9,4]}]
+  },
+  "lanes": [{"id":"circle","pods":["A","B","C","D","E","F"]}],
+  "rows": {"group":"Group"},
+  "tags": {"general":true,"skills":["Reaction","Awareness"],"format":"Group","intensity":"Moderate","supervision":"Coach led"},
+  "guide": {
+    "summary": "Follow a blue chase around a wide circle. When green appears, grab a spot before the last one turns white.",
+    "players": "3–6 players and a coach",
+    "objective": "Find an open green before the other players fill the circle. Win the last spot in the two-player final.",
+    "overview": "Start with everyone walking clockwise outside the circle. A blue light travels from pod to pod. Keep your spacing and let the light go by. Nobody taps yet.\n\nAfter a random number of beats, blue stops. There is one fewer green than players. Tap one green and stay beside it on the inside of the circle. The first tap turns it white. If someone beats you, keep looking for green. Pass occupied spots on the outside.\n\nWhen only white remains, stop and wait. The coach checks for one player beside each white. On a clean round the player without a spot steps out. Once the others are spread out again, the coach presses Confirm to begin the next chase.\n\nTwo players compete for one green in the final. The group names the player beside the white light as winner. Confirm ends the game.\n\nIf two players dispute a spot or somebody taps twice, stop everyone. Return the same players to the outside and press Replay for a fresh chase with the same number of spots.",
+    "setup": "Place A at the top, then B through F clockwise around a wide outdoor circle, about 10 ft apart. Leave an open path around the outside. Start players evenly spaced on that path as shown for five. The coach stands beyond the path at the upper left.",
+    "equipment": "Six floor pods and a controller with the coach. The moving blue light sets the rhythm. No music or speaker needed.",
+    "briefing": "Walk clockwise while blue moves. When green appears, tap one green and stand just inside it. If it turns white before you get there, leave it and find another. Stay outside to pass. No cutting across the middle. Stop when all the greens are gone and wait for my call.",
+    "example": "Five players see A, B, C and D turn green. Player 1 gets A first. Player 5 reaches for A too, sees white and moves on to B. Players 2 and 3 take C and D. Player 4 has no spot and steps out once the coach confirms the result.",
+    "scoring": "Set Players to the starting group size (default 5). Claims counts distinct spots taken this round. Survivors drops by one when the last green turns white. The app cannot tell who tapped. Confirm accepts the result and starts the next round or ends the final. Replay discards the current round and restores its starting players. Either button starts the chase immediately unless the game ends.",
+    "coaching": "Players bunch up when they try to catch blue. Call “let it pass” and keep the group evenly spaced. Have the first player at a spot step inside so others can pass.",
+    "variation": "Change Beat from 600 ms to 400 ms for a quicker chase or 800 ms for a longer walk. Each chase lasts 10 to 20 beats.",
+    "adaptation": "For three or four, spread the players evenly around all six pods. For six, start one outside each pod. Widen the circle if players cannot pass a stationary player without contact. Keep the path clear by having eliminated players watch from beside the coach."
+  },
+  "illustration": {
+    "court": "plain",
+    "background": "#112B35",
+    "ink": "#E8FAF8",
+    "lights": {"A":"#FFFFFF","B":"#00FF00","C":"#00FF00","D":"#00FF00"},
+    "paths": [{"from":[3,11],"via":[6,3],"to":[21,4],"arrow":true}]
+  },
+  "settings": {
+    "players": {"type":"integer","label":"Players","min":3,"max":6,"default":5},
+    "beat": {"type":"integer","label":"Beat","min":400,"max":800,"default":600,"unit":"ms"}
+  },
+  "controls": {"confirm":"Confirm","replay":"Replay"},
+  "memory": {
+    "alive": {"type":"integer","min":1,"max":6,"initial":"=setting.players","public":true},
+    "claims": {"type":"integer","min":0,"max":5,"initial":0,"public":true},
+    "tick": {"type":"integer","min":0,"max":20,"initial":0},
+    "beats": {"type":"integer","min":10,"max":20,"initial":10},
+    "spots": {"type":"pods","initial":[],"maxLength":5},
+    "taken": {"type":"pods","initial":[],"maxLength":5}
+  },
+  "derive": {"openSpots":"=without(spots, taken)"},
+  "match": {"before":"readySetGo","after":"finish","tapFeedback":false,"pulseChoices":false,"litOnly":true},
+  "start": "setup",
+  "states": {
+    "setup": {"after":[{"ms":500,"go":"first"}],"instruction":"Get ready to walk clockwise."},
+    "first": {
+      "draw": [{"range":[10,20],"as":["count"]}],
+      "enter": [{"set":"beats","value":"=draw.count"},{"set":"tick","value":0},{"set":"claims","value":0},{"clear":"taken"},{"clear":"spots"}],
+      "lights": [{"pods":"=at(all, (tick % 6))","color":"instruction"}],
+      "instruction": "Walk clockwise outside the blue lights. Wait for green.",
+      "after": [{"ms":"=setting.beat","go":"march","do":[{"add":"tick","by":1}]}]
+    },
+    "march": {
+      "lights": [{"pods":"=at(all, (tick % 6))","color":"instruction"}],
+      "instruction": "Walk clockwise outside the blue lights. Wait for green.",
+      "after": [{"ms":"=setting.beat","go":"=(tick >= beats) ? 'claim' : 'march'","do":[{"add":"tick","by":1}]}]
+    },
+    "claim": {
+      "draw": [{"from":"=all","as":["one","two","three","four","five"]}],
+      "enter": [
+        {"append":"spots","value":"=draw.one","when":"=alive >= 2"},
+        {"append":"spots","value":"=draw.two","when":"=alive >= 3"},
+        {"append":"spots","value":"=draw.three","when":"=alive >= 4"},
+        {"append":"spots","value":"=draw.four","when":"=alive >= 5"},
+        {"append":"spots","value":"=draw.five","when":"=alive >= 6"}
+      ],
+      "lights": [{"pods":"=openSpots","color":"target"},{"pods":"=taken","color":"emphasis"}],
+      "instruction": "Tap one green. Stand beside your white spot. Coach can replay a dispute.",
+      "on": [
+        {
+          "event": "tap",
+          "when": "=includes(openSpots, pod)",
+          "do": [{"append":"taken","value":"=pod"},{"add":"claims","by":1}],
+          "go": "=(count(openSpots) == 0) ? 'review' : stay"
+        },
+        {"event":"coach.replay","go":"first"}
+      ]
+    },
+    "review": {
+      "enter": [{"add":"alive","by":-1}],
+      "lights": [{"pods":"=taken","color":"emphasis"}],
+      "instruction": "Freeze. Coach checks the spots. Reset positions before Confirm or Replay. Confirm ends the final.",
+      "on": [
+        {"event":"coach.replay","do":[{"add":"alive","by":1}],"go":"first"},
+        {"event":"coach.confirm","go":"=(alive == 1) ? end : 'first'"}
+      ]
+    }
+  },
+  "scoreboard": {"show":[],"extra":{"Survivors":"=alive","Claims":"=claims"}},
+  "scenarios": [
+    {
+      "name": "Five players race for four spots",
+      "demo": true,
+      "steps": [
+        {"caption":"Walk clockwise. Let blue pass you.","ms":500,"expect":{"lit":["A"],"colors":{"A":"#0000FF"}}},
+        {"caption":"Blue travels to B. Keep moving without tapping.","ms":600,"expect":{"lit":["B"]}},
+        {
+          "caption": "The chase stops. Four greens for five players. Players 1 and 5 both see A.",
+          "ms": 5400,
+          "move": {"p1":[18,4],"p2":[27,16],"p3":[24,26],"p4":[6,27],"p5":[11,4]},
+          "expect": {"lit":["A","B","C","D"],"colors":{"A":"#00FF00","B":"#00FF00","C":"#00FF00","D":"#00FF00"}}
+        },
+        {
+          "caption": "Player 1 taps A first. White holds that spot.",
+          "ms": 700,
+          "tap": "A",
+          "move": {"p1":[15,5],"p5":[12,3]},
+          "expect": {"colors":{"A":"#FFFFFF","B":"#00FF00","C":"#00FF00","D":"#00FF00"},"extra":{"Survivors":5,"Claims":1}}
+        },
+        {
+          "caption": "Player 5 spots the white light and passes on the outside. Player 2 claims C.",
+          "ms": 800,
+          "tap": "C",
+          "move": {"p1":[15,8],"p5":[17,3],"p2":[25,21]},
+          "expect": {"extra":{"Survivors":5,"Claims":2}}
+        },
+        {
+          "caption": "Player 3 takes D. Only B is still green.",
+          "ms": 800,
+          "tap": "D",
+          "move": {"p3":[16,26],"p5":[23,6],"p2":[22,21]},
+          "expect": {"colors":{"B":"#00FF00"},"extra":{"Survivors":5,"Claims":3}}
+        },
+        {
+          "caption": "Player 5 finds B. Everyone stops. Player 4 has no spot.",
+          "ms": 900,
+          "tap": "B",
+          "move": {"p5":[24,10],"p3":[15,24]},
+          "expect": {"colors":{"A":"#FFFFFF","B":"#FFFFFF","C":"#FFFFFF","D":"#FFFFFF"},"extra":{"Survivors":4,"Claims":4}}
+        },
+        {
+          "caption": "The coach checks the spots. Player 4 steps off and the other four spread out again.",
+          "ms": 5000,
+          "move": {"p1":[15,3],"p2":[27,21],"p3":[8,26],"p4":[2,6],"p5":[27,10]},
+          "expect": {"extra":{"Survivors":4,"Claims":4}}
+        },
+        {
+          "caption": "The coach presses Confirm. Four players start the next chase.",
+          "coach": "confirm",
+          "expect": {"extra":{"Survivors":4,"Claims":0},"lit":["A"]}
+        },
+        {
+          "caption": "Three greens this time. Keep playing until two players race for one spot.",
+          "ms": 6000,
+          "move": {"p1":[27,10],"p2":[10,29],"p3":[3,13],"p5":[27,22]},
+          "expect": {"colors":{"A":"#00FF00","B":"#00FF00","C":"#00FF00"},"lit":["A","B","C"]}
+        }
+      ]
+    },
+    {
+      "name": "Same spot twice, replay and final",
+      "settings": {"players":3,"beat":400},
+      "steps": [
+        {"ms":4500,"expect":{"extra":{"Survivors":3,"Claims":0},"lit":["A","B"]}},
+        {"ms":350,"tap":"A","expect":{"extra":{"Survivors":3,"Claims":1}}},
+        {"ms":350,"tap":"A","expect":{"extra":{"Survivors":3,"Claims":1}}},
+        {"ms":350,"tap":"B","expect":{"extra":{"Survivors":2,"Claims":2}}},
+        {"ms":500,"coach":"replay","expect":{"extra":{"Survivors":3,"Claims":0},"lit":["A"]}},
+        {"ms":4350,"tap":"B"},
+        {"ms":350,"tap":"A","expect":{"extra":{"Survivors":2,"Claims":2}}},
+        {"ms":500,"coach":"confirm","afterMs":4000,"expect":{"extra":{"Survivors":2,"Claims":0},"lit":["A"]}},
+        {"ms":350,"tap":"A","expect":{"extra":{"Survivors":1,"Claims":1}}},
+        {"ms":500,"coach":"confirm","afterMs":800,"expect":{"phase":"done","extra":{"Survivors":1,"Claims":1}}}
+      ]
+    },
+    {
+      "name": "Six walkers and the longest chase",
+      "settings": {"players":6,"beat":800},
+      "choices": [20,"F","D","B","A","E"],
+      "steps": [
+        {"ms":16400,"expect":{"lit":["B"]}},
+        {"ms":100,"expect":{"extra":{"Survivors":6,"Claims":0},"lit":["A","B","D","E","F"]}},
+        {"ms":350,"tap":"F"},
+        {"ms":350,"tap":"D"},
+        {"ms":350,"tap":"B"},
+        {"ms":350,"tap":"A"},
+        {"ms":350,"tap":"E","expect":{"extra":{"Survivors":5,"Claims":5}}}
+      ]
+    }
+  ],
+  "practice": {"maxPlayers":6,"group":{"min":3,"default":5,"setting":"players"}}
+}

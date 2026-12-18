@@ -1,0 +1,170 @@
+{
+  "version": 4,
+  "name": "Drop Step",
+  "scope": "match",
+  "instructions": "Face front A and B from center. Green means a shallow fly. Break to that light. Gold means deep. Open your hips on that side, look over that shoulder and cross over to the purple pod behind it. Never backpedal. Brake and use a light foot tap. A correct read scores 1, plus 2 every third straight success. A mistake or timeout breaks the run. Walk back and tap white E to reset. Beat your best. In turns, tap blue E before the countdown.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Outfield","Footwork","Fly balls"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"E"},
+  "guide": {
+    "summary": "Take a shallow fly or open up for a ball over your shoulder. Connect three reads for a bonus.",
+    "players": "1 outfielder at a time, up to 12 taking turns",
+    "objective": "Find the right shoulder before crossing over and finish under control. String together sets of three clean reads.",
+    "setup": "In a 12 × 10 ft space, place front A and B 6 ft apart. Put C and D 6 ft behind them on the same sides. Place E midway across, 1 ft behind the front line. Stand 18 inches behind E facing A and B. Leave the 2 ft beyond each row and 3 ft along each side empty for braking.",
+    "equipment": "Five floor pods.",
+    "overview": "For turns, tap blue E before the countdown. Start square to the front pair, weight on the balls of your feet. Watch for the one green or gold signal among the purple lights.\n\nGreen is a shallow fly. Break diagonally to green. Gold is over your shoulder. Drop the foot on the gold side, open your hips, look back along your route and bring the other foot across. Run facing your route to the purple pod on that same side. Never run backwards.\n\nShorten the last step, come to balance beside the target and give it a light foot tap. Count your clean reads in threes.\n\nA wrong choice or missed ball breaks the run. Walk back, square up and tap white E when set. The goal is the highest total for the chosen number of flies.",
+    "briefing": "Green, come in. Gold, open on that side, see the deep pod and cross over to it. Brake before you touch. Make three in a row. Walk back to white.",
+    "example": "Gold on front left A. Touching A costs the play. Reset at white. Next time A goes gold, open left, cross the right foot over and finish at back left C.",
+    "scoring": "Choose 3–40 plays, default 10. Reach the right spot in time for 1 point. Start with 3.5 seconds. Fast reads cuts this to 2.5. Every third consecutive correct read adds 2 more. A wrong spot or timeout scores zero and resets the count toward the bonus. Only the chosen spot and time are scored.",
+    "coaching": "If the feet tangle, cue “open, see it, cross.” Let the first foot turn the hips. Slow down early enough to hold the finish for one count.",
+    "variation": "Call the deep shoulder before moving. Increase the time for a wider drop.",
+    "adaptation": "In a larger space, move both deep pods back equally and keep extra stopping room behind and outside them. Start on regular time. To shorten the route, bring both back pods forward while keeping them behind your stance."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "positions": {"A":[3,2],"B":[9,2],"C":[3,8],"D":[9,8],"E":[6,3]},
+    "markers": {"player":{"kind":"player","label":"Player 1","face":"up","at":[6,4.5]}},
+    "routes": [{"kind":"move","from":"player","to":"C"},{"kind":"move","from":"player","to":"B"}]
+  },
+  "illustration": {
+    "court": "softball",
+    "background": "#C7E6BA",
+    "ink": "#264D39",
+    "lights": {"A":"#FFBF00","B":"#A000A0","C":"#A000A0","D":"#A000A0"},
+    "players": [[6,4.5]],
+    "paths": [{"from":[6,4.5],"to":"C","via":[4,5.4],"arrow":true}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C","D","E"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "plays": {"label":"Plays","type":"integer","min":3,"max":40,"default":10},
+    "moveMs": {"label":"Time to reach the ball","type":"integer","unit":"ms","min":2500,"default":3500,"max":8000}
+  },
+  "match": {"before":"readySetGo","after":"finish"},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
+  "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true},"chain":{"type":"integer","min":0,"max":3,"initial":0}},
+  "start": "ready",
+  "states": {
+    "ready": {"instruction":"Get set and watch the front lights.","after":[{"ms":1100,"go":"read"}]},
+    "reset": {
+      "instruction": "Walk back to center. Tap white E when balanced.",
+      "lights": [{"pods":"E","color":"emphasis"}],
+      "on": [{"event":"tap","when":"=pod == 'E'","go":"ready"}]
+    },
+    "read": {
+      "draw": [{"from":["A","B","C","D"],"as":["spot"]}],
+      "enter": [{"add":"play","by":1}],
+      "instruction": "Green come in. Gold open and go deep on that side.",
+      "lights": [
+        {"pods":"A","color":"=(draw.spot == 'A') ? 'target' : ((draw.spot == 'C') ? 'attention' : 'special')","effect":"countdown"},
+        {"pods":"B","color":"=(draw.spot == 'B') ? 'target' : ((draw.spot == 'D') ? 'attention' : 'special')","effect":"countdown"},
+        {"pods":"C","color":"special","effect":"countdown"},
+        {"pods":"D","color":"special","effect":"countdown"}
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "correct",
+          "points": "=(chain == 2) ? 3 : 1",
+          "do": [{"add":"chain","by":1},{"set":"chain","value":"=chain % 3"}],
+          "go": "=(play >= setting.plays) ? end : 'reset'"
+        },
+        {
+          "event": "tap",
+          "when": "=includes(['A', 'B', 'C', 'D'], pod)",
+          "record": "wrong",
+          "do": [{"set":"chain","value":0}],
+          "go": "=(play >= setting.plays) ? end : 'reset'"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "record": "miss",
+          "do": [{"set":"chain","value":0}],
+          "go": "=(play >= setting.plays) ? end : 'reset'"
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Three flies for five",
+      "demo": true,
+      "choices": ["C","B","D"],
+      "steps": [
+        {
+          "ms": 1100,
+          "caption": "Gold at front left A calls for a drop step over the left shoulder.",
+          "expect": {"colors":{"A":"#FFBF00","C":"#A000A0"}}
+        },
+        {
+          "tap": "C",
+          "move": {"player":[4,7]},
+          "ms": 1850,
+          "afterMs": 320,
+          "caption": "Open left, see C and cross over. Slow down beside C and tap.",
+          "expect": {"points":{"player":1},"state":"reset"}
+        },
+        {
+          "tap": "E",
+          "move": {"player":[6,4.5]},
+          "ms": 1900,
+          "afterMs": 320,
+          "caption": "Walk back and settle at white E.",
+          "expect": {"state":"ready"}
+        },
+        {"ms":1200,"caption":"Green on the right. Come in on the shallow fly.","expect":{"colors":{"B":"#00FF00"}}},
+        {
+          "tap": "B",
+          "move": {"player":[8,3]},
+          "ms": 1400,
+          "afterMs": 320,
+          "caption": "Finish beside B. One more good read earns a bonus.",
+          "expect": {"points":{"player":2},"state":"reset"}
+        },
+        {
+          "tap": "E",
+          "move": {"player":[6,4.5]},
+          "ms": 1900,
+          "afterMs": 320,
+          "caption": "Walk back and settle at white E.",
+          "expect": {"state":"ready"}
+        },
+        {"ms":1200,"caption":"Gold on the right. Turn to find D.","expect":{"colors":{"B":"#FFBF00","D":"#A000A0"}}},
+        {
+          "tap": "D",
+          "move": {"player":[8,7]},
+          "ms": 1850,
+          "afterMs": 320,
+          "caption": "A balanced finish at D makes three in a row. Five points!",
+          "expect": {"points":{"player":5},"state":"reset"}
+        }
+      ]
+    },
+    {
+      "name": "Broke in on a deep fly",
+      "choices": ["D"],
+      "steps": [
+        {"ms":1100,"expect":{"colors":{"B":"#FFBF00"}}},
+        {"tap":"B","move":{"player":[8,3]},"ms":1250,"afterMs":320,"expect":{"points":{"player":0},"state":"reset"}}
+      ]
+    },
+    {
+      "name": "Late on a shallow ball",
+      "settings": {"moveMs":2500},
+      "choices": ["A"],
+      "steps": [{"ms":1100,"expect":{"colors":{"A":"#00FF00"}}},{"ms":2500,"expect":{"points":{"player":0},"state":"reset"}}]
+    }
+  ]
+}

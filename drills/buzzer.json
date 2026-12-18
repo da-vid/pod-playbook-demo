@@ -1,0 +1,49 @@
+{
+  "version": 2,
+  "scope": "match",
+  "name": "Quiz buzzer",
+  "instructions": "Open a question, then tap a buzzer or press its letter. The first player to buzz gets the answer. The coach awards the point or reopens the question.",
+  "setup": { "playerCount": 2 },
+  "lanes": [
+    { "players": ["Blue"], "pods": ["A"], "color": "#aacfff" },
+    { "players": ["Red"], "pods": ["B"], "color": "#ffaba8" },
+    { "players": ["Green"], "pods": ["C"], "color": "#a1f9b0" },
+    { "players": ["Gold"], "pods": ["D"], "color": "#f5da7a" },
+    { "players": ["Purple"], "pods": ["E"], "color": "#cbadff" },
+    { "players": ["Orange"], "pods": ["F"], "color": "#ffb880" },
+    { "players": ["Teal"], "pods": ["G"], "color": "#80e4d2" },
+    { "players": ["Pink"], "pods": ["H"], "color": "#f9a8d4" },
+    { "players": ["Lime"], "pods": ["I"], "color": "#d1e98d" },
+    { "players": ["Sky"], "pods": ["J"], "color": "#90e0ff" },
+    { "players": ["Peach"], "pods": ["K"], "color": "#ffd3bb" },
+    { "players": ["Silver"], "pods": ["L"], "color": "#cfd9e0" }
+  ],
+  "scoreboard": { "show": ["points"], "rankBy": "points" },
+  "controls": { "award": "Award point", "reopen": "Reopen question", "undo": "Undo last call", "next": "Next question" },
+  "start": "open",
+  "states": {
+    "open": {
+      "prompt": "Buzzers open.",
+      "light": "all",
+      "on": {
+        "tap": { "claim": "tapper", "go": "locked" },
+        "coach.undo": { "undoCall": true, "go": "locked" }
+      }
+    },
+    "locked": {
+      "prompt": "Buzzers locked. Judge the answer.",
+      "light": "claimed",
+      "on": {
+        "coach.award": { "points": 1, "saveCall": true, "go": "scored" },
+        "coach.reopen": { "claim": "clear", "saveCall": true, "go": "open" }
+      }
+    },
+    "scored": {
+      "prompt": "Score recorded.",
+      "on": {
+        "coach.undo": { "undoCall": true, "go": "locked" },
+        "coach.next": { "question": "next", "claim": "clear", "go": "open" }
+      }
+    }
+  }
+}

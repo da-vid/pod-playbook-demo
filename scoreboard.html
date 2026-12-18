@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Scoreboard · Pod Playbook</title>
+  <link rel="stylesheet" href="scoreboard.css?v=43">
+  <script type="module" src="scoreboard.js?v=58"></script>
+  <link rel="stylesheet" href="arena.css?v=59">
+</head>
+<body class="spectator">
+  <header><span class="wordmark">Pod Playbook</span><span id="score-mode">Simulation</span>
+    <button id="expand" type="button">Full screen</button></header>
+  <main hidden>
+    <div id="arena" hidden></div>
+    <h1></h1>
+    <div class="score-display">
+      <div class="match-clock"><span class="match-phase"></span><strong class="match-time"></strong></div>
+      <div class="standings"></div>
+      <div class="match-result" role="status"></div>
+    </div>
+  </main>
+  <p id="signal" role="status">Waiting for the coach…</p>
+</body>
+</html>

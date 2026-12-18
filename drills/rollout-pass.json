@@ -1,0 +1,110 @@
+{
+  "version": 4,
+  "name": "Rollout Pass",
+  "scope": "match",
+  "instructions": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. After the play agree on the result, then tap green C for a catch on the right route or red D otherwise. Return the ball and reset.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Quarterback","Wide Receiver","Passing","Reading coverage"],
+    "format": "Partners",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "equipment": ["Football"]
+  },
+  "practice": {"maxPlayers":2,"partners":true},
+  "guide": {
+    "summary": "Outdoor partner passing. Roll out, read the safety and hit the deep route for a bonus.",
+    "players": "2 partners, one quarterback and one receiver",
+    "objective": "Read the safety after the rollout. Complete the right pass and beat your shared score.",
+    "setup": "On a 30 × 42 ft field, make a row 12 ft from the bottom. Center E. Space the pods 5 ft apart. From left to right, use A, C, E, D, B. QB starts with the ball 4 ft behind E facing upfield. Stay behind the row during the rollout. Receiver faces the QB on the centerline 13 ft beyond E. Agree on a deep spot 9 ft farther upfield with 8 ft left to stop.",
+    "equipment": "Five floor pods and one football.",
+    "overview": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. After the play agree on the result, then tap green C for a catch on the right route or red D otherwise. Return the ball and reset.",
+    "briefing": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. After the play agree on the result, then tap green C for a catch on the right route or red D otherwise. Return the ball and reset.",
+    "example": "Roll left. A turns green. Call Go. The receiver runs deep and catches the pass. Report C for two.",
+    "scoring": "A short completion earns 1 and a deep completion earns 2. A drop or wrong route earns zero. The partners judge the catch and route.",
+    "coaching": "Keep the ball ready throughout the rollout. The receiver reacts to the spoken call.",
+    "variation": "Swap roles between sets. Adjust when coverage appears.",
+    "adaptation": "Increase the route depth outdoors as throwing range allows. Keep the reporting pods behind the throwing lane."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 30,
+    "depth": 42,
+    "mount": "floor",
+    "positions": {"A":[5,30],"B":[25,30],"C":[10,30],"D":[20,30],"E":[15,30]},
+    "markers": {
+      "qb": {"kind":"player","label":"Quarterback","face":"up","at":[15,34]},
+      "wr": {"kind":"player","label":"Receiver","face":"down","at":[15,17]},
+      "ball": {"kind":"ball","label":"Football","at":[18,35]}
+    },
+    "routes": [
+      {"kind":"move","from":"qb","to":[5,32]},
+      {"kind":"move","from":"qb","to":[25,32]},
+      {"kind":"move","from":"wr","to":[15,8]},
+      {"kind":"ball","from":[5,32],"to":[15,8]}
+    ]
+  },
+  "illustration": {
+    "background": "#DCEFE6",
+    "ink": "#143949",
+    "court": "grid",
+    "lights": {"A":"#FFFFFF"},
+    "players": [[15,34],[15,17]],
+    "paths": [{"from":[15,34],"to":[5,32],"arrow":true},{"from":[15,17],"to":[15,8],"arrow":true},{"from":[5,32],"to":[15,8],"arrow":true}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C","D","E"]}],
+  "rows": {"pair":"Partners"},
+  "settings": {
+    "plays": {"type":"integer","label":"Plays","min":2,"max":24,"default":8},
+    "revealMs": {"label":"Show coverage after","type":"integer","min":1000,"max":3000,"default":1800,"unit":"ms"}
+  },
+  "match": {"after":"finish"},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
+  "memory": {
+    "play": {"type":"integer","min":0,"max":24,"initial":0,"public":true},
+    "side": {"type":"pod","initial":"A"},
+    "value": {"type":"integer","min":1,"max":2,"initial":1}
+  },
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "QB taps blue E when both players are set.",
+      "lights": [{"pods":"E","color":"instruction"}],
+      "on": [{"event":"tap","go":"roll","when":"=pod == 'E'","do":[{"add":"play","by":1}]}]
+    },
+    "roll": {
+      "instruction": "Roll toward white. Receiver waits for the call.",
+      "lights": [{"pods":"=side","color":"emphasis"}],
+      "enter": [{"pick":"side","from":["A","B"]}],
+      "after": [{"ms":"=setting.revealMs","go":"report"}]
+    },
+    "report": {
+      "instruction": "Call Sit on red or Go on green. After the pass, report catch C or miss D.",
+      "lights": [{"pods":"=side","color":"=value == 2 ? 'target' : 'avoid'"},{"pods":"C","color":"target"},{"pods":"D","color":"avoid"}],
+      "on": [
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":"=value"},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'D'","record":"wrong"}
+      ],
+      "draw": [{"from":["deep","short"],"as":["call"]}],
+      "enter": [{"set":"value","value":"=draw.call == 'deep' ? 2 : 1"}]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Roll left and throw deep",
+      "demo": true,
+      "steps": [
+        {"caption":"Both players are ready.","ms":0,"expect":{"lit":["E"]}},
+        {"caption":"Tap E. Roll left.","ms":900,"tap":"E","move":{"qb":[15,31],"ball":[16,31]},"expect":{"lit":["A"]}},
+        {"caption":"A turns green. Call Go.","ms":1800,"move":{"qb":[5,32],"ball":[6,32]},"expect":{"state":"report"}},
+        {"caption":"Throw to the deep spot.","ms":1800,"move":{"wr":[15,8],"ball":[10,18]}},
+        {"caption":"The receiver secures the pass.","ms":700,"move":{"ball":[16,8]},"expect":{"points":{"pair":0}}},
+        {"caption":"Agree it was a catch and report C.","ms":1700,"tap":"C","move":{"qb":[10,31]},"expect":{"points":{"pair":2}}}
+      ],
+      "choices": ["A","deep"]
+    },
+    {"name":"Wrong route","steps":[{"tap":"E"},{"ms":4200,"tap":"D","expect":{"points":{"pair":0}}}]},
+    {"name":"Short completion","steps":[{"tap":"E"},{"ms":5000,"tap":"C","expect":{"points":{"pair":1}}}],"choices":["B","short"]}
+  ]
+}

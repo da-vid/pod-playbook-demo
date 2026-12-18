@@ -1,0 +1,237 @@
+{
+  "version": 4,
+  "name": "Tap the Odd Color",
+  "scope": "match",
+  "instructions": "Start behind the lone home pod facing the five-pod fan. Tap blue. Three lights appear. Shuffle to the color you see just once and tap it for 1 point. Either matching light costs 1 point. A miss scores zero. Return to tap blue after every play. Highest score wins.",
+  "guide": {
+    "summary": "Three lights, two colors. Spot the odd one, shuffle out to tap it and get back to blue.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Read all three lights before you commit. Score as many accurate trips out and back as you can before the clock expires.",
+    "overview": "Tap blue at home to light three targets. Two match. Shuffle to the odd color and tap it lightly with your foot. Two yellows and one purple? Go for purple. Two purples and one yellow? Go for yellow.\n\nAfter each try, return to blue and tap for a fresh puzzle.",
+    "setup": "Start behind home A facing a fan of five targets. Put D 4 ft ahead. B and F sit 3 ft to either side and 2 ft ahead of A. Place C and E between them, 2 ft to either side and 3 ft ahead.",
+    "equipment": "6 floor pods.",
+    "briefing": "Tap blue. Find the color you see only once and tap it. Back to blue for the next puzzle.",
+    "example": "Left and middle are yellow. You tap left and lose a point. Back at blue, try again. This time only the middle is yellow. Tap it to get back to zero.",
+    "scoring": "The odd color earns 1 point. A matching color costs 1. A timeout scores zero. Highest score wins. Start with 30 seconds and 3 seconds per puzzle, or allow 4 seconds.",
+    "coaching": "If the closest light keeps tempting the player, ask them to call the odd color before moving.",
+    "variation": "Try 15 seconds calling each odd color aloud. Then try a silent turn of the same length. Which gives you more accurate taps?",
+    "adaptation": "Narrow the fan for shorter steps. Outdoors, widen it and add a second per target."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Agility","Reaction","Decision making"],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,7],"B":[3,5],"C":[5,3],"D":[7,3],"E":[9,5]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,8],"face":"up"}},
+          "routes": [{"kind":"move","from":"runner","to":"B"},{"kind":"return","from":"B","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"fan","pods":["B","C","D","E"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Start behind the lone home pod facing the target fan. Tap blue. Three lights appear. Shuffle to the color you see just once and tap it for 1 point. Either matching light costs 1 point. A miss scores zero. Return to tap blue after every play. Highest score wins.",
+        "guide": {
+          "setup": "Stand behind A facing the 4 targets in front of you.",
+          "equipment": "5 floor pods.",
+          "example": "B is purple. C and D are yellow. Tap B for 1."
+        },
+        "scenarios": [
+          {
+            "name": "Spot the single color",
+            "demo": true,
+            "steps": [
+              {"caption":"Start behind home facing the targets.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Tap home and find the only purple.","ms":600,"tap":"A","move":{"runner":[6,8]},"expect":{"lit":["B","C","D"]}},
+              {"caption":"Tap B to score.","ms":1400,"tap":"B","move":{"runner":[3,5]},"expect":{"points":{"player":1}}}
+            ]
+          },
+          {"name":"Matching color","steps":[{"tap":"A"},{"ms":1300,"tap":"C","expect":{"points":{"player":-1}}}]}
+        ]
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,7],"B":[3,5],"C":[6,3],"D":[9,5]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,8],"face":"up"}},
+          "routes": [{"kind":"move","from":"runner","to":"B"},{"kind":"return","from":"B","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"fan","pods":["B","C","D"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Start behind the lone home pod facing the target fan. Tap blue. Three lights appear. Shuffle to the color you see just once and tap it for 1 point. Either matching light costs 1 point. A miss scores zero. Return to tap blue after every play. Highest score wins.",
+        "guide": {
+          "setup": "Stand behind A facing the 3 targets in front of you.",
+          "equipment": "4 floor pods.",
+          "example": "B is purple. C and D are yellow. Tap B for 1."
+        },
+        "scenarios": [
+          {
+            "name": "Spot the single color",
+            "demo": true,
+            "steps": [
+              {"caption":"Start behind home facing the targets.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Tap home and find the only purple.","ms":600,"tap":"A","move":{"runner":[6,8]},"expect":{"lit":["B","C","D"]}},
+              {"caption":"Tap B to score.","ms":1400,"tap":"B","move":{"runner":[3,5]},"expect":{"points":{"player":1}}}
+            ]
+          },
+          {"name":"Matching color","steps":[{"tap":"A"},{"ms":1300,"tap":"C","expect":{"points":{"player":-1}}}]}
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,7],"B":[3,5],"C":[4,4],"D":[6,3],"E":[8,4],"F":[9,5]},
+    "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,8],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"runner","to":"A"},
+      {"kind":"move","from":"A","to":"F","via":[7,5.5]},
+      {"kind":"return","from":"F","to":"A","via":[8.5,7]}
+    ]
+  },
+  "illustration": {
+    "background": "#122139",
+    "ink": "#DBEEFF",
+    "court": "grid",
+    "lights": {"B":"#FFFF00","D":"#FFFF00","F":"#A000FF"},
+    "players": [[6,8]],
+    "paths": [{"from":"A","to":"F","via":[7,5.5],"arrow":true},{"from":"F","to":"A","via":[8.5,7],"arrow":true}]
+  },
+  "lanes": [{"id":"home","pods":["A"]},{"id":"fan","pods":["B","C","D","E","F"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":30,"max":300},
+    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "start": "homeBase",
+  "states": {
+    "homeBase": {
+      "instruction": "Return home and tap blue for three lights.",
+      "lights": [{"pods":"A","color":"#0000FF"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","feedback":"none","go":"puzzle"}]
+    },
+    "puzzle": {
+      "instruction": "Tap the color you see just once.",
+      "draw": [{"from":"=group.fan","as":["odd","pairLeft","pairRight"]},{"from":["#A000FF","#FFFF00"],"as":["singleColor","pairColor"]}],
+      "lights": [
+        {"pods":"=draw.odd","color":"=draw.singleColor","effect":"countdown"},
+        {"pods":"=draw.pairLeft","color":"=draw.pairColor","effect":"countdown"},
+        {"pods":"=draw.pairRight","color":"=draw.pairColor","effect":"countdown"}
+      ],
+      "on": [
+        {"event":"tap","when":"=pod == draw.odd","record":"correct","points":1,"go":"homeBase"},
+        {"event":"tap","when":"=pod == draw.pairLeft","record":"wrong","points":-1,"go":"homeBase"},
+        {"event":"tap","when":"=pod == draw.pairRight","record":"wrong","points":-1,"go":"homeBase"}
+      ],
+      "after": [{"ms":"=setting.extra ? 4000 : 3000","record":"miss","go":"homeBase"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "scenarios": [
+    {
+      "name": "Read the whole fan and recover from a mistake",
+      "demo": true,
+      "choices": ["F","B","D","#A000FF","#FFFF00","D","B","F","#FFFF00","#A000FF","C","D","E","#A000FF","#FFFF00","B","C","F","#FFFF00","#A000FF"],
+      "steps": [
+        {
+          "caption": "Start behind the lone blue light, facing the five pods ahead.",
+          "expect": {"state":"homeBase","lit":["A"],"colors":{"A":"#0000FF"},"points":{"player":0}}
+        },
+        {
+          "ms": 800,
+          "tap": "A",
+          "move": {"runner":[6,7.5]},
+          "caption": "Tap blue. Look across all three lights. Two are yellow and one is purple.",
+          "expect": {"state":"puzzle","lit":["B","D","F"],"colors":{"B":"#FFFF00","D":"#FFFF00","F":"#A000FF"}}
+        },
+        {
+          "ms": 1300,
+          "tap": "B",
+          "afterMs": 350,
+          "move": {"runner":[3.5,6]},
+          "caption": "You rushed left and tapped yellow. It matched the middle light, so you lose a point. Return to blue.",
+          "expect": {"state":"homeBase","lit":["A"],"points":{"player":-1}}
+        },
+        {
+          "ms": 1250,
+          "tap": "A",
+          "move": {"runner":[6,7.5]},
+          "caption": "Tap blue. Now the outside lights match. Which color appears only once?",
+          "expect": {"lit":["B","D","F"],"colors":{"B":"#A000FF","D":"#FFFF00","F":"#A000FF"}}
+        },
+        {
+          "ms": 1550,
+          "tap": "D",
+          "afterMs": 350,
+          "move": {"runner":[6,4]},
+          "caption": "Shuffle forward and tap the lone yellow. You’re back at zero. Head home.",
+          "expect": {"state":"homeBase","lit":["A"],"points":{"player":0}}
+        },
+        {
+          "ms": 1450,
+          "tap": "A",
+          "move": {"runner":[6,7.5]},
+          "caption": "Tap blue for another puzzle. The three lights stay on for up to three seconds.",
+          "expect": {"lit":["C","D","E"],"colors":{"C":"#A000FF","D":"#FFFF00","E":"#FFFF00"}}
+        },
+        {
+          "ms": 3050,
+          "move": {"runner":[5,5]},
+          "caption": "Too late this time. Return to blue.",
+          "expect": {"state":"homeBase","lit":["A"],"points":{"player":0}}
+        },
+        {
+          "ms": 1200,
+          "tap": "A",
+          "move": {"runner":[6,7.5]},
+          "caption": "Tap blue again. Find the odd color before taking your first step.",
+          "expect": {"lit":["B","C","F"],"colors":{"B":"#FFFF00","C":"#A000FF","F":"#A000FF"}}
+        },
+        {
+          "ms": 1300,
+          "tap": "B",
+          "afterMs": 350,
+          "move": {"runner":[3.5,6]},
+          "caption": "This time the left yellow is the odd one. You score a point.",
+          "expect": {"state":"homeBase","lit":["A"],"points":{"player":1}}
+        }
+      ]
+    },
+    {
+      "name": "Either matching light costs one and time ends a puzzle",
+      "settings": {"seconds":15},
+      "choices": ["C","B","F","#A000FF","#FFFF00","F","E","D","#FFFF00","#A000FF","D","B","E","#A000FF","#FFFF00","B","C","D","#FFFF00","#A000FF"],
+      "steps": [
+        {"ms":500,"tap":"A","expect":{"lit":["B","C","F"]}},
+        {"ms":1100,"tap":"B","afterMs":350,"expect":{"lit":["A"],"points":{"player":-1}}},
+        {"ms":1300,"tap":"A","expect":{"lit":["D","E","F"]}},
+        {"ms":1400,"tap":"D","afterMs":350,"expect":{"lit":["A"],"points":{"player":-2}}},
+        {"ms":1500,"tap":"A","expect":{"colors":{"D":"#A000FF","B":"#FFFF00","E":"#FFFF00"}}},
+        {"ms":1500,"tap":"D","afterMs":350,"expect":{"lit":["A"],"points":{"player":-1}}},
+        {"ms":5500,"tap":"A","expect":{"state":"puzzle","lit":["B","C","D"]}},
+        {"ms":1300,"expect":{"phase":"finish","points":{"player":-1}}},
+        {"ms":800,"expect":{"phase":"done","points":{"player":-1}}}
+      ]
+    }
+  ]
+}

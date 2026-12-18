@@ -1,0 +1,133 @@
+{
+  "version": 4,
+  "name": "Round First",
+  "scope": "match",
+  "instructions": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Baserunning"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "audience": ["Youth"]
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Charge first and choose your route. Read one more sign on the turn for a bonus.",
+    "players": "1 runner at a time, up to 12 in turns",
+    "objective": "Read the play at first, then stay under control on the turn so you can get back if the coach puts up a stop sign.",
+    "setup": "Stand beside A facing first at B. C is beyond first. D marks the curve toward E on the left. Run beside the markers.",
+    "equipment": "Five floor pods.",
+    "overview": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
+    "briefing": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
+    "example": "You curve past B on blue. D turns red, so turn back and tap B for 3.",
+    "scoring": "Through to C earns 2. A correct return to B or advance to E earns 3. A wrong finish or timeout earns zero.",
+    "coaching": "Read ahead while running. Adjust the first sign to appear just before you reach B.",
+    "variation": "Allow more time to reach the finish on a longer baseline. Show the second sign earlier to speed up the turn.",
+    "adaptation": "Stretch the route outdoors and delay the first sign. Set the finish time to suit the distance."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[9,8],"B":[9,5],"C":[9,2],"D":[7,3],"E":[4,3]},
+    "markers": {"runner":{"kind":"player","label":"Runner","at":[10.5,8],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"runner","to":[10.25,5.5]},
+      {"kind":"move","from":[10.25,5.5],"to":[10.25,3]},
+      {"kind":"move","from":[10.25,5.5],"to":[7,4.5],"via":[9.5,4.25]},
+      {"kind":"move","from":[7,4.5],"to":[4,4.5]},
+      {"kind":"return","from":[7,4.5],"to":[10.25,5.5],"via":[8,6]},
+      {"kind":"return","from":[10.25,3],"to":[10.5,8],"via":[11.75,6]}
+    ]
+  },
+  "illustration": {
+    "background": "#C7DEFE",
+    "ink": "#253E63",
+    "court": "softball",
+    "lights": {"C":"#0000FF","D":"#0000FF"},
+    "paths": [{"from":"A","to":"B","arrow":true},{"from":"B","to":"D","arrow":true},{"from":"D","to":"E","arrow":true}]
+  },
+  "lanes": [{"id":"path","pods":["A","B","C","D","E"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "moveMs": {"label":"Time to reach the finish","type":"integer","unit":"ms","min":1500,"default":3000,"max":7500},
+    "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
+    "quick": {"type":"boolean","default":false,"label":"Earlier sign on the turn"},
+    "revealMs": {"label":"First sign after","type":"integer","min":400,"max":1600,"default":800,"unit":"ms"}
+  },
+  "match": {"after":"finish"},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
+  "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Tap purple A when ready.",
+      "lights": [{"pods":"A","color":"special"}],
+      "on": [{"event":"tap","go":"charge","when":"=pod == 'A'","do":[{"add":"play","by":1}]}]
+    },
+    "charge": {
+      "instruction": "Drive past B. Read the sign in stride.",
+      "lights": [{"pods":"B","color":"emphasis"}],
+      "draw": [{"from":["through","round"],"as":["call"]}],
+      "after": [{"ms":"=setting.revealMs","go":"=draw.call == 'through' ? 'through' : 'turn'"}]
+    },
+    "turn": {
+      "instruction": "Blue means round left. Watch D for the next sign.",
+      "lights": [{"pods":["B","D"],"color":"instruction"}],
+      "draw": [{"from":["back","advance"],"as":["call"]}],
+      "after": [{"ms":"=setting.quick ? 600 : 1000","go":"=draw.call == 'back' ? 'back' : 'advance'"}]
+    },
+    "through": {
+      "instruction": "Run through first to green C. Tap when balanced.",
+      "lights": [{"pods":"C","color":"target","effect":"countdown"}],
+      "on": [
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":2},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
+      ],
+      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? end : 'ready'","record":"miss"}]
+    },
+    "advance": {
+      "instruction": "Keep going to green E. Tap when balanced.",
+      "lights": [{"pods":"E","color":"target","effect":"countdown"}],
+      "on": [
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'E'","record":"correct","points":3},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
+      ],
+      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? end : 'ready'","record":"miss"}]
+    },
+    "back": {
+      "instruction": "Red sign! Return to green B. Tap when balanced.",
+      "lights": [{"pods":"B","color":"target","effect":"countdown"},{"pods":"D","color":"avoid"}],
+      "on": [
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'B'","record":"correct","points":3},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
+      ],
+      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? end : 'ready'","record":"miss"}]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Round and return",
+      "demo": true,
+      "steps": [
+        {"caption":"Face B.","ms":0,"expect":{"lit":["A"]}},
+        {"caption":"Start the run.","ms":700,"tap":"A","move":{"runner":[10,8]},"expect":{"lit":["B"]}},
+        {"caption":"Blue calls for the turn.","ms":800,"move":{"runner":[10,5]},"expect":{"state":"turn"}},
+        {"caption":"D is red. Turn back.","ms":1000,"move":{"runner":[7,4]},"expect":{"state":"back"}},
+        {"caption":"Recover to B for three.","ms":1300,"tap":"B","move":{"runner":[10,5]},"expect":{"points":{"player":3}}}
+      ],
+      "choices": ["round","back"]
+    },
+    {"name":"Finish C for 2","steps":[{"tap":"A"},{"ms":2300,"tap":"C","expect":{"points":{"player":2}}}],"choices":["through"]},
+    {
+      "name": "Finish E for 3",
+      "steps": [{"tap":"A"},{"ms":2300,"tap":"E","expect":{"points":{"player":3}}}],
+      "choices": ["round","advance"]
+    },
+    {"name":"Finish E for 0","steps":[{"tap":"A"},{"ms":2300,"tap":"E","expect":{"points":{"player":0}}}],"choices":["round","back"]}
+  ]
+}

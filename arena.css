@@ -1,0 +1,124 @@
+.arena {container-type:inline-size;color:#f5fff8;text-align:center;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;--lime:#baff85;--coral:#ff977e}
+.arena[data-accent=ice]{--lime:#8ceaff}
+.arena[data-accent=gold]{--lime:#ffdc78}
+.arena[data-accent=violet]{--lime:#dab5ff}
+.arena[data-rival=lime]{--coral:#baff85}
+.arena[data-rival=ice]{--coral:#8ceaff}
+.arena[data-rival=gold]{--coral:#ffdc78}
+.arena[data-rival=violet]{--coral:#dab5ff}
+.ar-stage{background:repeating-linear-gradient(119deg,#ffffff05 0 1px,transparent 1px 26px),radial-gradient(ellipse at 6% -50%,#275d4a,transparent 70%),#0b2926;border-radius:22px;padding:clamp(14px,3.5cqw,44px);line-height:1.18;font-weight:670;font-size:clamp(1rem,min(3.5cqw,4vh),3rem)}
+.ar-grid{display:flex;justify-content:center;align-items:center;gap:2cqw}
+.ar-grid>*{flex:1;min-width:0}
+.ar-player,.ar-pot { container-type:inline-size }
+.ar-number{color:var(--lime);font-size:min(calc(145cqw / var(--score-width,2)),26dvh);letter-spacing:-.07em;font-weight:850;line-height:1.09}
+.ar-player:last-child:not(:first-child) .ar-number{color:var(--coral)}
+.ar-pot .ar-number,.ar-clock.urgent{color:#ffda76}
+.ar-clock,.ar-count,.ar-result{font-size:min(7cqw,9vh);letter-spacing:-.045em}
+.ar-result,.ar-title{margin-bottom:.45em}
+.ar-title,.ar-label,.ar-next,.ar-detail,.ar-gap,.ar-ranks{color:#c2d9cf;font-size:max(.84rem,.7em);font-weight:550}
+.ar-next,.ar-detail,.ar-gap,.ar-ranks{margin-top:.65em}
+.ar-balance{height:clamp(8px,min(1.25cqw,2.1dvh),40px);border-radius:999px;background:linear-gradient(90deg,var(--lime) var(--share),var(--coral) var(--share));margin-top:3cqw;flex-shrink:0}
+.ar-hint{margin-top:.65em;background:#ffffff12;padding:.55em;border-radius:12px;text-wrap:balance}
+.ar-progress progress {
+  display:block; width:100%; height:clamp(12px,min(2cqw,3dvh),52px); margin-top:.5em;
+  appearance:none; border:0; border-radius:999px; overflow:hidden; background:#ffffff30; accent-color:var(--lime)
+}
+.ar-progress progress::-webkit-progress-bar { background:transparent }
+.ar-progress progress::-webkit-progress-value { background:var(--lime) }
+.ar-progress progress::-moz-progress-bar { background:var(--lime) }
+@media(forced-colors:active) { .ar-progress progress { appearance:auto } }
+.ar-ranks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(10rem,28%)),1fr));gap:5px}
+.ar-rank{display:flex;align-items:center;gap:.55em;text-align:left;background:#ffffff0d;border-radius:9px;padding:.48em .65em}
+.ar-rank.active{background:#bbff8122;color:var(--lime)}
+.ar-points{margin-left:auto;font-weight:800;color:white}
+.arena.small .ar-stage{padding:12px}
+.arena.small .ar-number,.arena.small .ar-clock,.arena.small .ar-count{font-size:1.65rem}
+.arena.small :is(.ar-label,.ar-detail,.ar-balance,.ar-gap,.ar-ranks){display:none}
+.arena.small .ar-stage{font-size:1rem}
+@media(prefers-reduced-motion:no-preference){
+ .ar-number.pop{animation:ar-pop .27s ease-out}
+ @keyframes ar-pop{from{transform:scale(1.12);color:white}}
+}
+.ar-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.ar-tools,#c-audio,#c-audio-options{display:flex;align-items:center;flex-wrap:wrap;gap:.4rem}
+#c-audio{margin-left:auto}
+#c-before{margin-bottom:.9rem}
+#c-audio-options{flex-basis:100%;gap:1rem;padding:.75rem;background:#e4eee4;border-radius:12px}
+#c-audio-options label{display:flex;align-items:center;gap:.4rem}
+#coach #c-audio-options input{width:auto;accent-color:#245940}
+#coach :is(.ar-tools,#c-audio) button{font-size:.88rem;padding:.55rem .78rem;min-height:42px}
+#coach #c-pause{background:#163e35;color:white}
+/* Let the toolbar, judge buttons and recovery messages take their natural
+   height. The board and virtual court share all the remaining window space. */
+#coach:has(:is(#c-live,#c-results):not([hidden])) {
+  --gutter:clamp(.65rem,1.55vmin,1.6rem);
+  display:flex; flex-direction:column;
+}
+#coach:has(:is(#c-live,#c-results):not([hidden])) .c-wrap { width:calc(100% - 2 * var(--gutter)) }
+#coach:has(:is(#c-live,#c-results):not([hidden])) .c-bar .c-line { min-height:3.6rem }
+#coach .c-content:has(:is(#c-live,#c-results):not([hidden])) {
+  display:flex; flex-direction:column; flex:1; padding:var(--gutter) 0; margin-block:0;
+}
+#c-live,#c-results,.ar-play>div,#c-board-content,#c-final,.arena,.ar-stage {
+  display:flex; flex-direction:column; min-width:0;
+}
+#c-live,#c-results,#c-board-content,#c-final,.arena,.ar-stage { flex:1 }
+.ar-stage { justify-content:center }
+.ar-play { display:grid; flex:1; grid-template-columns:minmax(0,1fr); gap:var(--gutter); margin-top:var(--gutter) }
+#c-game-map .c-field { display:flex; flex:1; padding:clamp(1.85rem,4.8vmin,4rem) }
+#c-game-map .c-floor { aspect-ratio:auto; min-height:11rem }
+#coach #c-game-map .c-puck { width:clamp(46px,7.5vmin,88px); font-size:clamp(.82rem,1.9vmin,1.3rem) }
+#coach #c-game-map .c-map-label { margin-top:.35rem }
+#c-final { margin-top:var(--gutter) }
+#coach #c-live .c-actions { margin:0 0 var(--gutter) }
+#coach #c-recovery p:not(:empty) { margin-bottom:.6rem }
+#coach .ar-tools button { font-size:clamp(.88rem,1.85vmin,1.25rem); min-height:clamp(44px,6vmin,72px) }
+#coach #c-live .c-actions button {
+  font-size:clamp(1rem,2.4vmin,1.75rem); min-height:clamp(48px,8vmin,108px);
+}
+#coach #c-compact[aria-pressed=true] { background:#e1f3d9; border-color:#276649 }
+#c-live:has(.arena.small) :is(#c-board-content,.ar-stage) { flex:initial }
+@media(min-width:760px), (min-width:650px) and (orientation:landscape) {
+  .ar-play:has(#c-game-map:not([hidden])) { grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) }
+  .ar-play:has(.arena.small):has(#c-game-map:not([hidden])) { grid-template-columns:minmax(18rem,.5fr) minmax(0,1fr) }
+}
+@media(max-width:759px) and (orientation:portrait), (max-width:649px) {
+  .ar-play:has(#c-game-map:not([hidden])) { grid-template-rows:auto 1fr }
+  #coach .ar-tools { justify-content:center; gap:.35rem }
+  #coach .ar-tools button,#coach .ar-tools #c-audio button { min-height:40px; font-size:.82rem; padding:.5rem }
+  #coach .ar-tools #c-audio { margin-left:0 }
+  #coach .ar-tools #c-audio:has(#c-audio-options:not([hidden])) { width:100% }
+}
+@media(max-height:550px) {
+  #coach:has(:is(#c-live,#c-results):not([hidden])) .c-bar .c-line { min-height:46px }
+  #coach .ar-tools button,#coach .ar-tools #c-audio button { padding:.45rem .6rem; min-height:40px }
+  .ar-stage { padding:.6rem }
+  .ar-number { font-size:min(calc(145cqw / var(--score-width,2)),20dvh) }
+  .ar-balance { margin-top:.5rem }
+}
+@media(max-width:649px) and (max-height:750px) {
+  .ar-play:has(#c-game-map:not([hidden])) .arena:not(.small) .ar-number { font-size:min(calc(145cqw / var(--score-width,2)),15dvh) }
+  #c-game-map .c-field { padding:1.6rem }
+}
+@media(max-height:550px), (max-width:649px) and (max-height:750px) {
+  #coach:has(:is(#c-live,#c-results):not([hidden])) { --gutter:.42rem }
+  #coach #c-live .ar-stage { padding:.55rem }
+  #c-live :is(.ar-next,.ar-detail,.ar-gap,.ar-hint,.ar-ranks) { margin-top:.25rem }
+  #c-live .ar-hint { padding:.35em }
+  #c-game-map .c-floor { min-height:8.25rem }
+  #coach #c-game-map .c-map-label { margin:0; font-size:.78rem }
+  #coach #c-live .c-actions button { min-height:44px }
+}
+.view-arena :is(.wordmark,#score-mode) { display:none }
+.spectator.view-arena { display:flex; flex-direction:column; min-height:100dvh; padding:1vmin; background:#0b2926 }
+.view-arena main:not([hidden]) { display:flex; flex-direction:column; flex:1 }
+.arena[hidden],#c-audio-options[hidden],#c-game-map[hidden]{display:none}
+.ar-stage.celebrate .ar-result{color:var(--lime)}
+@media(prefers-reduced-motion:no-preference){
+ .ar-stage.intro .ar-clock{animation:ar-rise .35s ease-out}
+ .celebrate .ar-result,.celebrate .ar-player,.ar-stage .pass{animation:ar-rise .45s ease-out}
+ .celebrate .ar-player:nth-child(2){animation-duration:.62s}
+ .celebrate .ar-player:nth-child(3){animation-duration:.78s}
+ .ar-stage .pass{color:#ffda76}
+ @keyframes ar-rise{from{transform:translateY(.28em) scale(.94);color:#fff;opacity:.65}}
+}

@@ -1,0 +1,125 @@
+{
+  "version": 4,
+  "name": "Diamond Dribble",
+  "scope": "lane",
+  "instructions": "Start in the middle with the ball. Dribble to green, stop just inside it and tap lightly with your free foot. Look up for the next green. Score 1, 1, then 3 for three in a row. Repeat the pattern. A timeout restarts the count. Highest score wins.",
+  "tags": {
+    "designedFor": ["Soccer"],
+    "skills": ["Dribbling","Ball control"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "equipment": ["Soccer ball"]
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Dribble to the green corner. Every third hit in a row earns triple points.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Find the next light while the ball is still under control and string together as many triples as possible.",
+    "setup": "Make a diamond with A at the front, B on the right, C at the back and D on the left. A and C are 6 ft apart, as are B and D. Start in the middle facing A with the ball just ahead.",
+    "equipment": "4 floor pods and 1 soccer ball.",
+    "overview": "On green, take small touches to the lit corner. Stop the ball on the inside of the diamond, close enough to tap the light gently with your free foot. Keep your weight off the pod. Check over your shoulder for the next green and turn straight toward it. You can cut across the middle.\n\nCount hits in threes. If time runs out on a light, regain control and follow the current green, even if it stayed in place. Taking turns? Tap blue A and get back to the middle during the countdown.",
+    "briefing": "Carry to green. Park the ball inside, tap with your free foot and scan all four corners. Count one, two, triple! Miss one and start counting again.",
+    "example": "Touch A and B for 2 points. Arrive late at C and the triple is gone. Find the new green and hit it for 1 more.",
+    "scoring": "Each set of three consecutive hits earns 1, 1 and 3 points. A timeout breaks the streak. You keep the points you’ve earned. Highest score wins. The default turn is 45 seconds with 4.5 seconds per corner.",
+    "coaching": "If the ball runs past a corner, shorten the last two touches and turn your hips toward the middle as you stop.",
+    "variation": "Add time for a wider diamond. Once every stop is controlled, shorten the time per corner.",
+    "adaptation": "In a bigger room stretch both diagonals to 8 ft, keep at least 3 ft clear around the pods and start with the longer windows."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,2],"B":[9,5],"C":[6,8],"D":[3,5]},
+    "markers": {"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}},
+    "routes": [
+      {"kind":"move","from":"player","to":[6,3.2]},
+      {"kind":"ball","from":"ball","to":[4.9,3.1]},
+      {"kind":"move","from":[6,3.2],"to":[7.8,5]}
+    ]
+  },
+  "illustration": {
+    "court": "soccer",
+    "background": "#144D36",
+    "ink": "#DEF6DF",
+    "lights": {"A":"#00FF00"},
+    "paths": [{"from":"D","to":"A"},{"from":"A","to":"B"},{"from":"B","to":"C"}]
+  },
+  "lanes": [{"id":"solo","pods":["A","B","C","D"]}],
+  "rows": {"solo":"Player 1"},
+  "settings": {
+    "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"max":300,"default":45},
+    "moveMs": {"label":"Time per corner","type":"integer","unit":"ms","min":3200,"default":4500,"max":10000}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "start": "first",
+  "states": {
+    "first": {
+      "instruction": "Stop inside green and tap for 1.",
+      "draw": [{"from":"=lane.pods","exclude":["=lastTapped"],"as":["goal"]}],
+      "lights": [{"pods":"=draw.goal","color":"target","mode":"held","effect":"countdown"}],
+      "on": [{"event":"tap","when":"=pod == draw.goal","record":"hit","points":1,"go":"second"}],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"first"}]
+    },
+    "second": {
+      "instruction": "Find green and tap for 1 more.",
+      "draw": [{"from":"=lane.pods","exclude":["=lastTapped"],"as":["goal"]}],
+      "lights": [{"pods":"=draw.goal","color":"target","mode":"held","effect":"countdown"}],
+      "on": [{"event":"tap","when":"=pod == draw.goal","record":"hit","points":1,"go":"third"}],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"first"}]
+    },
+    "third": {
+      "instruction": "Stop and tap green for 3.",
+      "draw": [{"from":"=lane.pods","exclude":["=lastTapped"],"as":["goal"]}],
+      "lights": [{"pods":"=draw.goal","color":"target","mode":"held","effect":"countdown"}],
+      "on": [{"event":"tap","when":"=pod == draw.goal","record":"hit","points":3,"go":"first"}],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"first"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "scenarios": [
+    {
+      "name": "Three straight",
+      "demo": true,
+      "choices": ["A","B","C","D"],
+      "steps": [
+        {"caption":"Start in the middle. Find green at the front.","expect":{"lit":["A"]}},
+        {
+          "ms": 1900,
+          "tap": "A",
+          "move": {"player":[6,3.2],"ball":[4.9,3.1]},
+          "afterMs": 350,
+          "expect": {"lit":["B"],"points":{"solo":1}},
+          "caption": "Stop the ball inside A and tap. Look right."
+        },
+        {
+          "ms": 2400,
+          "tap": "B",
+          "move": {"player":[7.8,5],"ball":[7.6,3.9]},
+          "afterMs": 350,
+          "expect": {"lit":["C"],"points":{"solo":2}},
+          "caption": "Turn across to B and stop inside it. Two straight."
+        },
+        {
+          "ms": 2500,
+          "tap": "C",
+          "move": {"player":[6,6.8],"ball":[7.1,6.9]},
+          "afterMs": 350,
+          "expect": {"lit":["D"],"points":{"solo":5}},
+          "caption": "Turn back to C for the triple. Start a fresh count at D."
+        }
+      ]
+    },
+    {
+      "name": "Miss the triple",
+      "choices": ["A","B","C","D"],
+      "steps": [
+        {"ms":1900,"tap":"A","afterMs":350},
+        {"ms":2200,"tap":"B","afterMs":350},
+        {"ms":4600,"expect":{"lit":["D"],"lanes":{"solo":"first"},"points":{"solo":2}}}
+      ]
+    }
+  ]
+}

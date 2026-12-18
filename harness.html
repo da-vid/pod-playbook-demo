@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hardware test harness · BlazePod</title>
+  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="playground.css?v=34">
+  <script type="module" src="harness.js?v=36"></script>
+</head>
+<body>
+  <main class="harness">
+    <header><h1>Hardware test harness</h1><a href="./">Back to drills</a></header>
+    <nav class="actions" aria-label="Playgrounds">
+      <a href="playground.html#scoreboard" target="_blank" rel="noopener">Scoreboard playground ↗</a>
+      <a href="playground.html#sound" target="_blank" rel="noopener">Sound playground ↗</a>
+      <a href="#effects">Lighting effects ↓</a>
+    </nav>
+    <section aria-labelledby="kit-heading">
+      <h2 id="kit-heading">Connected pods</h2>
+      <p>Wake your pods and close other controllers. Saved letters carry over from drills. Reconnect up to six at once, or choose a pod to grant access to device revisions.</p>
+      <div class="actions"><button id="reconnect">Reconnect saved pods</button><button id="connect" class="primary">Connect pod</button><button id="demo">Add demo pod</button></div>
+      <p id="connection-status" role="status">No pods connected. Demo pods let you rehearse the checks.</p>
+      <p id="demo-session-notice" hidden>Demo pods stay separate from your saved kit. <a href="harness.html" target="_blank" rel="noopener">Open a fresh hardware session</a> to keep this report open.</p>
+      <div id="kit" class="kit"></div>
+    </section>
+    <section id="effects" aria-labelledby="fx-heading">
+      <header>
+        <h2 id="fx-heading">Effects playground</h2>
+        <label class="fx-inline">Output<select id="fx-output"><option value="simulation">Simulation</option><option value="physical" disabled>Connected pods</option></select></label>
+      </header>
+      <div id="fx-events" role="group" aria-label="Event"></div>
+      <div class="fx-workbench">
+        <aside>
+          <div id="fx-gallery" role="group" aria-label="Variations"></div>
+          <button id="fx-all">Play all variations</button>
+        </aside>
+        <div class="fx-stage">
+          <header><h3 id="fx-title"></h3><span id="fx-duration"></span></header>
+          <p id="fx-description"></p>
+          <div class="fx-arena"><div id="fx-grid" aria-label="Light preview"></div></div>
+          <div id="fx-timeline" aria-hidden="true"></div>
+          <div class="fx-transport">
+            <button id="fx-play" class="primary">Play preview</button>
+            <button id="fx-stop" disabled>Stop</button>
+            <label class="fx-inline"><input id="fx-loop" type="checkbox">Loop</label>
+            <label class="fx-inline">Rest<select id="fx-rest"><option value="600">0.6 s</option><option value="1500" selected>1.5 s</option><option value="3000">3 s</option><option value="5000">5 s</option></select></label>
+          </div>
+          <p id="fx-status" role="status"></p>
+        </div>
+      </div>
+      <div class="fx-fields">
+        <label>Layout<select id="fx-layout"><option value="rows">Two rows</option><option value="line">Straight line</option><option value="circle">Circle</option><option value="grid">Grid</option><option value="hub">Center + ring</option><option value="irregular">Irregular</option><option value="custom">Custom</option><option value="unknown">Unknown</option></select></label>
+        <label>Pods<select id="fx-count"></select></label>
+        <label>Focal pod<select id="fx-focus"></select></label>
+        <label>Speed<select id="fx-speed"><option value=".5">0.5×</option><option value=".75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option></select></label>
+        <label>Brightness<select id="fx-gain"><option value=".1">10%</option><option value=".25">25%</option><option value=".5">50%</option><option value=".75">75%</option><option value="1" selected>100%</option></select></label>
+      </div>
+      <div class="fx-line"><span>Participating</span><div id="fx-members" role="group" aria-label="Participating pods"></div></div>
+      <div class="fx-line" id="fx-team" hidden><span>Winners</span><div id="fx-winners" role="group" aria-label="Winning pods"></div></div>
+      <p id="fx-tip">Drag a light to match the floor. Select a focal pod for taps, ripples and Go.</p>
+      <div class="fx-compare">
+        <button id="fx-pin">Set as A</button><button id="fx-compare" disabled>Play A then B</button>
+        <button id="fx-star">☆ Favorite</button>
+        <span id="fx-pair"></span>
+      </div>
+      <label class="fx-note">Observation for this variation<input id="fx-note" maxlength="400" placeholder="What stood out on the pods? Saved in this browser."></label>
+    </section>
+    <section aria-labelledby="info-heading">
+      <h2 id="info-heading">Device Information</h2>
+      <p id="info-help">Connect a physical pod to see its battery, signal at connection and device revisions.</p>
+      <div id="device-info"></div>
+    </section>
+    <section aria-labelledby="bench-heading">
+      <h2 id="bench-heading">Run a check</h2>
+      <div class="check-fields">
+        <label>Check<select id="check"></select></label>
+        <label>First pod<select id="primary" aria-label="First pod"></select></label>
+      </div>
+      <p id="instructions"></p>
+      <div class="actions"><button id="run" class="primary">Run check</button><button id="off">Stop and turn lights off</button></div>
+      <p id="run-status" role="status"></p>
+      <label for="observation">What did you see?</label><input id="observation" placeholder="Optional observation">
+      <div class="actions verdicts"><button data-verdict="Observed">Observed</button><button data-verdict="Needs review">Needs review</button><button data-verdict="Skipped">Skip</button></div>
+      <p id="progress"></p>
+    </section>
+    <section aria-labelledby="log-heading">
+      <header><h2 id="log-heading">Session log</h2><button id="export">Download JSON</button></header>
+      <p>Times use the host clock from page load. Each tap shows its source and raw bytes. A host interval includes Bluetooth transport. Use video to measure visible light onset.</p>
+      <ol id="events" class="events" aria-label="Latest events, newest first"></ol>
+    </section>
+  </main>
+</body>
+</html>

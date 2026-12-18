@@ -1,0 +1,173 @@
+{
+  "version": 4,
+  "name": "Color Shuffle",
+  "instructions": "Watch A show a pattern, then tap those colors in order. Each round adds one color. Play to your goal or keep going. A wrong tap ends either mode. The longest pattern is 32.",
+  "guide": {
+    "summary": "Remember the colors as the pattern grows and the lights move.",
+    "players": "1 player",
+    "objective": "Can you remember a pattern when the colors keep changing places?",
+    "setup": "Make a square with 4 ft sides. Stand behind C and D facing the far row. A is on your far left.",
+    "briefing": "Watch A. Repeat the colors in order when all lights come on. Look again each round because the colors can move.",
+    "example": "A shows blue then gold. You tap blue on C and gold on B. Longest is 2. Next you see blue, gold, gold. Find gold again after the shuffle and tap it twice after blue. If you miss the last tap by choosing pink, Longest stays 2.",
+    "coaching": "If a player keeps going to the old location, ask them to say the colors before they move.",
+    "variation": "Increase Time per color to slow the example. Switch off Move colors each round to keep A blue, B gold, C green and D pink. Turn it back on when the player can recall a full pattern without pointing.",
+    "overview": "Watch the far-left pod A show two colors in order. When the whole square lights up, tap those colors in the same order. If a color repeats, tap it twice.\n\nEach round adds one color to the pattern. The colors may move to different pods, so find them again before you start tapping.",
+    "equipment": "Four floor pods.",
+    "scoring": "Your score is the longest pattern you completed. Answer at your own pace. Play to the selected goal or keep going until a mistake. Both modes stop at 32. A mistake ends the run.",
+    "adaptation": "Shrink the square so the player can reach each pod from the middle. For more movement, widen the square and leave an open route between the two near pods."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Memory","Visual attention"],
+    "format": "Solo",
+    "intensity": "Low",
+    "supervision": "Independent",
+    "audience": ["Youth","Adults"]
+  },
+  "scenarios": [
+    {
+      "name": "Remember blue, then gold",
+      "demo": true,
+      "choices": ["#309AFF","#FFBF00","#FF0077","#FFBF00","#309AFF","#00FF00"],
+      "steps": [
+        {"ms":350,"expect":{"colors":{"A":"#309aff"}},"caption":"Watch A, the far-left pod. The first color is blue."},
+        {"ms":600,"expect":{"colors":{"A":"#ffbf00"}},"caption":"The next flash on A is gold. Remember blue, then gold."},
+        {
+          "ms": 600,
+          "expect": {"lit":["A","B","C","D"],"colors":{"C":"#309aff","B":"#ffbf00"}},
+          "caption": "All four lights are on. Find blue on C and gold on B. The player can take time to look."
+        },
+        {
+          "ms": 650,
+          "tap": "C",
+          "afterMs": 310,
+          "move": {"solo":[2.35,4]},
+          "expect": {"state":"respond"},
+          "caption": "Touch blue first. Now look for gold."
+        },
+        {
+          "ms": 700,
+          "tap": "B",
+          "afterMs": 310,
+          "move": {"solo":[3.6,2.2]},
+          "expect": {"extra":{"Longest":2}},
+          "caption": "Touch gold to complete the pattern. Longest is now 2. Watch A again for the longer pattern."
+        }
+      ]
+    },
+    {
+      "name": "Wrong first color",
+      "settings": {"shuffle":false},
+      "steps": [{"ms":1600,"tap":"B","afterMs":310,"expect":{"phase":"finish","extra":{"Longest":0}}}]
+    }
+  ],
+  "settings": {
+    "shuffle": {"type":"boolean","label":"Move colors each round","default":true},
+    "showMs": {"type":"integer","unit":"ms","min":400,"default":400,"max":1800,"label":"Time per color"},
+    "goal": {"label":"Goal length (normal mode)","type":"integer","min":2,"default":6,"max":32},
+    "untilMiss": {"label":"Keep going until a mistake (up to 32)","type":"boolean","default":false}
+  },
+  "illustration": {
+    "background": "#a8e5de",
+    "ink": "#147269",
+    "court": "plain",
+    "lights": {"A":"#ff5792","B":"#ffcf25","C":"#439bff","D":"#85fc51"},
+    "players": [[3,6]]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 6,
+    "depth": 6,
+    "mount": "floor",
+    "positions": {"A":[1,1],"B":[5,1],"C":[1,5],"D":[5,5]},
+    "markers": {"solo":{"kind":"player","label":"Player","at":[3,6],"face":"up"}},
+    "spacing": "recommended",
+    "routes": [{"kind":"look","from":"solo","to":"A","via":[3,2]}]
+  },
+  "lanes": [{"id":"solo","pods":["A","B","C","D"]}],
+  "rows": {"solo":"Player"},
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "C",
+    "metric": "Longest",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 6,
+          "depth": 6,
+          "mount": "floor",
+          "positions": {"A":[1,1],"B":[5,1],"C":[3,4]},
+          "markers": {"solo":{"kind":"player","label":"Player","at":[3,6],"face":"up"}},
+          "spacing": "recommended",
+          "routes": [{"kind":"look","from":"solo","to":"A","via":[3,2]}]
+        },
+        "lanes": [{"id":"solo","pods":["A","B","C"]}],
+        "rows": {"solo":"Player"},
+        "instructions": "Watch A, then tap the three lights in the color order you saw. Reach the goal or play until a mistake (32 max).",
+        "constants": {"palette":["#309AFF","#FFBF00","#00FF00"]},
+        "guide": {
+          "setup": "Make a triangle with A at the far left and B at the far right. Stand behind C facing A and B.",
+          "overview": "Watch A show a pattern. Once all three lights come on, tap the colors in order. A repeated color needs two taps. Each round adds one color.",
+          "scoring": "Your score is the longest pattern you completed. Answer at your own pace. Play to the selected goal or keep going until a mistake. Both modes stop at 32. A mistake ends the run.",
+          "equipment": "Three floor pods.",
+          "adaptation": "Shrink the triangle until each light is within reach."
+        },
+        "scenarios": [
+          {
+            "name": "Repeat blue",
+            "demo": true,
+            "settings": {"shuffle":false},
+            "steps": [
+              {"ms":350,"caption":"Watch blue appear on A.","expect":{"lit":["A"]}},
+              {"ms":1200,"caption":"Blue appeared twice. Now all three lights are on.","expect":{"lit":["A","B","C"]}},
+              {"tap":"A","afterMs":350,"caption":"Tap blue once and remember it repeats.","move":{"solo":[1,2]}},
+              {"tap":"A","afterMs":350,"caption":"Tap blue again for a completed pair.","expect":{"extra":{"Longest":2}},"move":{"solo":[1,2]}}
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scope": "match",
+  "match": {"after":"finish"},
+  "constants": {"palette":["#309AFF","#FFBF00","#00FF00","#FF0077"]},
+  "memory": {
+    "sequence": {"type":"colors","maxLength":32,"initial":[]},
+    "mapping": {"type":"colors","maxLength":4,"initial":[]},
+    "i": {"type":"integer","min":0,"max":32,"initial":0},
+    "longest": {"type":"integer","public":true,"min":0,"max":32,"initial":0}
+  },
+  "start": "prepare",
+  "states": {
+    "prepare": {
+      "enter": [{"appendPick":"sequence","from":"=constants.palette"},{"appendPick":"sequence","from":"=constants.palette"}],
+      "after": [{"ms":300,"go":"show"}]
+    },
+    "show": {"lights":[{"pods":"A","color":"=at(sequence, i)"}],"after":[{"ms":"=setting.showMs","do":[{"add":"i","by":1}],"go":"gap"}]},
+    "gap": {"after":[{"ms":200,"go":"=(i < count(sequence)) ? 'show' : 'respond'"}]},
+    "respond": {
+      "instruction": "Tap the colors in order.",
+      "enter": [{"set":"i","value":0},{"permute":"mapping","from":"=constants.palette","shuffle":"=setting.shuffle"}],
+      "lights": [{"each":"=all","pods":"=item","color":"=at(mapping, index)"}],
+      "on": [
+        {
+          "event": "tap",
+          "feedback": "correct",
+          "when": "=at(mapping, index(all, pod)) == at(sequence, i)",
+          "do": [{"add":"i","by":1}],
+          "go": "=(i == count(sequence)) ? 'complete' : stay"
+        },
+        {"event":"tap","feedback":"wrong","go":"=end"}
+      ]
+    },
+    "complete": {
+      "enter": [{"set":"longest","value":"=count(sequence)"}],
+      "after": [
+        {"ms":800,"when":"=longest == (setting.untilMiss ? 32 : setting.goal)","go":"=end"},
+        {"ms":800,"do":[{"appendPick":"sequence","from":"=constants.palette"},{"set":"i","value":0}],"go":"show"}
+      ]
+    }
+  },
+  "scoreboard": {"show":[],"extra":{"Longest":"=longest"}}
+}

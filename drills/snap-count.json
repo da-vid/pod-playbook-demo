@@ -1,0 +1,140 @@
+{
+  "version": 4,
+  "name": "QB Snap Count",
+  "scope": "match",
+  "instructions": "Start behind D. Count the yellow lights upfield and remember that number. The whole row flashing green together is one beat. Tap white D on your numbered beat with a light foot tap. Wait through earlier beats. Early or late earns zero. Return behind D and tap blue for the next call. Try for a perfect set.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Quarterback","Timing","Memory"],
+    "format": "Solo",
+    "intensity": "Low",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"D"},
+  "guide": {
+    "summary": "Remember the snap count, hold through the fakes and hit your beat.",
+    "players": "1 quarterback at a time, up to 12 taking turns",
+    "objective": "Hold your stance until the called beat. Score a clean snap on every play.",
+    "setup": "Stand 2 ft behind D facing the row upfield. Place B 3 ft straight ahead of D, with A and C 3 ft to either side of B. Leave the row clear. Only D is for tapping.",
+    "equipment": "Four floor pods. No ball or extra gear.",
+    "overview": "Start behind D. Between turns, the incoming player taps blue D to start the countdown. Use light foot taps.\n\nAfter the countdown, one, two or three yellow lights give the call. Remember how many you saw. When the row goes dark and D turns white, hold your stance.\n\nCount each green flash of the whole row as one beat. Tap white D on the called beat. You have the full beat, including the short gap after the flash. An early tap or a missed beat ends that play.\n\nStep back and settle. When D turns blue, tap it for a new call. See how many clean snaps you can string together.",
+    "briefing": "Count yellow. Hold when white comes on. Count green flashes as one, two, three. Tap white on your number. One light foot tap. Back to your stance, then tap blue for the next call.",
+    "example": "Two yellow lights mean snap on two. Hold on the first green flash and tap D on the second for one point. Jump on the first flash and the play ends for zero.",
+    "scoring": "One point for a tap on the called beat. An early tap or a timeout scores zero. Only the tap is measured. Default is 10 snaps with 1.3 seconds per beat. Compare equal sets.",
+    "coaching": "If the player leans early, cue “quiet feet, count out loud.” Check for a balanced stance after the tap.",
+    "variation": "Say each beat aloud for one set. Repeat silently. Shorten the beat once you can hold through the early flashes.",
+    "adaptation": "In a larger space, move the whole signal row 2 ft farther upfield so the quarterback looks higher. Keep D within easy reach. Leave the signal row untouched."
+  },
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 12,
+    "depth": 10,
+    "positions": {"A":[3,3],"B":[6,3],"C":[9,3],"D":[6,6]},
+    "markers": {"qb":{"kind":"player","label":"Quarterback","face":"up","at":[6,8]}},
+    "routes": [{"kind":"look","from":"qb","to":"A"},{"kind":"move","from":"qb","to":"D"}]
+  },
+  "illustration": {
+    "background": "#26345D",
+    "ink": "#E4EBF5",
+    "court": "grid",
+    "lights": {"A":"#FFBF00","B":"#FFBF00"},
+    "players": [[6,8]],
+    "paths": [{"from":[6,8],"to":"D","arrow":true}]
+  },
+  "lanes": [{"id":"pocket","pods":["A","B","C","D"]}],
+  "rows": {"qb":"Player 1"},
+  "settings": {
+    "snaps": {"type":"integer","label":"Snaps","min":2,"max":30,"default":10},
+    "moveMs": {"label":"Time per beat","type":"integer","unit":"ms","min":1000,"default":1300,"max":2600}
+  },
+  "match": {"before":"readySetGo","after":"finish"},
+  "presentation": {"progress":{"metric":"Snap","total":"=setting.snaps"}},
+  "scoreboard": {"show":["points"],"extra":{"Snap":"=snap"}},
+  "memory": {
+    "snap": {"type":"integer","min":0,"max":30,"initial":0,"public":true},
+    "count": {"type":"integer","min":1,"max":3,"initial":1},
+    "beat": {"type":"integer","min":0,"max":3,"initial":0}
+  },
+  "start": "call",
+  "states": {
+    "call": {
+      "instruction": "Count the yellow lights. Remember that number.",
+      "draw": [{"from":["one","two","three"],"as":["call"]}],
+      "enter": [
+        {"add":"snap","by":1},
+        {"set":"beat","value":0},
+        {"set":"count","value":"=(draw.call == 'one') ? 1 : ((draw.call == 'two') ? 2 : 3)"}
+      ],
+      "lights": [{"pods":"=(count == 1) ? ['A'] : ((count == 2) ? ['A', 'B'] : ['A', 'B', 'C'])","color":"attention"}],
+      "after": [{"ms":2000,"go":"set"}]
+    },
+    "set": {
+      "instruction": "Hold. Wait for the first green beat.",
+      "lights": [{"pods":"D","color":"emphasis"}],
+      "on": [{"event":"tap","when":"=pod == 'D'","record":"wrong","go":"recover"}],
+      "after": [{"ms":1000,"go":"flash"}]
+    },
+    "flash": {
+      "instruction": "Count the flashes. Tap white on your beat.",
+      "enter": [{"add":"beat","by":1}],
+      "lights": [{"pods":"D","color":"emphasis"},{"pods":["A","B","C"],"color":"target"}],
+      "on": [
+        {"event":"tap","when":"=(pod == 'D') && (beat == count)","record":"correct","points":1,"go":"recover"},
+        {"event":"tap","when":"=pod == 'D'","record":"wrong","go":"recover"}
+      ],
+      "after": [{"ms":"=setting.moveMs - min(400, setting.moveMs - 700)","go":"gap"}]
+    },
+    "gap": {
+      "instruction": "Tap white if that was your beat. Otherwise hold.",
+      "lights": [{"pods":"D","color":"emphasis"}],
+      "on": [
+        {"event":"tap","when":"=(pod == 'D') && (beat == count)","record":"correct","points":1,"go":"recover"},
+        {"event":"tap","when":"=pod == 'D'","record":"wrong","go":"recover"}
+      ],
+      "after": [
+        {"ms":"=min(400, setting.moveMs - 700)","when":"=beat == count","record":"miss","go":"recover"},
+        {"ms":"=min(400, setting.moveMs - 700)","go":"flash"}
+      ]
+    },
+    "recover": {"instruction":"Play over. Step back behind D.","after":[{"ms":1600,"go":"=(snap == setting.snaps) ? end : 'reset'"}]},
+    "reset": {
+      "instruction": "Tap blue for the next call.",
+      "lights": [{"pods":"D","color":"instruction"}],
+      "on": [{"event":"tap","when":"=pod == 'D'","feedback":"none","go":"call"}]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "On two",
+      "demo": true,
+      "choices": ["two"],
+      "steps": [
+        {"caption":"Two yellow lights. Remember two.","expect":{"lit":["A","B"]}},
+        {"ms":2100,"caption":"White is ready. Stay still.","expect":{"lit":["D"]}},
+        {"ms":950,"caption":"First green flash. Hold.","expect":{"state":"flash","lit":["A","B","C","D"]}},
+        {"ms":900,"caption":"Wait through the gap.","expect":{"lit":["D"]}},
+        {"ms":400,"caption":"Second flash. This is your beat.","expect":{"state":"flash"}},
+        {"ms":550,"tap":"D","move":{"qb":[6,7]},"caption":"One light foot tap on white for a clean snap.","expect":{"points":{"qb":1}}},
+        {"ms":2100,"move":{"qb":[6,8]},"caption":"Step back. Tap blue when ready for another call.","expect":{"lit":["D"]}}
+      ]
+    },
+    {
+      "name": "Jump early",
+      "choices": ["three"],
+      "steps": [{"ms":3600,"tap":"D","afterMs":350,"expect":{"state":"recover","points":{"qb":0}}}]
+    },
+    {"name":"Miss the first count","choices":["one"],"steps":[{"ms":4350,"expect":{"state":"recover","points":{"qb":0}}}]},
+    {
+      "name": "Fast third beat in the gap",
+      "settings": {"snaps":30,"moveMs":1000},
+      "choices": ["three"],
+      "steps": [{"ms":5800,"tap":"D","expect":{"points":{"qb":1}}}]
+    },
+    {
+      "name": "Two unanswered calls",
+      "settings": {"snaps":2},
+      "steps": [{"ms":6200,"tap":"D","expect":{"state":"call"}},{"ms":7000,"expect":{"phase":"done","points":{"qb":0}}}]
+    }
+  ]
+}

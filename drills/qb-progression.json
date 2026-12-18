@@ -1,0 +1,125 @@
+{
+  "version": 4,
+  "name": "QB Progression",
+  "scope": "match",
+  "instructions": "Start behind D. After the count, read A on the left first. Take green A even if B is green too. If A is red, look right for green B. Both red? Throw it away on yellow C in the middle. Choose with one light foot tap. Return to D and tap blue when ready. Score as many points as you can.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Quarterback","Decision making","Reading coverage"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"D"},
+  "guide": {
+    "summary": "Two routes and one way out. Read the deep option first and know when to throw it away.",
+    "players": "1 quarterback at a time, up to 12 taking turns",
+    "objective": "Find the best open route before the pocket closes. Keep the ball out of coverage.",
+    "setup": "Stand 2 ft behind D facing up the map. Put C 2 ft straight ahead of D. Set A 2 ft left of C and 1 ft farther upfield. Set B 2 ft right of C and 1 ft closer to you. Leave room past all three options to stop.",
+    "equipment": "Four floor pods. No ball or extra gear.",
+    "overview": "Use light foot taps. Between turns, the incoming player taps blue D for the countdown. Start each play behind D. The first look appears after the count. Green means open and red means covered. Yellow is always there if you need to throw it away.\n\nRead left first. Take A for the big gain if it is open. Only look right if A is covered. Take B for a shorter gain if it is open. If both are covered, save the play at yellow C.\n\nUse short steps to reach your choice. Each play ends on one answer or when time runs out. Return behind D and tap blue when ready for another look. Try to beat your score.",
+    "briefing": "Left gets first chance. Take green there even if both are open. Red on the left? Check right. Both red? Take yellow. One light foot tap decides the play. Come back to blue.",
+    "example": "Both routes are green. Taking B costs a point because A was open. Next time both are red. Tap yellow C to earn one back.",
+    "scoring": "Take the open primary for 3 points. Check down when only B is open for 2. Throw it away when both are covered for 1. A wrong choice costs 1 point. A timeout earns zero. The app scores the tap alone. Default is 10 plays and 3 seconds per read. Compare equal sets. This scores the decision only. Judge the pretend throw yourself.",
+    "coaching": "Watch for a shortcut to the closer route. Cue “left first” and look for a balanced stop beside the choice.",
+    "variation": "Shorten the time in the pocket. Try to play a full set without forcing a pass.",
+    "adaptation": "On a larger floor, move A and B a foot farther out to the sides. Keep at least 3 ft clear beyond each choice and use the longer read time."
+  },
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 12,
+    "depth": 10,
+    "positions": {"A":[4,3],"B":[8,5],"C":[6,4],"D":[6,6]},
+    "markers": {"qb":{"kind":"player","label":"Quarterback","face":"up","at":[6,8]}},
+    "routes": [{"kind":"look","from":"qb","to":"A"},{"kind":"look","from":"A","to":"B","via":[6,2]},{"kind":"move","from":"qb","to":"B"}]
+  },
+  "illustration": {
+    "background": "#132E47",
+    "ink": "#D0E6EC",
+    "court": "grid",
+    "lights": {"A":"#FF0000","B":"#00FF00","C":"#FFBF00"},
+    "players": [[6,8]],
+    "paths": [{"from":[6,8],"to":"B","arrow":true}]
+  },
+  "lanes": [{"id":"pocket","pods":["A","B","C","D"]}],
+  "rows": {"qb":"Player 1"},
+  "settings": {
+    "plays": {"type":"integer","label":"Plays","min":2,"max":30,"default":10},
+    "moveMs": {"label":"Time to read coverage","type":"integer","unit":"ms","min":2000,"default":3000,"max":6500}
+  },
+  "match": {"before":"readySetGo","after":"finish"},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
+  "memory": {"play":{"type":"integer","min":0,"max":30,"initial":0,"public":true}},
+  "start": "read",
+  "states": {
+    "read": {
+      "draw": [{"from":["both","deep","short","away"],"weights":[3,3,3,1],"as":["look"]}],
+      "enter": [{"add":"play","by":1}],
+      "instruction": "Read left first, then right. Both red? Tap yellow.",
+      "lights": [
+        {"pods":"A","color":"=includes(['both', 'deep'], draw.look) ? '#00FF00' : '#FF0000'","effect":"countdown"},
+        {"pods":"B","color":"=includes(['both', 'short'], draw.look) ? '#00FF00' : '#FF0000'","effect":"countdown"},
+        {"pods":"C","color":"attention","effect":"countdown"}
+      ],
+      "on": [
+        {"event":"tap","when":"=(pod == 'A') && includes(['both', 'deep'], draw.look)","record":"correct","points":3,"go":"returnHome"},
+        {"event":"tap","when":"=(pod == 'B') && (draw.look == 'short')","record":"correct","points":2,"go":"returnHome"},
+        {"event":"tap","when":"=(pod == 'C') && (draw.look == 'away')","record":"correct","points":1,"go":"returnHome"},
+        {"event":"tap","when":"=includes(['A', 'B', 'C'], pod)","record":"wrong","points":-1,"go":"returnHome"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"returnHome"}]
+    },
+    "returnHome": {"instruction":"Play over. Step back behind D.","after":[{"ms":1600,"go":"=(play == setting.plays) ? end : 'reset'"}]},
+    "reset": {
+      "instruction": "Tap blue for the next play.",
+      "lights": [{"pods":"D","color":"instruction"}],
+      "on": [{"event":"tap","when":"=pod == 'D'","feedback":"none","go":"read"}]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Check down and throw away",
+      "demo": true,
+      "choices": ["short","away"],
+      "settings": {"plays":2},
+      "steps": [
+        {
+          "caption": "Look left first. A is covered. B on the right is open.",
+          "expect": {"colors":{"A":"#FF0000","B":"#00FF00","C":"#FFBF00"}}
+        },
+        {
+          "caption": "Take short steps right and tap B lightly with your foot for two points.",
+          "ms": 1400,
+          "tap": "B",
+          "move": {"qb":[8,6]},
+          "expect": {"points":{"qb":2}}
+        },
+        {"caption":"Return behind D. Blue means you can start again.","ms":2200,"move":{"qb":[6,8]},"expect":{"lit":["D"]}},
+        {
+          "caption": "Tap blue. This time both routes are covered.",
+          "ms": 500,
+          "tap": "D",
+          "move": {"qb":[6,8]},
+          "expect": {"colors":{"A":"#FF0000","B":"#FF0000","C":"#FFBF00"}}
+        },
+        {
+          "caption": "Step up to yellow and throw it away for one more point.",
+          "ms": 1500,
+          "tap": "C",
+          "move": {"qb":[6,5]},
+          "expect": {"points":{"qb":3}}
+        },
+        {"caption":"Three points from two plays.","ms":2800,"expect":{"phase":"done"}}
+      ]
+    },
+    {"name":"Bypass an open primary","choices":["both"],"steps":[{"ms":1000,"tap":"B","expect":{"points":{"qb":-1}}}]},
+    {
+      "name": "Late on the quick read",
+      "settings": {"plays":30,"moveMs":2000},
+      "steps": [{"ms":2050,"expect":{"points":{"qb":0},"state":"returnHome"}}]
+    },
+    {"name":"Take the primary","choices":["deep"],"steps":[{"ms":1500,"tap":"A","expect":{"points":{"qb":3}}}]}
+  ]
+}

@@ -1,0 +1,181 @@
+# Drill language
+
+## Create a Format 4 drill with AI
+
+Open **Create with AI** in the library or **Remix with AI** on an existing drill. Describe the players, space, available pods and a single play. Copy the prompt, paste the complete JSON reply and preview. A rejected draft offers **Copy feedback for AI**. Check the field named in the error, the selected court and the expected example step. Simulate a success, a miss and a reset before saving. **Edit drill → Advanced · Drill JSON** lets you inspect a saved copy.
+
+Use the [copyable guide](authoring.md) for exact syntax and [production reference](../../spec/format-4.md) for the execution model. A portable drill has `version: 4`. A rule such as `"when":"=pod == draw.target"` is a bounded expression. An instruction such as “Tap blue to start” is text. The app runs embedded scenarios on each court at import. Supported drills can use physical pods. Timing-only scoreboards remain simulator tests.
+
+[Tap Green, Avoid Red](green-chase.json) runs independent lanes. [Beat the Handoff](rescue-relay.json) shares a timer across two cues. [Steal the Streak](steal-the-streak.json) remembers several taps with a simultaneous update. Choose the pattern that preserves the intended movement and scoring.
+
+## Coaching and demonstration conventions
+
+The base URL opens the library. Use **Single tap & other tests** for classic examples. Teach a play with its starting point, decisions, goal and recovery. Skip boilerplate precautions and explanations of routine hit flashes, dark inputs and finish lights. Keep cues like the blue reset or a yellow return when they change the next action.
+
+Prefer a useful length and one difficulty option with playable defaults. Coaches set these before starting and on replay. [First Step Showdown](first-step-showdown.json) uses a boolean option in a lane deadline, [Moving Target](switch-chase.json) has a switch slider and [Bank or Bust](bank-or-bust.json) uses adjustable rotations. See the [control rules](../../spec/format-3.md#coach-settings).
+
+In a demonstration show the target first. Pair the arrival position with the tap on the same step. The display holds the previous result until movement finishes. Use a separate step for a mid-run target switch. Captions describe what just happened.
+
+### Match length
+
+Reference an integer setting in `match.durationSeconds` for a coach-adjustable clock. The coach can type any valid number of seconds. A quick slider offers the minimum, multiples of 15 and the smaller of the maximum and 120 seconds, when at least two choices fit. Starter clocks support exact entry through 300 seconds.
+
+## Adaptable games
+
+In the coach library, **Edit drill** opens a working copy. **Edit details** changes prose and **Advanced · Drill JSON** exposes the entire document. Preview before playing. **Save changes** retains earlier personal versions. Use **Save as new** to branch. Earlier fixed definitions still work.
+
+Use the optional [practice contract](../../spec/format-3.md#adaptive-practice). For example, [First Step Showdown](first-step-showdown.json) keeps two lanes by default. Its one-lane variant keeps the same home and wing rules and supplies a new diagram, directions and replay. Three players can take turns on that row, or opt into heats on two rows. The [AI example](authoring.md#working-example) does the same with two pods per lane. Keep only sizes that preserve the purpose of the drill. Names, assignments, heat order and results stay out of portable JSON.
+
+## Shared games for six pods
+
+One court can support two rivals or an entire group. Decide how a tap earns credit and show that rule in the first exchange. A device only identifies its location. Use [the authoring guide](authoring.md#shared-matches-with-advanced-actions) for syntax and [Format 4](../../spec/format-4.md) for timing and limits.
+
+| Playable example | Mechanic to borrow |
+| --- | --- |
+| [Steal the Streak](steal-the-streak.json) | One uninterrupted pair changes the public ×2 label and the points awarded. |
+| [Defend the Castle](defend-the-castle.json) | Five independent gate locks and a clock for each half. |
+| [Build a Route](build-a-route.json) | Append player choices to a private pod list. Reveal it on replay. |
+| [Hit the Jackpot](hit-the-jackpot.json) | Vary pulse speed with the value of each light, then change who can collect it. |
+| [Fire Department](fire-department.json) | Use the expiring pod to select only free neighbors in a ring. |
+| [The Floor Is Lava](the-floor-is-lava.json) | Start all six timers at Go. Refill one and shorten its opposite. |
+| [Beat the Clock Together](beat-the-clock-together.json) | Earn time with a shrinking bonus and a hard finish. |
+| [Musical Lights](musical-lights.json) | Bind group size to setup and replay a disputed round without eliminating anyone. |
+
+## Indoor agility examples
+
+The [coach catalog](../starter-library.js) lists JSON files independently of the classic test buttons. Use a stable ID for a built-in drill. Open it with `?coach&drill=four-corners`, for example. All six have a 12 × 10 ft solo layout.
+
+- [Short Shuttle](short-shuttle.json) times complete trips for one player or two side by side on a 26 × 10 ft floor. A missed trip requires a reset. [T Shuttle](t-shuttle.json) waits for the correct location until the match ends.
+- [Home Base Dash](four-corners.json) shuffles a set of two to five destinations so a missed trip can retry the same one. The last return pays a bonus.
+- [Moving Target](switch-chase.json) and [Tap the Odd Color](odd-one-out.json) reuse the same fan. One switches a cue. The other draws three locations and two colors.
+- [Repeat the Route](repeat-the-route.json) remembers two clues. The blue handoff starts a countdown in group play. Blue during play means watch.
+
+## Softball examples
+
+[Read the Changeup](read-the-changeup.json) draws once at release with weights 3 and 2. At release, set the interval from `=setting.fast` and add `=setting.delay` only on a changeup. Each of the five timed steps uses this same interval. With `unit: "ms"` and `intervals: 5`, the coach slides the full flight time while rules use one step. The delay's `addedTo: "fast"` shows the resulting total. See [coach settings](../../spec/format-3.md#coach-settings). Test both speeds just before and at arrival. Do not score taps during the flight. Wait for an explicit report after recovery.
+
+[Wall Ball Streak](wall-ball-streak.json) keeps a return untimed until the fielder reports it. [Pitcher's Corners](pitchers-corners.json) separates the sign, ball in play and catcher report. In [Outfield Relay](outfield-relay.json) the coach calls the lights aloud so the players can track the ball. Include recovery and retrieval in the reset. Tag required gear only.
+
+## Flag football examples
+
+[QB Snap Count](snap-count.json) separates the call from the beat and accepts a tap on the lit start pod. [Out or Slant](route-break.json) reveals the route after a timed stem. [Sideline Catch](sideline-catch.json) checks for a second contact while a coach can judge balance. Keep a moving player's marker within 2 ft of the target on the tap step.
+
+Outdoor games demonstrate two ways to score real plays. [Rollout Pass](rollout-pass.json) gives the QB a separate reporting step. [Option Route](option-route.json) lets a coach show the cue and grade a pass. [Flag Pull Alley](flag-pull-alley.json) also allows an unscored replay. Include all participants and the ball on the map. Only count an actual catch or pull when someone reports it.
+
+## Indoor soccer examples
+
+[Diamond Dribble](diamond-dribble.json) uses three lane states to give every third consecutive hit a bonus. [V-Pull and Return](v-pull-and-return.json) awards the point on the return and uses a yellow reset after a missed deadline. [Shoulder Check](shoulder-check.json) draws a hidden side, then shows the matching color behind the player. [Press and Cut](press-and-cut.json) uses a weighted feint and [Save the Rebound](save-the-rebound.json) adds a possible second save.
+
+Use `designedFor:["Soccer"]` and `equipment:["Soccer ball"]` when a ball is needed. In the demonstration, include the player's position on every tap, even at the starting spot. Move the ball independently and leave enough space between the markers for a phone screen. A diagram can teach a technique that the pods cannot measure.
+
+## Practice pace
+
+Time a trip between the farthest pods and include the return to stance. Let the coach extend that window without changing the round length. [Diamond Dribble](diamond-dribble.json) gives the coach time per corner. In [The Floor Is Lava](the-floor-is-lava.json), Island life changes how far apart the first saves fall, how long yellow lasts and when purple appears. Try the busiest stretch with one person, then check that letting every light expire still loses even on the shortest, slowest round.
+
+## Coach guide
+
+Use “tap” when either hand or foot works. Teach a light foot tap for upright agility and soccer, using the free foot when controlling a ball. Let a player mime a save or make an actual catch without touching a floor pod. When technique matters, get a player report or a coach judgment afterward. Keep cues consistent across layouts.
+
+Keep the core rules in `instructions`. The optional [guide](authoring.md#coach-guide) adds a searchable summary, players, objective, setup, briefing, example, coaching and variation. For example, Tap Green, Avoid Red explains how a streak changes the time limit. A spoken briefing can leave the numbers to the coach. The app shows only the sections you supply. These notes travel with your drill when you copy it, save it or ask for a remix. Keep personal details out. Use a state’s `instruction` for a short public message during play.
+
+### Teaching a new game
+
+Assume the reader knows the sport and has never used a pod. In `guide.overview`, introduce the people and lights, then walk through one complete play and the ending. Add `equipment`, `scoring` and written `adaptation` advice. Keep `instructions` self-contained for the manual simulator. Setup, play and scoring appear on the drill page. **Coach guide** opens the complete reference in a single panel.
+
+Use [setup markers and tags](../../spec/format-3.md#illustrated-setup-and-discovery) to describe who starts where, the direction each person faces, the paths through the space and who waits. Markers belong to `layout`. Artwork on a library card is separate. Use `tags.designedFor` for intended sports, `alsoFor` for meaningful transfers or `general: true` for general games. An unclassified saved drill remains available with no sport filter.
+
+### Walkthroughs and regression examples
+
+[Ground Ball Decisions](late-call.json) demonstrates an incoming ball, a switch and a frozen decision. [Tap Green, Avoid Red](green-chase.json) demonstrates one and two independent rows. Each built-in layout opens on its first demonstration frame, so show a useful game cue before the first action. Keep extra checks without captions for other paths. In [scenarios](../../spec/format-3.md#engine-scenarios), supply actions and expected outcomes. Each caption describes one snapshot from the normal game engine. The app advances a virtual clock and compares results before accepting a draft. It never sends example inputs to connected pods. A movement annotation illustrates a person or piece of equipment and cannot prove a physical action happened.
+
+If the app reports a failed scenario, check the step index (starting at zero), delay, random choices, settings and expected result. Use **Copy feedback for AI** to repair the example while preserving the intended rules. Recheck the cover, stance, distances and captions yourself. The engine can verify the light and score, but it cannot judge the accuracy of prose or the safety of a space.
+
+## Library covers
+
+Built-in starters and saved Format 4 drills use the same [illustration fields](../../spec/format-3.md#library-illustrations). The optional top-level `illustration` object sets a background, court markings, ink, lit pods, player starts and movement arrows. **Preview draft** shows the cover above the simulator. Remove `illustration` for an automatic cover based on the layout. Choose `grid` or `plain` unless the field matches `tags.designedFor`. An `alsoFor` sport alone never enables markings. The artwork stays with copied and saved JSON. The setup diagram and live lights follow the actual rules.
+
+## Arena and sound
+
+Format 4 drills get Arena automatically in the coach app. Use optional [presentation fields](../../spec/format-3.md#live-presentation) for a featured score, set progress, streaks, accent, a pot or a match state sound. The [pitch drill](read-the-changeup.json) cues release once and leaves the rest of the flight silent. Put required instructions in public text and lights. Players can mute either sound category or both.
+
+### Shared courts
+
+Use the [concurrent match guide](../../spec/format-3.md#concurrent-shared-games) for shared courts, possession time, per-pod expiry and team goals. [Steal the Streak](steal-the-streak.json) handles two taps without a court-wide feedback pause. [Color Takeover](three-flags.json) scores each of four or six pods independently. [Clear the Lights](high-water.json) keeps earlier deadlines active when a new target lights.
+
+### Sharing a court
+
+Decide who gets credit before assigning pods. In a match, a lane groups locations. Players can share the whole lane. For a cooperative game, give both partners one row as in [Clear the Lights](high-water.json). For a race with separate reaction timers use independent lanes. The pod cannot tell you who tapped.
+
+[Color Takeover](three-flags.json) uses one court, two score rows and one zone per pod. `initialOwners` names a row for every zone. A tap with `{"claim":"=event.zone","owner":"=event.otherOwner","lockMs":2000}` flips ownership. Each pod dims independently until it can change hands again. Explain what happens on a mistaken tap. A fixed row ID also works as owner. Use `=event.lane` only when the location determines the score row. See [rules and limits](../../spec/format-3.md#concurrent-shared-games).
+
+## Classic test formats
+
+The following examples are for the Classic test page at `?classic`. Use Format 4 for the coach library.
+
+## Read Team Chase
+
+Open [Team Chase](team-chase.json). Its two lanes own A–C and D–F. Each starts in the state named `chase`. The complete behavior of that state is:
+
+```json
+{
+  "light": "randomOther",
+  "on": { "targetTap": { "record": "hit", "points": 1, "go": "chase" } },
+  "after": { "ms": 2000, "record": "miss", "go": "chase" }
+}
+```
+
+Tapping the lit pod gives that team one point and starts its next cue. A timeout records a miss and also starts its next cue. The other team's cue and deadline continue independently. Both lanes stop at the document’s 30-second deadline.
+
+Try changing `points` to 3, `durationMs` to 10000 and `name` to "Ten-second chase". Run it and tap one lit pod. Its team's score becomes three. No registration or build step is needed to play a pasted definition.
+
+## The four v1 lane definitions
+
+| Definition | How it uses the language |
+| --- | --- |
+| [Random](random.json) | One player and five attempts. A delayed cue can end in a hit, a false start or a timeout. A timer starts the next attempt. |
+| [Best Reaction](best-reaction.json) | Two players share a pod and alternate after each recorded attempt. The coach advances the ready state. Lowest valid reaction time wins. |
+| [Team Chase](team-chase.json) | Two lanes run concurrently, with independent random cues, points and a shared match clock. |
+| [Read, Shuffle, Reset](softball.json) | Two players share four floor pods. A wrong pod ends the turn. After a set, a rest timer leads to a coach handoff. The existing softball editor supplies the name, set size and timings for the executable document. It keeps positions and coaching notes in the saved layout. |
+
+## Vocabulary
+
+| Field | Meaning |
+| --- | --- |
+| `version`, `name`, `instructions` | Use version 1 and a display name. Instructions are optional. |
+| `lanes` | Each lane has nonempty `players` and `pods` lists and an optional six-digit hex `color`. Player labels and pod IDs are unique across lanes. Listed players rotate after a recorded outcome. Each lane receives its own pod taps. |
+| `start`, `states` | Every lane starts in the named state. State names begin with a letter and may include letters, digits, hyphens and underscores. Authors choose the names. |
+| `light`, `prompt` | A state can light a named pod, a `random` pod, or a `randomOther` pod different from the lane’s previous target. The last option needs at least two pods per lane. Omitting the light makes the lane dark. An optional prompt appears while the state is active. |
+| `on` | Map events to transitions. `targetTap` and `otherTap` distinguish lit and unlit targets within a lit lane. `tap` catches any remaining tap in that lane, including in a dark state. `ready` is a coach action delivered to every lane listening for it. Unhandled events do nothing. |
+| `after` | A timed transition with `ms` as a duration or a uniform random range such as `[650, 1900]`. Times are in milliseconds. Leaving the state cancels its pending timer. |
+| `go`, `record`, `points` | Each transition enters a named state or ends its lane with `"$end"`. It may record one outcome (`hit`, `miss`, `early` or `wrong`) and add or subtract whole points for the current player. A hit records milliseconds since the light came on. Returning to the same state issues a fresh cue. |
+| `turns` | Optional. Set `perPlayer` and optionally `sets` and a `betweenSets` state. Each record consumes one attempt. Completing the final set ends the lane. Completing an earlier set can redirect to the designated rest state. |
+| `durationMs` | Optional shared match deadline. The run finishes at that deadline or when all lanes have ended. The match deadline takes priority over a lane deadline, which takes priority over an input at the same instant. A suspended timer issues one replacement cue when resumed. |
+| `scoreboard` | Optional. `show` lists metrics in display order from `points`, `hits`, `early`, `wrong`, `misses`, `attempts` and `bestMs`. Optional `rankBy` chooses highest points or lowest valid bestMs. Equal scores share the lead. |
+
+## Try a different game
+
+Use this document in the Classic test editor. Tap A to light B. Tapping B ends the run and earns two points. Both states use fixed pod names. This example also works if you rename both states and their references.
+
+```json
+{
+  "version": 1,
+  "name": "Relay A to B",
+  "lanes": [{ "players": ["Runner"], "pods": ["A", "B"] }],
+  "scoreboard": { "show": ["points", "bestMs"] },
+  "start": "first",
+  "states": {
+    "first": { "light": "A", "on": { "targetTap": { "go": "second" } } },
+    "second": { "light": "B", "on": { "targetTap": { "record": "hit", "points": 2, "go": "$end" } } }
+  }
+}
+```
+
+## Shared match rules and buzzer setup
+
+[Open the buzzer in Chrome](http://localhost:8765/?drill=buzzer) or inspect its [executable JSON](buzzer.json). Version 2 currently supports `scope: "match"` in the simulator. All teams follow one match state. The four lane drills continue to use version 1.
+
+Each match lane has one scoring entry and one or more pods. An optional `setup.playerCount` makes the roster adjustable before play. Its value selects the first entries in `lanes`, from one through the number of lanes the author provides. The sample offers twelve players and starts with two. The runner accepts taps and shows scores only for the selected roster. A match with no setup field uses all listed lanes. A match state can light `all` pods or just the `claimed` team's pods. The top-level `controls` names the coach buttons. Each state's `on` table lists its accepted events. The browser delivers taps in order. The first accepted tap claims a team with `"claim": "tapper"` and enters a state that ignores further taps.
+
+A coach event such as `coach.award` can add whole `points` to the claimant. `saveCall` keeps the state, claim and totals from just before that decision. `undoCall` restores them once within the same question when its `go` target matches the saved state. Each accepted transition supersedes the previous undo opportunity. Ignored events leave it available. A `question` value of `next` advances the question number. The definition clears the claimant when opening that question. Stop and play again starts a new match.
+
+**Try six players.** Choose 6, open the first question, and press F followed by A. Orange holds the floor. Award a point, then use Undo to restore the claim and the previous score. Stop the match to choose a new roster.

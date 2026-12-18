@@ -1,0 +1,104 @@
+{
+  "version": 4,
+  "name": "Double Move",
+  "scope": "match",
+  "instructions": "Tap blue A. Drive inside toward white B. If C turns green, settle left. If C turns red, sell the short cut and break upfield right to D. Show hands and finish with a light foot tap on green.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Wide Receiver","Route Running","Deception"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Sell an inside break. Take the easy completion or fool a defender who jumps the short route.",
+    "players": "1 receiver, or up to 12 taking turns",
+    "objective": "Make both routes look the same until the first cut. Only take the bonus when the defender sits on the short route.",
+    "setup": "Start behind A on the right, facing up the map. Place B 3 ft left and 2 ft up from A. From B put short C 3 ft left and counter D 2 ft right and 3 ft up. Keep the space past both finishes clear.",
+    "equipment": "4 floor pods. No ball needed.",
+    "overview": "Tap blue A. Drive inside toward white B. If C turns green, settle left. If C turns red, sell the short cut and break upfield right to D. Show hands and finish with a light foot tap on green.",
+    "briefing": "Tap blue A. Drive inside toward white B. If C turns green, settle left. If C turns red, sell the short cut and break upfield right to D. Show hands and finish with a light foot tap on green.",
+    "example": "C turns red. Sell the short route without touching C, then angle up to D for three.",
+    "scoring": "Short earns 1. A successful counter earns 3. Red or a timeout ends the rep for zero.",
+    "coaching": "Keep selling the first cut until you read coverage.",
+    "variation": "Try a later reveal or shorten the finish window.",
+    "adaptation": "Make the first cut longer outdoors. Adjust the reveal to match."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[9,8],"B":[6,6],"C":[3,6],"D":[8,3]},
+    "markers": {"receiver":{"kind":"player","label":"Receiver","at":[9,10],"face":"up"}},
+    "routes": [{"kind":"move","from":"A","to":"B"},{"kind":"move","from":"B","to":"C"},{"kind":"move","from":"B","to":"D","via":[5.5,5]}]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#F3F6FC",
+    "ink": "#243551",
+    "lights": {"C":"#FF0000","D":"#00FF00"},
+    "players": [[9,10]],
+    "paths": [{"from":"A","to":"B","arrow":true},{"from":"B","to":"D","via":[5,5],"arrow":true}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C","D"]}],
+  "rows": {"receiver":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","unit":"s","label":"Turn length","min":15,"default":45,"max":300},
+    "moveMs": {"label":"Time to finish the route","type":"integer","unit":"ms","min":2200,"default":3000,"max":7000},
+    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"}
+  },
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Tap blue at the line when ready.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","go":"inside"}]
+    },
+    "inside": {
+      "instruction": "Sell the inside break. Read the next light in stride.",
+      "draw": [{"from":["short","counter"],"weights":[2,1],"as":["coverage"]}],
+      "lights": [{"pods":"B","color":"emphasis"}],
+      "after": [{"ms":"=setting.revealMs","go":"=draw.coverage == 'short' ? 'short' : 'counter'"}]
+    },
+    "short": {
+      "instruction": "Tap green on the left and settle.",
+      "lights": [{"pods":"C","color":"target","effect":"countdown"},{"pods":"D","color":"avoid"}],
+      "on": [
+        {"event":"tap","when":"=pod == 'C'","record":"correct","points":1,"go":"finishRoute"},
+        {"event":"tap","when":"=pod == 'D'","record":"wrong","go":"recover"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"recover"}]
+    },
+    "counter": {
+      "instruction": "Fake left. Break up and right to tap green.",
+      "lights": [{"pods":"C","color":"avoid"},{"pods":"D","color":"target","effect":"countdown"}],
+      "on": [
+        {"event":"tap","when":"=pod == 'D'","record":"correct","points":3,"go":"finishRoute"},
+        {"event":"tap","when":"=pod == 'C'","record":"wrong","go":"recover"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"recover"}]
+    },
+    "finishRoute": {"instruction":"Show hands, then walk back to the line.","after":[{"ms":2300,"go":"ready"}]},
+    "recover": {"instruction":"Reset at the line for the next read.","after":[{"ms":2300,"go":"ready"}]}
+  },
+  "scenarios": [
+    {
+      "name": "Read in stride",
+      "demo": true,
+      "steps": [
+        {"caption":"Set at the line.","ms":0,"expect":{"lit":["A"]}},
+        {"caption":"Tap blue to begin.","ms":700,"tap":"A","move":{"receiver":[9,9]}},
+        {"caption":"Run toward white. Stay in stride.","ms":700,"move":{"receiver":[6,7]},"expect":{"lit":["B"]}},
+        {"caption":"Sell the short cut and turn right.","ms":200,"expect":{"colors":{"D":"#00FF00"}}},
+        {"caption":"Settle and tap the finish.","ms":1500,"tap":"D","move":{"receiver":[8,4]},"expect":{"points":{"receiver":3}}}
+      ],
+      "choices": ["counter"]
+    },
+    {"name":"Wrong finish","steps":[{"tap":"A"},{"ms":2000,"tap":"C","expect":{"points":{"receiver":0}}}],"choices":["counter"]}
+  ]
+}

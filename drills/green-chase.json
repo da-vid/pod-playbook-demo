@@ -1,0 +1,119 @@
+{
+  "version": 4,
+  "name": "Tap Green, Avoid Red",
+  "instructions": "Each player taps only the green light in their own row. Green earns one point, red loses one and a miss scores nothing. Three straight hits speed up your row. The highest score wins.",
+  "guide": {
+    "summary": "Race the other row. Three straight hits make your lights faster.",
+    "players": "2 players",
+    "objective": "Can you keep picking out the right light when your row starts speeding up?",
+    "setup": "Make two parallel rows of three, 6 ft apart with 4 ft between neighbors. Stand behind B and E, both facing the top of the diagram.",
+    "briefing": "You’ve got three lights each. Find green, touch it and look up for the next one. Red costs a point. If your lights speed up, you’re on a streak. Keep playing your own row until time runs out.",
+    "example": "Player 1 hits three greens for 3 points. The next green lasts only 1.25 seconds. Player 1 hits red, drops to 2 and gets 2 seconds again. Player 2 keeps playing at its own pace.",
+    "coaching": "Watch for a false step. Cue “Push off the foot opposite the light.”",
+    "variation": "Add an extra second while learning the movement. Keep the same spacing when you try the faster pace.",
+    "overview": "Start behind the middle pod of your row. Tap green lightly with your foot and go straight to the next green. There’s no need to return to the middle.\n\nThree hits in a row speed up your targets. Your opponent’s row runs independently. See who scores more before time runs out.",
+    "equipment": "Six floor pods.",
+    "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Three straight hits shorten your window from 2 to 1.25 seconds. A miss or mistake resets it. Extra time adds 1 second per target.",
+    "adaptation": "Bring both ends closer to center for quicker changes. Widen both rows equally for more travel."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Reaction","Visual attention"],
+    "format": "Head to head",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "audience": ["Youth","Adults"]
+  },
+  "scenarios": [
+    {
+      "name": "Two independent rows",
+      "demo": true,
+      "steps": [
+        {"caption":"Each player faces a row of three. Race to your own green. Player 1 wants A and Player 2 wants D.","expect":{"lit":["A","B","D","E"],"colors":{"A":"#00FF00","D":"#00FF00"}}},
+        {"ms":500,"tap":"A","move":{"north":[2,3.5]},"caption":"Player 1 taps green A for a point. Player 2 still has the original choice.","expect":{"points":{"north":1,"south":0}}},
+        {"ms":100,"tap":"E","move":{"south":[6,9.5]},"caption":"Player 2 taps red E by mistake and loses a point.","expect":{"points":{"south":-1}}},
+        {"ms":350,"caption":"Both players have a fresh green. Keep chasing in your own row until time runs out.","expect":{"colors":{"B":"#00FF00","D":"#00FF00"}}}
+      ]
+    },
+    {"name":"No response","steps":[{"ms":2001,"expect":{"points":{"north":0,"south":0},"phase":"play"}}]}
+  ],
+  "settings": {
+    "seconds": {"label":"Match length","unit":"s","type":"integer","min":10,"max":300,"default":30},
+    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+  },
+  "illustration": {
+    "background": "#bce9b4",
+    "ink": "#18744b",
+    "court": "grid",
+    "lights": {"A":"#ff5c43","B":"#85fc51","E":"#ff5c43","F":"#85fc51"},
+    "players": [[6,4.3],[6,10]],
+    "paths": [{"from":[6,4.3],"to":"B"},{"from":[6,10],"to":"F"}]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "positions": {"A":[2,2],"B":[6,2],"C":[10,2],"D":[2,8],"E":[6,8],"F":[10,8]},
+    "markers": {
+      "north": {"kind":"player","label":"Player 1","at":[6,4.3],"face":"up"},
+      "south": {"kind":"player","label":"Player 2","at":[6,10],"face":"up"}
+    },
+    "spacing": "recommended",
+    "routes": [{"kind":"move","from":"north","to":"B"},{"kind":"move","from":"south","to":"F"}]
+  },
+  "lanes": [{"id":"north","pods":["A","B","C"]},{"id":"south","pods":["D","E","F"]}],
+  "rows": {"north":"Player 1","south":"Player 2"},
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"podium"},
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "B",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 5,
+          "mount": "floor",
+          "positions": {"A":[2,2],"B":[6,2],"C":[10,2]},
+          "markers": {"north":{"kind":"player","label":"Player","at":[6,4.3],"face":"up"}},
+          "spacing": "recommended",
+          "routes": [{"kind":"move","from":"north","to":"B"}]
+        },
+        "lanes": [{"id":"north","pods":["A","B","C"]}],
+        "rows": {"north":"Player 1"},
+        "instructions": "Tap green and avoid red until time runs out. Three straight hits speed up your row.",
+        "guide": {
+          "setup": "Stand behind B, facing your row. Put A on the left and C on the right, 4 ft from B.",
+          "overview": "After the countdown, one pod turns green and another turns red. Tap green lightly with your foot, then find the next green light. You can move straight to it without returning to the middle. Try to beat your score each time.",
+          "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Three straight hits shorten your window from 2 to 1.25 seconds. A miss or mistake resets it. Extra time adds 1 second per target.",
+          "equipment": "Three floor pods.",
+          "adaptation": "Move the two outside pods equally closer to B for shorter steps."
+        },
+        "scenarios": [
+          {"name":"First green","demo":true,"steps":[
+            {"caption":"Start behind the middle of the row. Find green A on your left.","expect":{"lit":["A","B"]}},
+            {"ms":400,"tap":"A","move":{"north":[2,3.5]},"caption":"Tap A with a light foot touch for a point.","expect":{"points":{"north":1}}},
+            {"ms":350,"caption":"Now B is green. Move to the middle and avoid red C. Three greens in a row speed up the game.","expect":{"colors":{"B":"#00FF00","C":"#FF0000"}}}
+          ]}
+        ]
+      }
+    ]
+  },
+  "scope": "lane",
+  "start": "chase",
+  "states": {
+    "chase": {
+      "draw": [{"from":"=lane.pods","exclude":["=lastTapped"],"as":["target","decoy"]}],
+      "lights": [{"pods":"=draw.target","color":"target","mode":"timed"},{"pods":"=draw.decoy","color":"avoid"}],
+      "on": [
+        {"event":"tap","when":"=pod == draw.target","record":"hit","points":1,"go":"chase"},
+        {"event":"tap","when":"=pod == draw.decoy","record":"wrong","points":-1,"go":"chase"},
+        {"event":"tap","record":"wrong","go":"chase"}
+      ],
+      "after": [{"ms":"=setting.extra ? ((streak >= 3) ? 2250 : 3000) : ((streak >= 3) ? 1250 : 2000)","record":"miss","go":"chase"}]
+    }
+  },
+  "presentation": {"streakEvery":3},
+  "scoreboard": {"show":["points","bestMs"],"rankBy":"points"}
+}

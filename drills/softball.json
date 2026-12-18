@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "name": "Read, Shuffle, Reset",
+  "instructions": "Alternate players. From Start, shuffle to the lit pod, tap it and return.",
+  "lanes": [{ "players": ["Player 1", "Player 2"], "pods": ["A", "B", "C", "D"] }],
+  "turns": { "perPlayer": 6, "sets": 2, "betweenSets": "rest" },
+  "scoreboard": { "show": ["hits", "early", "wrong", "misses", "bestMs"] },
+  "start": "waiting",
+  "states": {
+    "waiting": {
+      "prompt": "Wait at Start for the light.",
+      "on": { "tap": { "record": "early", "go": "ready" } },
+      "after": { "ms": [700, 1800], "go": "lit" }
+    },
+    "lit": {
+      "light": "random",
+      "on": {
+        "targetTap": { "record": "hit", "go": "ready" },
+        "otherTap": { "record": "wrong", "go": "ready" }
+      },
+      "after": { "ms": 3000, "record": "miss", "go": "ready" }
+    },
+    "ready": { "prompt": "Return to Start.", "on": { "ready": { "go": "waiting" } } },
+    "rest": { "prompt": "Rest between sets.", "after": { "ms": 30000, "go": "ready" } }
+  }
+}

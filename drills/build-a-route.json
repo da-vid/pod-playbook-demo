@@ -1,0 +1,248 @@
+{
+  "version": 4,
+  "name": "Build a Route",
+  "scope": "match",
+  "instructions": "Tap blue to start your turn. On white, repeat the whole route from memory. On purple, add one stop. Your team earns one point for each route repeated correctly. Reach the goal or play until a mistake (32 max).",
+  "guide": {
+    "summary": "Build one route together. Remember every stop, then add one for the next player.",
+    "players": "2–6 players in a fixed rotation, one moving at a time",
+    "objective": "Remember a growing sequence of locations. Aim to repeat eight stops together.",
+    "setup": "Set A, B, C left to right in the far row and D, E, F in the near row, three feet apart both ways. Choose a turn order. Player 1 stands by A. The map shows four players. Others watch from behind the near row, outside the movement area. Keep the same view of the rows.",
+    "equipment": "Six floor pods and a controller. For elimination, use two counters per player or keep a tally.",
+    "overview": "Player 1 taps blue A when ready, then picks any purple stop. Everyone watches and remembers it.\n\nOnce the floor is clear, Player 2 taps blue A. All six lights turn white. Repeat the remembered stop to earn the group one point. When purple appears, add one new stop. The last stop stays dark.\n\nKeep rotating. Each player repeats the entire route in order, then extends it by one. Earlier stops can come back. Green briefly confirms the stop you just tapped. Wait for white before the next recall tap.\n\nWhite fades as time runs out. A wrong white tap or a timeout ends the run. Red means stop. Watch the correct route play back in gold. Compare it with the order you remembered. Pause for discussion on blue or purple, where there is no clock.",
+    "briefing": "Watch the first purple pick. On your turn tap blue, repeat every pick in order on white, then add a purple stop. You can revisit an earlier stop, just avoid two in a row at the same place.",
+    "example": "Player 1 picks B. Player 2 repeats B and adds F. Player 3 repeats B, F and adds B. Player 4 taps B, F, C. Watch gold replay B, F, B. The group keeps two points.",
+    "scoring": "Your score is the longest route the team repeated correctly. You have five seconds per stop by default. Play to the selected goal or keep going until a mistake. Both modes stop at 32. A mistake ends the run.",
+    "coaching": "If players transpose the last two stops, have them remember pairs and rehearse the newest pair silently as the next player enters.",
+    "variation": "Elimination starts with two lives each. Track them on paper. Whoever breaks the chain loses one. Skip players at zero. Restart with the next player choosing a fresh route. At 32, restart without a penalty. Last player left wins.",
+    "adaptation": "Keep both rows visible to everyone. Narrow the gaps for a smaller room or lengthen recall time for a walking pace. If six players crowd the back, have observers stand farther back outside the marked area. Wait for the previous player to leave before approaching blue."
+  },
+  "tags": {"general":true,"skills":["Memory","Footwork"],"format":"Turn taking","intensity":"Moderate","supervision":"Independent"},
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 12,
+    "depth": 10,
+    "spacing": "recommended",
+    "positions": {"A":[3,3],"B":[6,3],"C":[9,3],"D":[3,6],"E":[6,6],"F":[9,6]},
+    "markers": {
+      "p1": {"kind":"player","at":[3,4.5],"face":"up","label":"Player 1"},
+      "p2": {"kind":"player","at":[3,9],"face":"up","label":"Player 2"},
+      "p3": {"kind":"player","at":[6,9],"face":"up","label":"Player 3"},
+      "p4": {"kind":"player","at":[9,9],"face":"up","label":"Player 4"}
+    },
+    "routes": [{"kind":"move","from":"p1","to":"A"},{"kind":"move","from":"A","to":"B"}]
+  },
+  "illustration": {
+    "background": "#141533",
+    "ink": "#7D8CB6",
+    "court": "grid",
+    "lights": {"A":"#A000A0","B":"#A000A0","C":"#A000A0","D":"#A000A0","E":"#A000A0","F":"#A000A0"},
+    "players": [[3,4.5],[3,9],[6,9],[9,9]],
+    "paths": [{"from":"A","to":"B","arrow":true}]
+  },
+  "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
+  "rows": {"team":"Team 1"},
+  "settings": {
+    "gap": {"type":"integer","unit":"ms","label":"Recall time per stop","min":3000,"max":8000,"default":5000},
+    "goal": {"type":"integer","label":"Goal length (normal mode)","min":2,"max":32,"default":8},
+    "untilMiss": {"label":"Keep going until a mistake (up to 32)","type":"boolean","default":false}
+  },
+  "match": {"tapFeedback":false,"after":"finish","litOnly":true},
+  "memory": {
+    "route": {"type":"pods","initial":[],"maxLength":32},
+    "recent": {"type":"pods","initial":[],"maxLength":1},
+    "cursor": {"type":"integer","initial":0,"min":0,"max":32},
+    "last": {"type":"pod","initial":"A"}
+  },
+  "start": "handoff",
+  "states": {
+    "handoff": {
+      "instruction": "Next player, tap blue when ready.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [{"event":"tap","go":"=(count(route) == 0) ? 'addStop' : 'recall'"}]
+    },
+    "addStop": {
+      "instruction": "Add one purple stop, then step out.",
+      "lights": [{"pods":"=without(all, recent)","color":"special"}],
+      "on": [{"event":"tap","do":[{"append":"route","value":"=pod"},{"clear":"recent"},{"append":"recent","value":"=pod"}],"go":"handoff"}]
+    },
+    "recall": {
+      "instruction": "Repeat the route in order. Tap only while white.",
+      "lights": [{"pods":"=all","color":"emphasis","effect":"countdown"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=(pod == at(route, cursor)) && ((cursor + 1) == count(route))",
+          "record": "correct",
+          "points": 1,
+          "do": [{"set":"last","value":"=pod"},{"set":"cursor","value":0}],
+          "go": "complete"
+        },
+        {"event":"tap","when":"=pod == at(route, cursor)","do":[{"set":"last","value":"=pod"},{"add":"cursor","by":1}],"go":"hit"},
+        {"event":"tap","record":"wrong","do":[{"set":"cursor","value":0}],"go":"stop"}
+      ],
+      "after": [{"ms":"=setting.gap","go":"stop","record":"miss","do":[{"set":"cursor","value":0}]}]
+    },
+    "resume": {
+      "instruction": "Repeat the route in order. Tap only while white.",
+      "lights": [{"pods":"=all","color":"emphasis","effect":"countdown"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=(pod == at(route, cursor)) && ((cursor + 1) == count(route))",
+          "record": "correct",
+          "points": 1,
+          "do": [{"set":"last","value":"=pod"},{"set":"cursor","value":0}],
+          "go": "complete"
+        },
+        {"event":"tap","when":"=pod == at(route, cursor)","do":[{"set":"last","value":"=pod"},{"add":"cursor","by":1}],"go":"hit"},
+        {"event":"tap","record":"wrong","do":[{"set":"cursor","value":0}],"go":"stop"}
+      ],
+      "after": [{"ms":"=setting.gap - 300","go":"stop","record":"miss","do":[{"set":"cursor","value":0}]}]
+    },
+    "hit": {"lights":[{"pods":"=last","color":"target"}],"after":[{"ms":300,"go":"resume"}]},
+    "complete": {
+      "lights": [{"pods":"=last","color":"target"}],
+      "after": [{"ms":300,"go":"=count(route) == (setting.untilMiss ? 32 : setting.goal) ? end : 'addStop'"}]
+    },
+    "stop": {"instruction":"Stop. Watch for the gold replay.","lights":[{"pods":"=all","color":"avoid"}],"after":[{"ms":900,"go":"replay"}]},
+    "replay": {
+      "instruction": "Watch the route in gold. No taps.",
+      "lights": [{"pods":"=at(route, cursor)","color":"attention"}],
+      "after": [{"ms":900,"go":"=(cursor < count(route)) ? 'replay' : end","do":[{"add":"cursor","by":1}]}]
+    }
+  },
+  "scoreboard": {"show":["points"],"labels":{"points":"Longest route"}},
+  "presentation": {"goal":{"metric":"points","min":"=setting.goal","unless":"=setting.untilMiss"}},
+  "scenarios": [
+    {
+      "name": "B, F, back to B",
+      "demo": true,
+      "steps": [
+        {"caption":"Player 1 starts on blue A. Take as long as you need.","expect":{"lit":["A"]}},
+        {
+          "caption": "Six purple choices. Everyone watch the first pick.",
+          "expect": {"lit":["A","B","C","D","E","F"]},
+          "tap": "A",
+          "move": {"p1":[3,4.4]},
+          "ms": 500
+        },
+        {
+          "caption": "Player 1 chooses B. No one has repeated it yet.",
+          "expect": {"lit":["A"],"points":{"team":0}},
+          "tap": "B",
+          "move": {"p1":[6,4.4]},
+          "ms": 1100
+        },
+        {
+          "caption": "Player 2 starts. All six look the same. Remember B?",
+          "expect": {"lit":["A","B","C","D","E","F"]},
+          "tap": "A",
+          "move": {"p2":[3,4.4],"p1":[3,9]},
+          "ms": 3300
+        },
+        {
+          "caption": "B earns the first point. Choose any purple pod except B.",
+          "expect": {"lit":["A","C","D","E","F"],"points":{"team":1}},
+          "tap": "B",
+          "move": {"p2":[6,4.4]},
+          "ms": 1200,
+          "afterMs": 300
+        },
+        {"caption":"Player 2 adds F. Remember B, F.","expect":{"lit":["A"]},"tap":"F","move":{"p2":[9,7.4]},"ms":1400},
+        {
+          "caption": "Player 3 starts the two-stop recall.",
+          "expect": {"lit":["A","B","C","D","E","F"]},
+          "tap": "A",
+          "move": {"p3":[3,4.4],"p2":[6,9]},
+          "ms": 3400
+        },
+        {
+          "caption": "Green confirms B. It gives no clue about the next stop.",
+          "expect": {"lit":["B"],"points":{"team":1}},
+          "tap": "B",
+          "move": {"p3":[6,4.4]},
+          "ms": 1300
+        },
+        {"caption":"White returns. Finish the route.","expect":{"lit":["A","B","C","D","E","F"]},"ms":300},
+        {
+          "caption": "Two points. F stays dark. B is available again.",
+          "expect": {"lit":["A","B","C","D","E"],"points":{"team":2}},
+          "tap": "F",
+          "move": {"p3":[9,7.4]},
+          "ms": 1300,
+          "afterMs": 300
+        },
+        {
+          "caption": "Player 3 adds B. The score stays at two.",
+          "expect": {"lit":["A"],"points":{"team":2}},
+          "tap": "B",
+          "move": {"p3":[6,4.4]},
+          "ms": 1450
+        },
+        {
+          "caption": "Player 4 must remember three stops.",
+          "expect": {"lit":["A","B","C","D","E","F"]},
+          "tap": "A",
+          "move": {"p4":[3,4.4],"p3":[9,9]},
+          "ms": 3600
+        },
+        {
+          "caption": "B is right. White returns.",
+          "expect": {"lit":["A","B","C","D","E","F"]},
+          "tap": "B",
+          "move": {"p4":[6,4.4]},
+          "ms": 1250,
+          "afterMs": 300
+        },
+        {
+          "caption": "F is right. One left.",
+          "expect": {"lit":["A","B","C","D","E","F"]},
+          "tap": "F",
+          "move": {"p4":[9,7.4]},
+          "ms": 1300,
+          "afterMs": 300
+        },
+        {
+          "caption": "C breaks the chain. Stop and watch the gold replay.",
+          "expect": {"lit":["A","B","C","D","E","F"],"points":{"team":2},"colors":{"A":"#FF0000"}},
+          "tap": "C",
+          "move": {"p4":[9,4.4]},
+          "ms": 1100
+        },
+        {"caption":"First came B.","expect":{"lit":["B"]},"ms":900},
+        {"caption":"Then F.","expect":{"lit":["F"]},"ms":900},
+        {"caption":"Back to B. The third stop was the mistake.","expect":{"lit":["B"]},"ms":900},
+        {"caption":"The longest full recall was two.","ms":1700,"expect":{"phase":"done","points":{"team":2}}}
+      ]
+    },
+    {
+      "name": "Recall expires at 3000 ms",
+      "settings": {"gap":3000},
+      "steps": [
+        {"ms":10000,"tap":"A"},
+        {"ms":10000,"tap":"A"},
+        {"ms":10000,"tap":"A"},
+        {"ms":2999,"expect":{"state":"recall"}},
+        {"ms":1,"expect":{"state":"stop"}},
+        {"ms":900,"expect":{"lit":["A"]}},
+        {"ms":1700,"expect":{"phase":"done","points":{"team":0}}}
+      ]
+    },
+    {
+      "name": "Recall expires at 8000 ms",
+      "settings": {"gap":8000},
+      "steps": [
+        {"ms":10000,"tap":"A"},
+        {"ms":10000,"tap":"A"},
+        {"ms":10000,"tap":"A"},
+        {"ms":7999,"expect":{"state":"recall"}},
+        {"ms":1,"expect":{"state":"stop"}},
+        {"ms":900,"expect":{"lit":["A"]}},
+        {"ms":1700,"expect":{"phase":"done","points":{"team":0}}}
+      ]
+    }
+  ],
+  "practice": {"maxPlayers":6,"group":{"min":2,"default":4}}
+}

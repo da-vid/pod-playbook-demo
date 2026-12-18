@@ -1,0 +1,243 @@
+{
+  "version": 4,
+  "scope": "match",
+  "name": "Clear the Lights",
+  "instructions": "Share all six pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+  "practice": {
+    "maxPlayers": 2,
+    "partners": true,
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "mount": "floor",
+          "width": 12,
+          "depth": 10,
+          "positions": {"A":[2,2],"B":[6,2],"C":[10,2],"D":[2,8],"E":[10,8]},
+          "markers": {
+            "one": {"kind":"player","label":"Player 1","at":[2,4],"face":"up"},
+            "two": {"kind":"player","label":"Player 2","at":[10,6],"face":"down"}
+          }
+        },
+        "lanes": [{"id":"court","pods":["A","B","C","D","E"]}],
+        "rows": {"pair":"Partners"},
+        "instructions": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+        "guide": {
+          "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
+          "equipment": "5 floor pods.",
+          "overview": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you. Smaller courts give you a little longer between new lights. The pace increases after 20 and 40 seconds.",
+          "briefing": "Share the lights and three lives. Take the dimmest first.",
+          "example": "Call A while your partner covers the right. Clear it before it fades for one point."
+        },
+        "scenarios": [
+          {
+            "name": "Cover together",
+            "demo": true,
+            "steps": [
+              {"caption":"Watch for the first green. Call it.","ms":3000,"expect":{"lit":["A"]}},
+              {"caption":"Player 1 clears A.","ms":900,"tap":"A","move":{"one":[2,3]},"expect":{"points":{"pair":1}}}
+            ]
+          },
+          {"name":"Three misses","steps":[{"ms":20000,"expect":{"extra":{"Lives":0}}}]}
+        ],
+        "timers": {"leak":{"keys":"=all","limit":5}}
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "mount": "floor",
+          "width": 12,
+          "depth": 10,
+          "positions": {"A":[2,2],"B":[10,2],"C":[2,8],"D":[10,8]},
+          "markers": {
+            "one": {"kind":"player","label":"Player 1","at":[2,4],"face":"up"},
+            "two": {"kind":"player","label":"Player 2","at":[10,6],"face":"down"}
+          }
+        },
+        "lanes": [{"id":"court","pods":["A","B","C","D"]}],
+        "rows": {"pair":"Partners"},
+        "instructions": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+        "guide": {
+          "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
+          "equipment": "4 floor pods.",
+          "overview": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you. Smaller courts give you a little longer between new lights. The pace increases after 20 and 40 seconds.",
+          "briefing": "Share the lights and three lives. Take the dimmest first.",
+          "example": "Call A while your partner covers the right. Clear it before it fades for one point."
+        },
+        "scenarios": [
+          {
+            "name": "Cover together",
+            "demo": true,
+            "steps": [
+              {"caption":"Watch for the first green. Call it.","ms":3000,"expect":{"lit":["A"]}},
+              {"caption":"Player 1 clears A.","ms":900,"tap":"A","move":{"one":[2,3]},"expect":{"points":{"pair":1}}}
+            ]
+          },
+          {"name":"Three misses","steps":[{"ms":20000,"expect":{"extra":{"Lives":0}}}]}
+        ],
+        "timers": {"leak":{"keys":"=all","limit":4}}
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "mount": "floor",
+          "width": 12,
+          "depth": 10,
+          "positions": {"A":[2,2],"B":[10,2],"C":[6,8]},
+          "markers": {
+            "one": {"kind":"player","label":"Player 1","at":[2,4],"face":"up"},
+            "two": {"kind":"player","label":"Player 2","at":[10,6],"face":"down"}
+          }
+        },
+        "lanes": [{"id":"court","pods":["A","B","C"]}],
+        "rows": {"pair":"Partners"},
+        "instructions": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+        "guide": {
+          "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
+          "equipment": "3 floor pods.",
+          "overview": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you. Smaller courts give you a little longer between new lights. The pace increases after 20 and 40 seconds.",
+          "briefing": "Share the lights and three lives. Take the dimmest first.",
+          "example": "Call A while your partner covers the right. Clear it before it fades for one point."
+        },
+        "scenarios": [
+          {
+            "name": "Cover together",
+            "demo": true,
+            "steps": [
+              {"caption":"Watch for the first green. Call it.","ms":3000,"expect":{"lit":["A"]}},
+              {"caption":"Player 1 clears A.","ms":900,"tap":"A","move":{"one":[2,3]},"expect":{"points":{"pair":1}}}
+            ]
+          },
+          {"name":"Three misses","steps":[{"ms":20000,"expect":{"extra":{"Lives":0}}}]}
+        ],
+        "timers": {"leak":{"keys":"=all","limit":3}}
+      }
+    ]
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Agility","Communication","Reaction time"],
+    "format": "Partners",
+    "intensity": "High",
+    "supervision": "Independent",
+    "audience": ["Youth","Adults"]
+  },
+  "guide": {
+    "summary": "Clear green lights together as they appear faster and faster. Can you finish with all three lives?",
+    "players": "2 partners sharing one score",
+    "objective": "You have three lives between you. Keep up with the green lights until time runs out.",
+    "overview": "Both players can clear any green. Call “mine” as you move, then tap the light to turn it off and score a team point.\n\nEach light lasts five seconds. If two greens appear at the same end, one of you can cover each. If you’re handling both yourself, go for the dimmer one first. It has less time left.\n\nThe pace picks up after 20 seconds and again after 40. Keep looking across the whole court for a light your partner can’t get to.",
+    "setup": "Set two rows of three, 4 ft between pods and 6 ft between rows. Stand inside the rectangle at opposite corners. Player 1 faces A at the top left of the diagram. Player 2 faces F at the bottom right. Both can reach all six pods during play. Use light foot taps.",
+    "equipment": "Six floor pods in a 12 × 10 ft space.",
+    "briefing": "We share all six lights and three lives. Call the green you’re taking so your partner can go for another one. Dimmest first. Let’s make it to the end!",
+    "example": "Two greens appear in the top row. Player 2 calls “right” and taps the right one. Player 1 sees the middle too late. The team earns one point and loses one life.",
+    "scoring": "Each tap on green earns one team point. Each green that goes out on its own costs a life. Finish with at least one life to win, then try to beat your score. The usual game lasts 60 seconds.",
+    "coaching": "If both players go for the same green, ask the first to move to call it sooner.",
+    "variation": "Increase the opening gap to slow arrivals. The gap shortens by half a second at 20 and 40 seconds. Each missing pod adds 0.2 seconds to the gap.",
+    "adaptation": "Spread the rows farther apart outdoors. Choose the slower pace if players need extra time to cover both ends."
+  },
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 12,
+    "depth": 10,
+    "positions": {"A":[2,2],"B":[6,2],"C":[10,2],"D":[2,8],"E":[6,8],"F":[10,8]},
+    "markers": {
+      "one": {"kind":"player","label":"Player 1","at":[2,4],"face":"up"},
+      "two": {"kind":"player","label":"Player 2","at":[10,6],"face":"down"}
+    }
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#0A3044",
+    "ink": "#8BDCEA",
+    "lights": {"A":"#00FF00","F":"#00FF00"},
+    "players": [[2,4],[10,6]],
+    "paths": [{"from":[2,4],"to":"A","arrow":true},{"from":[10,6],"to":"F","arrow":true}]
+  },
+  "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
+  "rows": {"pair":"Partners"},
+  "settings": {
+    "seconds": {"label":"Run length","type":"integer","unit":"s","min":25,"max":300,"default":60},
+    "gapMs": {"label":"Opening gap between lights","type":"integer","unit":"ms","min":2000,"default":2000,"max":4500}
+  },
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish","tapFeedback":false},
+  "memory": {"lives":{"type":"integer","min":0,"max":3,"initial":3,"public":true}},
+  "timers": {"leak":{"keys":"=all","limit":6}},
+  "start": "watch",
+  "states": {
+    "watch": {
+      "instruction": "Either player can tap any green. Dimmest first!",
+      "lights": [{"pods":"=pending.leak","color":"target"}],
+      "on": [
+        {"event":"tap","when":"=includes(pending.leak, pod)","record":"correct","points":1,"do":[{"cancel":"leak","key":"=pod"}]},
+        {"event":"expire.leak","do":[{"add":"lives","by":-1}],"go":"=(lives == 0) ? end : stay","record":"miss"}
+      ],
+      "after": [
+        {
+          "ms": "=setting.gapMs + (6 - count(all)) * 200 - (elapsed >= 40000 ? 1000 : (elapsed >= 20000 ? 500 : 0))",
+          "do": [{"arm":"leak","pickFrom":"=all","ms":5000,"ifFull":"skip"}],
+          "go": "watch"
+        }
+      ]
+    }
+  },
+  "presentation": {"goal":{"metric":"Lives","min":1}},
+  "scoreboard": {"show":["points"],"extra":{"Lives":"=lives"}},
+  "scenarios": [
+    {
+      "name": "Cover the same end together",
+      "demo": true,
+      "choices": ["A","F","C","B"],
+      "steps": [
+        {"ms":2000,"caption":"Player 1 calls the first green near the top left.","expect":{"lit":["A"],"extra":{"Lives":3}}},
+        {"ms":2000,"caption":"A second green appears near Player 2. A is already fading.","expect":{"lit":["A","F"]}},
+        {
+          "ms": 500,
+          "tap": "A",
+          "move": {"one":[2,3.5]},
+          "caption": "Player 1 taps A for the first point.",
+          "expect": {"lit":["F"],"points":{"pair":1}}
+        },
+        {
+          "ms": 500,
+          "tap": "F",
+          "move": {"two":[10,6.5]},
+          "caption": "Player 2 clears F. Two points together.",
+          "expect": {"lit":[],"points":{"pair":2}}
+        },
+        {"ms":1000,"caption":"C lights up. Player 2 calls it and moves up the right side.","expect":{"lit":["C"]}},
+        {
+          "ms": 2000,
+          "move": {"one":[4,4],"two":[10,5]},
+          "caption": "Now B is green too. Both partners head for the top row, each covering a different light.",
+          "expect": {"lit":["B","C"]}
+        },
+        {
+          "ms": 1200,
+          "tap": "C",
+          "move": {"two":[10,3.5]},
+          "caption": "Player 2 clears C first. It was the dimmer green.",
+          "expect": {"lit":["B"],"points":{"pair":3}}
+        },
+        {
+          "ms": 500,
+          "tap": "B",
+          "move": {"one":[6,3.5]},
+          "caption": "Player 1 taps B. Together they’ve cleared four lights without losing a life.",
+          "expect": {"lit":[],"points":{"pair":4},"extra":{"Lives":3}}
+        }
+      ]
+    },
+    {
+      "name": "Third expiration stops play",
+      "steps": [
+        {"ms":7000,"expect":{"extra":{"Lives":2}}},
+        {"ms":2000,"expect":{"extra":{"Lives":1}}},
+        {"ms":2000,"expect":{"phase":"finish","extra":{"Lives":0}}},
+        {"ms":800,"expect":{"phase":"done"}}
+      ]
+    },
+    {"name":"Slow opening","settings":{"gapMs":2500},"steps":[{"ms":2499,"expect":{"lit":[]}},{"ms":1,"expect":{"lit":["A"]}}]}
+  ]
+}

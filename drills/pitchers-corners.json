@@ -1,0 +1,185 @@
+{
+  "version": 4,
+  "name": "Pitcher's Corners",
+  "scope": "match",
+  "instructions": "Catcher taps gold A to get the sign. For a right-handed batter, B is inside and C outside. Green calls fastball, blue changeup. Call it aloud. The sign lasts three seconds. Get set behind the plate and show the target. Pitcher waits for that target. After the pitch, secure and return the ball, then report on green D for a hit spot or red E for a miss. Earn one per good pitch. Reset at gold A.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Pitching","Catching","Accuracy"],
+    "format": "Partners",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "equipment": ["Softball","Pitcher's glove","Catcher's mitt","Catcher's gear","Home plate","Backstop"]
+  },
+  "practice": {"maxPlayers":2,"partners":true},
+  "guide": {
+    "summary": "Outdoor bullpen for two. Call a corner, show the mitt and see how many spots you can hit together.",
+    "players": "One pitcher and one catcher in full gear",
+    "objective": "Execute the called pitch at the requested edge. As a pair, beat your last total for the same number of pitches.",
+    "setup": "Use a clear outdoor bullpen. Pitcher faces down the map from 43 ft to the plate. Catcher faces up. To the catcher's right, well outside the throwing lane, put A above sign pair B/C and result pair D/E below. Leave at least 14 ft from centerline to the nearest pod as drawn. Start at the side station with the ball at the pitcher. Picture a right-handed batter on the catcher's left.",
+    "equipment": "Five floor pods, a real softball, pitcher's glove, catcher's mitt, full catcher’s protective gear and a bullpen with a plate and backstop.",
+    "overview": "The catcher operates the station with light foot taps, standing upright. Tap gold A to draw a sign. B on the left means inside to the imagined right-handed hitter. C on the right means outside. Green means fastball. With Mix in changeups on, blue means changeup.\n\nCall the pitch and corner aloud. The sign lasts three seconds. The pitcher repeats the call and holds the ball. The result lights can wait. Return behind the plate, get set and present the mitt at the called edge. Only the mitt target gives permission to pitch.\n\nBoth players keep their eyes on the play. Throw to the mitt, never at a pod. Once the ball is secure, return it from behind the plate. Wait until the pitcher has it before leaving the plate.\n\nWalk back to the station. Report green D if the right pitch reached the spot, red E otherwise. Gold A waits for both partners to reset before the next sign. If you stop before delivery, repeat the confirmed call when ready. No report until a pitch is thrown.",
+    "briefing": "Catcher, get the sign on gold. Call it aloud. Pitcher, repeat it and wait for the mitt. Play through the return throw before checking the lights. Green D for the spot, red E for a miss.",
+    "example": "C lights blue. Call outside changeup, then set the mitt outside. A changeup over the middle misses. Return the ball, report red E, then tap gold A when ready.",
+    "scoring": "The catcher judges the call. Give one point for the called pitch type within one mitt width of the target. Any other pitch earns zero. Both reports count one play. The set ends after 4–20 reports, 10 by default. Try to hit three quarters of the calls.",
+    "coaching": "If the pitcher rushes when the sign is called, have them repeat the location and wait for the catcher to settle before starting.",
+    "variation": "Turn on Mix in changeups for a one-in-four chance per sign. Keep the same mitt target for either pitch type.",
+    "adaptation": "Use the pitcher's normal pitching distance. Move the side station farther out or behind protection if wild pitches or returns could reach it. Keep the path from the station to the receiving spot clear."
+  },
+  "layout": {
+    "mount": "floor",
+    "unit": "ft",
+    "width": 38,
+    "depth": 55,
+    "positions": {"A":[29,40],"B":[26,44],"C":[32,44],"D":[26,49],"E":[32,49]},
+    "markers": {
+      "pitcher": {"kind":"player","label":"Pitcher","at":[12,4],"face":"down"},
+      "catcher": {"kind":"player","label":"Catcher","at":[29,37],"face":"up"},
+      "ball": {"kind":"ball","label":"Softball","at":[15,4]},
+      "plate": {"kind":"equipment","label":"Plate","at":[12,47]}
+    },
+    "routes": [
+      {"kind":"move","from":"catcher","via":[22,51],"to":[12,51]},
+      {"kind":"ball","from":"ball","to":[12,51]},
+      {"kind":"return","from":[12,51],"to":"catcher"}
+    ]
+  },
+  "illustration": {
+    "court": "softball",
+    "ink": "#69332B",
+    "background": "#FFCFBC",
+    "lights": {"C":"#0000FF"},
+    "players": [[12,4],[29,37]],
+    "paths": [{"from":[15,4],"to":[12,51],"arrow":true}]
+  },
+  "lanes": [{"id":"station","pods":["A","B","C","D","E"]}],
+  "rows": {"pair":"Battery"},
+  "settings": {
+    "plays": {"label":"Pitches","type":"integer","min":4,"max":20,"default":10},
+    "mix": {"label":"Mix in changeups","type":"boolean","default":false}
+  },
+  "match": {"after":"finish"},
+  "presentation": {"progress":{"metric":"Plays","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"extra":{"Plays":"=plays"}},
+  "memory": {"plays":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
+  "start": "reset",
+  "states": {
+    "reset": {
+      "instruction": "Pitcher holds the ball. Catcher taps gold A when ready.",
+      "lights": [{"pods":"A","color":"attention"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","feedback":"none","go":"sign"}]
+    },
+    "sign": {
+      "draw": [{"from":["B","C"],"as":["corner"]},{"from":["fast","change"],"weights":[3,1],"as":["pitch"]}],
+      "instruction": "Call the sign. Pitcher repeats and waits for the mitt.",
+      "lights": [{"pods":"=draw.corner","color":"=(setting.mix && (draw.pitch == 'change')) ? '#0000FF' : '#00FF00'"}],
+      "after": [{"ms":3000,"go":"report"}]
+    },
+    "report": {
+      "instruction": "Wait for the mitt. After the return throw, report green D hit or red E miss.",
+      "lights": [{"pods":"D","color":"target"},{"pods":"E","color":"avoid"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'D'",
+          "record": "correct",
+          "points": 1,
+          "do": [{"add":"plays","by":1}],
+          "go": "=(plays == setting.plays) ? end : 'reset'"
+        },
+        {
+          "event": "tap",
+          "when": "=pod == 'E'",
+          "record": "wrong",
+          "points": 0,
+          "do": [{"add":"plays","by":1}],
+          "go": "=(plays == setting.plays) ? end : 'reset'"
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Paint the outside corner",
+      "settings": {"mix":true},
+      "choices": ["C","change"],
+      "demo": true,
+      "steps": [
+        {"caption":"The pitcher holds the ball. Gold waits for the catcher.","expect":{"lit":["A"]}},
+        {
+          "caption": "Tap gold. Blue C calls an outside changeup. Say it aloud.",
+          "tap": "A",
+          "move": {"catcher":[29,38.5]},
+          "ms": 1100,
+          "afterMs": 350,
+          "expect": {"colors":{"C":"#0000FF"}}
+        },
+        {
+          "caption": "Pitcher repeats the call and waits for the target. The report lights can wait.",
+          "ms": 3200,
+          "afterMs": 350,
+          "expect": {"lit":["D","E"]}
+        },
+        {
+          "caption": "Move behind the plate, settle and show the mitt outside. Eyes on the pitch now.",
+          "ms": 9000,
+          "move": {"catcher":[12,52]},
+          "expect": {"state":"report"}
+        },
+        {
+          "caption": "The pitcher delivers a changeup to the outside target. The catcher secures it.",
+          "ms": 3500,
+          "move": {"ball":[14.5,51]},
+          "expect": {"extra":{"Plays":0}}
+        },
+        {
+          "caption": "Throw back from behind the plate. Wait until the pitcher has the ball.",
+          "ms": 3500,
+          "move": {"ball":[15,4]},
+          "expect": {"state":"report"}
+        },
+        {
+          "caption": "Walk to the side station. Tap green D for one point. Gold waits for the next sign.",
+          "ms": 7500,
+          "tap": "D",
+          "move": {"catcher":[24.5,49]},
+          "afterMs": 400,
+          "expect": {"state":"reset","points":{"pair":1},"extra":{"Plays":1}}
+        }
+      ]
+    },
+    {
+      "name": "Wrong pitch type",
+      "settings": {"mix":true},
+      "choices": ["B","change"],
+      "steps": [
+        {"tap":"A","move":{"catcher":[29,38.5]},"afterMs":350,"expect":{"colors":{"B":"#0000FF"}}},
+        {"ms":3200,"afterMs":350,"expect":{"state":"report"}},
+        {"ms":7500,"move":{"catcher":[12,52]}},
+        {"ms":3000,"move":{"ball":[10,51]}},
+        {"ms":3000,"move":{"ball":[15,4]}},
+        {"ms":9500,"tap":"E","move":{"catcher":[33.5,49]},"afterMs":350,"expect":{"points":{"pair":0},"extra":{"Plays":1},"lit":["A"]}}
+      ]
+    },
+    {
+      "name": "Report waits for the return",
+      "choices": ["C","change"],
+      "steps": [
+        {"tap":"A","move":{"catcher":[29,38.5]},"afterMs":350,"expect":{"colors":{"C":"#00FF00"}}},
+        {"ms":15000,"expect":{"state":"report","extra":{"Plays":0},"points":{"pair":0}}}
+      ]
+    },
+    {
+      "name": "Missed outside spot",
+      "choices": ["C","fast"],
+      "steps": [
+        {"tap":"A","move":{"catcher":[29,38.5]},"afterMs":350,"expect":{"colors":{"C":"#00FF00"}}},
+        {"ms":3200,"afterMs":350,"expect":{"state":"report"}},
+        {"ms":9500,"move":{"catcher":[12,52]}},
+        {"ms":3000,"move":{"ball":[10,51]}},
+        {"ms":3000,"move":{"ball":[15,4]}},
+        {"ms":9500,"tap":"E","move":{"catcher":[33.5,49]},"afterMs":350,"expect":{"points":{"pair":0},"extra":{"Plays":1},"lit":["A"]}}
+      ]
+    }
+  ]
+}

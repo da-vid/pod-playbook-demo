@@ -1,0 +1,101 @@
+{
+  "version": 4,
+  "name": "Block or Receive",
+  "scope": "match",
+  "instructions": "Gold on either side means shift to block. Green in the middle means receive at chest height. All red is a fake. Stay still. Once the lights change, report the play with a light foot tap on green A for clean or red C for missed.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Catcher","Blocking","Receiving"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"B"},
+  "guide": {
+    "summary": "Move across a low pitch, stick a strike or steal two points by refusing the fake.",
+    "players": "1 catcher at a time, up to 12 taking turns",
+    "objective": "Separate a pitch in the dirt from a clean strike. Keep the body quiet when the pitcher holds the ball.",
+    "setup": "Start behind B facing the row. A is to your left, C to your right. Stay behind the row as you shift.",
+    "equipment": "Three floor pods. Optional foam ball, glove and practice wall for a separate receiving rep.",
+    "overview": "Gold on either side means shift to block. Green in the middle means receive at chest height. All red is a fake. Stay still. Once the lights change, report the play with a light foot tap on green A for clean or red C for missed.",
+    "briefing": "Gold on either side means shift to block. Green in the middle means receive at chest height. All red is a fake. Stay still. Once the lights change, report the play with a light foot tap on green A for clean or red C for missed.",
+    "example": "Green appears in the center. Show a quiet glove at your chest. When the report lights appear, tap A if you held the receive.",
+    "scoring": "Score 1 for a clean block or receive and 2 for holding on a fake. Judge your own movement before reporting. A miss earns zero.",
+    "coaching": "Keep the glove hand up for the receive. Finish the movement before returning to report.",
+    "variation": "Allow a full recovery to the ready position. Shorten the window once the player can stay balanced.",
+    "adaptation": "Widen the row when you have more space. Keep the middle receive at chest height."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "positions": {"A":[3,5],"B":[6,5],"C":[9,5]},
+    "markers": {"player":{"kind":"player","label":"Player 1","face":"up","at":[6,6.5]}},
+    "routes": [{"kind":"move","from":"player","to":"A"},{"kind":"move","from":"player","to":"C"}]
+  },
+  "illustration": {
+    "court": "softball",
+    "background": "#F5C6BC",
+    "ink": "#74323A",
+    "lights": {"A":"#FFBF00"},
+    "players": [[6,6.5]],
+    "paths": [{"from":[6,6.5],"to":[3,6.5],"arrow":true}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "plays": {"label":"Pitches","type":"integer","min":3,"max":40,"default":10},
+    "moveMs": {"label":"Time to block or receive","type":"integer","unit":"ms","min":1500,"default":2500,"max":6000}
+  },
+  "match": {"before":"readySetGo","after":"finish","tapFeedback":false},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
+  "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true}},
+  "start": "ready",
+  "states": {
+    "ready": {"instruction":"Return to your stance in the middle.","after":[{"ms":1500,"go":"read"}]},
+    "read": {
+      "instruction": "Gold block · Green receive · Red hold",
+      "lights": [
+        {"pods":"=draw.call","color":"=draw.call == 'B' ? 'target' : 'attention'","when":"=draw.call != 'fake'","effect":"countdown"},
+        {"pods":"=all","color":"avoid","when":"=draw.call == 'fake'","effect":"countdown"}
+      ],
+      "enter": [{"add":"play","by":1}],
+      "draw": [{"from":["B","A","C","fake"],"as":["call"]}],
+      "after": [{"ms":"=setting.moveMs","go":"=draw.call == 'fake' ? 'fakeReport' : 'report'"}]
+    },
+    "report": {
+      "instruction": "After the play, report green A for clean or red C for missed.",
+      "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
+      "on": [
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'A'","record":"correct","points":1},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"wrong"}
+      ]
+    },
+    "fakeReport": {
+      "instruction": "Held still? Tap green A for 2. Otherwise tap red C.",
+      "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
+      "on": [
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'A'","record":"correct","points":2},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"wrong"}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Finish before reporting",
+      "demo": true,
+      "steps": [
+        {"caption":"Set in the middle.","ms":0,"expect":{"state":"ready"}},
+        {"caption":"Green in the middle. Receive the pitch.","ms":1500,"expect":{"state":"read"}},
+        {"caption":"Hold the catch at chest height.","ms":1200,"move":{"player":[6,6.5]},"expect":{"points":{"player":0}}},
+        {"caption":"Finish and recover. The two report lights wait.","ms":1800,"move":{"player":[6,6.5]},"expect":{"state":"report"}},
+        {"caption":"Tap A to report a clean play.","ms":1400,"tap":"A","move":{"player":[3,6.5]},"expect":{"points":{"player":1}}}
+      ],
+      "choices": ["B"]
+    },
+    {"name":"Missed play","steps":[{"ms":5000,"tap":"C","expect":{"points":{"player":0}}}]},
+    {"name":"Hold the fake","steps":[{"ms":4500,"tap":"A","expect":{"points":{"player":2}}}],"choices":["fake"]}
+  ]
+}

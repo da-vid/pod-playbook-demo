@@ -1,0 +1,144 @@
+{
+  "version": 4,
+  "name": "Double Play Feed",
+  "scope": "match",
+  "instructions": "Coach starts each play with Next grounder. Call the lit cue before the roll. Green A means roll toward the base for an underhand feed. Gold B means roll away for a short overhand throw. Field the grounder and get the ball to the partner covering the base. Coach scores a clean out for 2, an incomplete for 1 or an error for 0. Return the ball and reset before the next call. Beat your pair’s best.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Infield","Double plays","Throwing"],
+    "format": "Partners",
+    "intensity": "Moderate",
+    "supervision": "Coach led",
+    "equipment": ["Softball","Gloves","Practice base"]
+  },
+  "practice": {"maxPlayers":2,"partners":true},
+  "guide": {
+    "summary": "Outdoor softball with two partners and a coach. Read the feed call and turn a real grounder into a force out.",
+    "players": "2 infielders and 1 coach",
+    "objective": "Earn the first out of a double play. Match the release to the call and give the receiver a ball they can handle at the base.",
+    "setup": "Use a 42 × 38 ft outdoor space. Coach faces the fielder 17 ft away. Aim green rolls 6 ft to the right of the fielder and gold rolls 2 ft left. Put the base 17 ft to the fielder’s right. Receiver starts behind the base, facing the fielder. Set A and B on opposite sides of the roll lane, clear of both rolls and well in front of the cross-field feed. Both players must see both cues before play.",
+    "equipment": "One softball, two fielding gloves, a flat practice base, two floor pods and a phone for coach scoring. Give the coach a glove if returning the ball by air.",
+    "overview": "Start with the ball at the coach. When both players are set, the coach selects Next grounder. The fielder calls the release out loud. Green A means an underhand feed. Gold B means a short overhand throw.\n\nWatch the ball from the roll onward. For green, angle the roll toward the base so the fielder closes to easy flipping range. For gold, roll away from the base so a compact throw covers the extra distance. Come through the ball and make the called play to the receiver covering the practice base. The receiver secures the ball in contact with the base and shows control. Stop at the first out.\n\nThe coach scores the play. Roll the ball back by way of the fielder, reset both players and wait for Next grounder. Trade jobs halfway through. Chase two points per play as a pair.",
+    "briefing": "Call green feed or gold throw. Eyes to the ball. Give your partner a clean catch on the base. Show the out, then roll it back through the fielder. Switch jobs halfway.",
+    "example": "Gold B lights. You field cleanly and make a short overhand throw, but your partner must leave the base to catch it. The coach selects Incomplete. Keep one point and reset.",
+    "scoring": "Choose 3–40 plays, default 10. Clean out earns 2 for a clean pickup, the called release and a controlled catch on the base. Incomplete earns 1 if the pair secures the ball but misses the base, bobbles or uses the wrong release. Error earns 0 if the ball gets away or no feed is made. Each coach ruling counts one play. The pair shares the total.",
+    "coaching": "Keep the underhand hand visible through release. On the short throw, stay compact and find the receiver’s chest. A receiver pulled off the base should secure the ball first.",
+    "variation": "Regular sets alternate underhand and overhand, starting underhand. Turn on Mixed calls to make the next release unpredictable. Either call can repeat.",
+    "adaptation": "Bring the base closer for younger players. In a larger space, move the coach back for a longer grounder while keeping both releases comfortable. Move the signals out with any wider roll lane and keep the return inside the clear paths."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 42,
+    "depth": 38,
+    "mount": "floor",
+    "positions": {"A":[6,12],"B":[26,10]},
+    "markers": {
+      "coach": {"kind":"coach","label":"Coach","face":"down","at":[12,5]},
+      "fielder": {"kind":"player","label":"Fielder","face":"up","at":[13,22]},
+      "receiver": {"kind":"player","label":"Receiver","face":"left","at":[32,19]},
+      "base": {"kind":"equipment","label":"Practice base","at":[30,23]},
+      "ball": {"kind":"ball","label":"Softball","at":[15,6]}
+    },
+    "routes": [
+      {"kind":"ball","from":"ball","to":[19,20]},
+      {"kind":"ball","from":[19,20],"to":[28,21]},
+      {"kind":"move","from":"receiver","to":"base"},
+      {"kind":"move","from":"fielder","to":[19,20]}
+    ]
+  },
+  "illustration": {
+    "court": "softball",
+    "background": "#D7EBBD",
+    "ink": "#2F4A2D",
+    "lights": {"A":"#00FF00"},
+    "players": [[13,22],[32,19]],
+    "paths": [{"from":[15,6],"to":[19,20],"arrow":true},{"from":[19,20],"to":[28,21],"arrow":true}]
+  },
+  "lanes": [{"id":"field","pods":["A","B"]}],
+  "rows": {"pair":"Partners"},
+  "settings": {
+    "plays": {"label":"Plays","type":"integer","min":3,"max":40,"default":10},
+    "challenge": {"label":"Mixed calls","type":"boolean","default":false}
+  },
+  "match": {"after":"finish"},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
+  "controls": {"next":"Next grounder","out":"Clean out","partial":"Incomplete","error":"Error"},
+  "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true}},
+  "start": "reset",
+  "states": {
+    "reset": {
+      "instruction": "Return the ball and set both players. Coach, select Next grounder.",
+      "on": [{"event":"coach.next","go":"=setting.challenge ? 'mix' : (((play % 2) == 0) ? 'feed' : 'throwBall')"}]
+    },
+    "mix": {"draw":[{"from":["A","B"],"as":["signal"]}],"after":[{"ms":100,"go":"=(draw.signal == 'A') ? 'feed' : 'throwBall'"}]},
+    "feed": {
+      "enter": [{"add":"play","by":1}],
+      "lights": [{"pods":"A","color":"target"}],
+      "instruction": "Underhand feed. Roll the ball, finish the play and score it.",
+      "on": [
+        {"event":"coach.out","record":"correct","points":2,"go":"=(play >= setting.plays) ? end : 'reset'"},
+        {"event":"coach.partial","points":1,"go":"=(play >= setting.plays) ? end : 'reset'"},
+        {"event":"coach.error","record":"wrong","points":0,"go":"=(play >= setting.plays) ? end : 'reset'"}
+      ]
+    },
+    "throwBall": {
+      "enter": [{"add":"play","by":1}],
+      "lights": [{"pods":"B","color":"attention"}],
+      "instruction": "Short overhand throw. Roll the ball, finish the play and score it.",
+      "on": [
+        {"event":"coach.out","record":"correct","points":2,"go":"=(play >= setting.plays) ? end : 'reset'"},
+        {"event":"coach.partial","points":1,"go":"=(play >= setting.plays) ? end : 'reset'"},
+        {"event":"coach.error","record":"wrong","points":0,"go":"=(play >= setting.plays) ? end : 'reset'"}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "First out at the bag",
+      "demo": true,
+      "steps": [
+        {
+          "coach": "next",
+          "caption": "Both players ready. Coach picks Next grounder. Green A calls for an underhand feed.",
+          "expect": {"colors":{"A":"#00FF00"},"extra":{"Play":1}}
+        },
+        {
+          "ms": 1000,
+          "move": {"ball":[17,13]},
+          "caption": "The coach angles a soft roller toward the base to shorten the feed. Watch the ball from here."
+        },
+        {
+          "ms": 750,
+          "move": {"fielder":[19,20],"ball":[19,17],"receiver":[31,20]},
+          "caption": "Field out front as the partner moves to cover the base."
+        },
+        {"ms":720,"move":{"fielder":[21,20],"ball":[25,21]},"caption":"Step through and feed underhand to the receiver."},
+        {"ms":550,"move":{"ball":[28,20]},"caption":"The receiver secures it with a foot on the base. Show control."},
+        {
+          "ms": 550,
+          "coach": "out",
+          "caption": "Coach selects Clean out. Two points. Return the ball before Next grounder.",
+          "expect": {"points":{"pair":2},"state":"reset","lit":[]}
+        }
+      ]
+    },
+    {
+      "name": "Wrong release still caught",
+      "settings": {"challenge":true},
+      "choices": ["B"],
+      "steps": [
+        {"coach":"next","afterMs":100,"expect":{"colors":{"B":"#FFBF00"}}},
+        {"ms":5000,"coach":"partial","expect":{"points":{"pair":1},"state":"reset"}}
+      ]
+    },
+    {
+      "name": "Grounder gets through",
+      "steps": [
+        {"coach":"next","expect":{"colors":{"A":"#00FF00"}}},
+        {"ms":4200,"coach":"error","expect":{"points":{"pair":0},"state":"reset"}},
+        {"ms":8000,"expect":{"state":"reset","extra":{"Play":1}}}
+      ]
+    }
+  ]
+}

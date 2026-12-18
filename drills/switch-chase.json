@@ -1,0 +1,288 @@
+{
+  "version": 4,
+  "name": "Moving Target",
+  "scope": "match",
+  "instructions": "Start behind the lone home pod facing the five-pod fan. After the countdown, tap blue. Shuffle toward green. If it turns red, brake and change direction to the new green. Tap green for 1 point, even before a switch. Red costs 1. A miss scores zero. Return and tap blue after every play. Highest score wins.",
+  "guide": {
+    "summary": "Can you beat the switch? Chase green, brake if it turns red and race back to blue.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Score as many green taps as you can before time runs out. Decide when to commit so you can still change direction if the target moves.",
+    "overview": "Tap blue at home and shuffle toward green. A light tap with your foot scores as soon as you get there. But green might jump to a different pod. If your target turns red, brake and go for the new green.\n\nAfter each try, return to blue and tap to start again.",
+    "setup": "Start behind home A facing a fan of five targets. Put D 4 ft ahead. B and F sit 3 ft to either side and 2 ft ahead of A. Place C and E between them, 2 ft to either side and 3 ft ahead.",
+    "equipment": "6 floor pods.",
+    "briefing": "Tap blue. Chase green. If it moves, change direction. Red costs a point. Come home to blue after each try.",
+    "example": "Tap blue and move left. Left turns red and the middle lights green. You tap left too late and drop to minus one. Return to blue. This time the right light stays green. Hit it to get back to zero. On the next play you miss the deadline. Your score stays at zero and blue calls you home.",
+    "scoring": "Green earns 1 point. Red costs 1. A miss scores zero. Highest score wins. Each target has a 50% chance of switching at the switch time (0.4 seconds by default). You then have 2 seconds to tap, or 3 with extra time.",
+    "coaching": "If the player keeps committing to red, cue a shorter first step so they can change direction.",
+    "variation": "Try a 15-second sprint round, then a 45-second round. See whether you can keep your red taps down as you tire.",
+    "adaptation": "Narrow the fan for shorter steps. Outdoors, widen it and add a second per target."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Agility","Reaction","Decision making"],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,7],"B":[3,5],"C":[5,3],"D":[7,3],"E":[9,5]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,8],"face":"up"}},
+          "routes": [{"kind":"move","from":"runner","to":"B"},{"kind":"return","from":"B","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"fan","pods":["B","C","D","E"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Start behind the lone home pod facing the target fan. After the countdown, tap blue. Shuffle toward green. If it turns red, brake and change direction to the new green. Tap green for 1 point, even before a switch. Red costs 1. A miss scores zero. Return and tap blue after every play. Highest score wins.",
+        "guide": {
+          "setup": "Stand behind A facing the 4 targets in front of you.",
+          "equipment": "5 floor pods.",
+          "example": "Brake. B is red and C is now green. Tap C for 1."
+        },
+        "scenarios": [
+          {
+            "name": "Follow the change",
+            "demo": true,
+            "steps": [
+              {"caption":"Start behind home facing the targets.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Tap home. B starts green.","ms":600,"tap":"A","move":{"runner":[6,8]},"expect":{"lit":["B"]}},
+              {"caption":"Brake. B is red and C is now green.","ms":400,"expect":{"colors":{"B":"#FF0000","C":"#00FF00"}}},
+              {"caption":"Tap C to score.","ms":900,"tap":"C","move":{"runner":[5,3]},"expect":{"points":{"player":1}}}
+            ],
+            "choices": ["B","C","switch"]
+          },
+          {"name":"Red costs one","steps":[{"tap":"A"},{"ms":700,"tap":"B","expect":{"points":{"player":-1}}}],"choices":["B","C","switch"]}
+        ]
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,7],"B":[3,5],"C":[6,3],"D":[9,5]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,8],"face":"up"}},
+          "routes": [{"kind":"move","from":"runner","to":"B"},{"kind":"return","from":"B","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"fan","pods":["B","C","D"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Start behind the lone home pod facing the target fan. After the countdown, tap blue. Shuffle toward green. If it turns red, brake and change direction to the new green. Tap green for 1 point, even before a switch. Red costs 1. A miss scores zero. Return and tap blue after every play. Highest score wins.",
+        "guide": {
+          "setup": "Stand behind A facing the 3 targets in front of you.",
+          "equipment": "4 floor pods.",
+          "example": "Brake. B is red and C is now green. Tap C for 1."
+        },
+        "scenarios": [
+          {
+            "name": "Follow the change",
+            "demo": true,
+            "steps": [
+              {"caption":"Start behind home facing the targets.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Tap home. B starts green.","ms":600,"tap":"A","move":{"runner":[6,8]},"expect":{"lit":["B"]}},
+              {"caption":"Brake. B is red and C is now green.","ms":400,"expect":{"colors":{"B":"#FF0000","C":"#00FF00"}}},
+              {"caption":"Tap C to score.","ms":900,"tap":"C","move":{"runner":[6,3]},"expect":{"points":{"player":1}}}
+            ],
+            "choices": ["B","C","switch"]
+          },
+          {"name":"Red costs one","steps":[{"tap":"A"},{"ms":700,"tap":"B","expect":{"points":{"player":-1}}}],"choices":["B","C","switch"]}
+        ]
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,7],"B":[3,4],"C":[9,4]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,8],"face":"up"}},
+          "routes": [{"kind":"move","from":"runner","to":"B"},{"kind":"return","from":"B","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"fan","pods":["B","C"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Start behind the lone home pod facing the target fan. After the countdown, tap blue. Shuffle toward green. If it turns red, brake and change direction to the new green. Tap green for 1 point, even before a switch. Red costs 1. A miss scores zero. Return and tap blue after every play. Highest score wins.",
+        "guide": {
+          "setup": "Stand behind A facing the 2 targets in front of you.",
+          "equipment": "3 floor pods.",
+          "example": "Brake. B is red and C is now green. Tap C for 1."
+        },
+        "scenarios": [
+          {
+            "name": "Follow the change",
+            "demo": true,
+            "steps": [
+              {"caption":"Start behind home facing the targets.","ms":0,"expect":{"lit":["A"]}},
+              {"caption":"Tap home. B starts green.","ms":600,"tap":"A","move":{"runner":[6,8]},"expect":{"lit":["B"]}},
+              {"caption":"Brake. B is red and C is now green.","ms":400,"expect":{"colors":{"B":"#FF0000","C":"#00FF00"}}},
+              {"caption":"Tap C to score.","ms":900,"tap":"C","move":{"runner":[9,4]},"expect":{"points":{"player":1}}}
+            ],
+            "choices": ["B","C","switch"]
+          },
+          {"name":"Red costs one","steps":[{"tap":"A"},{"ms":700,"tap":"B","expect":{"points":{"player":-1}}}],"choices":["B","C","switch"]}
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,7],"B":[3,5],"C":[4,4],"D":[6,3],"E":[8,4],"F":[9,5]},
+    "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,8],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"runner","to":"A"},
+      {"kind":"move","from":"A","to":[4,6]},
+      {"kind":"move","from":[4,6],"to":"D","via":[6,5]},
+      {"kind":"return","from":"D","to":"A","via":[7,5]}
+    ]
+  },
+  "illustration": {
+    "background": "#10253C",
+    "ink": "#D4ECFF",
+    "court": "grid",
+    "lights": {"B":"#FF0000","D":"#00FF00"},
+    "players": [[6,8]],
+    "paths": [{"from":"A","to":[4,6],"arrow":true},{"from":[4,6],"to":"D","via":[6,5],"arrow":true}]
+  },
+  "lanes": [{"id":"home","pods":["A"]},{"id":"fan","pods":["B","C","D","E","F"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":30,"max":300},
+    "extra": {"label":"Extra second per target","type":"boolean","default":false},
+    "switchMs": {"label":"Possible switch after","type":"integer","min":200,"max":900,"default":400,"unit":"ms"}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "memory": {"first":{"type":"pod","initial":"B"},"second":{"type":"pod","initial":"C"}},
+  "start": "reset",
+  "states": {
+    "reset": {
+      "instruction": "Return home and tap blue to start a play.",
+      "lights": [{"pods":"A","color":"#0000FF"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","feedback":"none","go":"chase"}]
+    },
+    "chase": {
+      "instruction": "Tap green. Be ready to change direction.",
+      "draw": [{"from":"=group.fan","as":["lead","backup"]},{"from":["hold","switch"],"as":["change"]}],
+      "enter": [{"set":"first","value":"=draw.lead"},{"set":"second","value":"=draw.backup"}],
+      "lights": [{"pods":"=first","color":"#00FF00"}],
+      "on": [{"event":"tap","when":"=pod == first","record":"correct","points":1,"go":"reset"}],
+      "after": [{"ms":"=setting.switchMs","go":"=(draw.change == 'switch') ? 'changed' : 'steady'"}]
+    },
+    "steady": {
+      "instruction": "Tap green.",
+      "lights": [{"pods":"=first","color":"#00FF00","effect":"countdown"}],
+      "on": [{"event":"tap","when":"=pod == first","record":"correct","points":1,"go":"reset"}],
+      "after": [{"ms":"=setting.extra ? 3000 : 2000","record":"miss","go":"reset"}]
+    },
+    "changed": {
+      "instruction": "Change direction. Tap the new green and avoid red.",
+      "lights": [{"pods":"=first","color":"#FF0000"},{"pods":"=second","color":"#00FF00","effect":"countdown"}],
+      "on": [
+        {"event":"tap","when":"=pod == second","record":"correct","points":1,"go":"reset"},
+        {"event":"tap","when":"=pod == first","record":"wrong","points":-1,"go":"reset"}
+      ],
+      "after": [{"ms":"=setting.extra ? 3000 : 2000","record":"miss","go":"reset"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "scenarios": [
+    {
+      "name": "A late tap, a recovery and a miss",
+      "demo": true,
+      "choices": ["B","D","switch","F","C","hold","E","B","switch","C","E","switch"],
+      "steps": [
+        {"caption":"Face the fan. Blue at home starts each play.","expect":{"lit":["A"],"colors":{"A":"#0000FF"},"points":{"player":0}}},
+        {
+          "ms": 800,
+          "tap": "A",
+          "move": {"runner":[6,7.5]},
+          "caption": "Tap blue. The first green is on the left.",
+          "expect": {"state":"chase","lit":["B"],"colors":{"B":"#00FF00"}}
+        },
+        {
+          "ms": 450,
+          "move": {"runner":[5,6.5]},
+          "caption": "The left light turns red. Change direction toward the green in the middle.",
+          "expect": {"state":"changed","lit":["B","D"],"colors":{"B":"#FF0000","D":"#00FF00"}}
+        },
+        {
+          "ms": 600,
+          "tap": "B",
+          "afterMs": 350,
+          "move": {"runner":[3.5,6]},
+          "caption": "Too late to brake! Touching red costs a point. Come back to blue.",
+          "expect": {"state":"reset","lit":["A"],"points":{"player":-1}}
+        },
+        {
+          "ms": 1200,
+          "tap": "A",
+          "afterMs": 450,
+          "move": {"runner":[6.5,7]},
+          "caption": "Tap blue. This time the green on the right stays put.",
+          "expect": {"state":"steady","lit":["F"],"colors":{"F":"#00FF00"}}
+        },
+        {
+          "ms": 700,
+          "tap": "F",
+          "afterMs": 350,
+          "move": {"runner":[8.5,6]},
+          "caption": "Tap green for one point. Now you are back at zero.",
+          "expect": {"lit":["A"],"points":{"player":0}}
+        },
+        {
+          "ms": 1200,
+          "tap": "A",
+          "afterMs": 450,
+          "move": {"runner":[6,7.5]},
+          "caption": "Start again. The green switches from right to left.",
+          "expect": {"colors":{"E":"#FF0000","B":"#00FF00"}}
+        },
+        {
+          "ms": 2000,
+          "move": {"runner":[4,6]},
+          "caption": "Time runs out on that target. Leave it and return to blue. No points lost.",
+          "expect": {"state":"reset","lit":["A"],"points":{"player":0}}
+        },
+        {
+          "ms": 1100,
+          "tap": "A",
+          "afterMs": 450,
+          "move": {"runner":[5.5,7]},
+          "caption": "Tap blue. Brake when the left light turns red and move right.",
+          "expect": {"colors":{"C":"#FF0000","E":"#00FF00"}}
+        },
+        {
+          "ms": 1200,
+          "tap": "E",
+          "afterMs": 350,
+          "move": {"runner":[7.5,5]},
+          "caption": "Hit the new green for one point.",
+          "expect": {"lit":["A"],"points":{"player":1}}
+        }
+      ]
+    },
+    {
+      "name": "Fast green counts and the clock ends an open play",
+      "settings": {"seconds":15},
+      "choices": ["B","F","switch","D","B","hold"],
+      "steps": [
+        {"ms":500,"tap":"A","expect":{"lit":["B"]}},
+        {"ms":350,"tap":"B","afterMs":350,"expect":{"state":"reset","lit":["A"],"points":{"player":1}}},
+        {"ms":13000,"tap":"A","afterMs":450,"expect":{"state":"steady","lit":["D"]}},
+        {"ms":450,"expect":{"phase":"finish","points":{"player":1}}},
+        {"ms":800,"expect":{"phase":"done","points":{"player":1}}}
+      ]
+    }
+  ]
+}

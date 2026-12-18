@@ -1,0 +1,171 @@
+{
+  "version": 4,
+  "name": "Contain the Edge",
+  "scope": "match",
+  "instructions": "Set behind B. Blue is the scrambling quarterback. Two white angles appear. Tap the one between the runner and the nearest sideline. Leave the middle open. When B turns green, close inside and tap it to finish. Use light foot taps. A stop scores 2, then 3 on each stop in a row. A wrong tap or timeout breaks the streak. Return behind B in the dark. Beat your best score.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Defender","Outside leverage","Pursuit"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Seal the sideline, force the quarterback inside and string together stops.",
+    "players": "1 edge defender at a time, up to 12 taking turns",
+    "objective": "Recognize the outside angle. Stay between the runner and the sideline until the runner cuts back.",
+    "equipment": "5 floor pods. No ball or flags needed.",
+    "setup": "On a 12 × 10 ft floor, set A, B and C in a row 3 ft apart. A is left, B middle and C right. Place D and E 3 ft upfield, each 1 ft inside its outside pod. The left and right edges of the map are sidelines. Start centered 2½ ft behind B facing upfield. Keep 3 ft clear beyond the outside pods.",
+    "overview": "Read the blue quarterback after the countdown. You defend the sideline nearest that runner. Two white spots show where you can set. One would take you inside and give up the edge. Step to the one outside the quarterback and give it a light foot tap.\n\nStay square and show the runner the middle. When B turns green, the quarterback has cut inside. Come back down the line and tap B to complete the stop.\n\nA wrong tap or a late step ends the play. When dark, return behind B. See how many stops you can chain before time runs out.\n\nTaking turns? The next defender taps blue A before the countdown and moves behind B. During play, blue marks the runner.",
+    "briefing": "Blue is the quarterback. Which white spot takes away the sideline? Get there first. Stay square. When the runner cuts back, close on green. Reset behind the middle.",
+    "example": "D is blue on the left. A and B are white. Dive inside to B and the runner escapes outside. Instead, set at A to take away the sideline. Now B turns green. Close there for the stop.",
+    "scoring": "The outside tap sets up a stop. Finish on green for 2 points. Each consecutive stop is worth 3. A wrong tap or a timeout in either phase scores zero and breaks the run. Only taps count. The round includes a 3-second reset after each play.",
+    "coaching": "If you turn your shoulders inside too soon, the runner has a lane outside. Shorten your last step and keep your outside shoulder free until the cutback. Use a light touch in stride. The next cue appears immediately.",
+    "variation": "Give players time to seal the edge before speeding up. The close is slightly quicker than the first move.",
+    "adaptation": "On a wider floor, move A and D left together and C and E right together by 1 ft. Keep B centered, leave the same clear space around the outside and use the longer windows. Keep the close short enough to stop under control."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[3,6],"B":[6,6],"C":[9,6],"D":[4,3],"E":[8,3]},
+    "markers": {"defender":{"kind":"player","label":"Defender","at":[6,8.5],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"defender","to":[3,7.5]},
+      {"kind":"move","from":[3,7.5],"to":[6,7.5]},
+      {"kind":"return","from":[6,7.5],"to":"defender"}
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#13283D",
+    "ink": "#7194AF",
+    "players": [[6,8.5]],
+    "lights": {"A":"#FFFFFF","B":"#FFFFFF","D":"#0000FF"},
+    "paths": [{"from":[6,8.5],"to":[3,7.5]}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C","D","E"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Round length","unit":"s","default":45,"min":15,"max":300},
+    "moveMs": {"label":"Time to force outside","type":"integer","unit":"ms","min":2000,"default":2800,"max":6500}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "scoreboard": {"show":["points"]},
+  "memory": {"previous":{"type":"integer","min":0,"max":1,"initial":0}},
+  "start": "force",
+  "states": {
+    "force": {
+      "instruction": "Seal the sideline. Choose the outside white spot.",
+      "draw": [{"from":["D","E"],"as":["runner"]}],
+      "lights": [
+        {"pods":"=draw.runner","color":"instruction"},
+        {"pods":"=(draw.runner == 'D') ? 'A' : 'C'","color":"emphasis","effect":"countdown"},
+        {"pods":"B","color":"emphasis","effect":"countdown"}
+      ],
+      "on": [
+        {"event":"tap","when":"=pod == ((draw.runner == 'D') ? 'A' : 'C')","record":"correct","points":0,"go":"pursuit","feedback":"none"},
+        {"event":"tap","record":"wrong","do":[{"set":"previous","value":0}],"go":"reset"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","do":[{"set":"previous","value":0}],"go":"reset"}]
+    },
+    "pursuit": {
+      "instruction": "The runner cut inside. Close on green.",
+      "lights": [{"pods":"B","color":"target","effect":"countdown"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'B'",
+          "record": "correct",
+          "points": "=(previous == 1) ? 3 : 2",
+          "go": "reset",
+          "do": [{"set":"previous","value":1}]
+        }
+      ],
+      "after": [{"ms":"=max(1800, setting.moveMs - 400)","record":"miss","do":[{"set":"previous","value":0}],"go":"reset"}]
+    },
+    "reset": {"instruction":"Step back behind B and face upfield.","after":[{"ms":3000,"go":"force"}]}
+  },
+  "scenarios": [
+    {
+      "name": "Force left and then right",
+      "demo": true,
+      "choices": ["D","E"],
+      "steps": [
+        {
+          "caption": "The quarterback is blue on the left. Which white angle seals the edge?",
+          "ms": 0,
+          "expect": {"state":"force","colors":{"A":"#FFFFFF","B":"#FFFFFF","D":"#0000FF"}}
+        },
+        {
+          "caption": "Set at A. Your outside shoulder blocks the sideline. The quarterback cuts inside to green B.",
+          "ms": 1500,
+          "move": {"defender":[3,7.5]},
+          "tap": "A",
+          "afterMs": 350,
+          "expect": {"state":"pursuit","points":{"player":0},"lit":["B"]}
+        },
+        {
+          "caption": "Close under control. Tap B for a two-point stop.",
+          "ms": 1200,
+          "move": {"defender":[6,7.5]},
+          "tap": "B",
+          "afterMs": 350,
+          "expect": {"state":"reset","points":{"player":2},"lit":[]}
+        },
+        {
+          "caption": "Settle back behind B.",
+          "ms": 1800,
+          "move": {"defender":[6,8.5]},
+          "expect": {"state":"reset","points":{"player":2},"lit":[]}
+        },
+        {
+          "caption": "Blue is on the right this time. Find the outside angle.",
+          "ms": 1300,
+          "expect": {"state":"force","colors":{"B":"#FFFFFF","C":"#FFFFFF","E":"#0000FF"}}
+        },
+        {
+          "caption": "Get outside at C. Here comes the cutback.",
+          "ms": 1350,
+          "move": {"defender":[9,7.5]},
+          "tap": "C",
+          "afterMs": 350,
+          "expect": {"state":"pursuit","points":{"player":2},"lit":["B"]}
+        },
+        {
+          "caption": "Tap B. Two stops in a row make the second worth three.",
+          "ms": 1300,
+          "move": {"defender":[6,7.5]},
+          "tap": "B",
+          "afterMs": 350,
+          "expect": {"state":"reset","points":{"player":5},"lit":[]}
+        }
+      ]
+    },
+    {
+      "name": "Inside too soon breaks the run",
+      "choices": ["D","E","D"],
+      "steps": [
+        {"ms":1500,"tap":"A","afterMs":350},
+        {"ms":1300,"tap":"B","afterMs":350,"expect":{"state":"reset","points":{"player":2},"lit":[]}},
+        {"ms":3100,"expect":{"state":"force","colors":{"B":"#FFFFFF","E":"#0000FF"}}},
+        {"ms":1000,"tap":"B","afterMs":350,"expect":{"state":"reset","points":{"player":2},"lit":[]}},
+        {"ms":4200,"tap":"A","afterMs":350},
+        {"ms":1300,"tap":"B","afterMs":350,"expect":{"state":"reset","points":{"player":4},"lit":[]}}
+      ]
+    },
+    {
+      "name": "Missed pursuit earns no points",
+      "settings": {"moveMs":2000},
+      "choices": ["E","D"],
+      "steps": [
+        {"ms":1300,"tap":"C","afterMs":350,"expect":{"state":"pursuit","points":{"player":0},"lit":["B"]}},
+        {"ms":2100,"expect":{"state":"reset","points":{"player":0},"lit":[]}},
+        {"ms":3100,"expect":{"state":"force","colors":{"D":"#0000FF"}}}
+      ]
+    }
+  ]
+}

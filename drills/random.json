@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Random",
+  "instructions": "Tap when the pod lights up. An early tap uses an attempt.",
+  "lanes": [{ "players": ["Player 1"], "pods": ["A"] }],
+  "turns": { "perPlayer": 5 },
+  "scoreboard": { "show": ["hits", "early", "misses", "bestMs"] },
+  "start": "waiting",
+  "states": {
+    "waiting": {
+      "prompt": "Wait for the light.",
+      "after": { "ms": [650, 1900], "go": "lit" },
+      "on": { "tap": { "record": "early", "go": "between" } }
+    },
+    "lit": {
+      "light": "random",
+      "on": { "targetTap": { "record": "hit", "go": "between" } },
+      "after": { "ms": 2000, "record": "miss", "go": "between" }
+    },
+    "between": { "prompt": "Next cue shortly.", "after": { "ms": 1000, "go": "waiting" } }
+  }
+}

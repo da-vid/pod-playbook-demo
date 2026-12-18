@@ -1,0 +1,184 @@
+{
+  "version": 4,
+  "name": "Color Takeover",
+  "scope": "match",
+  "practice": {
+    "maxPlayers": 2,
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "positions": {"A":[2,2],"B":[10,2],"C":[2,8],"D":[10,8]},
+          "markers": {
+            "bluePlayer": {"kind":"player","label":"Player 1","at":[2,4],"face":"up"},
+            "greenPlayer": {"kind":"player","label":"Player 2","at":[10,6],"face":"down"}
+          }
+        },
+        "lanes": [{"id":"court","pods":["A","B","C","D"]}],
+        "rows": {"blue":"Player 1","green":"Player 2"},
+        "instructions": "Share all pods. Player 1 taps green to turn it blue. Player 2 taps blue to turn it green. A newly changed light dims until it can be taken again. Each pod earns time for its color. Most total time wins.",
+        "guide": {
+          "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
+          "equipment": "4 floor pods.",
+          "summary": "Hold more lights than your rival.",
+          "overview": "Share all pods. Player 1 taps green to turn it blue. Player 2 taps blue to turn it green. A newly changed light dims until it can be taken again. Each pod earns time for its color. Most total time wins.",
+          "briefing": "Player 1 wants blue. Player 2 wants green. Each dim light is protected until it brightens.",
+          "example": "Start with two each. Flip A to blue and blue earns three seconds for every one earned by green."
+        },
+        "scenarios": [
+          {
+            "name": "Take the lead",
+            "demo": true,
+            "steps": [
+              {"caption":"Each color holds two pods.","ms":0,"expect":{"lit":["A","B","C","D"]}},
+              {"caption":"Player 1 takes A.","ms":900,"tap":"A","move":{"bluePlayer":[2,3]},"expect":{"colors":{"A":"#0000FF"}}},
+              {"caption":"Blue now earns three seconds per second.","ms":1000,"expect":{"heldMs":{"blue":4800,"green":2800}}}
+            ]
+          },
+          {"name":"Blocked recapture","steps":[{"tap":"A"},{"ms":1100,"tap":"A","expect":{"colors":{"A":"#0000FF"}}}]}
+        ],
+        "states": {
+          "capture": {
+            "instruction": "Player 1 taps green · Player 2 taps blue",
+            "lights": [
+              {"pods":"=zones.A","color":"=(owners.A == 'blue') ? '#0000FF' : '#00FF00'"},
+              {"pods":"=zones.B","color":"=(owners.B == 'blue') ? '#0000FF' : '#00FF00'"},
+              {"pods":"=zones.C","color":"=(owners.C == 'blue') ? '#0000FF' : '#00FF00'"},
+              {"pods":"=zones.D","color":"=(owners.D == 'blue') ? '#0000FF' : '#00FF00'"}
+            ],
+            "on": [{"event":"tap","do":[{"claim":"=event.zone","owner":"=event.otherOwner","lockMs":"=setting.lockMs"}]}]
+          }
+        },
+        "zones": {"A":["A"],"B":["B"],"C":["C"],"D":["D"]},
+        "initialOwners": {"A":"green","B":"blue","C":"blue","D":"green"}
+      }
+    ]
+  },
+  "instructions": "Share all six pods. Player 1 taps green to turn it blue. Player 2 taps blue to turn it green. A newly changed light dims until it can be taken again. Each pod earns time for its color. Most total time wins.",
+  "guide": {
+    "summary": "Steal a light by tapping your opponent’s color. How many can you keep?",
+    "players": "2 rivals",
+    "objective": "Player 1 wants the whole court blue. Player 2 wants it green. The longer you hold each light, the more you score.",
+    "setup": "Set two rows of three, 4 ft between pods and 6 ft between rows. Stand inside the rectangle at opposite corners. Player 1 faces A at the top left of the diagram. Player 2 faces F at the bottom right. Both can reach all six pods during play. Use light foot taps.",
+    "equipment": "Six floor pods in a 12 × 10 ft space.",
+    "overview": "Start with three blue lights and three green. Play at the same time and move anywhere on the court.\n\nPlayer 1, tap any green to turn it blue. Player 2, tap any blue to turn it green. Each tap changes just that pod. Tap your own color by mistake and you give the light away!\n\nSay Player 1 takes the green at A. Now four pods are earning time for blue and two for green. A dims for two seconds. Player 2 can take a different blue right away or wait for A to brighten and steal it back.",
+    "briefing": "Player 1, turn greens blue. Player 2, turn blues green. All six are in play. Leave a dim light until it brightens. Tap your own color and you give it away. Keep as many lights as you can!",
+    "example": "Blue takes A. Green tries to take it back a second later. Too soon! Green goes for another blue instead. Once A is bright again, Green can steal it too.",
+    "scoring": "Each pod earns its color one second of possession per second, even while protected. Hold four pods for three seconds and you earn 12 seconds. Highest total when the clock runs out wins. Defaults are 30 seconds of play and two seconds of protection.",
+    "coaching": "If both players hover over one pod, ask which other lights they could take while they wait.",
+    "variation": "Lengthen protection to three seconds to encourage players to move on after a steal.",
+    "adaptation": "Keep the middle open for changing direction. If you have more room, spread the rows apart so a player has to decide which end to defend."
+  },
+  "tags": {
+    "general": true,
+    "skills": ["Agility","Decision making"],
+    "format": "Head to head",
+    "intensity": "High",
+    "supervision": "Independent",
+    "audience": ["Youth","Adults"]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "positions": {"A":[2,2],"B":[6,2],"C":[10,2],"D":[2,8],"E":[6,8],"F":[10,8]},
+    "markers": {
+      "bluePlayer": {"kind":"player","label":"Player 1","at":[2,4],"face":"up"},
+      "greenPlayer": {"kind":"player","label":"Player 2","at":[10,6],"face":"down"}
+    }
+  },
+  "illustration": {
+    "background": "#16253B",
+    "ink": "#B8D6EE",
+    "court": "grid",
+    "lights": {"A":"#00FF00","B":"#0000FF","C":"#00FF00","D":"#0000FF","E":"#00FF00","F":"#0000FF"},
+    "players": [[2,4],[10,6]],
+    "paths": [{"from":[2,4],"to":"A","arrow":true},{"from":[10,6],"to":"F","arrow":true}]
+  },
+  "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
+  "rows": {"blue":"Player 1","green":"Player 2"},
+  "zones": {"A":["A"],"B":["B"],"C":["C"],"D":["D"],"E":["E"],"F":["F"]},
+  "initialOwners": {"A":"green","B":"blue","C":"green","D":"blue","E":"green","F":"blue"},
+  "settings": {
+    "seconds": {"type":"integer","unit":"s","label":"Match length","min":10,"max":300,"default":30},
+    "lockMs": {"type":"integer","unit":"ms","label":"Time protected after a capture","min":500,"max":3500,"default":2000}
+  },
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish","tapFeedback":false,"pulseChoices":false},
+  "start": "capture",
+  "states": {
+    "capture": {
+      "instruction": "Player 1 taps green · Player 2 taps blue · All six in play",
+      "lights": [
+        {"pods":"=zones.A","color":"=(owners.A == 'blue') ? '#0000FF' : '#00FF00'"},
+        {"pods":"=zones.B","color":"=(owners.B == 'blue') ? '#0000FF' : '#00FF00'"},
+        {"pods":"=zones.C","color":"=(owners.C == 'blue') ? '#0000FF' : '#00FF00'"},
+        {"pods":"=zones.D","color":"=(owners.D == 'blue') ? '#0000FF' : '#00FF00'"},
+        {"pods":"=zones.E","color":"=(owners.E == 'blue') ? '#0000FF' : '#00FF00'"},
+        {"pods":"=zones.F","color":"=(owners.F == 'blue') ? '#0000FF' : '#00FF00'"}
+      ],
+      "on": [{"event":"tap","do":[{"claim":"=event.zone","owner":"=event.otherOwner","lockMs":"=setting.lockMs"}]}]
+    }
+  },
+  "presentation": {"accent":"ice","rival":"lime"},
+  "scoreboard": {"show":["heldMs"],"rankBy":"heldMs"},
+  "scenarios": [
+    {
+      "name": "Steal the same pod back",
+      "demo": true,
+      "settings": {"seconds":30,"lockMs":2000},
+      "steps": [
+        {
+          "caption": "All six are shared. Player 1 wants blue. Player 2 wants green. Each starts with three.",
+          "expect": {"colors":{"A":"#00FF00","B":"#0000FF","C":"#00FF00","D":"#0000FF","E":"#00FF00","F":"#0000FF"},"heldMs":{"blue":0,"green":0}}
+        },
+        {
+          "ms": 1000,
+          "tap": "A",
+          "move": {"bluePlayer":[2,3.5]},
+          "caption": "Player 1 taps green A. Only A changes. Four lights now earn time for blue and two for green.",
+          "expect": {"colors":{"A":"#0000FF","D":"#0000FF","F":"#0000FF"},"heldMs":{"blue":3000,"green":3000}}
+        },
+        {
+          "ms": 1000,
+          "tap": "F",
+          "move": {"greenPlayer":[10,6.5],"bluePlayer":[5,4]},
+          "caption": "A is still protected. Player 2 takes blue F instead. Both colors have three again.",
+          "expect": {"colors":{"A":"#0000FF","F":"#00FF00"},"heldMs":{"blue":7000,"green":5000}}
+        },
+        {
+          "ms": 1500,
+          "move": {"greenPlayer":[6,6],"bluePlayer":[9,4]},
+          "caption": "A is bright again. Player 2 can take it now. F is still protected.",
+          "expect": {"colors":{"A":"#0000FF","F":"#00FF00"},"heldMs":{"blue":11500,"green":9500}}
+        },
+        {
+          "ms": 1500,
+          "tap": "A",
+          "move": {"greenPlayer":[2,3.5]},
+          "caption": "Player 2 steals A back. Green now holds four lights. Blue still leads on time.",
+          "expect": {"colors":{"A":"#00FF00","D":"#0000FF"},"heldMs":{"blue":16000,"green":14000}}
+        },
+        {
+          "ms": 1500,
+          "tap": "C",
+          "move": {"bluePlayer":[10,3.5]},
+          "caption": "Player 1 takes C. It’s three lights each, but green has pulled ahead on time.",
+          "expect": {"colors":{"C":"#0000FF","F":"#00FF00"},"heldMs":{"blue":19000,"green":20000}}
+        }
+      ]
+    },
+    {
+      "name": "Protection and an own-color mistake",
+      "settings": {"lockMs":2000},
+      "steps": [
+        {"tap":"B","expect":{"colors":{"B":"#00FF00","E":"#00FF00"}}},
+        {"ms":1999,"tap":"B","expect":{"colors":{"B":"#00FF00"}}},
+        {"ms":1,"tap":"B","expect":{"colors":{"B":"#0000FF"},"heldMs":{"blue":4000,"green":8000}}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "version": 4,
+  "name": "Dirt Ball Read",
+  "scope": "match",
+  "instructions": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Two green ends mean break to C. Two blue ends mean go back to A. Tap your finish once balanced.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Baserunning"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "audience": ["Youth"]
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Take your lead on release, then beat the catcher on a ball in the dirt.",
+    "players": "1 runner at a time, up to 12 in turns",
+    "objective": "Separate the first shuffle from the decision to break. Arrive balanced enough to get back on a clean block.",
+    "setup": "Line up A, B and C from left to right at 3 ft intervals. A is the bag, B the end of your lead and C your break toward the next base. Start beside A facing right. Move along the lower side of the row, leaving 3 ft at each end to stop.",
+    "equipment": "Three floor pods only. The bag is a spot on the floor beside A.",
+    "overview": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Two green ends mean break to C. Two blue ends mean go back to A. Tap your finish once balanced.",
+    "briefing": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Two green ends mean break to C. Two blue ends mean go back to A. Tap your finish once balanced.",
+    "example": "Move beside B without touching it. The ends turn blue. Get back to A and tap for two.",
+    "scoring": "Correct finish earns 2. A wrong finish or a tap on yellow costs 1. No finish earns zero. You judge your own lead.",
+    "coaching": "Adjust the lead time so you can settle into a balanced stance before the second read.",
+    "variation": "Give the runner time to move to the bag. Shorten the read once the first step is consistent.",
+    "adaptation": "Increase the lead time outdoors if you move B farther from A."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[3,4],"B":[6,4],"C":[9,4]},
+    "markers": {"runner":{"kind":"player","label":"Runner","at":[3,5.5],"face":"right"}},
+    "routes": [
+      {"kind":"move","from":"runner","to":[6,5.5]},
+      {"kind":"move","from":[6,5.5],"to":[9,5.5]},
+      {"kind":"return","from":[6,5.5],"to":[3,5.5],"via":[4.5,7]}
+    ]
+  },
+  "illustration": {
+    "background": "#F1D8B9",
+    "ink": "#763A21",
+    "court": "softball",
+    "lights": {"A":"#00FF00","C":"#00FF00"},
+    "paths": [{"from":"A","to":"B","arrow":true},{"from":"B","to":"C","arrow":true}]
+  },
+  "lanes": [{"id":"path","pods":["A","B","C"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
+    "moveMs": {"label":"Time to break or return","type":"integer","unit":"ms","min":1200,"default":1800,"max":5000},
+    "leadMs": {"label":"Time to take the lead","type":"integer","min":700,"max":2500,"default":1300,"unit":"ms"}
+  },
+  "match": {"after":"finish"},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
+  "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Set up beside the bag. Tap purple A to begin.",
+      "lights": [{"pods":"A","color":"special"}],
+      "on": [{"event":"tap","do":[{"add":"play","by":1}],"when":"=pod == 'A'","go":"pitch"}]
+    },
+    "pitch": {
+      "instruction": "Stay on the bag until B turns green.",
+      "lights": [{"pods":"B","color":"attention"},{"pods":"C","color":"attention"}],
+      "on": [{"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}],
+      "after": [{"ms":{"range":[700,1700],"step":100},"go":"lead"}]
+    },
+    "lead": {
+      "instruction": "Take a lead beside B and hold your balance.",
+      "lights": [{"pods":"B","color":"target","effect":"countdown"},{"pods":"C","color":"avoid"}],
+      "after": [{"ms":"=setting.leadMs","go":"settle"}]
+    },
+    "settle": {
+      "instruction": "Hold your lead until the ends change.",
+      "lights": [{"pods":"A","color":"attention"},{"pods":"C","color":"attention"}],
+      "on": [{"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}],
+      "after": [{"ms":{"range":[500,1100],"step":100},"go":"read"}]
+    },
+    "read": {
+      "instruction": "Green ends, break to C. Blue ends, return to A.",
+      "draw": [{"as":["signal"],"from":["#00FF00","#0000FF"]}],
+      "lights": [{"pods":"A","color":"=draw.signal","effect":"countdown"},{"pods":"C","color":"=draw.signal","effect":"countdown"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=(draw.signal == '#00FF00') && (pod == 'C')",
+          "record": "correct",
+          "points": 2,
+          "go": "=(play >= setting.plays) ? end : 'ready'"
+        },
+        {
+          "event": "tap",
+          "when": "=(draw.signal == '#0000FF') && (pod == 'A')",
+          "record": "correct",
+          "points": 2,
+          "go": "=(play >= setting.plays) ? end : 'ready'"
+        },
+        {"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","points":0,"go":"=(play >= setting.plays) ? end : 'ready'"}]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Hold a lead, then break",
+      "demo": true,
+      "steps": [
+        {"caption":"Stand at the bag.","ms":0,"expect":{"lit":["A"]}},
+        {"caption":"Start the pitch.","ms":700,"tap":"A","move":{"runner":[3,5]},"expect":{"state":"pitch"}},
+        {"caption":"Green B releases you.","ms":700,"expect":{"state":"lead"}},
+        {"caption":"Settle next to B.","ms":1300,"move":{"runner":[6,5]},"expect":{"state":"settle"}},
+        {"caption":"Two greens. Go!","ms":500,"expect":{"state":"read"}},
+        {"caption":"Finish at C.","ms":1000,"tap":"C","move":{"runner":[9,5]},"expect":{"points":{"player":2}}}
+      ],
+      "choices": [700,500,"#00FF00"]
+    },
+    {"name":"Wrong way","steps":[{"tap":"A"},{"ms":3200,"tap":"C","expect":{"points":{"player":-1}}}],"choices":[700,500,"#0000FF"]}
+  ]
+}

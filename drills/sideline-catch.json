@@ -1,0 +1,138 @@
+{
+  "version": 4,
+  "name": "Sideline Catch",
+  "scope": "match",
+  "instructions": "Face the imaginary sideline just beyond the two wide pods. Use light foot taps. Tap blue and read the pretend pass. Shuffle toward green, gather the ball in the air and plant just inside the line beside the pod. Reach with the free toe to tap green, then pull it back. Hold still through yellow for one point. Red, another tap on yellow or a missed pass earns zero. Walk back to blue. Beat your score before time runs out.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Wide Receiver","Balance","Footwork"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Read the pretend pass, get a foot down in bounds and freeze through yellow.",
+    "players": "1 receiver, or up to 12 taking turns",
+    "objective": "Brake early enough to gather a pretend pass and hold a stable plant just inside the sideline.",
+    "setup": "Put B and C 6 ft apart on a horizontal row. Imagine the sideline 1 ft beyond them toward the top of the map. A sits 3 ft behind their midpoint. Face the line from 2 ft behind A. The space above the line stays empty.",
+    "equipment": "3 floor pods. Imagine the line and ball.",
+    "overview": "Use light foot taps. In turns, the next receiver taps blue A for the handoff before the countdown. During play, tap blue when ready. Wait for the pretend pass.\n\nGreen means the pass is coming to that side. Shuffle toward it and gather the imaginary ball with both hands. Slow down before the pod. Plant beside it on the near side of the line. Keep your weight on the floor and brush green with your free toe.\n\nDraw the toe back and freeze as the pod turns yellow. Let yellow go dark before moving away. A second tap on yellow loses the play. After a hold, a red tap or a miss, walk back to blue and reset.",
+    "briefing": "Tap blue. Read green, gather the pass and brake early. Plant beside the light, touch it with your free toe and bring that toe back. Freeze through yellow. Walk back for the next pass.",
+    "example": "A pass goes left. You tap green B but wobble and tap yellow B again. No point. Next time, plant a little earlier and hold through yellow for one.",
+    "scoring": "Earn 1 for a green tap followed by a quiet yellow beat. Red, a missed pass or tapping yellow earns zero. The app checks taps. Judge your own catch, balance and boundary. Try for the most points in 30 seconds by default. Long hold extends yellow from 1.5 to 2.5 seconds. Plant first. Judge the catch and balance yourself. The lights measure the tap and the wait.",
+    "coaching": "If momentum carries you over the line, shorten the last two steps. Keep the hips over the plant foot and the ball close to your chest.",
+    "variation": "Allow more time for a wide pass. Choose Long hold to work on freezing after the catch.",
+    "adaptation": "On a bigger floor, move the side pods out another foot or two each. Keep the sideline the same distance beyond them. Keep the approach short enough to stop beside each light."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,7],"B":[3,4],"C":[9,4]},
+    "markers": {"receiver":{"kind":"player","label":"Receiver","at":[6,9],"face":"up"}},
+    "routes": [{"kind":"move","from":"A","to":[3.7,4.4]},{"kind":"move","from":"A","to":[8.3,4.4]}]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#F3F6FC",
+    "ink": "#243551",
+    "lights": {"B":"#00FF00","C":"#FF0000"},
+    "players": [[6,9]],
+    "paths": [{"from":"A","to":[3.7,4.4],"arrow":true},{"from":[1,3],"to":[11,3],"arrow":false}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C"]}],
+  "rows": {"receiver":"Player 1"},
+  "settings": {
+    "moveMs": {"label":"Time to reach the pass","type":"integer","unit":"ms","min":1800,"default":3500,"max":7500},
+    "seconds": {"type":"integer","unit":"s","label":"Turn length","min":15,"default":30,"max":300},
+    "longHold": {"type":"boolean","label":"Long hold","default":false}
+  },
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "memory": {"side":{"type":"pod","initial":"B"}},
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Face the sideline. Tap blue when set.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","go":"wait"}]
+    },
+    "wait": {"instruction":"Stay square and wait for green.","after":[{"ms":{"range":[500,1000],"step":100},"go":"pass"}]},
+    "pass": {
+      "instruction": "Gather toward green, plant beside it and tap.",
+      "draw": [{"from":["B","C"],"as":["target","other"]}],
+      "lights": [{"pods":"=draw.target","color":"target","effect":"countdown"},{"pods":"=draw.other","color":"avoid"}],
+      "on": [
+        {"event":"tap","when":"=pod == draw.target","do":[{"set":"side","value":"=pod"}],"feedback":"none","go":"hold"},
+        {"event":"tap","when":"=pod == draw.other","record":"wrong","go":"recover"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"recover"}]
+    },
+    "hold": {
+      "instruction": "Toe back. Hold still until yellow goes dark.",
+      "lights": [{"pods":"=side","color":"attention","effect":"countdown"}],
+      "on": [{"event":"tap","when":"=pod == side","record":"wrong","go":"recover"}],
+      "after": [{"ms":"=setting.longHold ? 2500 : 1500","record":"correct","points":1,"go":"recover"}]
+    },
+    "recover": {"instruction":"Walk back to the middle and get set.","after":[{"ms":2100,"go":"ready"}]}
+  },
+  "scenarios": [
+    {
+      "name": "Stick the left catch",
+      "demo": true,
+      "steps": [
+        {"caption":"Start behind blue. Imagine the sideline just beyond B and C.","expect":{"lit":["A"]}},
+        {"ms":800,"tap":"A","move":{"receiver":[6,7.7]},"caption":"Tap blue and stay square.","expect":{"state":"wait"}},
+        {
+          "ms": 550,
+          "caption": "Green on the left. Gather the pass and slow before the line.",
+          "expect": {"colors":{"B":"#00FF00","C":"#FF0000"}}
+        },
+        {
+          "ms": 1800,
+          "tap": "B",
+          "move": {"receiver":[3.7,4.4]},
+          "caption": "Plant beside B. Tap green with the free toe and draw it back.",
+          "expect": {"colors":{"B":"#FFBF00"},"points":{"receiver":0}}
+        },
+        {
+          "ms": 1000,
+          "caption": "Freeze through yellow. Keep your weight over the foot on the floor.",
+          "expect": {"state":"hold","points":{"receiver":0}}
+        },
+        {"ms":600,"caption":"Yellow went dark. One point for a clean tap and hold.","expect":{"state":"recover","points":{"receiver":1}}},
+        {"ms":2300,"move":{"receiver":[6,9]},"caption":"Walk back to blue for the next pass.","expect":{"lit":["A"]}}
+      ]
+    },
+    {
+      "name": "Wobble on yellow",
+      "settings": {"seconds":15,"longHold":true},
+      "steps": [
+        {"tap":"A","afterMs":600,"expect":{"lit":["B","C"]}},
+        {"ms":1200,"tap":"B","expect":{"state":"hold"}},
+        {"ms":1800,"tap":"B","afterMs":320,"expect":{"state":"recover","points":{"receiver":0}}},
+        {"ms":2400,"expect":{"lit":["A"]}},
+        {"ms":11000,"expect":{"phase":"done","points":{"receiver":0}}}
+      ]
+    },
+    {
+      "name": "Wrong side",
+      "steps": [
+        {"tap":"A","afterMs":600,"expect":{"colors":{"C":"#FF0000"}}},
+        {"ms":1300,"tap":"C","afterMs":320,"expect":{"state":"recover","points":{"receiver":0}}}
+      ]
+    },
+    {
+      "name": "Pass falls incomplete",
+      "settings": {"seconds":300},
+      "steps": [
+        {"tap":"A","afterMs":600,"expect":{"state":"pass"}},
+        {"ms":3600,"expect":{"state":"recover","points":{"receiver":0}}},
+        {"ms":2200,"expect":{"lit":["A"]}}
+      ]
+    }
+  ]
+}

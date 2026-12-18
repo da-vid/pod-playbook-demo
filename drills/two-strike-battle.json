@@ -1,0 +1,189 @@
+{
+  "version": 4,
+  "name": "Two Strike Battle",
+  "scope": "match",
+  "instructions": "Start each at-bat at 0–2. White on the middle pair B or C catches an edge. Tap green E to protect. Your first correct swing is a foul, your second a hit. White on far A or D is a ball. Tap blue F to take. Four balls walk you. Any wrong or late choice ends the at-bat. Score one for a hit or walk.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Hitting","Plate discipline","Pitch recognition"],
+    "format": "Solo",
+    "intensity": "Low",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"E"},
+  "guide": {
+    "summary": "Down two strikes, fight off one edge pitch and drive the next, or work a four-ball walk.",
+    "players": "One hitter at a time, up to 12",
+    "objective": "Reach base as often as you can. Recognize the difference between a pitch on the black and one off the plate.",
+    "setup": "Center the four pitch markers across a 12 × 10 ft floor. From left to right, A is wide, B and C mark the plate edges and D is wide. Face that row from between the two near choices. E is left, F right. Keep the space behind clear to reset.",
+    "equipment": "Six floor pods. Play dry without a bat or ball.",
+    "overview": "For multiple hitters, tap blue E at handoff and get set between the choices. Use light foot taps. Each at-bat begins with no balls and two strikes.\n\nWhite shows the pitch. B and C are strikes at the edges of the plate. A and D are balls off the plate. If the pitch catches either edge, choose green Protect. Your first correct Protect fouls it off. The count stays put. The next correct Protect in this at-bat gets you a hit, even if you took balls in between.\n\nIf the pitch is outside the edges, choose blue Take. Each good Take adds a ball. Four balls get you a walk. A chase, a take on the edge or no decision in time is a strikeout in this game. Make the choice without swinging a bat.\n\nReturn to center while the lights are dark. Watch for the next pitch. After a hit, walk or strikeout, the next at-bat starts fresh. Try to reach base every time.",
+    "briefing": "Middle pair? Protect on green. First one foul, next one a hit. Far left or far right? Take on blue. Four balls get you on. A bad read or a freeze ends the at-bat.",
+    "example": "You take A and go to 1–2. You protect B and foul it off. The count stays 1–2. You chase D on green for strike three. Take that pitch next time.",
+    "scoring": "One point for a hit or a walk. No points for fouls, balls or strikeouts. The display tracks the current at-bat, balls, strikes and foul. Play 1–12 at-bats, 5 by default. The default is 2 seconds per choice. Most points wins. Hits and fouls represent decisions. Swing quality is unmeasured.",
+    "coaching": "If the hitter chases, have them find both plate edges before each new pitch. Keep the head steady.",
+    "variation": "Shorten the decision time and try to get on base in three straight at-bats.",
+    "adaptation": "Keep both choices within one easy step. In a larger space widen only the pitch row, keeping the middle pair distinct."
+  },
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 12,
+    "depth": 10,
+    "positions": {"A":[3,3],"B":[5,3],"C":[7,3],"D":[9,3],"E":[5,7],"F":[7,7]},
+    "markers": {"hitter":{"kind":"player","label":"Hitter","at":[6,8.7],"face":"up"}}
+  },
+  "illustration": {
+    "court": "softball",
+    "ink": "#57213E",
+    "background": "#FFDBA5",
+    "lights": {"C":"#FFFFFF","E":"#00FF00","F":"#0000FF"},
+    "players": [[6,8.7]]
+  },
+  "lanes": [{"id":"box","pods":["A","B","C","D","E","F"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "batters": {"label":"At-bats","type":"integer","min":1,"max":12,"default":5},
+    "moveMs": {"label":"Time to decide","type":"integer","unit":"ms","min":1100,"default":2000,"max":5000}
+  },
+  "match": {"before":"readySetGo","after":"finish"},
+  "presentation": {"progress":{"metric":"At bat","total":"=setting.batters"}},
+  "scoreboard": {"show":["points"],"extra":{"At bat":"=batters","Balls":"=balls","Strikes":"=strikes","Foul":"=foul"}},
+  "memory": {
+    "batters": {"type":"integer","min":0,"max":12,"initial":0,"public":true},
+    "balls": {"type":"integer","min":0,"max":4,"initial":0,"public":true},
+    "strikes": {"type":"integer","min":0,"max":3,"initial":2,"public":true},
+    "foul": {"type":"integer","min":0,"max":1,"initial":0,"public":true}
+  },
+  "start": "newBatter",
+  "states": {
+    "newBatter": {
+      "instruction": "New at-bat. Get set with two strikes.",
+      "after": [{"ms":1500,"go":"pitch"}],
+      "enter": [{"add":"batters","by":1},{"set":"balls","value":0},{"set":"strikes","value":2},{"set":"foul","value":0}]
+    },
+    "pitch": {
+      "draw": [{"from":["A","B","C","D"],"as":["spot"]}],
+      "lights": [
+        {"pods":"=draw.spot","color":"emphasis"},
+        {"pods":"E","color":"target","effect":"countdown"},
+        {"pods":"F","color":"instruction","effect":"countdown"}
+      ],
+      "instruction": "Edges protect on green. Wide take on blue.",
+      "on": [
+        {
+          "event": "tap",
+          "when": "=(pod == 'E') && (includes(['B', 'C'], draw.spot) && (foul == 1))",
+          "record": "correct",
+          "points": 1,
+          "go": "single"
+        },
+        {
+          "event": "tap",
+          "when": "=(pod == 'E') && includes(['B', 'C'], draw.spot)",
+          "record": "correct",
+          "points": 0,
+          "do": [{"set":"foul","value":1}],
+          "go": "foulBall"
+        },
+        {
+          "event": "tap",
+          "when": "=(pod == 'F') && ((includes(['B', 'C'], draw.spot) == false) && (balls == 3))",
+          "record": "correct",
+          "points": 1,
+          "do": [{"add":"balls","by":1}],
+          "go": "walk"
+        },
+        {
+          "event": "tap",
+          "when": "=(pod == 'F') && (includes(['B', 'C'], draw.spot) == false)",
+          "record": "correct",
+          "points": 0,
+          "do": [{"add":"balls","by":1}],
+          "go": "ball"
+        },
+        {"event":"tap","when":"=includes(['E', 'F'], pod)","record":"wrong","points":0,"go":"out"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"out"}]
+    },
+    "ball": {"instruction":"Ball. Get set for the next pitch.","after":[{"ms":1500,"go":"pitch"}]},
+    "foulBall": {"instruction":"Foul. Reset. Next protected edge wins.","after":[{"ms":1500,"go":"pitch"}]},
+    "single": {"instruction":"Base hit! Return to center.","after":[{"ms":1500,"go":"=(batters == setting.batters) ? end : 'newBatter'"}]},
+    "walk": {"instruction":"Ball four! Return to center.","after":[{"ms":1500,"go":"=(batters == setting.batters) ? end : 'newBatter'"}]},
+    "out": {
+      "instruction": "Strike three. Return to center.",
+      "after": [{"ms":1500,"go":"=(batters == setting.batters) ? end : 'newBatter'"}],
+      "enter": [{"set":"strikes","value":3}]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Foul, take and drive",
+      "demo": true,
+      "settings": {"batters":1},
+      "choices": ["B","D","C"],
+      "steps": [
+        {
+          "caption": "White on B catches the left edge. Start at 0–2.",
+          "ms": 1550,
+          "expect": {"colors":{"B":"#FFFFFF","E":"#00FF00","F":"#0000FF"}}
+        },
+        {
+          "caption": "Protect on green. Foul it off and keep the count.",
+          "ms": 550,
+          "tap": "E",
+          "move": {"hitter":[5,8.7]},
+          "afterMs": 350,
+          "expect": {"state":"foulBall","extra":{"Balls":0,"Strikes":2,"Foul":1}}
+        },
+        {"caption":"Reset. D is outside the plate.","ms":1500,"move":{"hitter":[6,8.7]},"expect":{"lit":["D","E","F"]}},
+        {
+          "caption": "Take on blue. It's 1–2. The foul still counts.",
+          "ms": 550,
+          "tap": "F",
+          "move": {"hitter":[7,8.7]},
+          "afterMs": 350,
+          "expect": {"state":"ball","extra":{"Balls":1,"Foul":1}}
+        },
+        {"caption":"Center again. C clips the other edge.","ms":1500,"move":{"hitter":[6,8.7]},"expect":{"lit":["C","E","F"]}},
+        {
+          "caption": "Protect again for a hit and one point.",
+          "ms": 550,
+          "tap": "E",
+          "move": {"hitter":[5,8.7]},
+          "afterMs": 350,
+          "expect": {"state":"single","points":{"player":1}}
+        }
+      ]
+    },
+    {
+      "name": "Chase wide",
+      "choices": ["A"],
+      "steps": [
+        {"ms":1550,"expect":{"lit":["A","E","F"]}},
+        {"tap":"E","ms":500,"move":{"hitter":[5,8.7]},"afterMs":350,"expect":{"state":"out","extra":{"Strikes":3},"points":{"player":0}}}
+      ]
+    },
+    {
+      "name": "Freeze on the edge",
+      "settings": {"moveMs":1100},
+      "choices": ["C"],
+      "steps": [{"ms":1550,"expect":{"lit":["C","E","F"]}},{"ms":1300,"expect":{"state":"out","points":{"player":0}}}]
+    },
+    {
+      "name": "Walk to finish",
+      "settings": {"batters":1},
+      "choices": ["A","D","D","A"],
+      "steps": [
+        {"ms":1550,"move":{"hitter":[6,8.7]},"expect":{"state":"pitch"}},
+        {"ms":550,"tap":"F","move":{"hitter":[7,8.7]},"afterMs":350,"expect":{"points":{"player":0},"phase":"play","extra":{"Balls":1}}},
+        {"ms":1500,"move":{"hitter":[6,8.7]},"expect":{"state":"pitch"}},
+        {"ms":550,"tap":"F","move":{"hitter":[7,8.7]},"afterMs":350,"expect":{"points":{"player":0},"phase":"play","extra":{"Balls":2}}},
+        {"ms":1500,"move":{"hitter":[6,8.7]},"expect":{"state":"pitch"}},
+        {"ms":550,"tap":"F","move":{"hitter":[7,8.7]},"afterMs":350,"expect":{"points":{"player":0},"phase":"play","extra":{"Balls":3}}},
+        {"ms":1500,"move":{"hitter":[6,8.7]},"expect":{"state":"pitch"}},
+        {"ms":550,"tap":"F","move":{"hitter":[7,8.7]},"afterMs":3000,"expect":{"points":{"player":1},"phase":"done","extra":{"Balls":4}}}
+      ]
+    }
+  ]
+}

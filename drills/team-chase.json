@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "name": "Team Chase",
+  "instructions": "Chase the lit pod in your team's group. Each team advances independently.",
+  "lanes": [
+    { "players": ["Team 1"], "pods": ["A", "B", "C"], "color": "#a1f9b0" },
+    { "players": ["Team 2"], "pods": ["D", "E", "F"], "color": "#aacfff" }
+  ],
+  "durationMs": 30000,
+  "scoreboard": { "show": ["points", "misses", "bestMs"], "rankBy": "points" },
+  "start": "chase",
+  "states": {
+    "chase": {
+      "light": "randomOther",
+      "on": { "targetTap": { "record": "hit", "points": 1, "go": "chase" } },
+      "after": { "ms": 2000, "record": "miss", "go": "chase" }
+    }
+  }
+}

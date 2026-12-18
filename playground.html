@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Playgrounds · Pod Playbook</title>
+  <link rel="stylesheet" href="preview/playground.css?v=2">
+  <script type="module" src="preview/playground.js?v=2"></script>
+</head>
+<body>
+<header class="mast"><div class="wrap row">
+  <a class="brand" href="./"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="11" fill="#123c34"/><circle cx="17" cy="17" r="11" fill="none" stroke="#c6fb87" stroke-width="2"/><path fill="#c6fb87" d="M14 11 23 17 14 23Z"/></svg>Pod Playbook</a>
+  <nav aria-label="Playgrounds"><a href="#scoreboard">Scoreboard</a><a href="#sound">Sound</a><a href="harness.html#effects">Lighting ↗</a></nav>
+  <div class="row"><button id="mute" aria-pressed="false">Mute</button><button id="settings">Audio settings</button></div>
+</div></header>
+<main class="wrap">
+  <div class="row title"><h1 id="heading">Scoreboard playground</h1><span class="badge">Simulation only</span></div>
+  <p id="status" role="status"></p>
+  <section id="score-page">
+    <div class="toolbar row">
+      <label>Game<select id="game"></select></label>
+      <label>Design<select id="look"><option value="arena">Arena</option><option value="daylight">Daylight</option></select></label>
+      <label id="roster" hidden>Players<select id="players"></select></label>
+      <div class="seg" aria-label="Preview width" role="group">
+        <button data-size="wide" aria-pressed="true">Wide</button><button data-size="tablet">Tablet</button><button data-size="phone">Phone</button>
+      </div>
+      <button class="text" id="spectator">Spectator window ↗</button>
+    </div>
+    <div class="workbench">
+      <div id="frame">
+        <div class="board" id="board"></div>
+        <div class="console">
+          <div class="row">
+            <button id="play" class="primary">▶ Play example</button>
+            <button id="restart">Reset</button>
+            <button id="minimize" class="text" aria-pressed="false">Minimize</button>
+          </div>
+          <div id="calls"></div>
+        </div>
+      </div>
+      <aside class="panel">
+        <h2>Try an event</h2>
+        <p id="hint"></p>
+        <div id="events" class="stack"></div>
+        <div id="finishers" class="stack"></div>
+
+      </aside>
+    </div>
+  </section>
+  <section id="sound-page" hidden>
+    <div class="row review-bar">
+      <label class="choose-sound">Cue<select id="pick"></select></label>
+      <span>Play A–D and star one favorite per cue.</span>
+      <button id="review">Review picks</button>
+    </div>
+    <div class="workbench audio">
+      <div>
+        <div class="stage listen" id="audition">
+          <div class="row"><span class="eyebrow" id="family"></span><span id="instrument"></span></div>
+          <h2 id="track"></h2>
+          <div class="lights" id="strip" aria-hidden="true"></div>
+          <div class="wave"><canvas id="waveform" width="1200" height="130" aria-hidden="true"></canvas><i id="needle"></i></div>
+          <div class="row"><span id="pattern"></span><span id="duration"></span></div>
+        </div>
+        <div class="console">
+          <div id="takes"></div>
+          <div class="row"><button id="compare" class="primary">▶ Compare A–D</button>
+            <label class="check"><input id="loop" type="checkbox"> Loop</label>
+            <button id="stop">Stop</button></div>
+          <p id="report" role="status"></p>
+        </div>
+        <div class="panel stress">
+          <h2>Hear it in play</h2>
+          <p>Examples use your starred picks and original Arcade sounds for the rest.</p>
+          <div class="row"><button id="practice" class="primary">▶ Practice rhythm</button><button id="rush">Rapid taps</button></div>
+          <div class="row"><select id="sequence" aria-label="Game example"></select><button id="reel">Play game</button></div>
+        </div>
+      </div>
+      <aside class="panel"><h2>Sound library</h2>
+        <p>Choose any cue to audition. A is always the original.</p>
+        <div id="library"></div>
+      </aside>
+    </div>
+  </section>
+  <footer><a href="harness.html">Hardware test harness</a><span>Sample games · No pod connection needed</span></footer>
+</main>
+<dialog id="options" aria-labelledby="audio-title">
+  <form method="dialog">
+    <div class="row"><h2 id="audio-title">Audio settings</h2><button>Done</button></div>
+    <label class="row">Volume <input type="range" min="0" max="100" id="volume"><output for="volume" id="level"></output></label>
+    <label class="check"><input type="checkbox" id="cues">Gameplay cues</label>
+    <label class="check"><input type="checkbox" id="effects">Feedback and celebrations</label>
+    <p>Preferences stay in this browser. All examples work with sound muted.</p>
+    <button type="button" id="test">Test sound</button><span role="status" id="audio-status"></span>
+  </form>
+</dialog>
+<dialog id="favorites" aria-labelledby="picks-title">
+  <form method="dialog">
+    <div class="row"><h2 id="picks-title">Your sound picks</h2><button>Done</button></div>
+    <p>Saved in this browser for review only. Copy the list to share your feedback.</p>
+    <textarea id="list" aria-label="Starred sounds" readonly rows="9" placeholder="Star a sound to add it here."></textarea>
+    <div class="row"><button type="button" id="copy" class="primary">Copy picks</button><span id="copied" role="status"></span></div>
+  </form>
+</dialog>
+</body>
+</html>

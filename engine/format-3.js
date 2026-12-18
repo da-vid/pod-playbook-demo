@@ -1,0 +1,330 @@
+import {localPlan} from "./parallel.js";
+import { validatePresentation } from "./presentation.js?v=56";
+import { validatePractice } from "./practice.js?v=56";
+import { validateScenarios } from "./scenario-schema.js";
+import { validateMap, validateTags } from "./playbook.js";
+import { palette } from "./visual-cues.js?v=35";
+import { validateIllustration } from "./illustration.js";
+import { validateMix, validateRange } from "./random-draw.js";
+import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
+import { validateShared } from "./shared-schema.js?v=56";
+
+export function durationSeconds(d, settings) {
+  const duration = d.match.durationSeconds;
+  if (duration === undefined) return null;
+  if (typeof duration === "number") return duration;
+  const name = duration.slice("$settings.".length);
+  return Object.hasOwn(settings, name) ? settings[name] : d.settings[name].default;
+}
+
+function validateMatch(d, settings) {
+  fields(d.match, "match", ["before", "durationSeconds", "after", "palette", "tapFeedback", "pulseChoices", "litOnly", "timeBank"]);
+  for (const key of ["tapFeedback","pulseChoices","litOnly"]) {
+    if (key in d.match) check(typeof d.match[key] === "boolean", "match."+key, "expected boolean");
+  }
+  check([undefined, "readySetGo"].includes(d.match.before), "match.before", "unsupported countdown");
+  if ("litOnly" in d.match) check(d.scope==="match","match.litOnly","use a shared match");
+  if ("palette" in d.match) {
+    fields(d.match.palette,"match.palette",Object.keys(palette));
+    for (const [key,value] of Object.entries(d.match.palette)) {
+      check(typeof value==="string" && /^#[0-9a-f]{6}$/i.test(value) && value!=="#000000",
+        "match.palette."+key,"use a lit #RRGGBB color");
+    }
+  }
+  if (d.match.after==="podium") check(d.scoreboard?.rankBy==="points",
+    "match.after","podium requires points ranking");
+  check([undefined, "finish", "podium"].includes(d.match.after), "match.after", "unsupported finish effect");
+  const specs = d.settings === undefined ? {} : d.settings;
+  fields(specs, "settings");
+  fields(settings, "settings", Object.keys(specs));
+  for (const [key, spec] of Object.entries(specs)) {
+    const path = "settings." + key;
+    id(key, path);
+    const keys=["type", "label", "unit", "min", "max", "default"];
+    fields(spec, path, spec?.unit==="ms" ? [...keys,"intervals","addedTo"] : keys);
+    label(spec.label, path + ".label");
+    if (spec.type === "boolean") {
+      fields(spec,path,["label","type","default"]);
+      check(typeof spec.default === "boolean" && (!Object.hasOwn(settings,key) || typeof settings[key] === "boolean"),path,"expected boolean");
+      continue;
+    }
+    check(spec.type === "integer" && [undefined, "s", "ms"].includes(spec.unit), path, "use an integer with optional s or ms");
+    if (spec.unit==="ms") {
+      if ("intervals" in spec) integer(spec.intervals,path+".intervals",1,32);
+      if ("addedTo" in spec) {
+        id(spec.addedTo,path+".addedTo");
+        const base=specs[spec.addedTo];
+        check(base?.unit==="ms" && !("addedTo" in base) && (base.intervals ?? 1)===(spec.intervals ?? 1),
+          path+".addedTo","choose a base ms setting with matching intervals");
+      }
+    }
+    integer(spec.min, path + ".min", 1, spec.unit==="ms" ? 120000 : 3600);
+    integer(spec.max, path + ".max", spec.min, spec.unit==="ms" ? 120000 : 3600);
+    integer(spec.default, path + ".default", spec.min, spec.max);
+    if (Object.hasOwn(settings, key)) integer(settings[key], path, spec.min, spec.max);
+  }
+  const ref = d.match.durationSeconds;
+  if("timeBank" in d.match){
+    const bank=d.match.timeBank;
+    check(d.scope==="match" && ref!==undefined,"match.timeBank","use a timed shared match");
+    fields(bank,"match.timeBank",["capSeconds","limitSeconds"]);
+    integer(bank.capSeconds,"match.timeBank.capSeconds",1,3600);
+    integer(bank.limitSeconds,"match.timeBank.limitSeconds",bank.capSeconds,3600);
+    const initial=typeof ref==="string" ? specs[ref.slice(10)]?.max : ref;
+    check(initial<=bank.capSeconds,"match.timeBank","starting time exceeds balance cap");
+  }
+  if (d.scope === "match" && ref === undefined) return;
+  if (typeof ref === "string") {
+    check(Object.keys(specs).some(key => specs[key].type === "integer" && specs[key].unit!=="ms" && ref === "$settings." + key), "match.durationSeconds", "unknown setting");
+  } else integer(ref, "match.durationSeconds", 1, 3600);
+}
+
+function validateLayout({ layout, lanes, rows, scope }) {
+  fields(layout, "layout", ["unit", "width", "depth", "mount", "positions", "markers", "routes", "spacing"]);
+  check(layout.mount === "floor" && layout.unit === "ft", "layout", "use floor positions in feet");
+  for (const dimension of ["width", "depth"]) integer(layout[dimension], "layout." + dimension, 1, Number.MAX_SAFE_INTEGER);
+  fields(layout.positions, "layout.positions");
+  const occupied = new Map(), assigned = new Set(), teams = new Set();
+  for (const [pod, xy] of Object.entries(layout.positions)) {
+    const path = "layout.positions." + pod;
+    id(pod, path);
+    check(Array.isArray(xy) && xy.length === 2, path, "expected [x,y]");
+    integer(xy[0], path + "[0]", 0, layout.width);
+    integer(xy[1], path + "[1]", 0, layout.depth);
+    check(!occupied.has(xy.join()), path, "positions must be distinct. Move this pod away from " + occupied.get(xy.join()));
+    occupied.set(xy.join(), pod);
+  }
+  list(lanes, "lanes", 12);
+  fields(rows, "rows");
+  lanes.forEach((lane, i) => {
+    const path = `lanes[${i}]`;
+    fields(lane, path, ["id", "pods", "groups"]);
+    id(lane.id, path + ".id");
+    check(!teams.has(lane.id), path + ".id", "duplicate lane");
+    teams.add(lane.id);
+    if (scope === "lane") label(rows[lane.id], "rows." + lane.id);
+    list(lane.pods, path + ".pods", 12);
+    if (lane.groups !== undefined) {
+      fields(lane.groups, path + ".groups");
+      for (const [name, members] of Object.entries(lane.groups)) {
+        const key = path + ".groups." + name;
+        id(name, key);
+        list(members, key, 12);
+        check(new Set(members).size === members.length && members.every(pod => lane.pods.includes(pod)),
+          key, "choose distinct pods from this lane");
+      }
+    }
+    for (const pod of lane.pods) {
+      id(pod, path + ".pods");
+      check(Object.hasOwn(layout.positions, pod) && !assigned.has(pod), path + ".pods", "use distinct pods from the layout");
+      assigned.add(pod);
+    }
+  });
+  check(assigned.size === occupied.size && assigned.size <= 12, "layout.positions", "assign every position once, up to 12 pods");
+  if (scope === "lane") fields(rows, "rows", [...teams]);
+}
+
+function validateDelay(ms, path, settings) {
+  if (typeof ms === "number") return integer(ms, path, 100, 120000);
+  if (typeof ms==="string" && ms.startsWith("$settings.")) {
+    const spec=settings?.[ms.slice("$settings.".length)];
+    check(spec?.unit==="ms" && spec.min>=100,path,"choose an ms setting with a minimum of 100 ms or more");
+    return;
+  }
+  if (ms?.range !== undefined) return validateRange(ms,path,true);
+  fields(ms, path, ["if"]);
+  check(Array.isArray(ms.if) && ms.if.length === 3, path, "expected if with two delays");
+  const [condition, fast, slow] = ms.if;
+  if (typeof condition==="string") {
+    check(condition.startsWith("$settings.") && settings?.[condition.slice("$settings.".length)]?.type==="boolean",
+      path+".if[0]","choose a boolean setting");
+    // Permit one outer setting switch around fixed or streak-based deadlines.
+    for (const [i,branch] of [fast,slow].entries()) {
+      check(typeof branch==="number" || branch?.if?.[0]?.gte,path,"use a fixed or streak delay");
+      validateDelay(branch,path+".if["+(i+1)+"]");
+    }
+    return;
+  }
+  fields(condition, path + ".if[0]", ["gte"]);
+  const args = condition.gte;
+  check(Array.isArray(args) && args.length === 2 && args[0] === "$score.hitStreak", path, "use a streak threshold");
+  integer(args[1], path + ".if[0].gte[1]", 0, Number.MAX_SAFE_INTEGER);
+  integer(fast, path + ".if[1]", 100, 120000);
+  integer(slow, path + ".if[2]", 100, 120000);
+}
+
+// No arbitrary property traversal. Both validation and execution resolve the same pool.
+export function drawPool(lane, from) {
+  if (from === "$lane.pods") return lane.pods;
+  const group = from.slice("$lane.groups.".length);
+  return lane.groups && Object.hasOwn(lane.groups, group) ? lane.groups[group] : undefined;
+}
+
+function validateState(state, path, d) {
+  fields(state, path, ["draw", "lights", "on", "after", "instruction","rep"]);
+  checkInstruction(state, path);
+  // A timer-only state is a dark pause. It cannot score or consume taps.
+  if (state.draw === undefined) {
+    fields(state, path, ["after", "instruction"]);
+    list(state.after, path + ".after", 1);
+    const timer = state.after[0], key = path + ".after[0]";
+    fields(timer, key, ["ms", "go"]);
+    if (timer.ms?.range !== undefined) validateRange(timer.ms,key+".ms",true);
+    else integer(timer.ms, key + ".ms", 100, 120000);
+    check(typeof timer.go === "string" && Object.hasOwn(d.states, timer.go), key + ".go", "unknown state");
+    return;
+  }
+  list(state.draw, path + ".draw", 1);
+  const [draw] = state.draw;
+  const base = path + ".draw[0]";
+  fields(draw, base, ["from", "exclude", "as", "weights", "counts", "noRepeat"]);
+  if (draw.from !== "$lane.pods") {
+    check(typeof draw.from === "string" && draw.from.startsWith("$lane.groups."),
+      base + ".from", "use $lane.pods or $lane.groups.name");
+    id(draw.from.slice("$lane.groups.".length), base + ".from");
+  }
+  const exclude = draw.exclude === undefined ? [] : draw.exclude;
+  check(Array.isArray(exclude) && (!exclude.length || (exclude.length === 1 && exclude[0] === "$lastTapped")),
+    base + ".exclude", "only the last tap can be excluded");
+  list(draw.as, base + ".as", 12);
+  draw.as.forEach(key => id(key, base + ".as"));
+  check(new Set(draw.as).size === draw.as.length, base + ".as", "duplicate draw name");
+  const required = draw.as.length + exclude.length;
+  d.lanes.forEach((lane, i) => {
+    const pool = drawPool(lane, draw.from);
+    const key = `lanes[${i}].` + draw.from.slice("$lane.".length);
+    check(pool, key, `define this group for ${base}.from`);
+    validateMix(draw,pool,base);
+    check(pool.length >= required, key,
+      `${lane.id} needs at least ${required} pods for ${base} after exclusions`);
+  });
+
+  list(state.lights, path + ".lights", 12);
+  const modes = new Map();
+  state.lights.forEach((light, i) => {
+    const key = `${path}.lights[${i}]`;
+    fields(light, key, ["pods", "color", "mode", "effect"]);
+    check(draw.as.some(name => light.pods === "$draw." + name) && !modes.has(light.pods),
+      key + ".pods", "use a distinct draw reference");
+    check(typeof light.color === "string" && (Object.hasOwn(palette,light.color) || /^#[0-9a-f]{6}$/i.test(light.color)), key + ".color", "expected a cue name or #RRGGBB");
+    check([undefined, "held", "timed"].includes(light.mode), key + ".mode", "expected held or timed");
+    if ("effect" in light) check(light.effect==="countdown" && light.mode!=="timed" && state.after,
+      key+".effect","use countdown on a held light with a deadline");
+    modes.set(light.pods, light.effect ?? light.mode);
+  });
+
+  function outcome(rule, key) {
+    check(typeof rule.go === "string" && Object.hasOwn(d.states, rule.go), key + ".go", "unknown state");
+    if (rule.points !== undefined) integer(rule.points, key + ".points", -1000000, 1000000);
+  }
+
+  const gate = state.after === undefined;
+  if (gate) check(state.lights.length === 1 && state.lights[0].mode !== "timed", path + ".after",
+    "only a single held reset light may wait without a deadline");
+  list(state.on, path + ".on", gate ? 1 : 32);
+  state.on.forEach((rule, i) => {
+    const key = `${path}.on[${i}]`;
+    fields(rule, key, ["event", "when", "record", "points", "go","rep"]);
+    check(rule.event === "tap", key + ".event", "unsupported event");
+    if (rule.when !== undefined) {
+      fields(rule.when, key + ".when", ["eq"]);
+      const args = rule.when.eq;
+      check(Array.isArray(args) && args.length === 2 && args[0] === "$event.pod" && modes.has(args[1]),
+        key + ".when", "compare the tapped pod with a light's draw reference");
+    } else check(i === state.on.length - 1, key, "put the default tap last");
+    if (gate) {
+      check(rule.when && rule.record === undefined && rule.points === undefined, key,
+        "a reset needs a guarded tap without points or record");
+      return outcome(rule, key);
+    }
+    check(rule.record === "wrong" || (rule.record === "hit" && ["timed","countdown"].includes(modes.get(rule.when?.eq[1]))),
+      key + ".record", "use wrong or a hit on a timed or countdown light");
+    outcome(rule, key);
+  });
+  if (gate) return;
+  list(state.after, path + ".after", 1);
+  const [timer] = state.after;
+  const key = path + ".after[0]";
+  fields(timer, key, ["ms", "record", "points", "go","rep"]);
+  validateDelay(timer.ms, key + ".ms", d.settings);
+  check(timer.record === "miss", key + ".record", "expected miss");
+  outcome(timer, key);
+}
+
+export const guideLimits = {
+  overview: 2000, equipment: 600, scoring: 900, adaptation: 700,
+  summary: 140, players: 60, objective: 180, setup: 450,
+  briefing: 350, example: 430, coaching: 350, variation: 300,
+};
+
+function validateGuide(guide) {
+  fields(guide, "guide", Object.keys(guideLimits));
+  for (const [key, text] of Object.entries(guide)) {
+    const path = "guide." + key;
+    label(text, path);
+    check(text.length <= guideLimits[key], path, "maximum " + guideLimits[key] + " characters");
+  }
+}
+
+export function validateFormat3(d, settings = {}) {
+  const shared = d.scope === "match";
+  check(shared || d.scope === "lane", "scope", "choose lane or match");
+  check(new TextEncoder().encode(JSON.stringify(d)).length <= 65536, "drill", "maximum size is 64 KiB");
+  fields(d, "drill", ["version","parallel", "practice", "presentation", "name", "instructions", "guide", "tags", "scenarios", "settings", "layout", "illustration", "lanes", "rows",
+    "scope", "match", "start", "states", "scoreboard", ...(shared ? ["zones","initialOwners","timers","controls", "memory", "derive", "constants"] : [])]);
+  label(d.name, "name");
+  label(d.instructions, "instructions");
+  if ("guide" in d) validateGuide(d.guide);
+  validateMatch(d, settings);
+  validateLayout(d);
+  validateMap(d.layout);
+  validateTags(d.tags);
+  validateIllustration(d.illustration,d.layout);
+  for(const [key,state] of Object.entries(d.states??{})){
+    const path="states."+key;
+    const permitted=d.match.tapFeedback===false && (!shared || Object.keys(d.rows).length===1);
+    if(state?.rep!==undefined)check(permitted && state.rep==="start",path,"rep needs start, independent scores and tapFeedback false");
+    for(const rules of [state?.on,state?.after])if(Array.isArray(rules))for(const rule of rules){
+      if(rule?.rep!==undefined)check(permitted && ["finish","cancel"].includes(rule.rep),path,"use finish or cancel with tapFeedback false");
+    }
+  }
+  if("parallel" in d){
+    check(!shared && d.parallel===true && d.match.durationSeconds && d.lanes.every(l=>l.pods.length===d.lanes[0].pods.length)
+      && d.scoreboard?.show?.join()==="points" && !d.scoreboard.extra && !d.scoreboard.multipliers,
+      "parallel","use equal lanes, a match clock and points");
+    validateShared(localPlan(d));
+    validatePresentation(d);
+    validateScenarios(d);
+    validatePractice(d,validateFormat3);
+    return d;
+  }
+  if (shared) {
+    validateShared(d);
+    validatePresentation(d);
+    validateScenarios(d);
+    validatePractice(d,validateFormat3);
+    return d;
+  }
+  fields(d.scoreboard, "scoreboard", ["show", "rankBy"]);
+  list(d.scoreboard.show, "scoreboard.show");
+  check(d.scoreboard.show.every(key => ["points", "bestMs"].includes(key)), "scoreboard.show", "unsupported metric");
+  check([undefined, "points"].includes(d.scoreboard.rankBy), "scoreboard.rankBy", "rank by points");
+  validatePresentation(d);
+  fields(d.states, "states");
+  const names = Object.keys(d.states);
+  list(names, "states");
+  check(names.includes(d.start), "start", "unknown state");
+  for (const name of names) {
+    id(name, "states." + name);
+    validateState(d.states[name], "states." + name, d);
+  }
+  const reachable = new Set([d.start]);
+  for (const name of reachable) {
+    const state = d.states[name];
+    for (const rule of [...(state.on ?? []), ...(state.after ?? [])]) reachable.add(rule.go);
+  }
+  for (const name of names) check(reachable.has(name), "states." + name, "unreachable state");
+  validateScenarios(d);
+  validatePractice(d,validateFormat3);
+  return d;
+}

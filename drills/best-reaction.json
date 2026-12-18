@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "name": "Best Reaction",
+  "instructions": "Share one pod. The players alternate turns. The fastest valid tap wins.",
+  "lanes": [{ "players": ["Player 1", "Player 2"], "pods": ["A"] }],
+  "turns": { "perPlayer": 3 },
+  "scoreboard": { "show": ["bestMs", "hits", "attempts"], "rankBy": "bestMs" },
+  "start": "waiting",
+  "states": {
+    "waiting": {
+      "prompt": "Wait for the light.",
+      "after": { "ms": [650, 1900], "go": "lit" },
+      "on": { "tap": { "record": "early", "go": "ready" } }
+    },
+    "lit": {
+      "light": "random",
+      "on": { "targetTap": { "record": "hit", "go": "ready" } },
+      "after": { "ms": 2000, "record": "miss", "go": "ready" }
+    },
+    "ready": { "prompt": "Hand over the pod.", "on": { "ready": { "go": "waiting" } } }
+  }
+}

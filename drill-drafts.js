@@ -1,0 +1,120 @@
+import { layouts } from "./engine/practice.js?v=56";
+import { runScenarios } from "./engine/scenarios.js?v=61";
+import { lightColor } from "./engine/visual-cues.js?v=35";
+import { validateDefinition } from "./engine/definition.js?v=61";
+
+import {prepare,sourceFor,parseSource} from "./engine/format-4.js";
+const prefix = "pod-playbook.revision.v3.";
+
+function validated(d) {
+  if (d?.version !== 3) throw new Error("version: Paste a Format 4 drill here.");
+  return validateDefinition(d);
+}
+
+export function parseDraft(text) {
+  if (new TextEncoder().encode(text).length > 65536) throw new Error("Shorten the JSON to 64 KiB or less.");
+  const fenced = text.trim().match(/^```(?:json)?\s*\n([\s\S]*)\n\s*```$/i);
+  if (fenced) text = fenced[1];
+  const definition=parseSource(text);
+  return checked(definition);
+}
+
+function checked(definition) {
+  if(definition?.version===4)definition=prepare(definition);
+  validated(definition);
+  for(const [i,layout] of layouts(definition).entries()) {
+    try { runScenarios(layout); }
+    catch(error) {
+      if (!i) throw error;
+      throw new Error("practice.variants["+(i-1)+"]."+error.message);
+    }
+  }
+  return definition;
+}
+
+export function saveRevision(storage, definition, parent = null, replaces = null) {
+  const revision = { id: crypto.randomUUID(), parent, savedAt: Date.now(), definition: checked(definition) };
+  if (replaces) {
+    const prior=readRevisions(storage).find(r=>r.id===replaces);
+    if (!prior) throw new Error("This drill changed in another tab. Save as new to keep your edits.");
+    revision.replaces=replaces;
+    revision.drillId=prior.drillId ?? prior.id;
+  }
+  storage.setItem(prefix + revision.id, JSON.stringify({...revision,definition:sourceFor(revision.definition)}));
+  return revision;
+}
+
+export function setRemoved(storage, id, removed) {
+  const key = prefix + id;
+  const revision = JSON.parse(storage.getItem(key));
+  if (!revision || typeof id !== "string" || revision.id !== id || !Number.isSafeInteger(revision.savedAt)) {
+    throw new Error("Saved drill unavailable.");
+  }
+  checked(revision.definition);
+  if (removed) revision.removed = true;
+  else delete revision.removed;
+  storage.setItem(key, JSON.stringify(revision));
+}
+
+function allRevisions(storage) {
+  const saved = [];
+  for (let i = 0; i < storage.length; i++) {
+    const key = storage.key(i);
+    if (!key?.startsWith(prefix)) continue;
+    try {
+      const revision = JSON.parse(storage.getItem(key));
+      if (typeof revision.id !== "string" || key !== prefix + revision.id || !Number.isSafeInteger(revision.savedAt)) continue;
+      revision.definition=checked(revision.definition);
+      saved.push(revision);
+    } catch {
+      // A damaged or newer entry must not block other local drills.
+    }
+  }
+  return saved.sort((a, b) => b.savedAt - a.savedAt);
+}
+
+// A remix has a parent. Only an explicit update supersedes its previous card.
+export function readRevisions(storage, { removed=false }={}) {
+  const all=allRevisions(storage);
+  const replaced=new Set(all.map(r=>r.replaces));
+  return all.filter(r=>!replaced.has(r.id) && (r.removed===true)===removed);
+}
+
+export function revisionHistory(storage,id) {
+  const records=new Map(allRevisions(storage).map(r=>[r.id,r]));
+  const history=[];
+  while(records.has(id)) {
+    const prior=records.get(id).replaces;
+    records.delete(id);
+    if(!records.has(prior)) break;
+    history.push(records.get(prior));
+    id=prior;
+  }
+  return history;
+}
+
+export function describeState(state, colors, settings) {
+  if (!state.after) return {
+    cues: [{ color: lightColor(state.lights[0].color, colors), label: "Reset", points: 0 }],
+    pace: "Tap the lit pod to continue", timeout: null,
+  };
+  const timer = state.after[0];
+  const setting=typeof timer.ms==="string" && timer.ms.startsWith("$settings.") ? settings?.[timer.ms.slice("$settings.".length)] : null;
+  const ms = setting ? setting.default : timer.ms;
+  if (typeof ms?.if?.[0]==="string") {
+    const [option,on,off]=ms.if;
+    const branch=value=>describeState({...state,after:[{...timer,ms:value}]},colors);
+    const usual=branch(off);
+    return {...usual,pace:usual.pace+" · "+option.slice("$settings.".length)+" on: "+branch(on).pace};
+  }
+  const seconds = ms.range ? ms.range.map(n => n/1000).join("–") : ms/1000;
+  if (!state.draw) return { cues: [], pace: `Get set for ${seconds} s`, timeout: null };
+  const pace = setting ? setting.label+" · "+seconds+" s by default" : typeof ms === "number" || ms.range ? `${seconds} s per cue`
+    : `${ms.if[2] / 1000} s → ${ms.if[1] / 1000} s after ${ms.if[0].gte[1]} straight hits`;
+  const cues = [...state.lights, null].map(light => {
+    const rule = state.on.find(r => !r.when || r.when.eq[1] === light?.pods);
+    return { color: lightColor(light?.color, colors) ?? null, points: rule ? rule.points ?? 0 : null,
+      label: !light ? "Dark" : rule?.record === "hit" ? "Hit" : "Decoy" };
+  });
+  return { cues, pace, timeout: timer.points ?? 0 };
+}

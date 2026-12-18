@@ -1,0 +1,151 @@
+{
+  "version": 4,
+  "name": "Flag Pull Alley",
+  "scope": "match",
+  "instructions": "The runner carries the ball and wears the flags. Face the defender in the alley. Coach starts each play and calls the green side aloud. Run through the green half of the exit line. Two greens mean either half. Stay in bounds. Defender, track the hips and pull a flag before the runner crosses. No contact or blocking. Coach awards 1 for a clean pull or 0 for an escape. Replay invalid plays. Reset before the next start. Count stops, then swap roles for a new set.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Defender","Flag pulling","Ball carrying"],
+    "format": "Partners",
+    "intensity": "Moderate",
+    "supervision": "Coach led",
+    "equipment": ["Football","Flag belt","Flat cones"]
+  },
+  "practice": {"maxPlayers":2,"partners":true},
+  "guide": {
+    "summary": "Outdoor one-on-one flag pulls with a coach. Can the defender stop a live runner before the called exit?",
+    "players": "1 ball carrier, 1 defender and 1 coach",
+    "objective": "Close the space, match a real cut and take the flag before the runner reaches the exit.",
+    "equipment": "2 floor pods, 1 football, 1 flag belt with flags and 5 flat cones. Coach uses the controller.",
+    "setup": "On 30 × 42 ft of grass, mark an 18 ft wide, 21 ft long alley with four flat cones. Split the exit with a fifth cone. Leave 12 ft clear beyond the exit. Set A left and B right, each 3 ft outside its exit corner. Runner starts centered at the bottom line facing up. Defender faces the runner 9 ft short of the exit. Coach stands outside the left sideline.",
+    "overview": "Belt on, flags clear, ball tucked. The coach checks both players are set and selects Start play. Call the green side from the runner’s view. The call starts both players. Two greens mean the runner can choose either side.\n\nStay between the sidelines. The runner must cross the called half of the exit line with the ball secure. Run into the clear space beyond it. Leave the pods outside the play. No throws, blocking, body contact or covering flags.\n\nThe defender tracks the near hip, shortens the last steps and pulls a flag before the runner crosses. Stop at the pull or the line. The coach records the result.\n\nCollect the ball, replace the flag and walk back. Wait until both are set before starting again. Count stops at the end. Swap roles and replay the same set to compare totals.",
+    "briefing": "Go on my call. Runner, get through the called half with the ball. Keep your flags clear. Defender, stay on the hip and pull before the line. Flags only. No body contact or blocking. Stop on a pull.",
+    "example": "A lights up. Call left. The runner cuts back and crosses on the right. Select Replay, reset and start a fresh play. On the next run, a clean pull before the line earns one stop.",
+    "scoring": "Choose Flag pulled for 1 defensive stop or Escaped for 0 when the runner crosses the correct half first. Both count as a play. Choose Replay for a wrong exit, out of bounds, dropped ball, contact, blocking, flag guarding or an unclear call. It costs no play. Only the coach records a result. More stops wins equal sets. Equal totals tie.",
+    "coaching": "If the defender lunges, cue short steps and eyes on the belt. Approach from an angle. Reach for the flag without wrapping the runner.",
+    "variation": "Play 6 times by default, adjustable from 1 to 12. Switch on Runner chooses to light both sides every play. Call either and make the defender read the hips.",
+    "adaptation": "For a shorter approach, move the start cones closer to the defender and slow to a jog. Keep the exit, outside pods and clear runout in place. Use the same dimensions for both defenders."
+  },
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "spacing": "recommended",
+    "width": 30,
+    "depth": 42,
+    "positions": {"A":[3,12],"B":[27,12]},
+    "markers": {
+      "runner": {"kind":"player","label":"Runner","at":[15,33],"face":"up"},
+      "ball": {"kind":"ball","label":"Football","at":[12,34]},
+      "defender": {"kind":"player","label":"Defender","at":[15,21],"face":"down"},
+      "coach": {"kind":"coach","label":"Coach","at":[2,24],"face":"right"},
+      "startLeft": {"kind":"equipment","label":"Left start","at":[6,33]},
+      "startRight": {"kind":"equipment","label":"Right start","at":[24,33]},
+      "exitLeft": {"kind":"equipment","label":"Left corner","at":[6,12]},
+      "split": {"kind":"equipment","label":"Middle","at":[15,12]},
+      "exitRight": {"kind":"equipment","label":"Right corner","at":[24,12]}
+    },
+    "routes": [{"kind":"move","from":"runner","via":[9,23],"to":[10,6]},{"kind":"move","from":"defender","to":[13,19]}]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#153C32",
+    "ink": "#8DB9A3",
+    "lights": {"A":"#00FF00","B":"#FF0000"},
+    "players": [[15,33],[15,21],[2,24]],
+    "paths": [{"from":[15,33],"via":[9,23],"to":[10,6]},{"from":[15,21],"to":[13,19]}]
+  },
+  "lanes": [{"id":"alley","pods":["A","B"]}],
+  "rows": {"pair":"Defender"},
+  "settings": {
+    "plays": {"type":"integer","label":"Plays per set","min":1,"max":12,"default":6},
+    "choice": {"type":"boolean","label":"Runner chooses","default":false}
+  },
+  "match": {"after":"finish"},
+  "presentation": {"progress":{"metric":"Plays","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"labels":{"points":"Stops"},"extra":{"Plays":"=completed"}},
+  "controls": {"startPlay":"Start play","pull":"Flag pulled","escape":"Escaped","replay":"Replay"},
+  "memory": {"completed":{"type":"integer","min":0,"max":12,"initial":0,"public":true}},
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Reset the ball and flags. Coach, select Start play when both are ready.",
+      "on": [{"event":"coach.startPlay","go":"live"}]
+    },
+    "live": {
+      "instruction": "Call the green side or either for two greens. Record the result.",
+      "draw": [{"from":"=all","as":["exit"]}],
+      "lights": [{"pods":"=draw.exit","color":"target"},{"pods":"=(draw.exit == 'A') ? 'B' : 'A'","color":"=setting.choice ? 'target' : 'avoid'"}],
+      "on": [
+        {
+          "event": "coach.pull",
+          "record": "correct",
+          "points": 1,
+          "do": [{"add":"completed","by":1}],
+          "go": "=(completed == setting.plays) ? end : 'ready'"
+        },
+        {
+          "event": "coach.escape",
+          "record": "miss",
+          "points": 0,
+          "do": [{"add":"completed","by":1}],
+          "go": "=(completed == setting.plays) ? end : 'ready'"
+        },
+        {"event":"coach.replay","go":"ready"}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "A stop before the left exit",
+      "demo": true,
+      "settings": {"plays":1},
+      "choices": ["A"],
+      "steps": [
+        {"caption":"Check the flags and ball. Both players face each other.","expect":{"state":"ready","lit":[]}},
+        {
+          "caption": "Coach starts the play and calls left. Green A marks the open half. Red B is closed.",
+          "ms": 1000,
+          "coach": "startPlay",
+          "expect": {"colors":{"A":"#00FF00","B":"#FF0000"}}
+        },
+        {
+          "caption": "The runner cuts left with the ball. The defender closes at an angle.",
+          "ms": 1000,
+          "move": {"runner":[11,26],"ball":[8,27],"defender":[14,22]}
+        },
+        {
+          "caption": "The defender takes the near flag before the exit. Both stop. The coach still has to make the call.",
+          "ms": 1100,
+          "move": {"runner":[10,19],"ball":[7,20],"defender":[13,19]},
+          "expect": {"points":{"pair":0}}
+        },
+        {
+          "caption": "Coach selects Flag pulled. One stop in one play. Swap roles for a new set.",
+          "ms": 1100,
+          "coach": "pull",
+          "afterMs": 800,
+          "expect": {"phase":"done","points":{"pair":1},"extra":{"Plays":1}}
+        }
+      ]
+    },
+    {
+      "name": "Runner beats the defender",
+      "settings": {"plays":1,"choice":true},
+      "choices": ["B"],
+      "steps": [
+        {"coach":"startPlay","expect":{"colors":{"A":"#00FF00","B":"#00FF00"}}},
+        {"ms":5000,"coach":"escape","afterMs":800,"expect":{"phase":"done","points":{"pair":0},"extra":{"Plays":1}}}
+      ]
+    },
+    {
+      "name": "Replay preserves the score and allows a full reset",
+      "choices": ["B","A"],
+      "steps": [
+        {"coach":"startPlay","expect":{"colors":{"A":"#FF0000","B":"#00FF00"}}},
+        {"ms":4000,"coach":"replay","expect":{"state":"ready","lit":[],"extra":{"Plays":0}}},
+        {"ms":20000,"coach":"startPlay","expect":{"colors":{"A":"#00FF00"}}},
+        {"ms":5000,"coach":"pull","expect":{"state":"ready","points":{"pair":1},"extra":{"Plays":1}}}
+      ]
+    }
+  ]
+}

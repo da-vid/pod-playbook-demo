@@ -1,0 +1,177 @@
+{
+  "version": 4,
+  "name": "First Step Showdown",
+  "instructions": "Each player taps the blue middle pod to get ready, then moves left or right to tap green with the fielding hand. Return to the middle after every play. Green earns a point, red costs a point and the higher score wins.",
+  "guide": {
+    "summary": "Break left or right from a fielding stance. Reset at home every rep.",
+    "players": "2 players",
+    "objective": "Race another fielder to make the first move toward an imaginary ground ball, then get back into position.",
+    "setup": "Make two parallel rows of three, 5 ft apart with 3 ft between neighbors. Stand behind B and E, both facing the top of the diagram.",
+    "briefing": "Tap blue and get low. Wait for green, push that way and tap it with your fielding hand. Come back under control and tap blue again. Your partner can already be moving while you reset.",
+    "example": "Tap B to get set. A turns green on the left. Tap A for a point, then return to B. Reach for red on the next play and you’re back at zero.",
+    "coaching": "Watch for a false step. Cue “Push off the foot opposite the light.”",
+    "variation": "Add an extra second while learning the movement. Keep the same spacing when you try the faster pace.",
+    "overview": "Start in a fielding stance behind the middle pod in your row. Tap blue, then use the one-second pause to get set. Imagine the ball is headed toward green. Push off, move sideways and tap green with your fielding hand.\n\nReturn to blue to start your next play. Each player moves at their own pace on the same clock.",
+    "equipment": "Six floor pods. No ball needed.",
+    "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Each target lasts 2 seconds. Extra time adds 1 second per target. Set the wings within a natural low glove reach.",
+    "adaptation": "Bring both ends closer to center for quicker changes. Widen both rows equally for more travel."
+  },
+  "tags": {
+    "designedFor": ["Softball","Baseball"],
+    "alsoFor": ["Tennis","Basketball"],
+    "skills": ["First step","Lateral quickness"],
+    "format": "Head to head",
+    "intensity": "High",
+    "supervision": "Independent",
+    "audience": ["Youth","Adults"]
+  },
+  "scenarios": [
+    {
+      "name": "One trip to the left",
+      "demo": true,
+      "steps": [
+        {
+          "expect": {"lit":["B","E"]},
+          "caption": "Both fielders face up the diagram. Watch Player 1, the player behind B. Each player starts their own turn by touching blue."
+        },
+        {
+          "ms": 350,
+          "tap": "B",
+          "expect": {"lanes":{"north":"set"}},
+          "caption": "Player 1 taps B and gets into a fielding stance. The lights in that row go dark for one second. Player 2 can start independently.",
+          "move": {"north":[6,3]}
+        },
+        {
+          "ms": 1050,
+          "move": {"north":[4.6,3.6]},
+          "expect": {"colors":{"A":"#00ff00","C":"#ff0000"}},
+          "caption": "A turns green on the left. C turns red on the right. Player 1 pushes left toward A."
+        },
+        {
+          "ms": 600,
+          "tap": "A",
+          "afterMs": 310,
+          "move": {"north":[3,3.8]},
+          "expect": {"points":{"north":1},"lit":["B","E"]},
+          "caption": "Player 1 touches A in time and earns one point. Blue is back in the middle."
+        },
+        {
+          "ms": 800,
+          "move": {"north":[6,4.3]},
+          "expect": {"lanes":{"north":"home"}},
+          "caption": "Player 1 returns behind B. The next play waits for a fresh tap on blue."
+        }
+      ]
+    },
+    {"name":"Late return","steps":[{"tap":"B"},{"ms":3010,"expect":{"lanes":{"north":"home"},"points":{"north":0}}}]}
+  ],
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "B",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 5,
+          "mount": "floor",
+          "positions": {"A":[3,2],"B":[6,2],"C":[9,2]},
+          "markers": {"north":{"kind":"player","label":"Player","at":[6,4.3],"face":"up"}},
+          "spacing": "recommended",
+          "routes": [{"kind":"move","from":"north","to":"A"},{"kind":"return","from":"A","to":"north","via":[2,4.3]}]
+        },
+        "lanes": [{"id":"north","pods":["A","B","C"],"groups":{"home":["B"],"wings":["A","C"]}}],
+        "rows": {"north":"Player 1"},
+        "instructions": "Tap blue B to get set. Move left or right, tap green with your fielding hand and come back to B.",
+        "guide": {
+          "setup": "Stand behind B, facing your row. Put A on the left and C on the right, 3 ft from B.",
+          "overview": "Tap the blue middle pod and get into a fielding stance. Push toward green and tap it with your fielding hand. Return to blue to start your next rep.",
+          "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Each target lasts 2 seconds. Extra time adds 1 second per target. Set the wings within a natural low glove reach.",
+          "equipment": "Three floor pods.",
+          "adaptation": "Move the two outside pods equally closer to B for shorter reaches."
+        },
+        "scenarios": [
+          {
+            "name": "Break left",
+            "demo": true,
+            "steps": [
+              {"caption":"Start behind B. Blue means get set.","expect":{"lit":["B"]}},
+              {
+                "tap": "B",
+                "afterMs": 1050,
+                "caption": "Tap the middle. After one dark second, push left toward green A.",
+                "expect": {"colors":{"A":"#00ff00"}},
+                "move": {"north":[6,3]}
+              },
+              {
+                "ms": 500,
+                "tap": "A",
+                "afterMs": 310,
+                "caption": "One point. Come back to blue B.",
+                "expect": {"lit":["B"],"points":{"north":1}},
+                "move": {"north":[3,3]}
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scope": "lane",
+  "illustration": {
+    "background": "#b8d9fe",
+    "ink": "#2c60aa",
+    "court": "grid",
+    "lights": {"A":"#85fc51","C":"#ff5c43","D":"#ff5c43","F":"#85fc51"},
+    "players": [[6,4.3],[6,9.5]],
+    "paths": [{"from":[6,4.3],"to":"A"},{"from":[6,9.5],"to":"F"}]
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "positions": {"A":[3,2],"B":[6,2],"C":[9,2],"D":[3,7],"E":[6,7],"F":[9,7]},
+    "markers": {
+      "north": {"kind":"player","label":"Player 1","at":[6,4.3],"face":"up"},
+      "south": {"kind":"player","label":"Player 2","at":[6,9.5],"face":"up"}
+    },
+    "spacing": "recommended",
+    "routes": [
+      {"kind":"move","from":"north","to":"A"},
+      {"kind":"return","from":"A","to":"north","via":[2,4.3]},
+      {"kind":"move","from":"south","to":"F"},
+      {"kind":"return","from":"F","to":"south","via":[10,9.8]}
+    ]
+  },
+  "lanes": [
+    {"id":"north","pods":["A","B","C"],"groups":{"home":["B"],"wings":["A","C"]}},
+    {"id":"south","pods":["D","E","F"],"groups":{"home":["E"],"wings":["D","F"]}}
+  ],
+  "rows": {"north":"Player 1","south":"Player 2"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Match length","unit":"s","min":10,"max":300,"default":30},
+    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"podium"},
+  "start": "home",
+  "states": {
+    "home": {
+      "instruction": "Tap blue to reset.",
+      "draw": [{"from":"=lane.groups.home","as":["center"]}],
+      "lights": [{"pods":"=draw.center","color":"#0000FF","mode":"held"}],
+      "on": [{"event":"tap","when":"=pod == draw.center","go":"set"}]
+    },
+    "set": {"instruction":"Get set.","after":[{"ms":1000,"go":"break"}]},
+    "break": {
+      "draw": [{"from":"=lane.groups.wings","as":["ball","decoy"]}],
+      "lights": [{"pods":"=draw.ball","color":"#00FF00","mode":"timed"},{"pods":"=draw.decoy","color":"#FF0000","mode":"held"}],
+      "on": [
+        {"event":"tap","when":"=pod == draw.ball","record":"hit","points":1,"go":"home"},
+        {"event":"tap","when":"=pod == draw.decoy","record":"wrong","points":-1,"go":"home"}
+      ],
+      "after": [{"ms":"=setting.extra ? 3000 : 2000","record":"miss","go":"home"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points"}
+}

@@ -1,0 +1,193 @@
+{
+  "version": 4,
+  "name": "V-Pull and Return",
+  "scope": "lane",
+  "instructions": "Start just inside B with the ball. Pull back with your sole, then push diagonally to green. Stop inside the light and tap lightly with your free foot. Turn and dribble home to tap blue for 1. Miss a light? Bring the ball to yellow B and tap to try again. Complete the most trips to win.",
+  "tags": {
+    "designedFor": ["Soccer"],
+    "skills": ["Dribbling","Ball control"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "equipment": ["Soccer ball"]
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "B",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 26,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[3,2],"B":[6,8],"C":[9,2],"D":[17,2],"E":[20,8],"F":[23,2]},
+          "markers": {
+            "player": {"kind":"player","label":"Player 1","at":[6,6.6],"face":"up"},
+            "ball": {"kind":"ball","label":"Ball","at":[6,5.3]},
+            "playerTwo": {"kind":"player","label":"Player 2","at":[20,6.6],"face":"up"},
+            "ballTwo": {"kind":"ball","label":"Ball 2","at":[20,5.3]}
+          },
+          "routes": [
+            {"kind":"ball","from":"ball","to":[6,6.3]},
+            {"kind":"ball","from":[6,6.3],"to":[3.7,2.9]},
+            {"kind":"ball","from":[6,6.3],"to":[8.3,2.9]},
+            {"kind":"return","from":[3.7,2.9],"via":[5.6,4],"to":"player"},
+            {"kind":"ball","from":"ballTwo","to":[20,6.3]},
+            {"kind":"ball","from":[20,6.3],"to":[17.7,2.9]},
+            {"kind":"ball","from":[20,6.3],"to":[22.3,2.9]},
+            {"kind":"return","from":[17.7,2.9],"via":[19.6,4],"to":"playerTwo"}
+          ]
+        },
+        "lanes": [
+          {"id":"solo","pods":["A","B","C"],"groups":{"wings":["A","C"],"home":["B"]}},
+          {"id":"second","pods":["D","E","F"],"groups":{"wings":["D","F"],"home":["E"]}}
+        ],
+        "rows": {"solo":"Player 1","second":"Player 2"},
+        "instructions": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Each player needs a ball. Start just inside your home pod (B or E) with the ball. Pull back with your sole, then push diagonally to green. Stop inside the light and tap lightly with your free foot. Turn and dribble home to tap blue for 1. Miss a light? Bring the ball to yellow B and tap to try again. Complete the most trips to win.",
+        "guide": {
+          "players": "Two players side by side",
+          "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Place A and C 6 ft apart, 2 ft from the front edge. Center home B 6 ft behind them. Repeat with D and F in front of E. Start just in front of your home pod with the ball a stride ahead.",
+          "equipment": "Six floor pods. Two soccer balls.",
+          "overview": "Roll the ball back with your sole, then push diagonally toward green. Stop the ball just inside the light and tap with your free foot. Dribble back and tap your blue home pod to score. If either light expires, bring the ball home and tap yellow to reset.",
+          "scoring": "Tap green to open the return. Tap blue in time to earn 1 point. Yellow gives you a fresh start with no point. Win by completing the most trips. The default turn is 45 seconds with 5 seconds each way. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+          "adaptation": "In a larger space widen the wings to 8 ft apart and move home 7 ft behind their midpoint. Leave at least 3 ft beyond each pod. Keep the longer windows."
+        },
+        "scenarios": [
+          {
+            "name": "Two separate courts",
+            "demo": true,
+            "steps": [
+              {
+                "caption": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Each player needs a ball. Both start together.",
+                "ms": 0,
+                "expect": {"points":{"solo":0,"second":0}}
+              },
+              {
+                "caption": "Stop the ball, then tap A. Follow the next light.",
+                "ms": 1500,
+                "tap": "A",
+                "move": {"player":[3,2.5],"ball":[4,2]},
+                "expect": {"points":{"solo":0,"second":0}}
+              },
+              {
+                "caption": "Stop the ball, then tap B. Player 2 still has an independent clock.",
+                "ms": 1500,
+                "tap": "B",
+                "move": {"player":[6,8.5],"ball":[7,8]},
+                "expect": {"points":{"solo":1,"second":0}}
+              }
+            ]
+          },
+          {"name":"Independent timeouts","steps":[{"ms":8000,"expect":{"points":{"solo":0,"second":0}}}]}
+        ]
+      }
+    ]
+  },
+  "guide": {
+    "summary": "Pull back, cut to a green wing and dribble back to blue. Only a full trip earns a point.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Change direction cleanly with a sole pull, then get the ball back home under control.",
+    "setup": "Place A on the left and C on the right, 6 ft apart and 2 ft from the front edge. Center B 6 ft behind them. Start a step in front of B facing the gap with the ball a stride ahead.",
+    "equipment": "3 floor pods and 1 soccer ball.",
+    "overview": "Start each V just inside home. Read green, roll the ball back toward your feet with your sole, then push it out on the diagonal to that wing. Stop the ball short of the light and tap lightly with your free foot.\n\nTurn and carry back to blue B. Stop just inside B, tap it for a point and face forward. Look for green again. If either light expires, bring the ball to yellow B and touch it for a fresh start. Keep your weight off the lights.\n\nTaking turns? Each player taps blue B before the countdown. Once the turn starts, blue means finish the trip.",
+    "briefing": "Pull back, push to green. Stop short and tap with your free foot. Turn with the ball, come home and touch blue to score. Yellow means come home and reset.",
+    "example": "A lights green. Pull back and push left, stop and tap A. If blue turns yellow before you return, finish at B anyway. Tap yellow for zero and read the next green.",
+    "scoring": "Tap green to open the return. Tap blue in time to earn 1 point. Yellow gives you a fresh start with no point. Win by completing the most trips. The default turn is 45 seconds with 5 seconds each way. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+    "coaching": "If the first touch goes straight sideways, cue “sole back to your laces, then out past your shoulder.”",
+    "variation": "Add time for a wider V. Keep the pull distinct as you speed up.",
+    "adaptation": "In a larger space widen the wings to 8 ft apart and move home 7 ft behind their midpoint. Leave at least 3 ft beyond each pod. Keep the longer windows. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[3,2],"B":[6,8],"C":[9,2]},
+    "markers": {"player":{"kind":"player","label":"Player 1","at":[6,6.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,5.3]}},
+    "routes": [
+      {"kind":"ball","from":"ball","to":[6,6.3]},
+      {"kind":"ball","from":[6,6.3],"to":[3.7,2.9]},
+      {"kind":"ball","from":[6,6.3],"to":[8.3,2.9]},
+      {"kind":"return","from":[3.7,2.9],"via":[5.6,4],"to":"player"}
+    ]
+  },
+  "illustration": {
+    "court": "soccer",
+    "background": "#E2EDC3",
+    "ink": "#285441",
+    "lights": {"A":"#00FF00"},
+    "paths": [
+      {"from":[6,5.3],"to":[6,6.3],"arrow":true},
+      {"from":[6,6.3],"to":[3.7,2.9],"arrow":true},
+      {"from":[6,6.3],"to":[8.3,2.9],"arrow":true}
+    ]
+  },
+  "lanes": [{"id":"solo","pods":["A","B","C"],"groups":{"wings":["A","C"],"home":["B"]}}],
+  "rows": {"solo":"Player 1"},
+  "settings": {
+    "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"max":300,"default":45},
+    "moveMs": {"label":"Time each way","type":"integer","unit":"ms","min":3500,"default":5000,"max":10000}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","tapFeedback":false},
+  "start": "pull",
+  "states": {
+    "pull": {
+      "instruction": "Pull back and push out to green. Stop and tap.",
+      "draw": [{"from":"=lane.groups.wings","as":["goal"]}],
+      "lights": [{"pods":"=draw.goal","color":"target","mode":"held","effect":"countdown"}],
+      "on": [{"event":"tap","when":"=pod == draw.goal","record":"hit","points":0,"go":"back"}],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset","rep":"cancel"}],
+      "rep": "start"
+    },
+    "back": {
+      "instruction": "Dribble home and tap blue for 1.",
+      "draw": [{"from":"=lane.groups.home","as":["goal"]}],
+      "lights": [{"pods":"=draw.goal","color":"instruction","mode":"held","effect":"countdown"}],
+      "on": [{"event":"tap","when":"=pod == draw.goal","record":"hit","points":1,"go":"pull","rep":"finish"}],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset","rep":"cancel"}]
+    },
+    "reset": {
+      "instruction": "Bring the ball home and tap yellow to restart.",
+      "draw": [{"from":"=lane.groups.home","as":["base"]}],
+      "lights": [{"pods":"=draw.base","color":"attention","mode":"held"}],
+      "on": [{"event":"tap","when":"=pod == draw.base","go":"pull"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "scenarios": [
+    {
+      "name": "Left and back",
+      "demo": true,
+      "choices": ["A","B","C"],
+      "steps": [
+        {"caption":"Start inside B. The left wing is green.","expect":{"lit":["A"]}},
+        {"ms":750,"move":{"ball":[6,6.3],"player":[6.9,6.9]},"caption":"Roll the ball back under your sole."},
+        {
+          "ms": 2400,
+          "tap": "A",
+          "move": {"player":[3.6,3],"ball":[4.7,2.8]},
+          "expect": {"lit":["B"],"points":{"solo":0}},
+          "caption": "Push left and follow. Stop the ball and tap A. Turn for blue."
+        },
+        {
+          "ms": 3000,
+          "tap": "B",
+          "move": {"player":[6,6.6],"ball":[6,5.3]},
+          "expect": {"lit":["C"],"points":{"solo":1}},
+          "caption": "Carry back to B, face forward and tap blue for 1. Now pull and go right."
+        }
+      ]
+    },
+    {
+      "name": "Late return",
+      "steps": [
+        {"ms":3100,"tap":"A"},
+        {"ms":5100,"expect":{"colors":{"B":"#FFBF00"},"points":{"solo":0}}},
+        {"ms":700,"tap":"B","expect":{"lanes":{"solo":"pull"},"points":{"solo":0}}}
+      ]
+    }
+  ]
+}

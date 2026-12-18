@@ -1,0 +1,89 @@
+{
+  "version": 4,
+  "name": "Charge or Set",
+  "scope": "match",
+  "instructions": "Green ahead means charge a slow roller. Gold means set for a firm hop where you are. Mime fielding it and transfer to your throwing hand. Return to the middle. Report with a light foot tap on green A for a clean play or red C for a miss.",
+  "tags": {
+    "designedFor": ["Softball"],
+    "skills": ["Infield","Fielding","Transfers"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Read the hop, choose whether to charge and finish a clean exchange.",
+    "players": "1 infielder at a time, up to 12 taking turns",
+    "objective": "Make the right first move and keep the transfer smooth.",
+    "setup": "Stand midway between A on your left and C on your right. Put B 4 ft ahead. Move toward B on a charge and field just short of it.",
+    "equipment": "Three floor pods. A glove is optional.",
+    "overview": "Green ahead means charge a slow roller. Gold means set for a firm hop where you are. Mime fielding it and transfer to your throwing hand. Return to the middle. Report with a light foot tap on green A for a clean play or red C for a miss.",
+    "briefing": "Green ahead means charge a slow roller. Gold means set for a firm hop where you are. Mime fielding it and transfer to your throwing hand. Return to the middle. Report with a light foot tap on green A for a clean play or red C for a miss.",
+    "example": "B is green. Close in, field low and bring both hands together. You lose the transfer, so report red C.",
+    "scoring": "Give yourself 1 for the right read and a smooth exchange before the cue fades. Otherwise report a miss for zero. The app scores your report.",
+    "coaching": "Keep your head down through the exchange. Finish balanced before looking for the report.",
+    "variation": "Give a player time to finish the exchange before shortening the read.",
+    "adaptation": "Extend the charge outdoors and use the longer read."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "positions": {"A":[3,7],"B":[6,3],"C":[9,7]},
+    "markers": {"player":{"kind":"player","label":"Player 1","face":"up","at":[6,7]}},
+    "routes": [{"from":"player","to":[6,4],"kind":"move"},{"from":[6,4],"to":"player","kind":"return"}]
+  },
+  "illustration": {
+    "court": "softball",
+    "background": "#FBE2A9",
+    "ink": "#583927",
+    "lights": {"B":"#00FF00"},
+    "players": [[6,7]],
+    "paths": [{"from":[6,7],"to":[6,4],"arrow":true}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "plays": {"label":"Plays","type":"integer","min":3,"max":40,"default":10},
+    "moveMs": {"label":"Time to field","type":"integer","unit":"ms","min":1500,"default":2500,"max":6000}
+  },
+  "match": {"before":"readySetGo","after":"finish","tapFeedback":false},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
+  "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
+  "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true}},
+  "start": "ready",
+  "states": {
+    "ready": {"instruction":"Return to your stance in the middle.","after":[{"ms":1500,"go":"read"}]},
+    "read": {
+      "instruction": "Read the hop and mime the exchange.",
+      "lights": [{"pods":"B","color":"=draw.call == 'charge' ? 'target' : 'attention'","effect":"countdown"}],
+      "enter": [{"add":"play","by":1}],
+      "draw": [{"from":["charge","set"],"as":["call"]}],
+      "after": [{"ms":"=setting.moveMs","go":"report"}]
+    },
+    "report": {
+      "instruction": "After the play, report green A for clean or red C for missed.",
+      "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
+      "on": [
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'A'","record":"correct","points":1},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"wrong"}
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Finish before reporting",
+      "demo": true,
+      "steps": [
+        {"caption":"Set in the middle.","ms":0,"expect":{"state":"ready"}},
+        {"caption":"Green ahead. Charge the slow roller.","ms":1500,"expect":{"state":"read"}},
+        {"caption":"Field out front and mime the exchange.","ms":1200,"move":{"player":[6,4]},"expect":{"points":{"player":0}}},
+        {"caption":"Finish and recover. The two report lights wait.","ms":1800,"move":{"player":[6,7]},"expect":{"state":"report"}},
+        {"caption":"Tap A to report a clean play.","ms":1400,"tap":"A","move":{"player":[3,7]},"expect":{"points":{"player":1}}}
+      ],
+      "choices": ["charge"]
+    },
+    {"name":"Missed play","steps":[{"ms":5000,"tap":"C","expect":{"points":{"player":0}}}]}
+  ]
+}

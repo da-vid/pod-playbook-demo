@@ -1,0 +1,157 @@
+{
+  "version": 4,
+  "name": "Mirror and Pull",
+  "scope": "match",
+  "instructions": "Start centered behind A and B. Face the front four pods. Shuffle to green in the near pair for 1 point. Close on the green hip ahead for 2 more. Use light foot taps. Stay off red. Settle over both feet and mime a flag pull. Red or a timeout ends the play. Return to center while dark. Beat your high score before time runs out.",
+  "tags": {
+    "designedFor": ["Flag Football"],
+    "skills": ["Defender","Flag pulling","Lateral movement"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Match the cut, then close on the exposed hip for a three-point stop.",
+    "players": "1 defender at a time, up to 12 taking turns",
+    "objective": "Stay square through a cut and arrive close enough to pull a flag without lunging.",
+    "equipment": "6 floor pods. No flags or ball needed.",
+    "setup": "On a 12 × 10 ft floor, put A and B 4 ft apart. Place C and D 3 ft ahead of A, one foot to either side. Do the same with E and F ahead of B. Leave 3 ft clear past the front line and at each side. Start centered 18 inches behind A and B, facing the four hips.",
+    "overview": "After the countdown, the green light in the near pair shows which way the runner cuts. Slide that way and give it a light foot tap. Keep your chest facing the front row.\n\nTwo hips light up just ahead. Close on green with short steps. Brake before the pod, tap and settle into a wide base. Mime a quick pull at hip height on that side. Leave red alone in both rows.\n\nAfter a finish, mistake or timeout, all pods go dark. Step back through the middle to your start. Watch the near pair for the next cut. Try to beat your last total.\n\nTaking turns? Each incoming player taps blue A before the countdown, then moves to center.",
+    "briefing": "Green shows the cut. Slide and tap. Find the green hip ahead, shorten your steps, tap and show me the pull. Leave red alone. When dark, come back to center.",
+    "example": "The runner cuts left. Tap green A for one. D lights green but you tap red C. Keep the one point, reset in the middle and read the next cut.",
+    "scoring": "Each cut earns 1 point and unlocks a 2-point finish. A red tap or a late read ends that play. Keep any points earned. Only taps score. The pull is for practice. Score as many as you can in 45 seconds by default, including 3.2 seconds to reset between plays. Judge the mimed pull separately.",
+    "coaching": "If you reach across your body, take one more short step. Finish with knees bent and hips between your feet. Hold that position for a beat. Use a light touch in stride. The next cue appears immediately.",
+    "variation": "Lengthen the cut for wider spacing. The hip tap gets a little more time than the cut.",
+    "adaptation": "On a wider floor, move each group of three one foot farther from center. Keep each pair of hips lined up over its cut pod. Keep the side and end buffers. Use the slower setting and check you can get home during the dark reset."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[4,6],"B":[8,6],"C":[3,3],"D":[5,3],"E":[7,3],"F":[9,3]},
+    "markers": {"defender":{"kind":"player","label":"Defender","at":[6,7.5],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"defender","to":[4,7.5]},
+      {"kind":"move","from":[4,7.5],"to":[5,4.5]},
+      {"kind":"return","from":[5,4.5],"to":"defender"}
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#13283D",
+    "ink": "#7194AF",
+    "players": [[6,7.5]],
+    "lights": {"A":"#00FF00","B":"#FF0000"},
+    "paths": [{"from":[6,7.5],"to":[4,7.5]}]
+  },
+  "lanes": [{"id":"field","pods":["A","B","C","D","E","F"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Round length","unit":"s","default":45,"min":15,"max":300},
+    "moveMs": {"label":"Time to mirror the cut","type":"integer","unit":"ms","min":1800,"default":2500,"max":6000}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "scoreboard": {"show":["points"]},
+  "start": "cut",
+  "states": {
+    "cut": {
+      "instruction": "Mirror the cut. Shuffle to green in the near pair.",
+      "draw": [{"from":["A","B"],"as":["cut"]}],
+      "lights": [{"pods":"=draw.cut","color":"target","effect":"countdown"},{"pods":"=(draw.cut == 'A') ? 'B' : 'A'","color":"avoid"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.cut",
+          "record": "correct",
+          "points": 1,
+          "go": "=(pod == 'A') ? 'leftHip' : 'rightHip'",
+          "feedback": "none"
+        },
+        {"event":"tap","when":"=pod == ((draw.cut == 'A') ? 'B' : 'A')","record":"wrong","points":0,"go":"reset"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset"}]
+    },
+    "leftHip": {
+      "instruction": "Close on green. Set your feet and mime the pull.",
+      "draw": [{"from":["C","D"],"as":["hip"]}],
+      "lights": [{"pods":"=draw.hip","color":"target","effect":"countdown"},{"pods":"=(draw.hip == 'C') ? 'D' : 'C'","color":"avoid"}],
+      "on": [
+        {"event":"tap","when":"=pod == draw.hip","record":"correct","points":2,"go":"reset"},
+        {"event":"tap","when":"=pod == ((draw.hip == 'C') ? 'D' : 'C')","record":"wrong","points":0,"go":"reset"}
+      ],
+      "after": [{"ms":"=setting.moveMs + min(300, setting.moveMs - 1600)","record":"miss","go":"reset"}]
+    },
+    "rightHip": {
+      "instruction": "Close on green. Set your feet and mime the pull.",
+      "draw": [{"from":["E","F"],"as":["hip"]}],
+      "lights": [{"pods":"=draw.hip","color":"target","effect":"countdown"},{"pods":"=(draw.hip == 'E') ? 'F' : 'E'","color":"avoid"}],
+      "on": [
+        {"event":"tap","when":"=pod == draw.hip","record":"correct","points":2,"go":"reset"},
+        {"event":"tap","when":"=pod == ((draw.hip == 'E') ? 'F' : 'E')","record":"wrong","points":0,"go":"reset"}
+      ],
+      "after": [{"ms":"=setting.moveMs + min(300, setting.moveMs - 1600)","record":"miss","go":"reset"}]
+    },
+    "reset": {"instruction":"Return to center behind the near pair.","after":[{"ms":3200,"go":"cut"}]}
+  },
+  "scenarios": [
+    {
+      "name": "Three-point stop",
+      "demo": true,
+      "choices": ["A","D","B"],
+      "steps": [
+        {
+          "caption": "Green A shows a cut to your left.",
+          "ms": 0,
+          "expect": {"state":"cut","points":{"player":0},"lit":["A","B"],"colors":{"A":"#00FF00","B":"#FF0000"}}
+        },
+        {
+          "caption": "Shuffle left and tap A for one. Spot the green hip just inside.",
+          "ms": 1350,
+          "move": {"defender":[4,7.5]},
+          "tap": "A",
+          "afterMs": 350,
+          "expect": {"state":"leftHip","points":{"player":1},"lit":["C","D"],"colors":{"D":"#00FF00","C":"#FF0000"}}
+        },
+        {
+          "caption": "Shorten your last two steps. Tap D for two more, settle and mime the pull.",
+          "ms": 1500,
+          "move": {"defender":[5,4.5]},
+          "tap": "D",
+          "afterMs": 350,
+          "expect": {"state":"reset","points":{"player":3},"lit":[]}
+        },
+        {
+          "caption": "Back to the middle. Stay square.",
+          "ms": 2100,
+          "move": {"defender":[6,7.5]},
+          "expect": {"state":"reset","points":{"player":3},"lit":[]}
+        },
+        {
+          "caption": "The next runner cuts right. Start again.",
+          "ms": 1150,
+          "expect": {"state":"cut","points":{"player":3},"lit":["A","B"],"colors":{"B":"#00FF00"}}
+        }
+      ]
+    },
+    {
+      "name": "Wrong hip keeps the cut point",
+      "choices": ["B","E"],
+      "steps": [
+        {"ms":1200,"tap":"B","afterMs":350,"expect":{"state":"rightHip","colors":{"E":"#00FF00","F":"#FF0000"}}},
+        {"ms":1200,"tap":"F","afterMs":350,"expect":{"state":"reset","points":{"player":1},"lit":[]}}
+      ]
+    },
+    {
+      "name": "Late cut resets without a hip",
+      "settings": {"moveMs":1800},
+      "choices": ["A","B"],
+      "steps": [
+        {"ms":2150,"expect":{"state":"reset","points":{"player":0},"lit":[]}},
+        {"ms":3250,"expect":{"state":"cut","colors":{"B":"#00FF00"}}}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,202 @@
+{
+  "version": 4,
+  "name": "Home Base Dash",
+  "scope": "match",
+  "instructions": "Start behind A. Tap green, then tap blue at home for a point. If green expires, tap yellow at home to retry that target. Finish the set for two extra points.",
+  "tags": {
+    "general": true,
+    "skills": ["Agility","Change of direction"],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,5],"B":[3,3],"C":[9,3],"D":[3,7],"E":[9,7]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+          "routes": [{"from":"runner","kind":"move","to":"B"},{"from":"B","kind":"return","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"targets","pods":["B","C","D","E"]}],
+        "rows": {"runner":"Player 1"},
+        "instructions": "Start behind A. Tap green, then tap blue at home for a point. If green expires, tap yellow at home to retry that target. Finish the set for two extra points.",
+        "guide": {"setup":"Stand just behind A. Space the 4 targets around home as shown.","equipment":"5 floor pods."},
+        "scenarios": [
+          {
+            "name": "Complete a set",
+            "demo": true,
+            "steps": [
+              {"caption":"Set behind A and find the first green.","ms":0,"expect":{"lit":["B"]}},
+              {"caption":"Tap B and turn toward home.","ms":1100,"tap":"B","move":{"runner":[3,3]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":1}}},
+              {"caption":"Tap C and turn toward home.","ms":1100,"tap":"C","move":{"runner":[9,3]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":2}}},
+              {"caption":"Tap D and turn toward home.","ms":1100,"tap":"D","move":{"runner":[3,7]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":3}}},
+              {"caption":"Tap E and turn toward home.","ms":1100,"tap":"E","move":{"runner":[9,7]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 3 including the set bonus.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":6}}}
+            ]
+          },
+          {"name":"Retry the same target","steps":[{"ms":3400,"tap":"A","expect":{"lit":["B"],"points":{"runner":0}}}]}
+        ]
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,5],"B":[3,6],"C":[6,3],"D":[9,6]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+          "routes": [{"from":"runner","kind":"move","to":"B"},{"from":"B","kind":"return","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"targets","pods":["B","C","D"]}],
+        "rows": {"runner":"Player 1"},
+        "instructions": "Start behind A. Tap green, then tap blue at home for a point. If green expires, tap yellow at home to retry that target. Finish the set for two extra points.",
+        "guide": {"setup":"Stand just behind A. Space the 3 targets around home as shown.","equipment":"4 floor pods."},
+        "scenarios": [
+          {
+            "name": "Complete a set",
+            "demo": true,
+            "steps": [
+              {"caption":"Set behind A and find the first green.","ms":0,"expect":{"lit":["B"]}},
+              {"caption":"Tap B and turn toward home.","ms":1100,"tap":"B","move":{"runner":[3,6]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":1}}},
+              {"caption":"Tap C and turn toward home.","ms":1100,"tap":"C","move":{"runner":[6,3]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":2}}},
+              {"caption":"Tap D and turn toward home.","ms":1100,"tap":"D","move":{"runner":[9,6]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 3 including the set bonus.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":5}}}
+            ]
+          },
+          {"name":"Retry the same target","steps":[{"ms":3400,"tap":"A","expect":{"lit":["B"],"points":{"runner":0}}}]}
+        ]
+      },
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,5],"B":[3,5],"C":[9,5]},
+          "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+          "routes": [{"from":"runner","kind":"move","to":"B"},{"from":"B","kind":"return","to":"A"}]
+        },
+        "lanes": [{"id":"home","pods":["A"]},{"id":"targets","pods":["B","C"]}],
+        "rows": {"runner":"Player 1"},
+        "instructions": "Start behind A. Tap green, then tap blue at home for a point. If green expires, tap yellow at home to retry that target. Finish the set for two extra points.",
+        "guide": {"setup":"Stand just behind A. Space the 2 targets around home as shown.","equipment":"3 floor pods."},
+        "scenarios": [
+          {
+            "name": "Complete a set",
+            "demo": true,
+            "steps": [
+              {"caption":"Set behind A and find the first green.","ms":0,"expect":{"lit":["B"]}},
+              {"caption":"Tap B and turn toward home.","ms":1100,"tap":"B","move":{"runner":[3,5]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":1}}},
+              {"caption":"Tap C and turn toward home.","ms":1100,"tap":"C","move":{"runner":[9,5]},"expect":{"lit":["A"]}},
+              {"caption":"Tap home for 3 including the set bonus.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":4}}}
+            ]
+          },
+          {"name":"Retry the same target","steps":[{"ms":3400,"tap":"A","expect":{"lit":["B"],"points":{"runner":0}}}]}
+        ]
+      }
+    ]
+  },
+  "guide": {
+    "summary": "Race out to each target once in a surprise order. Get home to collect the set bonus.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Finish as many complete sets as you can.",
+    "setup": "Stand just behind A. Space the 5 targets around home as shown.",
+    "equipment": "6 floor pods.",
+    "overview": "Start behind A. Tap green, then tap blue at home for a point. If green expires, tap yellow at home to retry that target. Finish the set for two extra points. Use light foot taps. Each target comes up once per set in a shuffled order.",
+    "briefing": "Chase green, then return to blue. Yellow means come home for another try at that same target.",
+    "example": "You tap B and return to A for one. C times out. Tap yellow A and C comes back. Get C and return to A to score again.",
+    "scoring": "Each successful trip earns 1 on return. The last trip in each set earns 3 instead. The usual turn lasts 30 seconds with 3 seconds to reach green.",
+    "coaching": "Turn your hips back toward home as you brake.",
+    "variation": "Change the number of targets between rounds.",
+    "adaptation": "Leave room behind home for turns. Spread the targets outdoors and allow 5 seconds."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,5],"B":[3,3],"C":[6,3],"D":[9,3],"E":[3,7],"F":[9,7]},
+    "markers": {"runner":{"kind":"player","label":"Player 1","at":[6,6],"face":"up"}},
+    "routes": [{"from":"runner","kind":"move","to":"B"},{"from":"B","kind":"return","to":"A"}]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#132E3B",
+    "ink": "#DAF2E8",
+    "lights": {"B":"#00FF00"},
+    "players": [[6,6]],
+    "paths": [{"from":[6,6],"to":"B","via":[4,5],"arrow":true},{"from":"A","to":"E","arrow":true}]
+  },
+  "lanes": [{"id":"home","pods":["A"]},{"id":"targets","pods":["B","C","D","E","F"]}],
+  "rows": {"runner":"Player 1"},
+  "settings": {
+    "outdoors": {"type":"boolean","label":"Allow 5 seconds per target","default":false},
+    "seconds": {"label":"Turn length","type":"integer","min":15,"default":30,"max":300,"unit":"s"}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","litOnly":true,"tapFeedback":false},
+  "scenarios": [
+    {
+      "name": "Complete a set",
+      "demo": true,
+      "steps": [
+        {"caption":"Set behind A and find the first green.","ms":0,"expect":{"lit":["B"]}},
+        {"caption":"Tap B and turn toward home.","ms":1100,"tap":"B","move":{"runner":[3,3]},"expect":{"lit":["A"]}},
+        {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":1}}},
+        {"caption":"Tap C and turn toward home.","ms":1100,"tap":"C","move":{"runner":[6,3]},"expect":{"lit":["A"]}},
+        {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":2}}},
+        {"caption":"Tap D and turn toward home.","ms":1100,"tap":"D","move":{"runner":[9,3]},"expect":{"lit":["A"]}},
+        {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":3}}},
+        {"caption":"Tap E and turn toward home.","ms":1100,"tap":"E","move":{"runner":[3,7]},"expect":{"lit":["A"]}},
+        {"caption":"Tap home for 1 point.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":4}}},
+        {"caption":"Tap F and turn toward home.","ms":1100,"tap":"F","move":{"runner":[9,7]},"expect":{"lit":["A"]}},
+        {"caption":"Tap home for 3 including the set bonus.","ms":1300,"tap":"A","move":{"runner":[6,6]},"expect":{"points":{"runner":7}}}
+      ]
+    },
+    {"name":"Retry the same target","steps":[{"ms":3400,"tap":"A","expect":{"lit":["B"],"points":{"runner":0}}}]}
+  ],
+  "start": "dash",
+  "memory": {"bag":{"type":"pods","initial":[],"maxLength":5},"next":{"type":"integer","initial":0,"min":0,"max":5}},
+  "scoreboard": {"show":["points"]},
+  "states": {
+    "dash": {
+      "instruction": "Tap green, then come back home.",
+      "lights": [{"pods":"=at(bag,next)","color":"target","effect":"countdown"}],
+      "on": [{"event":"tap","go":"home"}],
+      "enter": [
+        {"permute":"bag","from":"=group.targets","shuffle":true,"when":"=next == count(bag)"},
+        {"set":"next","value":0,"when":"=next == count(bag)"}
+      ],
+      "after": [{"ms":"=setting.outdoors ? 5000 : 3000","go":"retry","record":"miss"}]
+    },
+    "home": {
+      "instruction": "Tap blue at home to score.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [
+        {"event":"tap","go":"dash","when":"=next + 1 == count(bag)","points":3,"record":"correct","do":[{"add":"next","by":1}]},
+        {"event":"tap","go":"dash","points":1,"record":"correct","do":[{"add":"next","by":1}]}
+      ]
+    },
+    "retry": {
+      "instruction": "Tap yellow at home to retry the same target.",
+      "lights": [{"pods":"A","color":"attention"}],
+      "on": [{"event":"tap","go":"dash"}]
+    }
+  }
+}

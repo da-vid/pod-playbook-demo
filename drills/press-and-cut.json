@@ -1,0 +1,133 @@
+{
+  "version": 4,
+  "name": "Press and Cut",
+  "scope": "match",
+  "instructions": "Begin just ahead of the back pods facing A. Step up, tap blue and turn. Wait on yellow. The pass can switch. Cut diagonally to green and tap lightly with your foot for 1. Yellow, red or a timeout costs the chance. Face blue after each play. The player with the most interceptions wins.",
+  "tags": {"designedFor":["Soccer"],"skills":["Defending","Footwork"],"format":"Solo","intensity":"Moderate","supervision":"Independent"},
+  "practice": {"maxPlayers":12,"startPod":"A"},
+  "guide": {
+    "summary": "Press blue and read the yellow hint. Can you wait for green and cut out a late switch?",
+    "players": "1 defender at a time, up to 12 taking turns",
+    "objective": "Stay balanced through the hint. Cut off as many green passes as you can.",
+    "setup": "Put B on the left and C on the right, 6 ft apart and 3 ft from the back edge. Stand 1 ft ahead of their midpoint facing A, which is 4 ft in front of you.",
+    "equipment": "3 floor pods. No ball.",
+    "overview": "Step up and tap blue A lightly with your foot. Turn to see both lanes. Yellow hints at the pass for 1.2 seconds. Hold the middle. About one time in four the pass switches sides.\n\nWhen green and red appear, turn toward green, cut diagonally and tap it with the nearer foot. After a cut, early yellow tap, red tap or timeout, face blue and press again.\n\nTaking turns? Tap blue A to start your countdown. Get back to the middle before A lights again.",
+    "briefing": "Press blue and turn. Hold the middle on yellow. The pass can switch. Cut to green and tap with your foot. Touch yellow or red and you lose that chance. Back to blue.",
+    "example": "B lights yellow. Tap it now and you lose the chance. Wait and you might see B turn red. Cut to green C for a point instead.",
+    "scoring": "Green earns 1. Yellow, red or a timeout ends that chance for 0. Default is 30 seconds with 3 seconds per cut from green. The clock keeps running through blue and yellow. The player with the most interceptions wins.",
+    "coaching": "Watch the first step. If the defender leans on yellow, cue “stay square until green.”",
+    "variation": "Allow more time to finish a longer diagonal. Keep the turn controlled.",
+    "adaptation": "In a wider room, spread B and C another foot each way and keep at least 3 ft clear beyond them. Try the standard window first."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,2],"B":[3,7],"C":[9,7]},
+    "markers": {"defender":{"kind":"player","label":"Defender","at":[6,6],"face":"up"}},
+    "routes": [{"kind":"move","from":"defender","to":[6,3]},{"kind":"move","from":[6,3],"to":[4,6]},{"kind":"move","from":[6,3],"to":[8,6]}]
+  },
+  "illustration": {
+    "court": "soccer",
+    "background": "#DAF3D3",
+    "ink": "#174531",
+    "lights": {"A":"#0000FF"},
+    "players": [[6,6]],
+    "paths": [{"from":[6,6],"to":"A","arrow":true}]
+  },
+  "lanes": [{"id":"pitch","pods":["A","B","C"]}],
+  "rows": {"pitch":"Player 1"},
+  "settings": {
+    "seconds": {"type":"integer","label":"Turn length","unit":"s","min":10,"max":300,"default":30},
+    "moveMs": {"label":"Time to cut","type":"integer","unit":"ms","min":2300,"default":3000,"max":7000}
+  },
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "start": "press",
+  "states": {
+    "press": {
+      "instruction": "Step up and tap blue. Turn to see both lanes.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","feedback":"none","go":"hint"}]
+    },
+    "hint": {
+      "instruction": "Hold the middle. Wait for green.",
+      "draw": [{"from":["B","C"],"as":["hint","opposite"]},{"from":["stay","switch"],"weights":[3,1],"as":["play"]}],
+      "lights": [{"pods":"=draw.hint","color":"attention"}],
+      "on": [{"event":"tap","when":"=pod == draw.hint","record":"wrong","go":"press"}],
+      "after": [{"ms":1200,"do":[{"set":"pass","value":"=(draw.play == 'stay') ? draw.hint : draw.opposite"}],"go":"cut"}]
+    },
+    "cut": {
+      "instruction": "Cut off the pass. Tap green.",
+      "lights": [{"pods":"=pass","color":"target","effect":"countdown"},{"pods":"=other","color":"avoid"}],
+      "on": [
+        {"event":"tap","when":"=pod == pass","record":"correct","points":1,"go":"press"},
+        {"event":"tap","when":"=pod == other","record":"wrong","go":"press"}
+      ],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"press"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "scenarios": [
+    {
+      "name": "Late switch",
+      "demo": true,
+      "choices": ["B","C","switch"],
+      "steps": [
+        {"caption":"Face the forward blue light.","expect":{"lit":["A"]}},
+        {
+          "ms": 1400,
+          "tap": "A",
+          "afterMs": 320,
+          "expect": {"lit":["B"],"colors":{"B":"#FFBF00"}},
+          "move": {"defender":[6,3]},
+          "caption": "Press A and turn. B hints yellow. Keep your weight centered."
+        },
+        {"ms":950,"caption":"The pass switches to C. B turns red.","expect":{"colors":{"B":"#FF0000","C":"#00FF00"}}},
+        {
+          "ms": 1500,
+          "tap": "C",
+          "afterMs": 320,
+          "expect": {"lit":["A"],"points":{"pitch":1}},
+          "move": {"defender":[8,6]},
+          "caption": "Cut to C and tap for a point. Turn toward blue."
+        }
+      ]
+    },
+    {
+      "name": "True hint",
+      "steps": [
+        {"ms":1400,"tap":"A","afterMs":320,"expect":{"lit":["B"],"colors":{"B":"#FFBF00"}}},
+        {"ms":950,"expect":{"colors":{"B":"#00FF00","C":"#FF0000"}}},
+        {"ms":1500,"tap":"B","afterMs":320,"expect":{"lit":["A"],"points":{"pitch":1}}}
+      ]
+    },
+    {
+      "name": "Early yellow tap",
+      "steps": [
+        {"ms":1400,"tap":"A","afterMs":320,"expect":{"lit":["B"],"colors":{"B":"#FFBF00"}}},
+        {"ms":650,"tap":"B","afterMs":320,"expect":{"lit":["A"],"points":{"pitch":0}}}
+      ]
+    },
+    {
+      "name": "Red tap",
+      "steps": [
+        {"ms":1400,"tap":"A","afterMs":320,"expect":{"lit":["B"],"colors":{"B":"#FFBF00"}}},
+        {"ms":950,"expect":{"colors":{"B":"#00FF00","C":"#FF0000"}}},
+        {"ms":1500,"tap":"C","afterMs":320,"expect":{"lit":["A"],"points":{"pitch":0}}}
+      ]
+    },
+    {
+      "name": "Miss the quick pass",
+      "settings": {"moveMs":2300},
+      "steps": [
+        {"ms":1400,"tap":"A","afterMs":320,"expect":{"lit":["B"],"colors":{"B":"#FFBF00"}}},
+        {"ms":950,"expect":{"colors":{"B":"#00FF00","C":"#FF0000"}}},
+        {"ms":2300,"expect":{"lit":["A"],"points":{"pitch":0}}}
+      ]
+    }
+  ],
+  "memory": {"pass":{"type":"pod","initial":"B"}},
+  "derive": {"other":"=(pass == 'B') ? 'C' : 'B'"}
+}

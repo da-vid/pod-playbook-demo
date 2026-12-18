@@ -1,0 +1,203 @@
+{
+  "version": 4,
+  "name": "The Floor Is Lava",
+  "scope": "match",
+  "instructions": "Keep four islands alive. A tap refills one but costs its opposite two seconds. Tap purple to rescue all six. Never stand on a pod.",
+  "layout": {
+    "unit": "ft",
+    "mount": "floor",
+    "width": 18,
+    "depth": 14,
+    "spacing": "recommended",
+    "positions": {"A":[4,4],"B":[9,3],"C":[14,4],"D":[14,10],"E":[9,11],"F":[4,10]},
+    "markers": {
+      "player1": {"kind":"player","label":"Player 1","at":[9,1.5],"face":"down"},
+      "player2": {"kind":"player","label":"Player 2","at":[9,12.5],"face":"up"}
+    }
+  },
+  "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
+  "rows": {"team":"Team 1"},
+  "tags": {
+    "general": true,
+    "skills": ["Decision making","Communication","Agility"],
+    "format": "Group",
+    "intensity": "High",
+    "supervision": "Independent"
+  },
+  "guide": {
+    "summary": "Save a fading island and its opposite loses time. Can your team keep four alive until the finish?",
+    "players": "1–4 teammates",
+    "objective": "Keep at least four islands alive until the round ends.",
+    "overview": "All six islands start green. When an island fades to yellow, tap it to buy more time. At the usual pace you have five seconds of yellow and a tap gives the island 20 fresh seconds.\n\nLook across the ring first. Saving A takes two seconds off D, and vice versa. A white flash shows the cost. An island that runs out turns red. A normal tap cannot bring it back.\n\nWatch for purple. At the usual pace it appears every 30 seconds for up to five seconds. Tap it to refill all six, even red ones. Its clock still runs, so get there before it sinks.\n\nThree red at once ends the game. Keep at least four alive until time runs out to win together.",
+    "setup": "Make a ring outdoors. Place A through F clockwise. Check the three lines through the centre, A–D, B–E and C–F. Player 1 covers A, B and C from above the map. Player 2 covers D, E and F from below. Move along your own edge.",
+    "equipment": "Six floor pods and the controller. Leave stopping space outside the ring. Use light foot taps. Never kick or put weight on a pod.",
+    "briefing": "Watch the fading greens. Call out the island you’re saving so your partner can check the one opposite. Go straight for purple. It saves everybody. Three red and we lose.",
+    "example": "A has one second left and D has two. Player 1 saves A without checking D. D goes red. If B had been purple, tapping B first would have saved both.",
+    "scoring": "Start with six islands. Each red costs one. Purple restores all six. The first islands to run out are A, D, B, E, C and F in that order. Set the round length separately from island life.",
+    "coaching": "At 20 seconds, start with one save every two or three seconds across the team. Take turns covering opposite sides. After purple, start spreading out your saves again before all six turn yellow together.",
+    "variation": "Try 24 seconds of Island life solo. For longer routes, try 32 and a 60-second round. Purple first appears after one and a half island lifetimes. Shorten Island life for a faster game or raise the opposite cost to three seconds.",
+    "adaptation": "For solo play in a 12 × 10 ft room, make two shallow rows of three. Place A, B, C left to right and F, E, D below. Work from the middle. Outdoors with three teammates, take adjacent pairs AB, CD and EF. With four, divide the perimeter into AB, C, DE and F. Walk the boundaries first so no one crosses."
+  },
+  "illustration": {
+    "court": "plain",
+    "background": "#261637",
+    "ink": "#FFCBA4",
+    "lights": {"A":"#FFBF00","B":"#00FF00","C":"#00FF00","D":"#FFBF00","E":"#00FF00","F":"#00FF00"},
+    "paths": [{"from":"A","to":"D","arrow":false},{"from":"B","to":"E","arrow":false},{"from":"C","to":"F","arrow":false}]
+  },
+  "settings": {
+    "lifeSeconds": {"label":"Island life · higher is easier","type":"integer","unit":"s","min":8,"default":20,"max":32},
+    "seconds": {"label":"Round length","type":"integer","unit":"s","min":25,"default":45,"max":300},
+    "hard": {"type":"boolean","label":"Three-second cost on the opposite island","default":false}
+  },
+  "match": {"before":"readySetGo","after":"finish","durationSeconds":"=setting.seconds","tapFeedback":false,"litOnly":true},
+  "memory": {"alive":{"type":"integer","min":0,"max":6,"initial":6,"public":true}},
+  "derive": {"gap":"=setting.lifeSeconds * 125","full":"=setting.lifeSeconds * 1000"},
+  "timers": {
+    "life": {"keys":"=all","limit":6},
+    "fresh": {"keys":"=all","limit":6},
+    "cost": {"keys":"=all","limit":6},
+    "rescue": {"keys":"=all","limit":1}
+  },
+  "start": "play",
+  "states": {
+    "play": {
+      "instruction": "Check the opposite before tapping. Save purple first.",
+      "enter": [
+        {
+          "forEach": "=all",
+          "do": [
+            {"arm":"life","key":"=item","ms":"=gap * at([3, 5, 7, 4, 6, 8], index)","ifFull":"skip"},
+            {"arm":"fresh","key":"=item","ms":"=gap * at([1, 3, 5, 2, 4, 6], index)","ifFull":"skip"}
+          ],
+          "when": "=elapsed == 0"
+        },
+        {"arm":"rescue","pickFrom":"=pending.life","ms":"=gap * 2","ifFull":"skip","when":"=elapsed > 0"}
+      ],
+      "lights": [
+        {"each":"=all","pods":"=item","color":"avoid","when":"=false == includes(pending.life, item)"},
+        {"each":"=all","pods":"=item","color":"emphasis","when":"=includes(pending.life, item) && includes(pending.cost, item)"},
+        {
+          "each": "=all",
+          "pods": "=item",
+          "color": "special",
+          "when": "=(includes(pending.life, item) && (false == includes(pending.cost, item))) && includes(pending.rescue, item)",
+          "effect": "timerFade",
+          "timer": "rescue"
+        },
+        {
+          "each": "=all",
+          "pods": "=item",
+          "color": "target",
+          "when": "=((includes(pending.life, item) && (false == includes(pending.cost, item))) && (false == includes(pending.rescue, item))) && includes(pending.fresh, item)",
+          "effect": "timerFade",
+          "timer": "fresh"
+        },
+        {
+          "each": "=all",
+          "pods": "=item",
+          "color": "attention",
+          "when": "=((includes(pending.life, item) && (false == includes(pending.cost, item))) && (false == includes(pending.rescue, item))) && (false == includes(pending.fresh, item))"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=includes(pending.rescue, pod)",
+          "do": [
+            {"clear":"rescue"},
+            {
+              "forEach": "=all",
+              "do": [
+                {"arm":"life","key":"=item","ms":"=full","ifFull":"skip"},
+                {"arm":"fresh","key":"=item","ms":"=gap * 6","ifFull":"skip"},
+                {"cancel":"cost","key":"=item"}
+              ]
+            },
+            {"set":"alive","value":6}
+          ]
+        },
+        {
+          "event": "tap",
+          "when": "=includes(pending.life, pod)",
+          "do": [
+            {"arm":"life","key":"=pod","ms":"=full","ifFull":"skip"},
+            {"arm":"fresh","key":"=pod","ms":"=gap * 6","ifFull":"skip"},
+            {"cancel":"cost","key":"=pod"},
+            {
+              "arm": "cost",
+              "key": "=at(['D', 'E', 'F', 'A', 'B', 'C'], index(all, pod))",
+              "ms": 300,
+              "ifFull": "skip",
+              "when": "=(setting.hard ? 3000 : 2000) < remaining('life', at(['D', 'E', 'F', 'A', 'B', 'C'], index(all, pod)))"
+            },
+            {"trim":"fresh","key":"=at(['D', 'E', 'F', 'A', 'B', 'C'], index(all, pod))","ms":"=setting.hard ? 3000 : 2000"},
+            {"trim":"life","key":"=at(['D', 'E', 'F', 'A', 'B', 'C'], index(all, pod))","ms":"=setting.hard ? 3000 : 2000"}
+          ]
+        },
+        {
+          "event": "expire.life",
+          "do": [{"cancel":"cost","key":"=pod"},{"cancel":"rescue","key":"=pod"},{"add":"alive","by":-1}],
+          "go": "=(alive < 4) ? end : stay"
+        },
+        {"event":"expire.fresh","go":"=stay"},
+        {"event":"expire.cost","go":"=stay"},
+        {"event":"expire.rescue","go":"=stay"}
+      ],
+      "after": [{"ms":"=gap * 12","go":"play"}]
+    }
+  },
+  "scoreboard": {"show":[],"extra":{"Islands":"=alive"}},
+  "presentation": {"goal":{"metric":"Islands","min":4}},
+  "scenarios": [
+    {
+      "name": "Save the team",
+      "demo": true,
+      "choices": ["B"],
+      "steps": [
+        {
+          "ms": 0,
+          "caption": "Start on opposite sides. Follow the lines across the ring in your head. A faces D, B faces E and C faces F.",
+          "expect": {"extra":{"Islands":6}}
+        },
+        {"ms":2500,"caption":"A is yellow. Player 1 has five seconds to reach it."},
+        {"ms":5000,"caption":"Player 1 waits too long. A sinks. Now protect the other five.","expect":{"extra":{"Islands":5},"colors":{"A":"#FF0000"}}},
+        {"ms":1000,"tap":"D","move":{"player2":[14,11.5]},"caption":"Player 2 saves D. A stays red.","expect":{"colors":{"A":"#FF0000"}}},
+        {"ms":2000,"tap":"B","move":{"player1":[9,1.5]},"caption":"Player 1 saves B. The white flash on E means it just lost two seconds.","expect":{"colors":{"E":"#FFFFFF"}}},
+        {"ms":1500,"tap":"E","move":{"player2":[9,12.5]},"caption":"Player 2 gets to E with a second to spare.","expect":{"colors":{"B":"#FFFFFF"}}},
+        {"ms":2000,"tap":"C","move":{"player1":[14,2.5]},"caption":"Player 1 saves C and calls out F."},
+        {"ms":2000,"tap":"F","move":{"player2":[4,11.5]},"caption":"Player 2 saves F before it sinks."},
+        {"ms":6000,"tap":"D","move":{"player2":[14,11.5]},"caption":"Player 2 returns to D. A is still lost."},
+        {"ms":2000,"tap":"B","move":{"player1":[9,1.5]},"caption":"Player 1 sees B fading and refills it."},
+        {"ms":2000,"tap":"E","move":{"player2":[9,12.5]},"caption":"Player 2 answers on E."},
+        {"ms":2000,"tap":"C","move":{"player1":[14,2.5]},"caption":"Player 1 saves C and checks F."},
+        {"ms":2000,"caption":"B turns purple. Call it so both players know who’s going.","expect":{"colors":{"B":"#A000A0"}}},
+        {"ms":2000,"tap":"B","move":{"player1":[9,1.5]},"caption":"Player 1 taps purple. All six are back, including A.","expect":{"extra":{"Islands":6},"colors":{"A":"#00FF00","E":"#00FF00"}}}
+      ]
+    },
+    {
+      "name": "Three red ends play",
+      "steps": [
+        {"ms":7500,"expect":{"extra":{"Islands":5}}},
+        {"ms":300,"tap":"A","expect":{"extra":{"Islands":5}}},
+        {"ms":2200,"expect":{"extra":{"Islands":4}}},
+        {"ms":2500,"expect":{"phase":"finish","extra":{"Islands":3}}}
+      ]
+    },
+    {
+      "name": "Short round with room to move",
+      "settings": {"seconds":25,"lifeSeconds":24},
+      "steps": [
+        {"ms":0,"expect":{"extra":{"Islands":6}}},
+        {"ms":3000,"tap":"A","expect":{"colors":{"D":"#FFFFFF"}}},
+        {"ms":3000,"tap":"D"},
+        {"ms":3000,"tap":"B"},
+        {"ms":3000,"tap":"E"},
+        {"ms":3000,"tap":"C"},
+        {"ms":3000,"tap":"F"},
+        {"ms":8000,"expect":{"phase":"done","extra":{"Islands":6}}}
+      ]
+    }
+  ],
+  "practice": {"maxPlayers":4,"group":{"min":1,"default":2}}
+}

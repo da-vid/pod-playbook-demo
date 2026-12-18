@@ -1,0 +1,763 @@
+import { arenaDisplay } from "./arena.js?v=58";
+import { coachAudio } from "./live-sound.js";
+import { kitColors } from "./placement-palette.js";
+import { coachHistory } from "./coach-navigation.js";
+import { walkthrough } from "./walkthrough.js?v=61";
+import { libraryControls, showTags } from "./library-filters.js?v=56";
+import { annotate, guideSections, liveMap } from "./playbook-map.js?v=56";
+import { durationSeconds } from "./engine/format-3.js?v=61";
+import { showResponse } from "./pod-effects.js?v=56";
+import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
+import { createPracticeRunner } from "./engine/practice-runner.js?v=61";
+import { practiceControls } from "./coach-practice.js?v=56";
+import { layouts } from "./engine/practice.js?v=56";
+import { courtView, resultText } from "./engine/views.js?v=56";
+import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=61";
+import { animateLight } from "./rehearsal.js?v=61";
+import { bindCoachAuthor } from "./coach-author.js?v=61";
+import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=56";
+import { spectatorLink, timestamp } from "./score-display.js?v=58";
+import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=61";
+import { cover } from "./coach-art.js?v=46";
+
+const categories = {
+  "green-chase":["Reaction","Two teams"],
+  "first-step-showdown":["Footwork","Head to head"],
+  "late-call":["Decision making","Coach led"],
+  "color-shuffle":["Memory","Solo"],
+  "bank-or-bust":["Risk & reward","Head to head"],
+};
+const rolesOf = d => d.lanes.flatMap(l=>l.pods);
+const countText = n => n+" pod"+(n===1 ? "" : "s");
+const make = (tag,text,cls) => {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+function button(text,action,cls) {
+  const el = make("button",text,cls);
+  el.type = "button";
+  el.onclick = action;
+  return el;
+}
+const titleCase = s => s[0].toUpperCase()+s.slice(1);
+const demoKit = [..."ABCDEF"];
+
+export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
+  const root = document.getElementById("coach");
+  const $ = id => root.querySelector("#c-"+id);
+  const prefs = coachPreferences();
+  const link = spectatorLink();
+  const anchor = document.createComment("pod panel");
+  panel.before(anchor);
+  const demoAssignments = new Map();
+  let rows=[], item, screen, filter="all", busy=false, usingKit=false, demo=false;
+  let settings, assigned, plan, pads, snapshot, frame, flashTimer, timer, heartbeat;
+  let demoOnline=new Set(demoKit), low=[], pauseReason="", simulatedFlash, placement=false;
+  const labels = () => demo ? [...demoOnline].sort() : kit.labels;
+  const real = () => usingKit && !demo;
+  const practice=practiceControls($,()=>labels().length,()=>{
+    stopPlacement();
+    if(screen==="setup") {
+      assigned=item.draft ? {} : remembered();
+      setupStatus();
+    } else detailInfo();
+  });
+  const current = () => practice.plan.definition;
+  const assignmentKey=()=>item.id+(practice.plan.layout ? "-court-"+practice.plan.layout : "");
+  const specs = () => current().settings ?? {};
+  const roles = () => rolesOf(current());
+  const acceptsTaps = () => Object.values(current().states).some(s=>s.on?.some(r=>r.event==="tap"));
+  const remembered = () => demo ? demoAssignments.get(assignmentKey()) ?? {} : prefs.restore(assignmentKey(),roles(),kit.savedIds);
+  const missing = () => usingKit ? roles().filter(role=>!labels().includes(assigned[role])) : [];
+  const clock = guardPodClock(()=>run.active && snapshot.phase!=="finish",()=>pause("The coach clock was interrupted."));
+  const game = createPracticeRunner(render,clock);
+  const run = createPodRun(kit,game);
+  const board=make("div");
+  const display=arenaDisplay(board),audio=coachAudio(root);
+  $("sound").onclick=()=>{
+    const options=$("audio-options");
+    options.hidden=!options.hidden;
+    $("sound").setAttribute("aria-expanded",String(!options.hidden));
+  };
+  function compact(small){
+    board.classList.toggle("small",small);
+    $("compact").textContent=small ? "Expand" : "Compact";
+    $("compact").setAttribute("aria-pressed",String(small));
+  }
+  const nav=coachHistory(history,location.pathname);
+  let restoring=false;
+  const goLibrary=()=>nav.back("library") || library();
+  const editor=bindCoachAuthor({$,rows:()=>rows,connected:()=>kit.labels.length,change,library:goLibrary,select,back:nav.back});
+
+  const story=walkthrough($);
+  function change(next) {
+    if (next!=="detail") story.close();
+    editor.cancelCopy();
+    const writing=next==="author" || (item?.draft && next!=="library");
+    if (!restoring && !history.state?.overlay) nav.visit(next,["library","author"].includes(next) ? undefined : item?.id,usingKit);
+    document.title=(writing ? "Create with AI" : "Drill library")+" · Pod Playbook";
+    for (const section of root.querySelectorAll(".c-content > section")) section.hidden = section.id !== "c-"+next;
+    screen=next;
+    if(next!=="live" && next!=="results") audio.reset();
+    const toolbar=$(next).querySelector(".ar-tools");
+    (toolbar ?? $("before")).append($("audio"));
+    $("audio-options").hidden=true;
+    $("sound").setAttribute("aria-expanded","false");
+    $("message").textContent="";
+    window.scrollTo(0,0);
+    const title = $(next).querySelector("h1");
+    title.tabIndex=-1;
+    title.focus({preventScroll:true});
+  }
+  function stopPlacement() {
+    clearTimeout(flashTimer);
+    simulatedFlash=null;
+    placement=false;
+    void run.cancelPlacement();
+  }
+  function exit() {
+    if (busy || screen==="live") return;
+    story.close();
+    if (!restoring) nav.visit("classic");
+    stopPlacement();
+    link.hide();
+    clearInterval(timer);
+    clearInterval(heartbeat);
+    anchor.after(panel);
+    root.hidden=true;
+    document.body.classList.remove("coaching");
+    document.title="BlazePod · Tests and drills";
+    leave();
+  }
+
+  function status() {
+    $("kit").classList.toggle("online",labels().length>0);
+    $("kit").classList.toggle("warning",!demo && !!low.length);
+    $("kit").querySelector("span").textContent=(demo ? "Demo · " : "")+countText(labels().length)+(!demo && low.length ? " · Low" : "");
+  }
+  const controls=libraryControls($,list);
+  function list() {
+    $("create").textContent=editor.pending ? "Continue draft" : "Create with AI";
+    $("create").classList.toggle("c-new",!editor.pending);
+    const visible=controls.apply(rows.filter(({definition:d,saved})=>
+      filter==="all" || (filter==="saved" ? saved : layouts(d).some(court=>rolesOf(court).length<=labels().length) && !hardwareBlocker(d))),filter==="ready" ? labels().length : undefined);
+    $("show-matches").textContent="Show "+visible.length+(visible.length===1 ? " drill" : " drills");
+    const query=!$("clear").hidden;
+    const cards=visible.map(entry=>{
+      const {definition:d,category,style,saved}=entry;
+      const card=button("",()=>select(entry),"c-card");
+      const art=make("div",undefined,"c-art");
+      art.innerHTML=cover(d);
+      art.style.background=art.firstElementChild.style.background;
+      const sizes=[...new Set(layouts(d).map(court=>rolesOf(court).length))].sort((a,b)=>a-b);
+      const badge=make("span",sizes.length===1 ? countText(sizes[0]) : sizes.join(" / ")+" pods","c-count");
+      art.append(badge);
+      const copy=make("span",undefined,"c-copy");
+      copy.append(make("strong",d.name),make("span",d.tags?.format ? [d.tags.skills?.[0],d.tags.format].filter(Boolean).join(" · ") : category+" · "+style));
+      if (d.guide?.summary) copy.append(make("span",d.guide.summary,"c-summary"));
+      card.append(art,copy,make("span","→","c-arrow"));
+      if (saved) card.classList.add("c-saved");
+      return card;
+    });
+    if (!cards.length) {
+      const empty=make("div",undefined,"c-empty");
+      const hint = query ? "No drills match this search." : filter==="ready" ? "Connect more pods or try the demo kit." :
+        filter==="saved" ? "Save a drill in Create with AI to see it here." : "Loading drills…";
+      empty.append(make("p",hint));
+      if (!query && filter==="ready") empty.append(button("Manage pods",openKit));
+      cards.push(empty);
+    }
+    $("list").replaceChildren(...cards);
+    $("removed").hidden = filter !== "saved" || !$("restore").childElementCount;
+  }
+  async function changeRemoval(id, removed) {
+    try { setRemoved(localStorage, id, removed); }
+    catch {
+      $(removed ? "remove-status" : "notice").textContent = "Couldn’t update this saved drill. Check browser storage and retry.";
+      return;
+    }
+    await library();
+    if (!$("notice").textContent) $("notice").textContent = removed
+      ? "Drill removed. Restore it under My drills → Removed drills." : "Drill restored.";
+  }
+  $("remove").onclick = () => {
+    if (item?.saved) void changeRemoval(item.revisionId, true);
+  };
+  async function library() {
+    stopPlacement();
+    link.hide();
+    change("library");
+    status();
+    list();
+    const catalog=await Promise.allSettled(starters.map(async ({id,url})=>{
+      const response=await fetch(url);
+      if (!response.ok) throw new Error("Drill unavailable");
+      const [category,style]=categories[id] ?? ["Starter","Practice"];
+      return {id,category,style,definition:parseDraft(await response.text())};
+    }));
+    rows=catalog.filter(r=>r.status==="fulfilled").map(r=>r.value);
+    const failed=catalog.flatMap((result,i)=>result.status==="rejected"
+      ? [starters[i].id+" ("+(result.reason?.message ?? "unavailable")+")"] : []);
+    $("notice").textContent=failed.length ? "Could not load "+failed.join(", ")+". Refresh to retry." : "";
+    try {
+      const revisions=readRevisions(localStorage);
+      const removed=readRevisions(localStorage,{removed:true});
+      $("restore").replaceChildren(...removed.map(r => {
+        const line=make("div",undefined,"c-role");
+        line.append(make("span",r.definition.name+" · "+new Date(r.savedAt).toLocaleString()),
+          button("Restore",()=>void changeRemoval(r.id,false),"c-link"));
+        return line;
+      }));
+      for (const r of revisions) rows.push({id:"saved-"+(r.drillId ?? r.id),revisionId:r.id,savedAt:r.savedAt,saved:true,definition:r.definition,
+        category:"My drill",style:new Date(r.savedAt).toLocaleDateString()});
+    } catch { $("notice").textContent="Local drills unavailable in this browser."; }
+    controls.options(rows);
+    list();
+  }
+  $("query").oninput=list;
+  for (const tab of $("filters").children) tab.onclick=()=>{
+    filter=tab.dataset.filter;
+    for (const other of $("filters").children) other.setAttribute("aria-pressed",other===tab);
+    list();
+  };
+  $("classic").onclick=exit;
+  $("back").onclick=goLibrary;
+  $("home").onclick=()=>item.draft ? nav.back("detail") || returnToDetail() : goLibrary();
+
+  function drawMap(host, live=false) {
+    const d=current(), {positions,width,depth}=d.layout;
+    const floor=make("div",undefined,"c-floor");
+    const controls=live ? liveMap(d.layout) : null;
+    if (controls?.minHeight) floor.style.minHeight=controls.minHeight+"px";
+    const nodes=new Map();
+    const colors=usingKit && !live ? placementColors(d) : null;
+    for (const role of roles()) {
+      const [x,y]=positions[role];
+      const physicalName=usingKit && assigned?.[role];
+      const preview = simulatedFlash && (physicalName===simulatedFlash || plan?.replacements[role]===simulatedFlash);
+      const caption=preview ? simulatedFlash : physicalName || role;
+      const pad = live ? button(caption,()=>{if (!real() && snapshot.phase==="play") game.tap(role);},"c-puck")
+        : make("span",caption,"c-puck");
+      const [left,top]=live ? controls.positions[role] : [x/width,y/depth];
+      pad.style.left=left*100+"%";
+      pad.style.top=top*100+"%";
+      pad.title=role+" · "+x+", "+y+" ft";
+      pad.style.setProperty("--lit",colors?.get(role) ?? "#75938b");
+      if (preview) pad.classList.add("flash");
+      if (!live && simulatedFlash && !preview) pad.style.setProperty("--lit","#415953");
+      if (caption!==role) pad.append(make("small",role));
+      nodes.set(role,pad);
+      floor.append(pad);
+    }
+    const field=make("div",undefined,"c-field");
+    field.style.setProperty("--ratio",Math.max(1.35,Math.min(2,width/depth)));
+    field.append(floor);
+    let caption = width+" × "+depth+" ft  ·  "+countText(nodes.size);
+    if (live) caption = real() || !acceptsTaps()
+      ? "Live pod positions" : "Tap the pods on screen";
+    host.replaceChildren(field,make("p",caption,"c-map-label"));
+    if (!live) {
+      const markers=annotate(host,floor,d.layout);
+      host.querySelector(".c-map-label").textContent=caption+
+        (d.layout.spacing==="fixed" ? " · Fixed spacing" : " · Suggested spacing")+(usingKit ? " · Placement colors" : "");
+      if (host===$("detail-map")) story.bind(d,{nodes,markers,caption:host.querySelector(".c-map-label")});
+    }
+    return nodes;
+  }
+  function renderGuide(d) {
+    const guide=d.guide ?? {};
+    $("objective").textContent=guide.objective ?? "";
+    $("instructions").textContent=guide.overview ?? d.instructions;
+    $("rules").textContent=guide.overview && !guide.scoring ? d.instructions : "";
+    $("starting").textContent=guide.setup ?? "";
+    $("placement").hidden=!guide.setup;
+    $("scoring").hidden=!guide.scoring;
+    $("scoring").querySelector("p").textContent=guide.scoring ?? "";
+    $("guide-title").textContent="Coach guide · "+d.name;
+    const notes=guideSections(d);
+    if (guide.overview) notes.unshift({title:"How to play",text:guide.overview});
+    $("notes").replaceChildren(...notes.flatMap(({title,text})=>[make("h3",title),make("p",text)]));
+    $("guide").hidden=!notes.length;
+  }
+
+  function select(entry) {
+    stopPlacement();
+    if (item?.id!==entry.id) assigned=undefined;
+    item=entry;
+    usingKit=false;
+    if (entry.saved) {
+      const index=rows.findIndex(r=>r.id===entry.id);
+      if(index<0) rows.push(entry);
+      else rows[index]=entry;
+    }
+    practice.select(entry.definition,entry.draft ? {} : controls.selected);
+    settings=prefs.get(item.id,specs());
+    detailInfo();
+    $("remove").hidden=!entry.saved;
+    $("remove-status").textContent="";
+    $("real").disabled=!!hardwareBlocker(current());
+    editor.detail(entry);
+    $("details").textContent=entry.draft ? "← Draft preview" : "← Drill details";
+    $("home").textContent=entry.draft ? "Back to draft" : "Back to library";
+    change("detail");
+  }
+  function detailInfo() {
+    practice.mount($("detail-practice"));
+    const d=current(), entry=item;
+    $("type").textContent=d.tags?.format && !entry.draft
+      ? [d.tags.format,d.tags.supervision,d.tags.intensity && d.tags.intensity+" intensity"].filter(Boolean).join(" · ")
+      : entry.category+" · "+entry.style;
+    $("name").textContent=d.name;
+    showTags($("tags"),d.tags);
+    const seconds=durationSeconds(d,settings);
+    $("needs").textContent=[d.guide?.players,countText(roles().length),seconds && seconds+" seconds",
+      d.layout.width+" × "+d.layout.depth+" ft "+(d.layout.spacing==="fixed" ? "required" : "suggested")].filter(Boolean).join(" · ");
+    renderGuide(d);
+    $("blocker").textContent=hardwareBlocker(d) ?? "";
+    drawMap($("detail-map"));
+  }
+  $("sim").onclick=()=>setup(false);
+  $("real").onclick=()=>setup(true);
+  function returnToDetail() {
+    stopPlacement();
+    usingKit=false;
+    link.hide();
+    detailInfo();
+    change("detail");
+    refresh();
+  }
+  $("details").onclick=()=>nav.back("detail") || returnToDetail();
+
+  function setup(pods,replay=false) {
+    usingKit=pods;
+    practice.mount($("setup-practice"));
+    if (!replay) assigned=item.draft ? {} : remembered();
+    $("mode").textContent=modeLabel()+" · Setup";
+    $("setup-title").textContent=current().name;
+    if (!validSettings(specs(),settings)) settings=prefs.get(item.id,specs());
+    $("assign").hidden=!usingKit;
+    $("settings").replaceChildren();
+    if (Object.keys(specs()).length) {
+      $("settings").append(make("h2","Drill settings"));
+      const save=button("Save for next run",()=>{
+        save.textContent=prefs.save(item.id,specs(),settings) ? "Settings saved" : "Saved for this visit";
+      },"c-link");
+      const timings=[];
+      function updateSetting(key,value) {
+        settings[key]=value;
+        for (const timing of timings) timing.refresh(settings);
+        save.disabled=!validSettings(specs(),settings);
+        save.textContent="Save for next run";
+        setupStatus();
+      }
+      for (const [key,spec] of Object.entries(specs())) {
+        if(key===practice.plan.group?.setting)continue;
+        if (spec.unit==="ms") {
+          const timing=timingControl(spec,settings[key]);
+          timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
+          timing.refresh(settings);
+          timings.push(timing);
+          $("settings").append(timing.group);
+          continue;
+        }
+        const row=make("label",undefined,"c-setting");
+        const input=make("input");
+        if (spec.type==="boolean") {
+          input.type="checkbox";
+          input.checked=settings[key];
+        } else {
+          Object.assign(input,{type:"number",min:spec.min,max:spec.max,step:1,required:true,value:settings[key]});
+          input.inputMode="numeric";
+        }
+        row.append(make("span",spec.label+(spec.type==="integer" ? " ("+spec.min+"–"+spec.max+(spec.unit ? " "+spec.unit : "")+")" : "")),input);
+        input.oninput=()=>updateSetting(key,input.type==="checkbox" ? input.checked : input.valueAsNumber);
+        const clock=current().match?.durationSeconds==="$settings."+key;
+        $("settings").append(clock || spec.unit==="s" ? clockControl(row,input,spec,clock) : row);
+      }
+      if (!item.draft) $("settings").append(save);
+    }
+    change("setup");
+    setupStatus();
+    refresh();
+  }
+  function modeLabel() {return !usingKit ? "Simulator" : demo ? "Demo kit" : "Physical pods";}
+  function setupStatus() {
+    if (screen!=="setup") return;
+    const valid=validSettings(specs(),settings);
+    plan=planAssignments(roles(),labels(),assigned);
+    if (usingKit) assigned=plan.assigned;
+    const ready=!usingKit || plan.ready;
+    $("start").disabled=busy || !ready || !valid;
+    $("place").disabled=busy || !ready;
+    $("place").textContent=placement ? "Lights off" : "Light placement colors";
+    $("ready").textContent=!valid ? "Choose settings within the allowed range." :
+      !ready ? "Waiting for "+countText(plan.missing.length)+". Connect or confirm replacements." :
+      placement ? "Match the colors to the diagram, then tap Start." : "Ready when you are.";
+    if (usingKit) {
+      const colors=placementColors(current());
+      $("roles").replaceChildren(...roles().map(role=>{
+        const row=make("div",undefined,"c-role");
+        const label=assigned[role], spare=plan.replacements[role];
+        const offline=plan.missing.includes(role);
+        row.classList.toggle("offline",offline);
+        const dot=make("i");
+        dot.style.background=colors.get(role);
+        if (offline) {
+          row.append(dot,make("strong",titleCase(role)),make("span",label ? "Pod "+label+" offline" : "Unassigned"));
+        }
+        const flashId=spare ?? (!offline && label);
+        if (flashId) {
+          const flash=button("Flash "+flashId,()=>flashPod(flashId),"c-link");
+          if (!offline) {
+            // The map already labels each spot. Only show a second ID when it differs.
+            if (role!==label) flash.prepend(make("strong",titleCase(role)+" →"));
+            flash.prepend(dot);
+          }
+          flash.disabled=busy;
+          row.append(flash);
+        }
+        if (spare) {
+          const confirm=button("Use "+spare,()=>{
+            if (busy || !labels().includes(spare)) return;
+            stopPlacement();
+            assigned[role]=spare;
+            setupStatus();
+          });
+          confirm.disabled=busy;
+          row.append(confirm);
+        }
+        return row;
+      }));
+    }
+    drawMap($("setup-map"));
+  }
+  async function flashPod(label) {
+    stopPlacement();
+    if (!demo) return identify(label);
+    simulatedFlash=label;
+    setupStatus();
+    $("ready").textContent="Flashing demo pod "+label;
+    flashTimer=setTimeout(()=>{simulatedFlash=null;setupStatus();},800);
+  }
+  $("place").onclick=()=>{
+    if (placement) stopPlacement();
+    else {
+      if (real()) run.place({definition:current()},undefined,assigned);
+      placement=true;
+    }
+    setupStatus();
+    refresh();
+  };
+  $("start").onclick=()=>{
+    if (busy || !validSettings(specs(),settings) || missing().length) return setupStatus();
+    stopLineup();
+    stopPlacement();
+    try {
+      game.load(practice.plan,settings,practice.names);
+      if (real()) run.start(snapshot,item.draft ? null : item.id,assigned);
+      if (!item.draft && real()) prefs.remember(assignmentKey(),assigned,kit.savedIds);
+      else if (!item.draft && usingKit) demoAssignments.set(assignmentKey(),{...assigned});
+      $("live-title").textContent=current().name;
+      audio.reset();
+      audio.unlock();
+      display.reset();
+      compact(false);
+      $("game-map").hidden=real();
+      $("board-content").append(board);
+      pads=drawMap($("game-map"),true);
+      change("live");
+      game.advance();
+    } catch (error) {
+      game.stop();
+      $("message").textContent=error.message;
+    }
+  };
+  $("again").onclick=()=>nav.back("setup") || setup(usingKit,true);
+
+  let breakFrames;
+  function tick() {
+    if (screen!=="live" || !frame) return;
+    const age=timestamp()-frame.at;
+    if(snapshot.remaining!=null) audio.tick(snapshot.remaining-age);
+    if (breakFrames) {
+      const {colors}=sampleCue(breakFrames,age+(snapshot.cueAge ?? 0));
+      for (const [pod,pad] of pads) {
+        const color=colors.get(pod);
+        pad.style.setProperty("--lit",color || "#344d49");
+        pad.classList.toggle("dark",!color);
+      }
+    }
+    display.tick();
+  }
+  function render(next) {
+    snapshot=next;
+    if (next.phase==="idle" || screen!=="live") return;
+    if (real()) void run.apply(next);
+    breakFrames=matchCue(next);
+    frame=link.publish({...next,physical:real()},settings);
+    audio.show(next);
+    const view=frame.view;
+    display.show(frame);
+    if (["done","stopped"].includes(next.phase)) {
+      compact(false);
+      $("devices").close();
+      $("result").textContent=resultText(view);
+
+      $("error").textContent=next.error ?? "";
+      $("final").append(board);
+      change("results");
+      refresh();
+      return;
+    }
+    const paused=next.phase==="paused";
+    $("pause").hidden=paused || next.phase==="finish";
+    $("recovery").hidden=!paused;
+    $("game-map").querySelector(".c-map-label").hidden=paused;
+    $("fix").hidden=!usingKit;
+    const calls=Object.entries(next.controls ?? {});
+    $("calls").replaceChildren(...calls.map(([id,label],i)=>button(label,()=>{
+      if (!clock.interrupted()) game.coach(id,next.token);
+    },i===0 ? "c-primary" : "")));
+    const lights=courtView(next);
+    for (const [pod,pad] of pads) {
+      if(lights.some(l=>l.pod===pod)) continue;
+      pad.disabled=true;
+      pad.setAttribute("aria-label","Pod "+pod+" unused");
+      pad.style.setProperty("--lit","#344d49");
+      pad.classList.add("dark");
+      animateLight(pad);
+      showResponse(pad,{},0);
+    }
+    for (const p of lights) {
+      const pad=pads.get(p.pod);
+      const label=usingKit ? assigned[p.pod] : p.pod;
+      const color=p.color;
+      pad.style.setProperty("--lit",color || "#344d49");
+      pad.classList.toggle("dark",!color);
+      pad.setAttribute("aria-label","Pod "+label+(label===p.pod ? "" : " · "+p.pod)+(breakFrames ? " · "+(next.phase==="play" ? "transition" : next.phase) : color ? " lit "+color : " dark"));
+      pad.disabled=real() || Boolean(breakFrames) || next.phase!=="play" || !(next.waiting ? p.color : acceptsTaps());
+      animateLight(pad,p.effect,p.cueId,p.durationMs,next.elapsedMs-p.enteredMs);
+      showResponse(pad,p,next.elapsedMs,"--lit","#344d49","dark");
+    }
+    tick();
+    recovery();
+    refresh();
+  }
+  function recovery() {
+    if (screen!=="live" || snapshot.phase!=="paused") return;
+    const absent=missing().map(role=>"Pod "+assigned[role]+" ("+role+")");
+    $("lost").textContent=absent.length ? absent.join(", ")+" disconnected. Reconnect to restart this cue." :
+      (pauseReason ? pauseReason+" " : "")+"Ready to restart the current cue. Your score is safe.";
+    $("resume").disabled=!!absent.length || busy;
+  }
+  function pause(reason="") {
+    if (screen!=="live") return;
+    pauseReason=reason;
+    game.pause();
+  }
+  $("pause").onclick=()=>pause();
+  $("resume").onclick=()=>{
+    if (busy || missing().length) return;
+    pauseReason="";
+    game.resume();
+  };
+  $("stop").onclick=()=>game.stop();
+  const panels={more:"filter-panel",names:"name-panel",guide:"guide-panel"};
+  const dialogs=["devices",...Object.values(panels)];
+  for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
+  let closingDialog=false;
+  function showDialog(id,remember=true) {
+    if (screen==="detail") story.pause();
+    if (remember) history.pushState({...history.state,overlay:id},"",location.href);
+    $(id).showModal();
+    $(id).scrollTop=0;
+  }
+  for (const id of dialogs) $(id).addEventListener("close",()=>{
+    if (history.state?.overlay===id) {
+      closingDialog=true;
+      history.back();
+    }
+  });
+  $("compact").onclick=()=>compact(!board.classList.contains("small"));
+  $("final-project").onclick=$("project").onclick=()=>{
+    $("message").textContent=link.open() ? "" : "Allow pop-ups to open the spectator window.";
+  };
+
+  function loss(label) {
+    if (!usingKit || !Object.values(assigned ?? {}).includes(label)) return;
+    if (placement) stopPlacement();
+    if (screen==="live") {
+      pauseReason="";
+      if (demo) game.pause();
+      else run.lost(label,true);
+    }
+    recovery();
+  }
+  let lineup;
+  const lineupColors=()=>kitColors(labels(),screen==="setup" && usingKit ? assigned : null);
+  function stopLineup() {
+    if (!lineup) return;
+    if (!demo) for (const label of lineup.keys()) void kit.light(label,null);
+    lineup=null;
+  }
+  $("devices").addEventListener("close",stopLineup);
+  $("colors").onclick=()=>{
+    if (lineup) stopLineup();
+    else if (!busy && screen!=="live") {
+      lineup=lineupColors();
+      if (!demo) for (const [label,color] of lineup) void kit.light(label,color.led);
+    }
+    kitPanel();
+  };
+  function kitPanel() {
+    const colors=lineupColors();
+    if (lineup && [...colors.keys()].join("")!==[...lineup.keys()].join("")) stopLineup();
+    $("lineup").hidden=!colors.size || screen==="live";
+    $("colors").disabled=busy && !lineup;
+    $("colors").textContent=lineup ? "Turn off colors" : screen==="setup" && usingKit ? "Light assigned pods" : "Light by color";
+    $("colors").setAttribute("aria-pressed",String(!!lineup));
+    $("swatches").replaceChildren(...[...colors].map(([label,color])=>{
+      const tag=make("span",label+" "+color.name);
+      tag.style.setProperty("--swatch",color.screen);
+      return tag;
+    }));
+    $("physical-kit").hidden=demo;
+    $("demo-panel").hidden=!!kit.labels.length || (!demo && screen==="live");
+    $("demo-toggle").disabled=screen==="live" || busy;
+    $("demo-toggle").textContent=demo ? "Use physical kit" : "Use demo kit";
+    $("demo-hint").textContent=demo ? "Tap a demo pod to disconnect or reconnect it." :
+      "Try setup and connection recovery with six virtual pods.";
+    $("demo-list").replaceChildren(...(demo ? demoKit.map(label=>{
+      const online=demoOnline.has(label);
+      const b=button(label,()=>{
+        if (online) {
+          demoOnline.delete(label);
+          loss(label);
+        } else demoOnline.add(label);
+        refresh();
+      });
+      b.setAttribute("aria-label",(online ? "Disconnect" : "Reconnect")+" demo pod "+label);
+      b.setAttribute("aria-pressed",online);
+      return b;
+    }) : []));
+  }
+  function openKit(remember=true) {
+    stopPlacement();
+    refresh();
+    kitPanel();
+    showDialog("devices",remember);
+  }
+  $("kit").onclick=$("manage").onclick=$("fix").onclick=()=>openKit();
+  $("demo-toggle").onclick=()=>{
+    if (screen==="live" || busy || kit.labels.length) return;
+    stopLineup();
+    demo=!demo;
+    if (demo) demoOnline=new Set(demoKit);
+    if (screen==="setup") {
+      assigned=remembered();
+      $("mode").textContent=modeLabel()+" · Setup";
+    }
+    refresh();
+  };
+  document.addEventListener("visibilitychange",()=>{
+    if (root.hidden || !document.hidden) return;
+    stopLineup();
+    if (placement) { stopPlacement(); refresh(); }
+    if (run.active) pause("Coach screen was hidden.");
+  });
+  window.addEventListener("pagehide",()=>{
+    if (!root.hidden) { stopLineup(); stopPlacement(); game.stop(); link.hide(); }
+  });
+
+  return {
+    classicEntry() {
+      const route={screen:"classic",trail:[]};
+      history.replaceState(route,"",location.href);
+      nav.restore(route);
+    },
+    lineupColor(label) { return lineup?.get(label)?.led ?? null; },
+    backToLibrary() { return nav.back("library"); },
+    restore(route) {
+      if (!Array.isArray(route.trail)) return;
+      if (closingDialog) {
+        closingDialog=false;
+        if (screen==="results" && route.screen==="live") nav.replace("results",item.id,usingKit);
+        return;
+      }
+      const opened=dialogs.find(id=>$(id).open);
+      if (opened) return $(opened).close();
+      if (Object.values(panels).includes(route.overlay)) return showDialog(route.overlay,false);
+      if (route.overlay==="devices") return openKit(false);
+      restoring=true;
+      try {
+        story.close();
+        stopPlacement();
+        if (screen==="live") game.stop();
+        link.hide();
+        nav.restore(route);
+        if (route.screen==="classic") return exit();
+        if (route.screen==="library") return void library();
+        if (route.screen==="author" && editor.pending) return editor.compose();
+        if (route.id==="draft" && editor.hasPreview) editor.preview();
+        else {
+          const entry=rows.find(r=>r.id===route.id);
+          if (!entry) {
+            nav.replace("library");
+            return void library();
+          }
+          if (item!==entry) select(entry);
+          else returnToDetail();
+        }
+        if (["setup","live","results"].includes(route.screen)) {
+          setup(route.pods,Boolean(assigned));
+          if (route.screen!=="setup") nav.replace("setup",route.id,route.pods);
+        }
+      } finally { restoring=false; }
+    },
+    get simulating() { return !root.hidden && demo; },
+    get visible() { return !root.hidden; },
+    get locked() { return !root.hidden && (placement || (screen==="live" && snapshot.phase!=="paused")); },
+    show(create=false,sourceId,route) {
+      root.hidden=false;
+      document.body.classList.add("coaching");
+      document.title="Drill library · Pod Playbook";
+      $("physical-kit").append(panel);
+      if (kit.labels.length) demo=false;
+      timer=setInterval(tick,90);
+      heartbeat=setInterval(()=>link.heartbeat(),1000);
+      if (route) {
+        nav.restore(route);
+        restoring=true;
+      }
+      const loaded=library();
+      restoring=false;
+      void loaded.then(()=>{
+        if (route && route.screen!=="library" && history.state?.screen===route.screen) {
+          this.restore(route);
+          return;
+        }
+        if (root.hidden || screen!=="library") return;
+        const starter=rows.find(row=>row.id===sourceId);
+        if (!create) { if(starter) select(starter); return; }
+        if (starter && !editor.pending) editor.remix(starter);
+        else editor.open();
+      });
+      refresh();
+    },
+    sync(connecting) {
+      if (root.hidden) return;
+      busy=connecting;
+      status();
+      $("classic").disabled=$("create").disabled=busy;
+      if ($("devices").open) kitPanel();
+      if (screen==="library") list();
+      if (screen==="setup") setupStatus();
+      recovery();
+    },
+    batteries(values) { low=values; status(); },
+    lost(label) { if (!demo) loss(label); },
+    event(packet) { if (packet.type!=="packet" || !clock.interrupted()) run.event(packet); },
+  };
+}
