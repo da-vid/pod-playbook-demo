@@ -359,7 +359,7 @@ export function bindRehearsal(panel, kit, refresh) {
 
   async function readGuide() {
     if (!guideText) {
-      const response = await fetch("drills/authoring.md?v=74");
+      const response = await fetch("drills/authoring.md?v=75");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guideText = await response.text();
     }

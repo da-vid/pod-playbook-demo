@@ -23,20 +23,33 @@ function bestFit(options,connected) {
   return options.find(o=>o.pods<=connected) ?? (sizeOnly(options) ? options.at(-1) : options[0]);
 }
 
+export function practiceMenu(d,{players=defaultPlayers(d),connected=0,layout,simulate=false}={}) {
+  const all=practiceOptions(d,players);
+  const options=simulate ? all : all.filter(o=>o.pods<=connected);
+  // Keep a diagram and a connection requirement even if no size is playable.
+  const fit=bestFit(all,connected);
+  return {options,fit,bySize:sizeOnly(all),selected:options.find(o=>o.layout===layout) ?? fit};
+}
+
 export function choosePractice(d,{players=defaultPlayers(d),connected,layout,coach=false}={}) {
-  const options=practiceOptions(d,players);
-  const selected=options.find(o=>o.layout===layout) ??
-    bestFit(options,connected);
+  // Explicit layouts are also used by offline previews. The menu filters
+  // physical choices before handing a selected layout to this resolver.
+  const {selected}=practiceMenu(d,{players,connected,layout,simulate:true});
   return resolvePractice(d,{players,layout:selected.layout,coach});
 }
 
 export function practiceControls($,connected,refresh) {
   const roster=practiceRoster();
   const panel=$("practice"), count=$("participants"), format=$("format"), coach=$("coach-start");
-  let source, plan, automatic, lastCount;
-  function update(players,layout) {
+  let source, plan, menu, automatic, lastCount, simulate=false;
+  function resolve(players=defaultPlayers(source),layout) {
     lastCount=connected();
-    plan=choosePractice(source,{players,layout,connected:lastCount,coach:coach.checked});
+    menu=practiceMenu(source,{players,layout,connected:lastCount,simulate});
+    if(layout!==menu.selected.layout) automatic=true;
+    plan=choosePractice(source,{players,layout:menu.selected.layout,coach:coach.checked});
+  }
+  function update(players,layout) {
+    resolve(players,layout);
     draw();
     refresh();
   }
@@ -59,18 +72,16 @@ export function practiceControls($,connected,refresh) {
     count.value=players;
     count.parentElement.hidden=counts.length===1 || !!(plan.group && !plan.group.setting);
     $("who").textContent=kind==="team" ? "Teams" : "Players";
-    const available=options.filter(o=>o.players===players);
-    const bySize=sizeOnly(available);
+    const {options:available,bySize,fit}=menu;
     $("format-title").textContent=bySize ? "Pods" : "Play style";
-    if(bySize) {
-      const fit=bestFit(available,lastCount);
+    if(bySize && available.length) {
       format.replaceChildren(new Option("Auto · "+fit.pods+" pods","auto"),
-        ...available.reverse().map(o=>new Option(o.pods+" pods",o.layout)));
+        ...available.slice().reverse().map(o=>new Option(o.pods+" pods",o.layout)));
     } else {
       format.replaceChildren(...available.map(o=>new Option(modes[o.mode]+" · "+o.pods+" pods",o.layout)));
     }
     format.value=bySize && automatic ? "auto" : layout;
-    format.parentElement.hidden=available.length<2;
+    format.parentElement.hidden=format.options.length<2;
     coach.parentElement.hidden=!source.practice.startPod || (!rotation && groups.length===1);
     $("rotation").textContent=groups.length>1 ?
       groups.length+(plan.mode==="heats" ? " heats" : " turns")+" · "+
@@ -98,32 +109,38 @@ export function practiceControls($,connected,refresh) {
   coach.onchange=()=>update(plan.players,plan.layout);
   $("reset-names").onclick=()=>{roster.reset();draw();};
   return {
-    select(d,filters={}) {
+    select(d,filters={},simulation=false) {
       source=d;
+      simulate=simulation;
       coach.checked=filters.coach===true;
       const filtered=d.practice ? matchingOptions(d,filters) : [];
       const preferred=filtered.filter(o=>o.players===defaultPlayers(d));
       const choices=preferred.length ? preferred : filtered;
-      lastCount=connected();
-      const choice=bestFit(choices,lastCount);
+      const choice=bestFit(choices,connected());
       automatic=!filters.pods && (!filters.format || sizeOnly(choices));
-      plan=choosePractice(d,{connected:lastCount,players:choice?.players,layout:choice?.layout,coach:coach.checked});
+      resolve(choice?.players,choice?.layout);
       draw();
     },
-    get autoPods(){return automatic && format.value==="auto";},
+    get autoPods(){return automatic && menu.bySize;},
     refit(){
-      if(!source || connected()===lastCount) return;
-      lastCount=connected();
-      const options=practiceOptions(source,plan.players);
-      if(!sizeOnly(options)) return;
-      if(automatic && bestFit(options,lastCount).layout!==plan.layout) update(plan.players);
-      else format.options[0].textContent="Auto · "+bestFit(options,lastCount).pods+" pods";
+      if(!source || simulate || connected()===lastCount) return;
+      const before=plan.layout;
+      resolve(plan.players,automatic && menu.bySize ? undefined : before);
+      draw();
+      if(plan.layout!==before) refresh();
     },
     get plan(){return plan;},
     get names(){
       if(source.practice) return roster.names(plan.players,plan.kind);
       return source.scope==="lane" ? source.lanes.map(l=>source.rows[l.id]) : Object.values(source.rows);
     },
-    mount(host){if(panel.parentElement!==host) host.append(panel);},
+    mount(host,simulation=false){
+      if(simulate!==simulation){
+        simulate=simulation;
+        resolve(plan.players,plan.layout);
+        draw();
+      }
+      if(panel.parentElement!==host) host.append(panel);
+    },
   };
 }

@@ -183,7 +183,7 @@ html:has(dialog[open]) { overflow:hidden }
   .c-columns { grid-template-columns:minmax(0,1fr); gap:1.45rem }
   #c-detail,#c-setup { max-width:610px; margin:auto }
   #c-setup .c-columns,#c-live .c-columns { margin-top:1.15rem }
-  #c-setup .c-columns>div:last-child { grid-row:1 }
+  #c-setup .c-columns:not(:has(#c-interval input))>div:last-child { grid-row:1 }
   #coach .c-back { margin-bottom:.8rem }
 }
 @media(max-width:1020px) {
@@ -318,6 +318,9 @@ html:has(dialog[open]) { overflow:hidden }
 }
 @media(max-width:900px) {
   .c-visual { grid-row:2 }
+  #c-detail .c-columns:has(#c-interval input) .c-visual { grid-row:auto }
+  #c-detail .c-detail-options:has(#c-interval input) { display:contents }
+  #c-detail-practice:has(#c-interval input) { grid-row:2 }
 }
 .c-visual { container-type:inline-size }
 .c-demo-tools,.c-playback { display:flex; align-items:center; gap:.4rem }
@@ -395,6 +398,8 @@ html:has(dialog[open]) { overflow:hidden }
 #coach #c-name-fields { margin:1rem 0 }
 #c-practice:has(.practice-controls label:not([hidden])) .c-roster { margin-top:.7rem }
 #c-settings>.c-link { margin-top:.9rem }
+#coach #c-interval .c-setting { color:var(--ink); font-size:.94rem }
+#coach #c-interval strong { font-variant-numeric:tabular-nums; color:#176b4d }
 .c-roster { display:flex; align-items:center; gap:.8rem; font-size:.9rem; color:#36554a }
 #coach #c-names { flex:none; font-size:.9rem; padding:.45rem .8rem; min-height:40px }
 #c-name-summary { white-space:nowrap; overflow:hidden; text-overflow:ellipsis }

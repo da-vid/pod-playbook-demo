@@ -10,12 +10,12 @@ import { durationSeconds, repGoal } from "./engine/format-3.js?v=74";
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
 import { createPracticeRunner } from "./engine/practice-runner.js?v=74";
-import { practiceControls } from "./coach-practice.js?v=74";
+import { practiceControls } from "./coach-practice.js?v=75";
 import { layouts } from "./engine/practice.js?v=74";
 import { courtView, resultText } from "./engine/views.js?v=69";
 import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=74";
-import { animateLight } from "./rehearsal.js?v=74";
-import { bindCoachAuthor } from "./coach-author.js?v=74";
+import { animateLight } from "./rehearsal.js?v=75";
+import { bindCoachAuthor } from "./coach-author.js?v=75";
 import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=62";
 import { spectatorLink, timestamp } from "./score-display.js?v=73";
 import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=61";
@@ -411,9 +411,11 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       else rows[index]=entry;
     }
     const last=quick && activity.last(entry.id);
-    practice.select(entry.definition,last ? {players:String(last.players),pods:last.autoPods ? "" : String(last.count),coach:last.coach} : entry.draft ? {} : controls.selected);
+    const filters=last ? {players:String(last.players),pods:last.autoPods ? "" : String(last.count),coach:last.coach} :
+      entry.draft ? {} : controls.selected;
+    practice.select(entry.definition,filters,last?.pods===false);
     settings=prefs.get(item.id,specs());
-    detailInfo();
+    detailInfo(last?.pods===false);
     $("remove").hidden=!entry.saved;
     $("remove-status").textContent="";
     $("real").disabled=!!hardwareBlocker(current());
@@ -422,8 +424,24 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     iconButton($("home"),"back",entry.draft ? "Back to draft" : "Library");
     change("detail");
   }
-  function detailInfo() {
-    practice.mount($("detail-practice"));
+  // Keep the direct movement interval beside pod count in both views.
+  // Pace-managed and linked pitch settings stay with their other controls.
+  function intervalControl() {
+    const spec=specs().moveMs;
+    if(!item.definition.practice || spec?.unit!=="ms" || spec.pace || spec.intervals || spec.addedTo) return;
+    const timing=timingControl(spec,settings.moveMs);
+    timing.refresh(settings);
+    $("interval").replaceChildren(timing.group);
+    return timing;
+  }
+  function detailInfo(simulation=false) {
+    practice.mount($("detail-practice"),simulation);
+    $("interval").replaceChildren();
+    const interval=intervalControl();
+    if(interval) interval.input.oninput=()=>{
+      settings.moveMs=interval.input.valueAsNumber;
+      interval.refresh(settings);
+    };
     const d=current(), entry=item;
     $("type").textContent=d.tags?.format && !entry.draft
       ? [d.tags.format,d.tags.supervision,d.tags.intensity && d.tags.intensity+" intensity"].filter(Boolean).join(" · ")
@@ -451,7 +469,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
 
   function setup(pods,replay=false) {
     usingKit=pods;
-    practice.mount($("setup-practice"));
+    practice.mount($("setup-practice"),!usingKit);
     if (!replay) assigned=item.draft ? {} : remembered();
     $("mode").textContent=modeLabel()+" · Setup";
     $("setup-title").textContent=current().name;
@@ -499,12 +517,13 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       for (const [key,spec] of Object.entries(specs())) {
         if(key===practice.plan.group?.setting || key===modeKey)continue;
         if (spec.unit==="ms") {
-          const timing=timingControl(spec,settings[key]);
+          const direct=key==="moveMs" && intervalControl();
+          const timing=direct || timingControl(spec,settings[key]);
           timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
           timing.refresh(settings);
           timings.push(timing);
           if(spec.pace)paced.set(key,timing);
-          else $("settings").append(timing.group);
+          else if(!direct) $("settings").append(timing.group);
           continue;
         }
         const row=make("label",undefined,"c-setting");
@@ -922,7 +941,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
             return void library();
           }
           if (item!==entry) select(entry);
-          else returnToDetail();
+          // Going straight back to simulator setup must keep its virtual court.
+          else if (route.screen==="detail") returnToDetail();
         }
         if (["setup","live","results"].includes(route.screen)) {
           setup(route.pods,Boolean(assigned));

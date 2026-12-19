@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Dribble to Green",
   "scope": "match",
-  "instructions": "Start in the middle with the ball. Dribble toward green and stop the ball just short of the pod. A different pod lights up every 3 seconds by default. Turn toward it even if you’re still on the way.",
+  "instructions": "Start in the middle with the ball. Dribble toward green and stop the ball just short of the pod. A different pod lights up on the timer. Turn toward it even if you’re still on the way.",
   "tags": {
     "designedFor": ["Soccer"],
     "skills": ["Dribbling","Ball control","Scanning"],
@@ -23,7 +23,7 @@
     "scoring": "The clock runs for 45 seconds by default. The Cues counter shows how many targets appeared. There are no points or penalties. Try to stop the ball under control at each light.",
     "coaching": "Watch for a glance up between touches. If the ball keeps rolling past the pod, shorten the last two touches.",
     "variation": "Try a round with just your weaker foot. Give yourself more time per light while you learn the turns.",
-    "adaptation": "Set Time per light to 3 seconds to start. In a bigger space, spread the pods farther apart and try 5 seconds."
+    "adaptation": "Set Time between lights to 3 seconds to start. In a bigger space, spread the pods farther apart and try 5 seconds."
   },
   "layout": {
     "unit": "ft",
@@ -47,7 +47,7 @@
   "lanes": [{"id":"solo","pods":["A","B","C","D"]}],
   "rows": {"solo":"Player 1"},
   "settings": {
-    "moveMs": {"label":"Time per light","type":"integer","unit":"ms","min":1000,"default":3000,"max":10000},
+    "moveMs": {"label":"Time between lights","type":"integer","unit":"ms","min":1000,"default":3000,"max":10000},
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":45,"max":300}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
