@@ -1,23 +1,23 @@
-import { iconButton, paceControl, restartGesture, libraryActivity, collections, dragShelf } from "./coach-ui.js?v=66";
-import { arenaDisplay } from "./arena.js?v=66";
+import { iconButton, paceControl, restartGesture, libraryActivity, collections, dragShelf } from "./coach-ui.js?v=68";
+import { arenaDisplay } from "./arena.js?v=69";
 import { coachAudio } from "./live-sound.js";
 import { kitColors } from "./placement-palette.js";
 import { coachHistory } from "./coach-navigation.js";
-import { walkthrough } from "./walkthrough.js?v=66";
-import { libraryControls, showTags } from "./library-filters.js?v=56";
+import { walkthrough } from "./walkthrough.js?v=69";
+import { libraryControls, showTags } from "./library-filters.js?v=69";
 import { annotate, guideSections, liveMap } from "./playbook-map.js?v=67";
-import { durationSeconds } from "./engine/format-3.js?v=61";
+import { durationSeconds, repGoal } from "./engine/format-3.js?v=69";
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
-import { createPracticeRunner } from "./engine/practice-runner.js?v=61";
+import { createPracticeRunner } from "./engine/practice-runner.js?v=69";
 import { practiceControls } from "./coach-practice.js?v=56";
 import { layouts } from "./engine/practice.js?v=56";
-import { courtView, resultText } from "./engine/views.js?v=66";
-import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=62";
-import { animateLight } from "./rehearsal.js?v=66";
-import { bindCoachAuthor } from "./coach-author.js?v=67";
+import { courtView, resultText } from "./engine/views.js?v=69";
+import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=69";
+import { animateLight } from "./rehearsal.js?v=69";
+import { bindCoachAuthor } from "./coach-author.js?v=69";
 import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=62";
-import { spectatorLink, timestamp } from "./score-display.js?v=66";
+import { spectatorLink, timestamp } from "./score-display.js?v=69";
 import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=61";
 import { cover } from "./coach-art.js?v=46";
 
@@ -172,6 +172,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       const copy=make("span",undefined,"c-copy");
       copy.append(make("strong",d.name),make("span",d.tags?.format ? [d.tags.skills?.[0],d.tags.format].filter(Boolean).join(" · ") : category+" · "+style));
       if (d.guide?.summary) copy.append(make("span",d.guide.summary,"c-summary"));
+      if (entry.fresh && entry.notes) copy.append(make("span",entry.notes));
       card.append(art,copy,make("span","→","c-arrow"));
       if (saved) card.classList.add("c-saved");
       const star=iconButton(button("",()=>{
@@ -242,21 +243,79 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
   $("remove").onclick = () => {
     if (item?.saved) void changeRemoval(item.revisionId, true);
   };
+  // A library refresh can only replace cards. Setup, live play, results,
+  // the author and their selected definitions keep their original objects.
+  const idle=()=>!root.hidden && screen==="library" && !document.hidden;
+  let official,opening,checking=false,checkedAt=0;
+  async function checkUpdates(manual=false){
+    if(!official || checking || !idle() || (!manual && Date.now()-checkedAt<600000))return;
+    checking=true;
+    $("update").disabled=true;
+    $("update").textContent="Checking…";
+    try{
+      const changed=await official.update();
+      if(idle()){
+        checkedAt=Date.now();
+        if(changed){
+          rows=[...official.rows(),...rows.filter(r=>r.saved)];
+          controls.options(rows);
+          list();
+        }
+        if(manual || changed)$("notice").textContent=changed ? "Drill library updated." : "Your library is up to date.";
+      }
+    }catch{
+      if(manual && idle())$("notice").textContent="Couldn’t update. Your offline drills are still available.";
+    }finally{
+      checking=false;
+      $("update").disabled=false;
+      $("update").textContent="Check for updates";
+    }
+  }
+  if(native && window.top===window){
+    $("update").disabled=true;
+    $("update").hidden=false;
+    $("update").onclick=()=>checkUpdates(true);
+    window.addEventListener("online",()=>checkUpdates());
+    document.addEventListener("visibilitychange",()=>checkUpdates());
+  }
+  async function loadStarters(){
+    const raw=await Promise.allSettled(starters.map(async ({url})=>{
+      const response=await fetch(url);
+      if (!response.ok) throw new Error("Drill unavailable");
+      return response.text();
+    }));
+    if(native && raw.every(r=>r.status==="fulfilled")){
+      try{
+        const {officialLibrary}=await import("./library-updates.js?v=69");
+        const library=officialLibrary({idle});
+        await library.open(await (await fetch("library.json")).json(),raw.map(r=>r.value));
+        official=library;
+        $("update").disabled=false;
+        return {entries:library.rows(),failed:[]};
+      }catch{
+        $("update").hidden=true;
+      }
+    }
+    const entries=[],failed=[];
+    raw.forEach((result,i)=>{
+      const {id,collection}=starters[i];
+      try{
+        if(result.status==="rejected")throw result.reason;
+        const [category,style]=categories[id] ?? ["Starter","Practice"];
+        entries.push({id,collection,category,style,definition:parseDraft(result.value)});
+      }catch(error){failed.push(id+" ("+(error?.message ?? "unavailable")+")");}
+    });
+    return {entries,failed};
+  }
   async function library() {
     stopPlacement();
     link.hide();
     change("library");
     status();
     list();
-    const catalog=await Promise.allSettled(starters.map(async ({id,url})=>{
-      const response=await fetch(url);
-      if (!response.ok) throw new Error("Drill unavailable");
-      const [category,style]=categories[id] ?? ["Starter","Practice"];
-      return {id,category,style,definition:parseDraft(await response.text())};
-    }));
-    rows=catalog.filter(r=>r.status==="fulfilled").map(r=>r.value);
-    const failed=catalog.flatMap((result,i)=>result.status==="rejected"
-      ? [starters[i].id+" ("+(result.reason?.message ?? "unavailable")+")"] : []);
+    const {entries,failed}=await (opening??=loadStarters());
+    official?.activate();
+    rows=official ? official.rows() : [...entries];
     $("notice").textContent=failed.length ? "Could not load "+failed.join(", ")+". Refresh to retry." : "";
     try {
       const revisions=readRevisions(localStorage);
@@ -272,6 +331,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     } catch { $("notice").textContent="Local drills unavailable in this browser."; }
     controls.options(rows);
     list();
+    if(native && window.top===window)void checkUpdates();
   }
   $("query").oninput=list;
   for (const tab of $("filters").children) tab.onclick=()=>{
@@ -368,8 +428,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       : entry.category+" · "+entry.style;
     $("name").textContent=d.name;
     showTags($("tags"),d.tags);
-    const seconds=durationSeconds(d,settings);
-    $("needs").textContent=[d.guide?.players,countText(roles().length),seconds && seconds+" seconds",
+    const seconds=durationSeconds(d,settings), reps=repGoal(d,settings);
+    $("needs").textContent=[d.guide?.players,countText(roles().length),reps ? reps+(reps===1 ? " rep" : " reps") : seconds && seconds+" seconds",
       d.layout.width+" × "+d.layout.depth+" ft "+(d.layout.spacing==="fixed" ? "required" : "suggested")].filter(Boolean).join(" · ");
     renderGuide(d);
     $("blocker").textContent=hardwareBlocker(d) ?? "";
@@ -411,8 +471,31 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
         save.textContent="Save for next run";
         setupStatus();
       }
+      const course=current().match.repSet;
+      const modeKey=course?.fixed.slice("$settings.".length);
+      const limits=new Map();
+      if(course){
+        const row=make("label",undefined,"c-setting");
+        const format=make("select");
+        format.append(new Option("Fixed reps · Lowest average wins","fixed"),
+          new Option("Timed · Most completed reps","timed"));
+        format.value=settings[modeKey] ? "fixed" : "timed";
+        row.append(make("span","Format"),format);
+        $("settings").append(row);
+        format.onchange=()=>{
+          for(const [key,{group,input}] of limits){
+            group.hidden=(course.count==="$settings."+key)!==(format.value==="fixed");
+            // Don't let a cleared field in the inactive format block Start.
+            if(group.hidden && !input.validity.valid){
+              input.value=specs()[key].default;
+              input.dispatchEvent(new Event("input"));
+            }
+          }
+          updateSetting(modeKey,format.value==="fixed");
+        };
+      }
       for (const [key,spec] of Object.entries(specs())) {
-        if(key===practice.plan.group?.setting)continue;
+        if(key===practice.plan.group?.setting || key===modeKey)continue;
         if (spec.unit==="ms") {
           const timing=timingControl(spec,settings[key]);
           timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
@@ -435,6 +518,10 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
         input.oninput=()=>updateSetting(key,input.type==="checkbox" ? input.checked : input.valueAsNumber);
         const clock=current().match?.durationSeconds==="$settings."+key;
         const group=clock || spec.unit==="s" ? clockControl(row,input,spec,clock) : row;
+        if(course && (clock || course.count==="$settings."+key)){
+          group.hidden=clock===settings[modeKey];
+          limits.set(key,{input,group});
+        }
         if(spec.pace)paced.set(key,{input,group});
         else $("settings").append(group);
       }
@@ -656,7 +743,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       const color=p.color;
       pad.style.setProperty("--lit",color || "#344d49");
       pad.classList.toggle("dark",!color);
-      pad.setAttribute("aria-label","Pod "+label+(label===p.pod ? "" : " · "+p.pod)+(breakFrames ? " · "+(next.phase==="play" ? "transition" : next.phase) : color ? " lit "+color : " dark"));
+      pad.setAttribute("aria-label","Pod "+label+(label===p.pod ? "" : " · "+p.pod)+(breakFrames ? " · "+(next.phase==="play" ? "transition" : next.phase) : p.symbol==="↩" && next.definition.match.repSet ? " · Tap to restart rep" : color ? " lit "+color : " dark"));
       pad.disabled=real() || Boolean(breakFrames) || next.phase!=="play" || !(next.waiting ? p.color : acceptsTaps());
       animateLight(pad,p.effect,p.cueId,p.durationMs,next.elapsedMs-p.enteredMs);
       showResponse(pad,p,next.elapsedMs,"--lit","#344d49","dark");

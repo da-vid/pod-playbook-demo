@@ -1,5 +1,5 @@
 import {sourceFor} from "./engine/format-4.js";
-import { parseDraft, describeState } from "./drill-drafts.js?v=61";
+import { parseDraft, describeState } from "./drill-drafts.js?v=69";
 import { designGuidance } from "./authoring-guidance.js?v=56";
 
 // Select sections before appending any user text. A remix supplies its own example.
@@ -44,6 +44,7 @@ export function authorPrompt(guide, brief, starter, {intent = "discover", connec
       "Live instructions","Adaptable practice","Default light","Optional home","Design the movement","Both scopes"];
     // Include the alternative model when it fits without sacrificing the
     // active game's cues, teaching examples or practice rules.
+    if(starter.match?.repSet)priorities.splice(priorities.indexOf("Optional home"),1);
     const space=parts.filter(p=>supplements.some(h=>p.startsWith("## "+h)))
       .reduce((n,p)=>n+p.length+2,0);
     const reserve=size(alternate)-space<23850 ? alternate : [];
@@ -116,14 +117,15 @@ export function ruleSummaries(d) {
   return names.map(name => {
     const state = d.states[name];
     const { cues, pace, timeout } = describeState(state,d.match.palette,d.settings);
-    if (!state.after) return { name, colors: [cues[0].color], description: "Tap to reset → " + state.on[0].go };
+    if (!state.after && !state.on[0].record) return { name, colors: [cues[0].color], description: "Tap to reset → " + state.on[0].go };
     if (!state.draw) return { name, colors: [], description: pace + " → " + state.after[0].go };
     const parts = cues.flatMap(({ label, points, color }, i) => {
       if (points === null && !color) return [];
       const rule = state.on.find(r => !r.when || r.when.eq[1] === state.lights[i]?.pods);
       return [rule ? `${label} ${delta(points)} → ${rule.go}` : "Ignored"];
     });
-    parts.push(`${pace} · Timeout ${delta(timeout)} → ${state.after[0].go}`);
+    if(state.after)parts.push(`${pace} · Timeout ${delta(timeout)} → ${state.after[0].go}`);
+    else parts.push(pace);
     return { name, colors: cues.slice(0,state.lights.length).map(cue => cue.color), description: parts.join(" · ") };
   });
 }

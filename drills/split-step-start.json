@@ -1,0 +1,253 @@
+{
+  "version": 4,
+  "name": "Split Step Start",
+  "scope": "lane",
+  "instructions": "Settle into a split stance. Push off as soon as one side goes green. Tap with the nearer foot to finish the rep. Either side can repeat. Return to your starting spot while the lights are out. If a touch doesn’t register, tap the same target again.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "First step",
+      "Agility"
+    ],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "guide": {
+    "summary": "Start in the gap and break toward the first light. Every new start can send you either way.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Start in the gap and break toward the first light. Every new start can send you either way.",
+    "overview": "Settle into a split stance. Push off as soon as one side goes green. Tap with the nearer foot to finish the rep. Either side can repeat. Return to your starting spot while the lights are out. If a touch doesn’t register, tap the same target again.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Make a 6 ft line with A left and B right. Face the line from just behind the midpoint.",
+    "equipment": "2 floor pods and a controller.",
+    "briefing": "Settle into a split stance. Push off as soon as one side goes green. Tap with the nearer foot to finish the rep. Either side can repeat.",
+    "example": "You push left and tap A. Get back to the middle. If A lights again, push left a second time.",
+    "scoring": "Try 30 seconds each. In a timed match, win by finishing the most reps. In a fixed set, the lowest average time wins. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock.",
+    "coaching": "Watch the first movement. Push away from center instead of taking a little step in the wrong direction.",
+    "variation": "Start with one foot slightly forward. Swap feet for the next set.",
+    "adaptation": "Narrow the gap for a single push. Widen it for two quick steps and lengthen Recovery time."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [3,5],
+      "B": [9,5]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,6],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,6],
+        "to": [3,6]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#17423E",
+    "ink": "#CDEDF3",
+    "lights": {
+      "A": "#00FF00"
+    },
+    "players": [
+      [6,6]
+    ],
+    "paths": [
+      {
+        "from": [6,6],
+        "to": [3,6],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B"],
+      "groups": {
+        "leg1": ["A","B"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": false
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 30,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 1100,
+      "max": 10000,
+      "default": 2200
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps"
+    }
+  },
+  "start": "wait",
+  "states": {
+    "leg1": {
+      "instruction": "Push off toward green. Tap with the outside foot.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ],
+      "rep": "start"
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "wait"
+        }
+      ]
+    },
+    "wait": {
+      "instruction": "Get set. Wait for green.",
+      "after": [
+        {
+          "ms": {
+            "range": [500,1700],
+            "step": 100
+          },
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Make a 6 ft line with A left and B right. Face the line from just behind the midpoint. Push off toward green. Tap with the outside foot.",
+          "expect": {
+            "lit": ["A"],
+            "colors": {
+              "A": "#00FF00"
+            }
+          },
+          "ms": 500
+        },
+        {
+          "ms": 1300,
+          "tap": "A",
+          "move": {
+            "runner": [3,6]
+          },
+          "caption": "Tap A to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 3100,
+          "move": {
+            "runner": [6,6]
+          },
+          "caption": "Back in the gap, push right this time.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ],
+      "choices": [500,"A",900,"B"]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

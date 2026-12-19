@@ -3,6 +3,11 @@
 export const indoorAgility = [
   "four-corners","short-shuttle","t-shuttle","switch-chase","odd-one-out","repeat-the-route",
 ];
+export const fundamentals = [
+  "first-flash","fast-feet-pair","split-step-start","green-among-red","shuffle-home",
+  "double-cut","v-shuffle","box-circuit","crossing-eights","y-break",
+  "sprint-return","distance-ladder","l-sprint","zigzag-sprint","short-or-deep",
+];
 export const indoorSoccer = [
   "diamond-dribble","v-pull-and-return","shoulder-check","press-and-cut","save-the-rebound",
 ];
@@ -32,5 +37,6 @@ export const starters = [
   ...outdoorFlagFootball,
   ...indoorSoccer,
   ...indoorAgility,
+  ...fundamentals,
   "green-chase","first-step-showdown","late-call","color-shuffle","bank-or-bust",
-].map(id=>({id,url:"drills/"+id+".json?v=67"}));
+].map(id=>({id,url:"drills/"+id+".json?v=69",...(fundamentals.includes(id) && {collection:"fundamentals"})}));

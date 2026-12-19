@@ -1,0 +1,401 @@
+{
+  "version": 4,
+  "name": "V Shuffle",
+  "scope": "lane",
+  "instructions": "Tap left green, return to green at home, then tap right green. Turn and tap blue at home to finish the rep. Use light foot taps throughout. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.",
+  "tags": {
+    "general": true,
+    "skills": ["Footwork","Agility"],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "guide": {
+    "summary": "Trace both arms of a V. Touch home between wings, then come home again to score.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Trace both arms of a V. Touch home between wings, then come home again to score.",
+    "overview": "Tap left green, return to green at home, then tap right green. Turn and tap blue at home to finish the rep. Use light foot taps throughout. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Stand behind A. Place B ahead to the left and C ahead to the right, each 4 ft forward and 3 ft out.",
+    "equipment": "3 floor pods and a controller.",
+    "briefing": "Tap left green, return to green at home, then tap right green. Turn and tap blue at home to finish the rep. Use light foot taps throughout.",
+    "example": "Tap left, then green at home. That’s halfway. Tap right, then blue at home to finish the V.",
+    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "coaching": "Look for a balanced change of direction at the tip. A player who drifts right early will miss the middle touch.",
+    "variation": "Lead with the outside foot on each approach. Compare with short running steps.",
+    "adaptation": "Shorten both arms equally. With more room, widen the V to emphasize lateral push."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [6,7],
+      "B": [3,3],
+      "C": [9,3]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,8],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,8],
+        "to": [3,4]
+      },
+      {
+        "kind": "move",
+        "from": [3,4],
+        "to": [6,8]
+      },
+      {
+        "kind": "move",
+        "from": [6,8],
+        "to": [9,4]
+      },
+      {
+        "kind": "return",
+        "from": [9,4],
+        "to": [6,8]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#392461",
+    "ink": "#CDEDF3",
+    "lights": {
+      "B": "#00FF00"
+    },
+    "players": [
+      [6,8]
+    ],
+    "paths": [
+      {
+        "from": [6,8],
+        "to": [3,4],
+        "arrow": true
+      },
+      {
+        "from": [3,4],
+        "to": [6,8],
+        "arrow": true
+      },
+      {
+        "from": [6,8],
+        "to": [9,4],
+        "arrow": true
+      },
+      {
+        "from": [9,4],
+        "to": [6,8],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B","C"],
+      "groups": {
+        "leg1": ["B"],
+        "leg2": ["A"],
+        "leg3": ["C"],
+        "leg4": ["A"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": true
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 30,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 800,
+      "max": 10000,
+      "default": 1600
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps",
+      "home": "A"
+    }
+  },
+  "start": "leg1",
+  "states": {
+    "leg1": {
+      "instruction": "Step diagonally left to green.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg2"
+        }
+      ],
+      "rep": "start"
+    },
+    "leg2": {
+      "instruction": "Return to the green tip of the V.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg2",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg3"
+        }
+      ]
+    },
+    "leg3": {
+      "instruction": "Push diagonally right and tap green.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg3",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg4"
+        }
+      ]
+    },
+    "leg4": {
+      "instruction": "Tap blue at the tip to finish the V.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg4",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "instruction",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Stand behind A. Place B ahead to the left and C ahead to the right, each 4 ft forward and 3 ft out. Step diagonally left to green.",
+          "expect": {
+            "lit": ["B","A"],
+            "colors": {
+              "B": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 1500,
+          "tap": "B",
+          "move": {
+            "runner": [3,4]
+          },
+          "caption": "Tap B. Return to the green tip of the V.",
+          "expect": {
+            "lit": ["A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1500,
+          "tap": "A",
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Tap A. Push diagonally right and tap green.",
+          "expect": {
+            "lit": ["C","A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1500,
+          "tap": "C",
+          "move": {
+            "runner": [9,4]
+          },
+          "caption": "Tap C. Tap blue at the tip to finish the V.",
+          "expect": {
+            "lit": ["A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1500,
+          "tap": "A",
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Tap A to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 1600,
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "You’re set again. Step diagonally left to green.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "tap": "A",
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Missed a touch? Tap dim white A to start this trip over. Green starts a fresh timer. Your first rep still counts.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

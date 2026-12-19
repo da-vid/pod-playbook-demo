@@ -107,6 +107,7 @@ body.coaching { display:block; place-items:normal; padding:0; background:#f6f7f2
 #coach .c-role button,#coach #c-place { font-size:.86rem }
 #coach #c-place { width:100%; margin-top:.85rem }
 #coach .c-setting input { width:6rem; min-height:44px; background:white; border:1px solid #c1cbc5; border-radius:10px; padding:.5rem; font:inherit; color:var(--ink) }
+#coach .c-setting select { min-height:44px; max-width:100%; background:white; border:1px solid #c1cbc5; border-radius:10px; padding:.5rem; font:inherit; color:var(--ink) }
 #coach .c-setting input[type=checkbox] { width:1.5rem; accent-color:#176b4d }
 #coach #c-stop { color:#9a3217 }
 #coach .score-display { padding:1.75rem; background:#163c34; border-radius:20px; margin:1rem 0; color:white }

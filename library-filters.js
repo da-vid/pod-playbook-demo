@@ -1,5 +1,5 @@
 import { supported, matchingOptions } from "./coach-practice.js?v=56";
-import { durationSeconds } from "./engine/format-3.js?v=56";
+import { durationSeconds } from "./engine/format-3.js?v=69";
 
 const facets={sport:"Sport",players:"Players",pods:"Pods",skills:"Skill",format:"Game type",
   intensity:"Intensity",duration:"Default match clock",supervision:"Coach involvement",

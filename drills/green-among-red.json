@@ -1,0 +1,280 @@
+{
+  "version": 4,
+  "name": "Green Among Red",
+  "scope": "lane",
+  "instructions": "Scan the row, then tap green with your foot to finish the rep. Tap red and you lose that chance. The next row appears after a changing pause. Return to your starting spot while the lights are out. If a touch doesn’t register, tap the same target again.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Decision making",
+      "Agility"
+    ],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "B"
+  },
+  "guide": {
+    "summary": "Pick the one green light in a row of three. A red tap ends the rep.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Pick the one green light in a row of three. A red tap ends the rep.",
+    "overview": "Scan the row, then tap green with your foot to finish the rep. Tap red and you lose that chance. The next row appears after a changing pause. Return to your starting spot while the lights are out. If a touch doesn’t register, tap the same target again.\n\nWhen taking turns, tap blue B to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Line up A, B and C from left to right, 3 ft apart. Face the row from one step behind B.",
+    "equipment": "3 floor pods and a controller.",
+    "briefing": "Scan the row, then tap green with your foot to finish the rep. Tap red and you lose that chance. The next row appears after a changing pause.",
+    "example": "The middle is green. Tap B to finish the rep. Next time B is red and the left end is green. A tap on B costs you the chance to score on A.",
+    "scoring": "Try 30 seconds each. In a timed match, win by finishing the most reps. In a fixed set, the lowest average time wins. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Red taps don’t count toward the average.",
+    "coaching": "If players guess, slow the pace and ask them to call the side before moving.",
+    "variation": "Have the player name the other two positions aloud before tapping green.",
+    "adaptation": "Keep the middle within a step. Widen the two ends equally and increase Recovery time for a longer shuffle."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [3,5],
+      "B": [6,5],
+      "C": [9,5]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,6],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,6],
+        "to": [3,6]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#461D48",
+    "ink": "#CDEDF3",
+    "lights": {
+      "A": "#00FF00",
+      "B": "#FF0000",
+      "C": "#FF0000"
+    },
+    "players": [
+      [6,6]
+    ],
+    "paths": [
+      {
+        "from": [6,6],
+        "to": [3,6],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B","C"],
+      "groups": {
+        "leg1": ["A","B","C"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": false
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 30,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 1200,
+      "max": 10000,
+      "default": 2400
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps"
+    }
+  },
+  "start": "wait",
+  "states": {
+    "leg1": {
+      "instruction": "Find green among the two reds and tap it.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot","red0","red1"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        },
+        {
+          "pods": "=draw.red0",
+          "color": "avoid",
+          "mode": "held"
+        },
+        {
+          "pods": "=draw.red1",
+          "color": "avoid",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        },
+        {
+          "event": "tap",
+          "when": "=pod == draw.red0",
+          "record": "wrong",
+          "rep": "cancel",
+          "go": "recover"
+        },
+        {
+          "event": "tap",
+          "when": "=pod == draw.red1",
+          "record": "wrong",
+          "rep": "cancel",
+          "go": "recover"
+        }
+      ],
+      "rep": "start"
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "wait"
+        }
+      ]
+    },
+    "wait": {
+      "instruction": "Get set. Wait for green.",
+      "after": [
+        {
+          "ms": {
+            "range": [500,1700],
+            "step": 100
+          },
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Line up A, B and C from left to right, 3 ft apart. Face the row from one step behind B. Find green among the two reds and tap it.",
+          "expect": {
+            "lit": ["A","B","C"],
+            "colors": {
+              "A": "#00FF00"
+            }
+          },
+          "ms": 500
+        },
+        {
+          "ms": 1400,
+          "tap": "A",
+          "move": {
+            "runner": [3,6]
+          },
+          "caption": "You tap the green on the left. Come back to the middle.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 3300,
+          "move": {
+            "runner": [6,6]
+          },
+          "caption": "Now the right end is green. Pick C and leave the reds alone.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ],
+      "choices": [500,"A","B","C",900,"C","A","B"]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

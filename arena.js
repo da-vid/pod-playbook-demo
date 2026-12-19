@@ -1,4 +1,4 @@
-import { resultText,viewTime } from "./engine/views.js?v=66";
+import { resultText,viewTime } from "./engine/views.js?v=69";
 
 const captions={lastRepMs:"Last",bestRepMs:"Fastest",points:"Points",attempts:"Attempts",bestMs:"Best time",misses:"Misses",bestStreak:"Best streak",hitStreak:"Streak"};
 const metric=(k,v)=>v==null ? "—" : k?.endsWith("RepMs") ? (v/1000).toFixed(2)+" s" : k==="bestMs" ? v+" ms" : v;
@@ -15,6 +15,10 @@ export function boardModel(v){
   const end=final || v.phase==="stopped";
   const closeFinish=end && v.rows.some((r,i)=>r.heldMs!=null && v.rows.slice(i+1).some(other=>
     other.heldMs!==r.heldMs && (other.heldMs/1000).toFixed(1)===(r.heldMs/1000).toFixed(1)));
+  const goal=v.repGoal;
+  const closeAverage=goal && v.rows.some((r,i)=>r.averageMs!=null && v.rows.slice(i+1).some(other=>
+    other.averageMs!=null && other.averageMs!==r.averageMs && metricSeconds(other)===metricSeconds(r)));
+  function metricSeconds(r,places=2){return (r.averageMs/1000).toFixed(places);}
   const rows=v.rows.map((r,index)=>{
     if(r.heldMs!==undefined){
       const seconds=r.heldMs/1000;
@@ -26,6 +30,8 @@ export function boardModel(v){
     const details=keys.filter(k=>k!==main && k!==a.progress?.metric).map(k=>labels[k]+" "+metric(k,r[k]));
     const streak=a.streaks?.[index];
     if(streak>=2 && !keys.includes("hitStreak"))details.push(streak+" in a row");
+    if(goal)return {...r,index,value:r.averageMs==null ? "—" : metricSeconds(r,closeAverage ? 3+Math.ceil(Math.log10(goal)) : 2),
+      caption:"Average (s)",details:details.join(" · ")};
     return {...r,index,value:metric(main,main ? r[main] : extra[counter]),caption:labels[main] || counter || "Score",
       details:details.join(" · "),counter};
   });
@@ -36,14 +42,19 @@ export function boardModel(v){
   const winners=rows.filter(r=>r.leading);
   const winnerTone=final && rows.length>1 && winners.length===1 && v.goalMet==null ? winners[0].tone : "neutral";
   const ranks=rows.slice();
-  if(a.ranked)ranks.sort((x,y)=>y.points-x.points);
-  ranks.forEach((r,i)=>r.rank=i && r.points===ranks[i-1].points ? ranks[i-1].rank : i+1);
-  const medals=final && a.ranked && rows.length>2 ? ranks.filter(r=>r.rank<=3) : [];
+  // Incomplete turns show a running average but cannot earn a place.
+  const result=r=>!goal ? r.points : r.points===goal ? -r.averageMs : null;
+  if(a.ranked)ranks.sort((x,y)=>(result(y)??-Infinity)-(result(x)??-Infinity));
+  ranks.forEach((r,i)=>r.rank=result(r)===null ? null : i && result(r)===result(ranks[i-1]) ? ranks[i-1].rank : i+1);
+  const medals=final && a.ranked && rows.length>2 ? ranks.filter(r=>r.rank && r.rank<=3) : [];
   const podium=medals.length<=3 ? medals : [];
   const focus=end && rows.length>2 ? podium : !end && a.active.length ? rows.filter(r=>a.active.includes(r.index)) : rows.slice(0,2);
   const k=a.progress?.metric;
-  const progress=k && !a.hiddenExtras?.includes(k) && focus.length===1 && {value:focus[0][k] ?? extra[k],total:a.progress.total,label:labels[k] ?? k};
-  const margin=ranks.length>1 && a.ranked ? ranks[0].points-ranks[1].points : null;
+  const progress=goal && !v.waiting && focus.length===1
+    ? {label:"Reps",value:focus[0].points,total:goal}
+    : k && !a.hiddenExtras?.includes(k) && focus.length===1 &&
+      {value:focus[0][k] ?? extra[k],total:a.progress.total,label:labels[k] ?? k};
+  const margin=!goal && ranks.length>1 && a.ranked ? ranks[0].points-ranks[1].points : null;
   const delta=rows[0]?.heldMs===undefined ? margin : (margin/1000).toFixed(margin<10 ? 3 : 2)+" s";
   const gap=margin===null ? "" : margin===0 ? (final ? "Tie game" : "All square") :
     ranks[0].name+(final ? " won by " : " leads by ")+delta;
@@ -53,7 +64,7 @@ export function boardModel(v){
   const bankTotal=a.canBank && focus.length===1 && v.phase==="play" && pot>0 ? focus[0].points+pot : undefined;
   const standings=rows.length===2 ? rows : ranks;
   const extras=Object.entries(extra).filter(([k])=>k!==a.lives && k!==a.owner && k!==a.spotlight &&
-    !a.hiddenExtras?.includes(k) && !focus.some(r=>r.counter===k) && !(progress && k===a.progress.metric));
+    !a.hiddenExtras?.includes(k) && !focus.some(r=>r.counter===k) && !(progress && k===a.progress?.metric));
   return {focus,ranks,standings,extras,podium,progress,final,end,gap,scoreWidth,winnerTone,pot,bankTotal,run:v.runId};
 }
 
@@ -114,7 +125,7 @@ export function arenaDisplay(root){
       if(before && before.caption===r.caption && before.value!==r.value && r.heldMs===undefined)number.classList.add("pop");
       const name=el("name",r.name);
       if(r.multiplier>1 && !m.end)name.append(el("multiplier","×"+r.multiplier));
-      const label=el("label",m.podium.length ? "#"+r.rank : r.caption);
+      const label=el("label",m.podium.length ? "#"+r.rank+(v.repGoal ? " · Average (s)" : "") : r.caption);
       if(r.repMs!=null && !m.end){
         col.classList.add("ar-timed");
         const split=el("split",repTime(v,r,0));
@@ -160,7 +171,7 @@ export function arenaDisplay(root){
       note.classList.add(transfer.banked ? "saved":"bust");
       grid.append(note);
     }
-    if(m.focus.length===2 && a.ranked && !a.active.length && v.rows.length===2){
+    if(!v.repGoal && m.focus.length===2 && a.ranked && !a.active.length && v.rows.length===2){
       const [x,y]=m.focus,d=x.points-y.points,bar=el("balance");
       bar.style.setProperty("--share",50+45*d/(Math.abs(x.points)+Math.abs(y.points)||1)+"%");
       stage.append(bar);
@@ -181,7 +192,9 @@ export function arenaDisplay(root){
         const row=el("rank");
         row.style.setProperty("--seat",r.tone);
         if(!m.end && a.active.includes(r.index))row.classList.add("active");
-        row.append(el("place",a.ranked ? "#"+r.rank : ""),el("who",r.name),el("points",a.ranked && r.heldMs===undefined?r.points:r.value));
+        const score=v.repGoal ? r.value+(r.averageMs==null ? "" : " s")
+          : a.ranked && r.heldMs===undefined ? r.points : r.value;
+        row.append(el("place",a.ranked && r.rank ? "#"+r.rank : ""),el("who",r.name),el("points",score));
         list.append(row);
       }
       stage.append(list);

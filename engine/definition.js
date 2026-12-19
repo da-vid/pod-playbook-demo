@@ -1,5 +1,5 @@
 import { prepare } from "./format-4.js";
-import { validateFormat3 } from "./format-3.js?v=61";
+import { validateFormat3 } from "./format-3.js?v=69";
 
 // Validate the same document accepted by the browser preview and the runner.
 export const METRICS = {

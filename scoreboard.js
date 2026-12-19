@@ -1,6 +1,6 @@
-import { arenaDisplay } from "./arena.js?v=66";
-import { scoreDisplay } from "./score-display.js?v=66";
-import { scoreboardFeed } from "./engine/views.js?v=66";
+import { arenaDisplay } from "./arena.js?v=69";
+import { scoreDisplay } from "./score-display.js?v=69";
+import { scoreboardFeed } from "./engine/views.js?v=69";
 
 const main = document.querySelector("main");
 const signal = document.querySelector("#signal");

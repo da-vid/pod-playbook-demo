@@ -7,13 +7,13 @@ export function courtView(snapshot) {
       cueId:light?.cueId, frames:light?.frames, effect:light?.effect, durationMs:light?.durationMs, enteredMs:light?.enteredMs };
     const state = snapshot.definition.states[lane.state];
     const rule = state?.on?.find(r => !r.when || lane.draw[r.when.eq[1].slice("$draw.".length)] === pod);
-    return { lane: lane.id, pod, color: light?.color ?? null, cueId: light?.cueId,
+    return { lane: lane.id, pod, color: light?.retry ? "#A9B5B6" : light?.color ?? null, cueId: light?.cueId,
       effect:light?.effect, durationMs:light?.durationMs, enteredMs:light?.enteredMs,
-      symbol: !light ? "" : rule && !rule.record ? "↩" : rule?.record === "hit" ? "✓" : "×" };
+      symbol: !light ? "" : light.retry || (rule && !rule.record) ? "↩" : rule?.record === "hit" ? "✓" : "×" };
   }));
 }
 
-export function publicView({ definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet }) {
+export function publicView({ definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet, repGoal }) {
   const show = definition.scoreboard.show;
   // Project just the active public message, never the source state or other choices.
   function message(name) {
@@ -22,6 +22,7 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
   }
   return {
     title: definition.name, phase, remaining, elapsedMs, runId: runId ?? 0,
+    ...(repGoal && {repGoal}),
     showGo: !waiting && definition.match.before === "readySetGo",
     ...(typeof goalMet==="boolean" && !series && {goalMet}),
     ...(physical && { physical: true }),
@@ -40,6 +41,7 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
       ...(score.startedMs!==undefined && !waiting && (!series || score.laneId) &&
         (phase==="play" || phase==="paused") && {repMs:Math.max(0,elapsedMs-score.startedMs)}),
       ...(score.lastRepMs!==undefined && {lastRepMs:score.lastRepMs,bestRepMs:score.bestRepMs}),
+      ...(repGoal && score.points>0 && {averageMs:score.totalRepMs/score.points}),
       ...(score.multiplier && {multiplier:score.multiplier}),
       ...(definition.scope === "lane" && (!series || score.laneId) && message(lanes?.find(l => l.id === (score.laneId ?? score.id))?.state)),
       ...((series || show.includes("points")) && { points: score.points }),
@@ -52,6 +54,7 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
 
 // Shared matches can expose either a ranked row or just a public counter.
 export function scoreSummary(view, row) {
+  if(view.repGoal)return {value:row.averageMs==null ? "—" : (row.averageMs/1000).toFixed(2),caption:"Average (s) · "+row.points+" / "+view.repGoal+" reps"};
   if(row.heldMs!==undefined)return {value:(row.heldMs/1000).toFixed(1),caption:"Seconds held"};
   const labels = {points:"Points", attempts:"Attempts", misses:"Misses", bestStreak:"Best streak",
     hitStreak:"Hit streak", ...view.labels};

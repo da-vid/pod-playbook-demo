@@ -1,0 +1,356 @@
+{
+  "version": 4,
+  "name": "Short or Deep",
+  "scope": "lane",
+  "instructions": "Sprint to B and tap it with your foot. If C turns green, brake there and tap. If D lights instead, pass C and tap D. Turn back to blue A to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Decision making",
+      "Agility"
+    ],
+    "format": "Turn taking",
+    "intensity": "High",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "guide": {
+    "summary": "Accelerate to the first light. Will you brake at the short marker or carry on to the deep one?",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Accelerate to the first light. Will you brake at the short marker or carry on to the deep one?",
+    "overview": "Sprint to B and tap it with your foot. If C turns green, brake there and tap. If D lights instead, pass C and tap D. Turn back to blue A to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Outdoors, make a straight line. From A set B at 10 ft, C at 18 ft and D at 30 ft. Start just behind A and run alongside the line.",
+    "equipment": "4 floor pods and a controller.",
+    "briefing": "Sprint to B and tap it with your foot. If C turns green, brake there and tap. If D lights instead, pass C and tap D. Turn back to blue A to finish the rep.",
+    "example": "You reach B and D lights up. Run past C to D and come home to A. Next time C lights and you overrun it. Double back to C before heading home.",
+    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "coaching": "Watch for runners who slow down before B because they expect the short call. Ask for the same opening steps every time.",
+    "variation": "Have the runner call “short” or “deep” before reaching C. Compare times only for trips of the same distance.",
+    "adaptation": "Keep space between B and C for the decision. Bring D closer to C for more comparable times on the two routes."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 16,
+    "depth": 50,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [6,39],
+      "B": [6,29],
+      "C": [6,21],
+      "D": [6,9]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,40],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,40],
+        "to": [6,30]
+      },
+      {
+        "kind": "move",
+        "from": [6,30],
+        "to": [6,22]
+      },
+      {
+        "kind": "return",
+        "from": [6,22],
+        "to": [6,40]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#174134",
+    "ink": "#CDEDF3",
+    "lights": {
+      "B": "#00FF00"
+    },
+    "players": [
+      [6,40]
+    ],
+    "paths": [
+      {
+        "from": [6,40],
+        "to": [6,30],
+        "arrow": true
+      },
+      {
+        "from": [6,30],
+        "to": [6,22],
+        "arrow": true
+      },
+      {
+        "from": [6,22],
+        "to": [6,40],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B","C","D"],
+      "groups": {
+        "leg1": ["B"],
+        "leg2": ["C","D"],
+        "leg3": ["A"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": true
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 45,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 2500,
+      "max": 15000,
+      "default": 5000
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps",
+      "home": "A"
+    }
+  },
+  "start": "leg1",
+  "states": {
+    "leg1": {
+      "instruction": "Accelerate to green at B.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg2"
+        }
+      ],
+      "rep": "start"
+    },
+    "leg2": {
+      "instruction": "Read the distance. Brake at C or run through to D.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg2",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg3"
+        }
+      ]
+    },
+    "leg3": {
+      "instruction": "Turn and sprint back to blue.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg3",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "instruction",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Outdoors, make a straight line. From A set B at 10 ft, C at 18 ft and D at 30 ft. Start just behind A and run alongside the line. Accelerate to green at B.",
+          "expect": {
+            "lit": ["B","A"],
+            "colors": {
+              "B": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 1900,
+          "tap": "B",
+          "move": {
+            "runner": [6,30]
+          },
+          "caption": "Tap B. The short marker C is green this time. Brake there. If D lights instead, keep running past C.",
+          "expect": {
+            "lit": ["C","A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 2600,
+          "tap": "C",
+          "move": {
+            "runner": [6,22]
+          },
+          "caption": "Tap C. Turn and sprint back to blue.",
+          "expect": {
+            "lit": ["A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 3400,
+          "tap": "A",
+          "move": {
+            "runner": [6,40]
+          },
+          "caption": "Tap A to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 5000,
+          "move": {
+            "runner": [6,40]
+          },
+          "caption": "You’re set again. Accelerate to green at B.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "tap": "A",
+          "move": {
+            "runner": [6,40]
+          },
+          "caption": "Missed a touch? Tap dim white A to start this trip over. Green starts a fresh timer. Your first rep still counts.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -2,7 +2,7 @@ import {measure} from "./rep.js";
 import { lightColor } from "./visual-cues.js?v=35";
 import { drawValues, rangeValue } from "./random-draw.js";
 import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=56";
-import { drawPool } from "./format-3.js?v=56";
+import { drawPool } from "./format-3.js?v=69";
 
 // Format 3 lane rules. All times in a lane are relative to Go.
 export function newLane({ id, pods, groups }, name) {
@@ -32,8 +32,14 @@ export function enter(lane, name, at, { states, choose, runId, match }) {
   const lights = state.lights.map(({ pods, color, mode = "held", effect }) => {
     const pod = choices[pods.slice("$draw.".length)];
     return { pod, color:lightColor(color,match.palette), mode, ...(effect && {effect,enteredMs:at,durationMs}),
-      ...(!state.after && match.pulseChoices !== false && pulse(at)), cueId: `${runId}:${lane.id}:${entry}:${pod}` };
+      ...(!state.after && !match.repSet && match.pulseChoices !== false && pulse(at)), cueId: `${runId}:${lane.id}:${entry}:${pod}` };
   });
+  // A low white light lets us listen for lit taps instead of dark taps. Never replace a real
+  // target or decoy with a retry, even on an intermediate home crossing.
+  const home=match.repSet?.home;
+  if(home && !lights.some(l=>l.pod===home)){
+    lights.push({pod:home,color:"#030303",mode:"held",retry:true,cueId:runId+":"+lane.id+":"+entry+":"+home});
+  }
   return { ...lane, state: name, draw: choices, mixes, entry, lights, enteredMs: at, dueMs: durationMs === null ? null : at + durationMs };
 }
 
@@ -41,6 +47,11 @@ export function tapLane(lane, pod, deviceMs, at, context) {
   if (lane.feedback) return lane;
   const state = context.states[lane.state];
   const rule = state.on?.find(({ when }) => !when || lane.draw[when.eq[1].slice("$draw.".length)] === pod);
+  if(!rule && lane.lights.some(l=>l.pod===pod && l.retry)){
+    // A second packet from a required home crossing must not erase the trip.
+    if(lane.lastTapped===pod && at-lane.enteredMs<300)return lane;
+    return enter({...lane,last:null,lastTapped:null,score:measure(lane.score,"cancel",at)},context.start,at,context);
+  }
   if (!rule) return lane;
   return resolve({ ...lane, lastTapped: pod }, rule, deviceMs, at, context);
 }
@@ -55,6 +66,8 @@ function resolve(lane, rule, deviceMs, at, context) {
   if(rule.rep)lane={...lane,score:measure(lane.score,rule.rep,at)};
   if (!rule.record) return enter({ ...lane, last: null }, rule.go, at, context);
   const score = { ...lane.score };
+  if(rule.rep==="finish" && context.match.repSet)
+    score.totalRepMs=(score.totalRepMs??0)+score.lastRepMs;
   score.attempts++;
   score.points += rule.points ?? 0;
   const last = { outcome: rule.record, ms: null, source: null };

@@ -1,11 +1,12 @@
 import {localTransition} from "./parallel.js";
 import { FINISH_MS } from "./visual-cues.js?v=35";
 import { sampleChoice } from "./random-draw.js";
-import { newLane, enter, tapLane, expire } from "./transitions.js?v=56";
-import { durationSeconds } from "./format-3.js?v=61";
+import { newLane, enter, tapLane, expire } from "./transitions.js?v=69";
+import { durationSeconds, repGoal } from "./format-3.js?v=69";
 
 export function createLaneSession(definition, settings, render, clock, choose, nextRunId) {
-  const duration = durationSeconds(definition, settings) * 1000;
+  const goal=repGoal(definition,settings);
+  const duration=goal ? Infinity : durationSeconds(definition, settings)*1000;
   const fresh = () => definition.lanes.map(lane => newLane(lane, definition.rows[lane.id]));
   // Resolve pre-run options once. Never mutate the portable drill or change
   // a deadline halfway through a lane.
@@ -31,7 +32,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
     }
   }
   const context = {
-    states, match: definition.match,
+    states, match: definition.match, start:definition.start,
     choose: choose ?? (request => sampleChoice(request,clock.random())),
   };
   const local=definition.parallel && localTransition(definition,settings,context);
@@ -46,7 +47,8 @@ export function createLaneSession(definition, settings, render, clock, choose, n
     const leaders = definition.scoreboard.rankBy ? scores.filter(s => s.points === best).map(s => s.id) : [];
     const effect = phase === "finish" ? "finish" : phase === "countdown" ? "readySetGo" : null;
     const elapsedMs = pausedAt ?? elapsed();
-    render({ definition, phase, effect, runId: context.runId, elapsedMs, remaining: duration - elapsedMs,
+    render({ definition, phase, effect, runId: context.runId, elapsedMs, remaining: goal ? null : duration - elapsedMs,
+      ...(goal && {repGoal:goal}),
       lanes: structuredClone(lanes.map(({resume, mixes, local, ...lane}) => phase === "paused" ? {...lane,lights:[]} : lane)), scores, leaders });
   }
 
@@ -57,6 +59,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
 
   function schedule(dueMs, callback) {
     cancel();
+    if(!Number.isFinite(dueMs))return;
     const token = generation;
     timer = clock.setTimeout(() => {
       if (generation === token) callback();
@@ -71,7 +74,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
   function finish() {
     clearCues();
     phase = definition.match.after ? "finish" : "done";
-    if (phase === "finish") schedule(duration + FINISH_MS, () => { phase = "done"; publish(); });
+    if (phase === "finish") schedule((goal ? elapsed() : duration) + FINISH_MS, () => { phase = "done"; publish(); });
     publish();
   }
 
@@ -115,6 +118,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
         (cueId === undefined || receiver.lights.some(l => l.pod === pod && l.cueId === cueId))) {
       changeLanes(l => l === receiver ? (local ? local(l,at,"tap",pod) : tapLane(l, pod, deviceMs, at, context)) : l);
     } else if (pod !== undefined && !expired) return;
+    if(goal && lanes[0].score.points>=goal)return finish();
     schedule(nextDeadline(), update);
     publish();
   }

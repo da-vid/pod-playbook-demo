@@ -1,4 +1,4 @@
-import { createDrillRunner } from "./runner.js?v=61";
+import { createDrillRunner } from "./runner.js?v=69";
 import { pulse } from "./feedback.js?v=56";
 import { participantName } from "./roster.js";
 
@@ -47,8 +47,14 @@ export function createPracticeRunner(render,clock) {
     let leaders=frame.leaders;
     if(series()) {
       const eligible=frame.waiting ? completed : scores;
-      const best=Math.max(...eligible.map(s=>s.points));
-      leaders=eligible.filter(s=>s.points===best).map(s=>s.id);
+      if(frame.repGoal){
+        const finished=eligible.filter(s=>s.points===frame.repGoal);
+        const fastest=Math.min(...finished.map(s=>s.totalRepMs));
+        leaders=finished.filter(s=>s.totalRepMs===fastest).map(s=>s.id);
+      }else{
+        const best=Math.max(...eligible.map(s=>s.points));
+        leaders=eligible.filter(s=>s.points===best).map(s=>s.id);
+      }
     } else if(scores.length===1) leaders=[];
     const extra={...frame.extra};
     if(plan.rotation) {

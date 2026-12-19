@@ -65,6 +65,8 @@ export function collections(entries,activity){
   add("Favorites",find(activity.favorites()),true);
   add("Recently played",find(activity.recent()),true);
   const select=fn=>entries.filter(e=>fn(e.definition.tags??{}));
+  add("What’s New",entries.filter(e=>e.fresh));
+  add("Agility fundamentals",entries.filter(e=>e.collection==="fundamentals"));
   add("Competitive games",select(t=>["Head to head","Teams","Turn taking"].includes(t.format)));
   const sports=new Set(entries.flatMap(e=>e.definition.tags?.designedFor??[]));
   for(const sport of sports)add(sport,select(t=>t.designedFor?.includes(sport)));
@@ -73,7 +75,7 @@ export function collections(entries,activity){
       ["Teamwork",/teamwork|communication|relay/i]]){
     add(title,select(t=>t.skills?.some(s=>pattern.test(s))));
   }
-  const shown=new Set(sections.filter(s=>!s.quick).flatMap(s=>s.items));
+  const shown=new Set(sections.filter(s=>!s.quick && s.title!=="What’s New").flatMap(s=>s.items));
   add("More to try",entries.filter(e=>!shown.has(e)));
   return sections;
 }

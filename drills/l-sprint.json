@@ -1,0 +1,404 @@
+{
+  "version": 4,
+  "name": "L Sprint",
+  "scope": "lane",
+  "instructions": "Sprint to B, cut right to C, reverse to B and return to A. Touch each green with a light foot tap. Blue at the start completes the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Change of direction",
+      "Agility"
+    ],
+    "format": "Turn taking",
+    "intensity": "High",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "guide": {
+    "summary": "Race around a right angle and back. Tap the elbow on both passes for a clean L.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Race around a right angle and back. Tap the elbow on both passes for a clean L.",
+    "overview": "Sprint to B, cut right to C, reverse to B and return to A. Touch each green with a light foot tap. Blue at the start completes the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Outdoors, place B 15 ft ahead of A and C 15 ft to the right of B. Start just behind A looking toward B.",
+    "equipment": "3 floor pods and a controller.",
+    "briefing": "Sprint to B, cut right to C, reverse to B and return to A. Touch each green with a light foot tap. Blue at the start completes the rep.",
+    "example": "Tap B, C, B and A. If you skip B on the way back, A stays dim white. Go back for B or tap A to start over.",
+    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "coaching": "Brake before reaching the elbow. Watch for the runner circling B instead of making a sharp cut.",
+    "variation": "Try the turn at C off your other foot. Compare the two sets.",
+    "adaptation": "Keep both arms the same length. Use 8 ft arms for close turns or extend to 20 ft."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 32,
+    "depth": 32,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [8,23],
+      "B": [8,8],
+      "C": [23,8]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [8,24],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [8,24],
+        "to": [8,9]
+      },
+      {
+        "kind": "move",
+        "from": [8,9],
+        "to": [23,9]
+      },
+      {
+        "kind": "move",
+        "from": [23,9],
+        "to": [8,9]
+      },
+      {
+        "kind": "return",
+        "from": [8,9],
+        "to": [8,24]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#24365F",
+    "ink": "#CDEDF3",
+    "lights": {
+      "B": "#00FF00"
+    },
+    "players": [
+      [8,24]
+    ],
+    "paths": [
+      {
+        "from": [8,24],
+        "to": [8,9],
+        "arrow": true
+      },
+      {
+        "from": [8,9],
+        "to": [23,9],
+        "arrow": true
+      },
+      {
+        "from": [23,9],
+        "to": [8,9],
+        "arrow": true
+      },
+      {
+        "from": [8,9],
+        "to": [8,24],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B","C"],
+      "groups": {
+        "leg1": ["B"],
+        "leg2": ["C"],
+        "leg3": ["B"],
+        "leg4": ["A"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": true
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 45,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 2250,
+      "max": 13500,
+      "default": 4500
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps",
+      "home": "A"
+    }
+  },
+  "start": "leg1",
+  "states": {
+    "leg1": {
+      "instruction": "Sprint forward to the green elbow.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg2"
+        }
+      ],
+      "rep": "start"
+    },
+    "leg2": {
+      "instruction": "Cut right and tap green at the end.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg2",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg3"
+        }
+      ]
+    },
+    "leg3": {
+      "instruction": "Reverse and return to the elbow.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg3",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg4"
+        }
+      ]
+    },
+    "leg4": {
+      "instruction": "Turn left and finish on blue.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg4",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "instruction",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Outdoors, place B 15 ft ahead of A and C 15 ft to the right of B. Start just behind A looking toward B. Sprint forward to the green elbow.",
+          "expect": {
+            "lit": ["B","A"],
+            "colors": {
+              "B": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 2200,
+          "tap": "B",
+          "move": {
+            "runner": [8,9]
+          },
+          "caption": "Tap B. Cut right and tap green at the end.",
+          "expect": {
+            "lit": ["C","A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 2200,
+          "tap": "C",
+          "move": {
+            "runner": [23,9]
+          },
+          "caption": "Tap C. Reverse and return to the elbow.",
+          "expect": {
+            "lit": ["B","A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 2200,
+          "tap": "B",
+          "move": {
+            "runner": [8,9]
+          },
+          "caption": "Tap B. Turn left and finish on blue.",
+          "expect": {
+            "lit": ["A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 2200,
+          "tap": "A",
+          "move": {
+            "runner": [8,24]
+          },
+          "caption": "Tap A to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 4500,
+          "move": {
+            "runner": [8,24]
+          },
+          "caption": "You’re set again. Sprint forward to the green elbow.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "tap": "A",
+          "move": {
+            "runner": [8,24]
+          },
+          "caption": "Missed a touch? Tap dim white A to start this trip over. Green starts a fresh timer. Your first rep still counts.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

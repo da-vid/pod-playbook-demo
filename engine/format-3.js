@@ -9,7 +9,18 @@ import { validateMix, validateRange } from "./random-draw.js";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
 import { validateShared } from "./shared-schema.js?v=56";
 
+export function repGoal(d,settings={}) {
+  const set=d.match.repSet;
+  if(!set)return null;
+  const value=ref=>{
+    const key=ref.slice("$settings.".length);
+    return settings[key] ?? d.settings[key].default;
+  };
+  return value(set.fixed) ? value(set.count) : null;
+}
+
 export function durationSeconds(d, settings) {
+  if(repGoal(d,settings))return null;
   const duration = d.match.durationSeconds;
   if (duration === undefined) return null;
   if (typeof duration === "number") return duration;
@@ -18,7 +29,7 @@ export function durationSeconds(d, settings) {
 }
 
 function validateMatch(d, settings) {
-  fields(d.match, "match", ["before", "durationSeconds", "after", "palette", "tapFeedback", "pulseChoices", "litOnly", "timeBank"]);
+  fields(d.match, "match", ["before", "durationSeconds", "after", "palette", "tapFeedback", "pulseChoices", "litOnly", "timeBank", "repSet"]);
   for (const key of ["tapFeedback","pulseChoices","litOnly"]) {
     if (key in d.match) check(typeof d.match[key] === "boolean", "match."+key, "expected boolean");
   }
@@ -230,7 +241,10 @@ function validateState(state, path, d) {
     if (rule.points !== undefined) integer(rule.points, key + ".points", -1000000, 1000000);
   }
 
-  const gate = state.after === undefined;
+  const course=!!d.match.repSet;
+  if(course)check(!state.after && state.lights.every(l=>l.mode!=="timed"),
+    path,"rep sets use held targets without deadlines");
+  const gate = !course && state.after === undefined;
   if (gate) check(state.lights.length === 1 && state.lights[0].mode !== "timed", path + ".after",
     "only a single held reset light may wait without a deadline");
   list(state.on, path + ".on", gate ? 1 : 32);
@@ -249,11 +263,19 @@ function validateState(state, path, d) {
         "a reset needs a guarded tap without points or record");
       return outcome(rule, key);
     }
+    if(course){
+      check(rule.when && (rule.record==="hit" || rule.record==="wrong" && rule.rep==="cancel"),
+        key,"guard each held hit or cancel a wrong tap");
+      check((rule.points??0)===(rule.rep==="finish"?1:0),key,"award one point only at the finish");
+      return outcome(rule,key);
+    }
     check(rule.record === "wrong" || (rule.record === "hit" && ["timed","countdown"].includes(modes.get(rule.when?.eq[1]))),
       key + ".record", "use wrong or a hit on a timed or countdown light");
     outcome(rule, key);
   });
-  if (gate) return;
+  if(course)check(new Set(state.on.map(rule=>rule.when.eq[1])).size===state.on.length &&
+    state.on.length===state.lights.length,path,"give each target exactly one tap rule");
+  if (gate || course) return;
   list(state.after, path + ".after", 1);
   const [timer] = state.after;
   const key = path + ".after[0]";
@@ -278,6 +300,40 @@ function validateGuide(guide) {
   }
 }
 
+function validateRepSet(d) {
+  const set=d.match.repSet,path="match.repSet";
+  fields(set,path,["fixed","count","home"]);
+  check(d.scope==="lane" && !d.parallel && d.lanes.length===1 && d.match.tapFeedback===false &&
+    d.match.durationSeconds && d.scoreboard?.rankBy==="points" && Array.isArray(d.scoreboard.show) &&
+    d.scoreboard.show.length===1 && d.scoreboard.show[0]==="points",
+    path,"use one lane with a match clock, points ranking and tapFeedback false");
+  const spec=ref=>Object.entries(d.settings??{}).find(([k])=>ref==="$settings."+k)?.[1];
+  const count=spec(set.count);
+  check(spec(set.fixed)?.type==="boolean" && count?.type==="integer" && !count.unit &&
+    count.max<=100 && !count.pace && typeof d.match.durationSeconds==='string' && set.count!==d.match.durationSeconds,
+    path,"choose a boolean mode and a separate 1–100 rep count");
+  if("home" in set)check(d.lanes[0].pods.includes(set.home),path+".home","choose a pod in the lane");
+}
+
+// Every state must be entered consistently either inside a rep or between reps.
+function checkCourse(d){
+  const active=new Map([[d.start,false]]);
+  let finish=false;
+  for(const [name,running] of active){
+    const state=d.states[name],path="states."+name;
+    check(!running || !state.rep,path,"finish or cancel before restarting");
+    const started=running || state.rep==="start";
+    check(!!state.draw===started,path,"start on the first target and keep recovery outside the rep");
+    for(const rule of state.on??state.after){
+      if(rule.rep==="finish")finish=true;
+      const next=started && !rule.rep;
+      check(!active.has(rule.go) || active.get(rule.go)===next,path,"ambiguous rep start");
+      active.set(rule.go,next);
+    }
+  }
+  check(finish,"match.repSet","need a complete rep");
+}
+
 export function validateFormat3(d, settings = {}) {
   const shared = d.scope === "match";
   check(shared || d.scope === "lane", "scope", "choose lane or match");
@@ -289,6 +345,7 @@ export function validateFormat3(d, settings = {}) {
   if ("guide" in d) validateGuide(d.guide);
   validateMatch(d, settings);
   validateLayout(d);
+  if("repSet" in d.match)validateRepSet(d);
   validateMap(d.layout);
   validateTags(d.tags);
   validateIllustration(d.illustration,d.layout);
@@ -336,6 +393,7 @@ export function validateFormat3(d, settings = {}) {
     for (const rule of [...(state.on ?? []), ...(state.after ?? [])]) reachable.add(rule.go);
   }
   for (const name of names) check(reachable.has(name), "states." + name, "unreachable state");
+  if(d.match.repSet)checkCourse(d);
   validateScenarios(d);
   validatePractice(d,validateFormat3);
   return d;

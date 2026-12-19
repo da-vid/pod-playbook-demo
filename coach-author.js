@@ -1,7 +1,7 @@
 import { confirmDiscard } from "./coach-ui.js?v=66";
 import { bindCopy } from "./coach-copy.js?v=61";
-import { authorSession } from "./author-session.js?v=67";
-import { exampleText, feedbackPrompt, portableJSON, repairHint } from "./authoring.js?v=67";
+import { authorSession } from "./author-session.js?v=69";
+import { exampleText, feedbackPrompt, portableJSON, repairHint } from "./authoring.js?v=69";
 import { cover } from "./coach-art.js?v=46";
 
 const hints = {
@@ -16,7 +16,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
   let guide, entry, generation=0;
   async function readGuide() {
     if (!guide) {
-      const response=await fetch("drills/authoring.md?v=66");
+      const response=await fetch("drills/authoring.md?v=69");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guide=await response.text();
     }

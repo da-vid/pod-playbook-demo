@@ -1,0 +1,302 @@
+{
+  "version": 4,
+  "name": "Sprint Return",
+  "scope": "lane",
+  "instructions": "Sprint to green at B and tap it lightly with your foot. Turn and run back. Tap blue A to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.",
+  "tags": {
+    "general": true,
+    "skills": ["Acceleration","Agility"],
+    "format": "Turn taking",
+    "intensity": "High",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "guide": {
+    "summary": "Sprint 15 ft, turn and sprint home. Try to match your fastest round trip.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Sprint 15 ft, turn and sprint home. Try to match your fastest round trip.",
+    "overview": "Sprint to green at B and tap it lightly with your foot. Turn and run back. Tap blue A to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Outdoors, set A and B 15 ft apart. Start one step behind A, facing B.",
+    "equipment": "2 floor pods and a controller.",
+    "briefing": "Sprint to green at B and tap it lightly with your foot. Turn and run back. Tap blue A to finish the rep.",
+    "example": "Your first round trip takes 6 seconds and the next takes 5. Your best is 5 seconds and your average is 5.5.",
+    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "coaching": "Shorten the last steps before the turn. A long reach for the far pod makes it hard to push back.",
+    "variation": "Turn off the opposite leg in the next set. Compare complete trips at the same distance.",
+    "adaptation": "Use 10 ft for shorter starts or 30 ft for longer runs."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 36,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [6,25],
+      "B": [6,10]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,26],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,26],
+        "to": [6,11]
+      },
+      {
+        "kind": "return",
+        "from": [6,11],
+        "to": [6,26]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#282865",
+    "ink": "#CDEDF3",
+    "lights": {
+      "B": "#00FF00"
+    },
+    "players": [
+      [6,26]
+    ],
+    "paths": [
+      {
+        "from": [6,26],
+        "to": [6,11],
+        "arrow": true
+      },
+      {
+        "from": [6,11],
+        "to": [6,26],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B"],
+      "groups": {
+        "leg1": ["B"],
+        "leg2": ["A"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": true
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 45,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 2000,
+      "max": 12000,
+      "default": 4000
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps",
+      "home": "A"
+    }
+  },
+  "start": "leg1",
+  "states": {
+    "leg1": {
+      "instruction": "Sprint to green and tap it.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg2"
+        }
+      ],
+      "rep": "start"
+    },
+    "leg2": {
+      "instruction": "Turn and sprint home to blue.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg2",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "instruction",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Outdoors, set A and B 15 ft apart. Start one step behind A, facing B. Sprint to green and tap it.",
+          "expect": {
+            "lit": ["B","A"],
+            "colors": {
+              "B": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 2200,
+          "tap": "B",
+          "move": {
+            "runner": [6,11]
+          },
+          "caption": "Tap B. Turn and sprint home to blue.",
+          "expect": {
+            "lit": ["A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 2400,
+          "tap": "A",
+          "move": {
+            "runner": [6,26]
+          },
+          "caption": "Tap A to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 4000,
+          "move": {
+            "runner": [6,26]
+          },
+          "caption": "You’re set again. Sprint to green and tap it.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "tap": "A",
+          "move": {
+            "runner": [6,26]
+          },
+          "caption": "Missed a touch? Tap dim white A to start this trip over. Green starts a fresh timer. Your first rep still counts.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

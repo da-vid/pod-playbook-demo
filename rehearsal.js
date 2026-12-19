@@ -4,12 +4,12 @@ import { pulsePeriod, screenBrightness, COUNTDOWN_HOLD } from "./engine/feedback
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
 import { cover } from "./coach-art.js?v=46";
-import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=67";
-import { createDrillRunner } from "./engine/runner.js?v=61";
-import { durationSeconds } from "./engine/format-3.js?v=61";
-import { courtView, viewTime } from "./engine/views.js?v=66";
-import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=62";
-import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=66";
+import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=69";
+import { createDrillRunner } from "./engine/runner.js?v=69";
+import { durationSeconds } from "./engine/format-3.js?v=69";
+import { courtView, viewTime } from "./engine/views.js?v=69";
+import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=69";
+import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=69";
 import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=62";
 
 // Light effects are presentation only. Repainting the same activation must not restart its clock.
@@ -268,7 +268,7 @@ export function bindRehearsal(panel, kit, refresh) {
     setting = typeof d.match.durationSeconds === "string" ? d.match.durationSeconds.slice("$settings.".length) : null;
     const spec = d.settings?.[setting];
     if (hardwareBlocker(d)) physical = false;
-    const seconds = durationSeconds(d, {});
+    const seconds = durationSeconds(d, {}) ?? spec?.default ?? null;
     find('label[for="match-duration"]').hidden = find(".duration-control").hidden = seconds === null;
     toggles.clear();
     const options = find("#match-options");
@@ -359,7 +359,7 @@ export function bindRehearsal(panel, kit, refresh) {
 
   async function readGuide() {
     if (!guideText) {
-      const response = await fetch("drills/authoring.md?v=66");
+      const response = await fetch("drills/authoring.md?v=69");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guideText = await response.text();
     }

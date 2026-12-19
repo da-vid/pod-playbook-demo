@@ -1,0 +1,356 @@
+{
+  "version": 4,
+  "name": "Y Break",
+  "scope": "lane",
+  "instructions": "Move straight ahead and foot-tap green at B. Only then does the left or right branch light. Tap that green and turn straight back to blue A to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "First step",
+      "Agility"
+    ],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "guide": {
+    "summary": "Charge the stem of a Y. The tap at the fork reveals which way to cut.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Charge the stem of a Y. The tap at the fork reveals which way to cut.",
+    "overview": "Move straight ahead and foot-tap green at B. Only then does the left or right branch light. Tap that green and turn straight back to blue A to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Start behind A. Put B 2 ft ahead, then C and D another 2 ft ahead and 3 ft left and right of B.",
+    "equipment": "4 floor pods and a controller.",
+    "briefing": "Move straight ahead and foot-tap green at B. Only then does the left or right branch light. Tap that green and turn straight back to blue A to finish the rep.",
+    "example": "You reach B and the right branch lights. Tap D then A. On the next run you lean right but see green on the left. Change direction and touch C before heading home.",
+    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "coaching": "Look for a neutral plant at B. Leaning into a guess makes the other side much slower.",
+    "variation": "Have the runner say the direction aloud the instant it appears.",
+    "adaptation": "Lengthen the stem to practice reading the fork at speed."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [6,7],
+      "B": [6,5],
+      "C": [3,3],
+      "D": [9,3]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,8],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,8],
+        "to": [6,6]
+      },
+      {
+        "kind": "move",
+        "from": [6,6],
+        "to": [3,4]
+      },
+      {
+        "kind": "return",
+        "from": [3,4],
+        "to": [6,8]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#153C40",
+    "ink": "#CDEDF3",
+    "lights": {
+      "B": "#00FF00"
+    },
+    "players": [
+      [6,8]
+    ],
+    "paths": [
+      {
+        "from": [6,8],
+        "to": [6,6],
+        "arrow": true
+      },
+      {
+        "from": [6,6],
+        "to": [3,4],
+        "arrow": true
+      },
+      {
+        "from": [3,4],
+        "to": [6,8],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B","C","D"],
+      "groups": {
+        "leg1": ["B"],
+        "leg2": ["C","D"],
+        "leg3": ["A"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": true
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 30,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 850,
+      "max": 10000,
+      "default": 1700
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps",
+      "home": "A"
+    }
+  },
+  "start": "leg1",
+  "states": {
+    "leg1": {
+      "instruction": "Tap the green junction straight ahead.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg2"
+        }
+      ],
+      "rep": "start"
+    },
+    "leg2": {
+      "instruction": "Read the fork. Push to the green branch.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg2",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg3"
+        }
+      ]
+    },
+    "leg3": {
+      "instruction": "Turn and tap blue at the start.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg3",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "instruction",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Start behind A. Put B 2 ft ahead, then C and D another 2 ft ahead and 3 ft left and right of B. Tap the green junction straight ahead.",
+          "expect": {
+            "lit": ["B","A"],
+            "colors": {
+              "B": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 1100,
+          "tap": "B",
+          "move": {
+            "runner": [6,6]
+          },
+          "caption": "Tap B. Read the fork. Push to the green branch.",
+          "expect": {
+            "lit": ["C","A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1400,
+          "tap": "C",
+          "move": {
+            "runner": [3,4]
+          },
+          "caption": "Tap C. Turn and tap blue at the start.",
+          "expect": {
+            "lit": ["A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1750,
+          "tap": "A",
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Tap A to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 1700,
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "You’re set again. Tap the green junction straight ahead.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "tap": "A",
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Missed a touch? Tap dim white A to start this trip over. Green starts a fresh timer. Your first rep still counts.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

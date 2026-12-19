@@ -18,6 +18,8 @@ The coach advances one step at a time. In a demonstration show the target first.
 
 ### Travel, reset and scoring
 
+[Double Cut](double-cut.json) offers fixed reps and timed matches through [match.repSet](../../spec/format-4.md#pace-and-visible-outcomes). Hold the target until tapped. A slower trip takes longer. With a dedicated home, dim white means restart the unfinished trip, while green and blue remain course touches. Show both in the demo. [Split Step Start](split-step-start.json) has no dedicated home, so a missed contact simply leaves the target available. Keep recovery outside the rep clock.
+
 Give the library card one action with a reason. Use `instructions` for a short explanation of one exchange and how to win. Save exceptions and detail for the coach guide. A result report can lead straight to a timed recovery, as in [Read the Changeup](read-the-changeup.json). Offer a boolean wait for self-paced play. Keep home taps that teach positioning and waits for a partner or a real ball.
 
 For timing controls, opt each relevant integer setting into Pace with `"pace":[5500,2000]` for a 3000 ms default. Relaxed comes first. Standard uses the default. Intense comes last. Give movement and recovery separate bounds. Keep clocks, pitch flight, tactical locks and intentional rhythm independent. The coach can always override an individual setting in Advanced timing.

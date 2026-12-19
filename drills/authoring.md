@@ -115,21 +115,21 @@ practice.variants (≤8) replace layout, lanes, rows, instructions and scenarios
 
 ## Independent lanes
 
-A scoring state looks like {"draw":[{"from":"=lane.pods","as":["target"]}],"lights":[{"pods":"=draw.target","color":"#00FF00","mode":"held","effect":"countdown"}],"on":[{"event":"tap","when":"=pod == draw.target","record":"hit","points":1,"go":"play"}],"after":[{"ms":2000,"record":"miss","go":"play"}]}. Here "play" is the name of that state.
+Example state "play" {"draw":[{"from":"=lane.pods","as":["target"]}],"lights":[{"pods":"=draw.target","color":"target","effect":"countdown"}],"on":[{"event":"tap","when":"=pod == draw.target","record":"hit","points":1,"go":"play"}],"after":[{"ms":2000,"record":"miss","go":"play"}]}.
 
-- Name one row per lane ID. All lanes run the same states independently against one match clock. Practice schedules groups between matches.
-- match.durationSeconds accepts 1–3600 or "=setting.seconds". Integer settings need label, min ≤ default ≤ max in 1–3600 (unit "ms" up to 120000). Use "ms":"=setting.moveMs" (ms, min ≥100) or "=setting.extra ? 3000 : 2000" (boolean).
-- start names an existing state. Use 1–32 reachable states. Each scoring state needs exactly one draw entry, 1–12 lights, 1–32 ordered on rules and exactly one after entry. Each go must name a state. Even a self-loop redraws.
-- Draw from "=lane.pods" without replacement. Use unique names in as. Optionally exclude ["=lastTapped"]. Allow one pod per name plus one if excluding.
-- Each light uses a distinct "=draw.name" and named color or visible "#RRGGBB". Use mode "timed" for device timing. For points with a visible deadline use "held" (default) with effect "countdown". Decoys can stay steady.
-- On event "tap" compare "=pod == draw.name" in when. First match wins. Record "hit" only on a guarded timed or countdown target, else "wrong". Optional final unguarded wrong. Handle every timed light.
-- The scoring after rule records "miss". Use integer ms from 100 to 120000, a range as below, or "=(streak >= 3) ? 1500 : 2500" to use 1500 ms after three straight hits and 2500 otherwise. A miss or wrong tap resets the streak. Any outcome can assign integer points from -1000000 to 1000000, default zero.
-- scoreboard.show can contain "points" and/or "bestMs". Optional rankBy is "points" only. Include points for real pods. Best times are for rehearsal only. Use practical delays and lit targets.
-- No shared buzzers, coach buttons, custom counters, sequences stored in memory, arbitrary conditions, audio or network actions in lane scope. Do not borrow fields from other formats.
+- One row per lane ID. Same states, independent play. match.durationSeconds 1–3600 or "=setting.seconds". Integer settings need label, min ≤ default ≤ max in 1–3600 (ms ≤120000).
+- start and go name states. Use 1–32 reachable states. Redraw on entry. Scoring states need one draw, 1–12 lights, 1–32 ordered on rules and one after (except rep sets below).
+- Draw unique names from "=lane.pods" without replacement. Allow one pod per name plus one for exclude ["=lastTapped"].
+- Distinct "=draw.name" per light. Named color or #RRGGBB. Use "timed" for device timing or "held" (default) with effect "countdown" for a deadline.
+- First matching tap wins. Guard "hit" with "=pod == draw.name" on timed or countdown lights. Allow final unguarded "wrong". Handle every timed light.
+- after records "miss". Use 100–120000 ms, range, "=setting.moveMs", "=setting.extra ? 3000 : 2000" or "=(streak >= 3) ? 1500 : 2500". Wrong and miss reset streak. Integer points ±1000000, default 0.
+- scoreboard.show lists "points" or "bestMs" or both. Use points for hardware and optional rankBy. Shared mechanics require match scope.
 
 ## Optional home and reset pattern
 
-Use matching groups on every lane, e.g. "groups":{"home":["B"],"wings":["A","C"]}. Draw from "=lane.groups.wings" without exclusions for two wings. A reset state draws one home, uses one held light and one guarded tap to advance, no after, record or points. A dark pause takes optional instruction, one fixed, setting or random ms delay and go. Both preserve streaks and scores. The clock runs.
+Use matching groups per lane, e.g. "groups":{"home":["B"],"wings":["A","C"]}. Draw "=lane.groups.wings". For reset use one held home light and one guarded tap without after, record or points. Dark pauses use one after with ms and go. Both preserve scores and streaks. Show recovery in the demo.
+
+For stopwatch courses prefer match.repSet={"fixed":"=setting.fixedReps","count":"=setting.reps","home":"A"}. Use one lane, show and rank only points, tapFeedback false, boolean fixedReps, unitless integer reps (1–30), durationSeconds "=setting.seconds". Fixed ends at count, lowest average wins. Timed counts completed reps before the horn. Both override lane deadlines. Start rep on first green. Use held lights without after or effects, one guarded tap each. Only final hit earns 1 with rep "finish". Wrong taps cancel. Pause between reps. Omit home unless dedicated. When unassigned it lights dim white to restart without credit. Include it in lit checks. Show the retry.
 
 ## Working example
 

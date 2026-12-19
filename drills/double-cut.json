@@ -1,0 +1,360 @@
+{
+  "version": 4,
+  "name": "Double Cut",
+  "scope": "lane",
+  "instructions": "Tap the first green with your foot. Cut along the row to a different green and tap it. Tap blue at home to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Change of direction",
+      "Agility"
+    ],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "guide": {
+    "summary": "Reach the front row, react to a second light along it, then race home.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Reach the front row, react to a second light along it, then race home.",
+    "overview": "Tap the first green with your foot. Cut along the row to a different green and tap it. Tap blue at home to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white A to start that rep over.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Make a front row B, C, D with 3 ft gaps. Set A 4 ft behind C. Start just behind A facing the row.",
+    "equipment": "4 floor pods and a controller.",
+    "briefing": "Tap the first green with your foot. Cut along the row to a different green and tap it. Tap blue at home to finish the rep.",
+    "example": "B lights first, then D across the row. After both taps, turn back to blue A. That’s one complete trip.",
+    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "coaching": "Watch the head as the first foot lands. Look along the row early enough to turn without a stutter step.",
+    "variation": "Compare a shuffle along the row with a crossover step.",
+    "adaptation": "Widen the row to make the second cut longer. Leave the approach unchanged."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [6,7],
+      "B": [3,3],
+      "C": [6,3],
+      "D": [9,3]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,8],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,8],
+        "to": [3,4]
+      },
+      {
+        "kind": "move",
+        "from": [3,4],
+        "to": [6,4]
+      },
+      {
+        "kind": "return",
+        "from": [6,4],
+        "to": [6,8]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#244248",
+    "ink": "#CDEDF3",
+    "lights": {
+      "B": "#00FF00"
+    },
+    "players": [
+      [6,8]
+    ],
+    "paths": [
+      {
+        "from": [6,8],
+        "to": [3,4],
+        "arrow": true
+      },
+      {
+        "from": [3,4],
+        "to": [6,4],
+        "arrow": true
+      },
+      {
+        "from": [6,4],
+        "to": [6,8],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B","C","D"],
+      "groups": {
+        "leg1": ["B","C","D"],
+        "leg2": ["B","C","D"],
+        "leg3": ["A"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": true
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 30,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 900,
+      "max": 10000,
+      "default": 1800
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps",
+      "home": "A"
+    }
+  },
+  "start": "leg1",
+  "states": {
+    "leg1": {
+      "instruction": "Break forward and tap the first green.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg2"
+        }
+      ],
+      "rep": "start"
+    },
+    "leg2": {
+      "instruction": "Find the new green along the row and cut to it.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg2",
+          "as": ["spot"],
+          "exclude": [
+            "=lastTapped"
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg3"
+        }
+      ]
+    },
+    "leg3": {
+      "instruction": "Turn back to the start and tap blue.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg3",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "instruction",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Make a front row B, C, D with 3 ft gaps. Set A 4 ft behind C. Start just behind A facing the row. Break forward and tap the first green.",
+          "expect": {
+            "lit": ["B","A"],
+            "colors": {
+              "B": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 1500,
+          "tap": "B",
+          "move": {
+            "runner": [3,4]
+          },
+          "caption": "Tap B. Find the new green along the row and cut to it.",
+          "expect": {
+            "lit": ["C","A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1700,
+          "tap": "C",
+          "move": {
+            "runner": [6,4]
+          },
+          "caption": "Tap C. Turn back to the start and tap blue.",
+          "expect": {
+            "lit": ["A"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1600,
+          "tap": "A",
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Tap A to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Now the first target is on the right. Reach it to see your next cut.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "tap": "A",
+          "move": {
+            "runner": [6,8]
+          },
+          "caption": "Missed a touch? Tap dim white A to start this trip over. Green starts a fresh timer. Your first rep still counts.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ],
+      "choices": ["B","C","A","D"]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

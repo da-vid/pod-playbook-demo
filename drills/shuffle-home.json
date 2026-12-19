@@ -1,0 +1,307 @@
+{
+  "version": 4,
+  "name": "Shuffle Home",
+  "scope": "lane",
+  "instructions": "Stay square as you shuffle to the green end. Tap it with the outside foot, then shuffle back and tap blue in the middle to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white B to start that rep over.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Lateral movement",
+      "Agility"
+    ],
+    "format": "Turn taking",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "B"
+  },
+  "guide": {
+    "summary": "Shuffle to one end and bounce back to blue. Only the round trip counts.",
+    "players": "One active player. Up to 12 take turns.",
+    "objective": "Shuffle to one end and bounce back to blue. Only the round trip counts.",
+    "overview": "Stay square as you shuffle to the green end. Tap it with the outside foot, then shuffle back and tap blue in the middle to finish the rep. Get set again when the lights go out. If a touch doesn’t register, tap again or tap dim white B to start that rep over.\n\nWhen taking turns, tap blue B to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
+    "setup": "Set A, B and C in a row, 3 ft apart. Start just behind B facing the row.",
+    "equipment": "3 floor pods and a controller.",
+    "briefing": "Stay square as you shuffle to the green end. Tap it with the outside foot, then shuffle back and tap blue in the middle to finish the rep.",
+    "example": "Shuffle right to C, then left to blue B. On the next trip A stays green after you touch it. Tap A again or restart at dim white B.",
+    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "coaching": "Watch the push back to center. The hips should stay low enough to reverse without standing up first.",
+    "variation": "Try a full set facing the coach. Keep the chest square to them even on the return.",
+    "adaptation": "Start with one shuffle each way. Add equal distance on both sides for longer runs."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [3,5],
+      "B": [6,5],
+      "C": [9,5]
+    },
+    "markers": {
+      "runner": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [6,6],
+        "face": "up"
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": [6,6],
+        "to": [3,6]
+      },
+      {
+        "kind": "return",
+        "from": [3,6],
+        "to": [6,6]
+      }
+    ]
+  },
+  "illustration": {
+    "court": "grid",
+    "background": "#263D50",
+    "ink": "#CDEDF3",
+    "lights": {
+      "A": "#00FF00"
+    },
+    "players": [
+      [6,6]
+    ],
+    "paths": [
+      {
+        "from": [6,6],
+        "to": [3,6],
+        "arrow": true
+      },
+      {
+        "from": [3,6],
+        "to": [6,6],
+        "arrow": true
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "runner",
+      "pods": ["A","B","C"],
+      "groups": {
+        "leg1": ["A","C"],
+        "leg2": ["B"]
+      }
+    }
+  ],
+  "rows": {
+    "runner": "Player 1"
+  },
+  "settings": {
+    "fixedReps": {
+      "type": "boolean",
+      "label": "Fixed reps",
+      "default": true
+    },
+    "reps": {
+      "type": "integer",
+      "label": "Reps per player",
+      "min": 1,
+      "max": 30,
+      "default": 5
+    },
+    "seconds": {
+      "type": "integer",
+      "label": "Match length",
+      "unit": "s",
+      "min": 15,
+      "default": 30,
+      "max": 300
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Recovery time",
+      "unit": "ms",
+      "min": 650,
+      "max": 10000,
+      "default": 1300
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "repSet": {
+      "fixed": "=setting.fixedReps",
+      "count": "=setting.reps",
+      "home": "B"
+    }
+  },
+  "start": "leg1",
+  "states": {
+    "leg1": {
+      "instruction": "Shuffle to the green end and tap it.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg1",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "target",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "leg2"
+        }
+      ],
+      "rep": "start"
+    },
+    "leg2": {
+      "instruction": "Reverse and tap blue in the middle.",
+      "draw": [
+        {
+          "from": "=lane.groups.leg2",
+          "as": ["spot"]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.spot",
+          "color": "instruction",
+          "mode": "held"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "record": "hit",
+          "go": "recover",
+          "points": 1,
+          "rep": "finish"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset at the starting mark.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "leg1"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": ["points"],
+    "rankBy": "points"
+  },
+  "scenarios": [
+    {
+      "name": "One complete rep",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Set A, B and C in a row, 3 ft apart. Start just behind B facing the row. Shuffle to the green end and tap it.",
+          "expect": {
+            "lit": ["A","B"],
+            "colors": {
+              "A": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 1250,
+          "tap": "A",
+          "move": {
+            "runner": [3,6]
+          },
+          "caption": "Tap A. Reverse and tap blue in the middle.",
+          "expect": {
+            "lit": ["B"],
+            "points": {
+              "runner": 0
+            }
+          }
+        },
+        {
+          "ms": 1300,
+          "tap": "B",
+          "move": {
+            "runner": [6,6]
+          },
+          "caption": "Tap B to finish the rep. Your time stops here. Reset at the start.",
+          "expect": {
+            "lit": [],
+            "points": {
+              "runner": 1
+            }
+          }
+        },
+        {
+          "ms": 1300,
+          "move": {
+            "runner": [6,6]
+          },
+          "caption": "Now shuffle right. Either end can come up again.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        },
+        {
+          "ms": 1800,
+          "tap": "B",
+          "move": {
+            "runner": [6,6]
+          },
+          "caption": "Missed a touch? Tap dim white B to start this trip over. Green starts a fresh timer. Your first rep still counts.",
+          "expect": {
+            "points": {
+              "runner": 1
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ],
+      "choices": ["A","B","C"]
+    },
+    {
+      "name": "Hold until tapped",
+      "settings": {
+        "fixedReps": true,
+        "reps": 1
+      },
+      "steps": [
+        {
+          "ms": 20000,
+          "expect": {
+            "points": {
+              "runner": 0
+            },
+            "lanes": {
+              "runner": "leg1"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
