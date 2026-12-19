@@ -4,11 +4,11 @@ import { pulsePeriod, screenBrightness, COUNTDOWN_HOLD } from "./engine/feedback
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
 import { cover } from "./coach-art.js?v=46";
-import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=72";
-import { createDrillRunner } from "./engine/runner.js?v=72";
+import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=74";
+import { createDrillRunner } from "./engine/runner.js?v=74";
 import { durationSeconds } from "./engine/format-3.js?v=69";
 import { courtView, viewTime } from "./engine/views.js?v=69";
-import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=72";
+import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=74";
 import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=69";
 import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=62";
 
@@ -359,7 +359,7 @@ export function bindRehearsal(panel, kit, refresh) {
 
   async function readGuide() {
     if (!guideText) {
-      const response = await fetch("drills/authoring.md?v=72");
+      const response = await fetch("drills/authoring.md?v=74");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guideText = await response.text();
     }

@@ -1,5 +1,5 @@
 import {sourceFor} from "./engine/format-4.js";
-import { parseDraft, describeState } from "./drill-drafts.js?v=72";
+import { parseDraft, describeState } from "./drill-drafts.js?v=74";
 import { designGuidance } from "./authoring-guidance.js?v=70";
 
 const crossScopeBudget=36000;

@@ -5,7 +5,7 @@ import { createSharedSession } from "./shared-session.js?v=60";
 import { createLaneSession } from "./lane-session.js?v=72";
 import { systemClock } from "./clock.js";
 import { createMatchSession } from "./match.js?v=56";
-import { validateDefinition } from "./definition.js?v=69";
+import { validateDefinition } from "./definition.js?v=74";
 
 function freezeTree(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return;

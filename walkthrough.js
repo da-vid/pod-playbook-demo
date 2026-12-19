@@ -1,4 +1,4 @@
-import { runScenarios } from "./engine/scenarios.js?v=72";
+import { runScenarios } from "./engine/scenarios.js?v=74";
 import { pulsePeriod, screenBrightness } from "./engine/feedback.js?v=62";
 import { position } from "./playbook-map.js?v=56";
 

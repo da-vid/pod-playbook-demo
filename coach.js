@@ -3,19 +3,19 @@ import { arenaDisplay } from "./arena.js?v=69";
 import { coachAudio } from "./live-sound.js";
 import { kitColors } from "./placement-palette.js";
 import { coachHistory } from "./coach-navigation.js";
-import { walkthrough } from "./walkthrough.js?v=72";
+import { walkthrough } from "./walkthrough.js?v=74";
 import { libraryControls, showTags } from "./library-filters.js?v=69";
 import { annotate, guideSections, liveMap } from "./playbook-map.js?v=67";
-import { durationSeconds, repGoal } from "./engine/format-3.js?v=69";
+import { durationSeconds, repGoal } from "./engine/format-3.js?v=74";
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
-import { createPracticeRunner } from "./engine/practice-runner.js?v=73";
-import { practiceControls } from "./coach-practice.js?v=56";
-import { layouts } from "./engine/practice.js?v=56";
+import { createPracticeRunner } from "./engine/practice-runner.js?v=74";
+import { practiceControls } from "./coach-practice.js?v=74";
+import { layouts } from "./engine/practice.js?v=74";
 import { courtView, resultText } from "./engine/views.js?v=69";
-import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=72";
-import { animateLight } from "./rehearsal.js?v=72";
-import { bindCoachAuthor } from "./coach-author.js?v=72";
+import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=74";
+import { animateLight } from "./rehearsal.js?v=74";
+import { bindCoachAuthor } from "./coach-author.js?v=74";
 import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=62";
 import { spectatorLink, timestamp } from "./score-display.js?v=73";
 import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=61";
@@ -167,7 +167,9 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       art.innerHTML=cover(d);
       art.style.background=art.firstElementChild.style.background;
       const sizes=[...new Set(layouts(d).map(court=>rolesOf(court).length))].sort((a,b)=>a-b);
-      const badge=make("span",sizes.length===1 ? countText(sizes[0]) : sizes.join(" / ")+" pods","c-count");
+      const range=sizes.length>2 && sizes.at(-1)-sizes[0]===sizes.length-1;
+      const badge=make("span",range ? sizes[0]+"–"+sizes.at(-1)+" pods" :
+        sizes.length===1 ? countText(sizes[0]) : sizes.join(" / ")+" pods","c-count");
       art.append(badge);
       const copy=make("span",undefined,"c-copy");
       copy.append(make("strong",d.name),make("span",d.tags?.format ? [d.tags.skills?.[0],d.tags.format].filter(Boolean).join(" · ") : category+" · "+style));
@@ -286,7 +288,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     }));
     if(native && raw.every(r=>r.status==="fulfilled")){
       try{
-        const {officialLibrary}=await import("./library-updates.js?v=69");
+        const {officialLibrary}=await import("./library-updates.js?v=74");
         const library=officialLibrary({idle});
         await library.open(await (await fetch("library.json")).json(),raw.map(r=>r.value));
         official=library;
@@ -409,7 +411,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       else rows[index]=entry;
     }
     const last=quick && activity.last(entry.id);
-    practice.select(entry.definition,last ? {players:String(last.players),pods:String(last.count),coach:last.coach} : entry.draft ? {} : controls.selected);
+    practice.select(entry.definition,last ? {players:String(last.players),pods:last.autoPods ? "" : String(last.count),coach:last.coach} : entry.draft ? {} : controls.selected);
     settings=prefs.get(item.id,specs());
     detailInfo();
     $("remove").hidden=!entry.saved;
@@ -632,7 +634,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       change("live");
       game.advance();
       if(!item.draft)activity.launch(item.id,{
-        players:practice.plan.players,count:roles().length,pods:usingKit,
+        players:practice.plan.players,count:roles().length,autoPods:practice.autoPods,pods:usingKit,
         coach:$("coach-start").checked,settings
       });
     } catch (error) {
@@ -965,6 +967,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       $("classic").disabled=$("create").disabled=busy;
       if ($("devices").open) kitPanel();
       if (screen==="library") list();
+      if (!busy && (screen==="detail" || (screen==="setup" && usingKit && !placement))) practice.refit();
       if (screen==="setup") setupStatus();
       recovery();
     },

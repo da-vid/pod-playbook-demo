@@ -1,8 +1,8 @@
 import {localPlan} from "./parallel.js";
 import { validatePresentation } from "./presentation.js?v=66";
-import { validatePractice } from "./practice.js?v=56";
+import { validatePractice } from "./practice.js?v=74";
 import { validateScenarios } from "./scenario-schema.js";
-import { validateMap, validateTags } from "./playbook.js";
+import { point, validateMap, validateTags } from "./playbook.js";
 import { palette } from "./visual-cues.js?v=35";
 import { validateIllustration } from "./illustration.js";
 import { validateMix, validateRange } from "./random-draw.js";
@@ -108,9 +108,7 @@ function validateLayout({ layout, lanes, rows, scope }) {
   for (const [pod, xy] of Object.entries(layout.positions)) {
     const path = "layout.positions." + pod;
     id(pod, path);
-    check(Array.isArray(xy) && xy.length === 2, path, "expected [x,y]");
-    integer(xy[0], path + "[0]", 0, layout.width);
-    integer(xy[1], path + "[1]", 0, layout.depth);
+    point(layout, xy, path);
     check(!occupied.has(xy.join()), path, "positions must be distinct. Move this pod away from " + occupied.get(xy.join()));
     occupied.set(xy.join(), pod);
   }

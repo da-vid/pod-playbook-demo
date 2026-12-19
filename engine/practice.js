@@ -51,7 +51,7 @@ export function validatePractice(d,validate) {
   if ("kind" in p) check(["team","player"].includes(p.kind),"practice.kind","use team or player");
   if ("startPod" in p) id(p.startPod,"practice.startPod");
   if ("variants" in p) {
-    list(p.variants,"practice.variants",8);
+    list(p.variants,"practice.variants",11);
     for(const [i,v] of p.variants.entries()) {
       const path="practice.variants["+i+"]";
       fields(v,path,["layout","lanes","rows","guide","instructions","scenarios","illustration","constants","parallel","timers","zones","initialOwners","states","derive","memory"]);

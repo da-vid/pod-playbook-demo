@@ -1,7 +1,7 @@
 // Advisory checks on validated execution plans. Keep this outside validation,
 // scoring and live play, and keep every finding traceable to one court.
 import {layouts} from "./engine/practice.js?v=56";
-import {runScenarios} from "./engine/scenarios.js?v=72";
+import {runScenarios} from "./engine/scenarios.js?v=74";
 import {pulsePeriod} from "./engine/feedback.js?v=56";
 import {authorPrompt} from "./authoring.js?v=72";
 
