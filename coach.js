@@ -9,7 +9,7 @@ import { annotate, guideSections, liveMap } from "./playbook-map.js?v=67";
 import { durationSeconds, repGoal } from "./engine/format-3.js?v=69";
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
-import { createPracticeRunner } from "./engine/practice-runner.js?v=72";
+import { createPracticeRunner } from "./engine/practice-runner.js?v=73";
 import { practiceControls } from "./coach-practice.js?v=56";
 import { layouts } from "./engine/practice.js?v=56";
 import { courtView, resultText } from "./engine/views.js?v=69";
@@ -17,7 +17,7 @@ import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=72";
 import { animateLight } from "./rehearsal.js?v=72";
 import { bindCoachAuthor } from "./coach-author.js?v=72";
 import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=62";
-import { spectatorLink, timestamp } from "./score-display.js?v=69";
+import { spectatorLink, timestamp } from "./score-display.js?v=73";
 import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=61";
 import { cover } from "./coach-art.js?v=46";
 

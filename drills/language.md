@@ -80,6 +80,8 @@ Outdoor games demonstrate two ways to score real plays. [Rollout Pass](rollout-p
 
 ## Indoor soccer examples
 
+[Diamond Dribble (No Taps)](diamond-dribble-no-taps.json) uses a single shared state that redraws a different corner on each deadline with `noRepeat: true`. The countdown follows the adjustable interval. No input handler is needed. A counter of cues shown gives players a reference without inferring success. In turn-taking drills with a practice metric and no input handlers, that counter is unranked.
+
 [Diamond Dribble](diamond-dribble.json) uses three lane states to give every third consecutive hit a bonus. [V-Pull and Return](v-pull-and-return.json) awards the point on the return and uses a yellow reset after a missed deadline. [Shoulder Check](shoulder-check.json) draws a hidden side, then shows the matching color behind the player. [Press and Cut](press-and-cut.json) uses a weighted feint and [Save the Rebound](save-the-rebound.json) adds a possible second save.
 
 Use `designedFor:["Soccer"]` and `equipment:["Soccer ball"]` when a ball is needed. In the demonstration, include the player's position on every tap, even at the starting spot. Move the ball independently and leave enough space between the markers for a phone screen. A diagram can teach a technique that the pods cannot measure.

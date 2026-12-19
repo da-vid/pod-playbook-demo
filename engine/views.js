@@ -1,4 +1,4 @@
-import { arenaView } from "./presentation.js?v=66";
+import { arenaView } from "./presentation.js?v=73";
 // Separate projections. The virtual court is private to the coach.
 export function courtView(snapshot) {
   return snapshot.lanes.flatMap(lane => lane.pods.map(pod => {

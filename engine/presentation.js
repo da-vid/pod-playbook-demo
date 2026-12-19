@@ -54,7 +54,7 @@ export function validatePresentation(d) {
 
 export function arenaView(snapshot,settings) {
   const {definition:d,turn}=snapshot,p=d.presentation ?? {};
-  const arena={rival:p.rival ?? "coral",accent:p.accent ?? "lime",ranked:!!(snapshot.series || d.scoreboard.rankBy),
+  const arena={rival:p.rival ?? "coral",accent:p.accent ?? "lime",ranked:!snapshot.cueOnly && !!(snapshot.series || d.scoreboard.rankBy),
     active:turn?.active ?? [],next:turn?.next,owner:turn?.owner,opening:turn?.opening};
   if (p.primary && !(snapshot.physical && p.primary==="bestMs")) arena.primary=p.primary;
   // Suppress role labels during role changes, even when the public counter

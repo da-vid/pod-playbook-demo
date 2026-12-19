@@ -9,7 +9,7 @@ export const fundamentals = [
   "sprint-return","distance-ladder","l-sprint","zigzag-sprint","short-or-deep",
 ];
 export const indoorSoccer = [
-  "diamond-dribble","v-pull-and-return","shoulder-check","press-and-cut","save-the-rebound",
+  "diamond-dribble","diamond-dribble-no-taps","v-pull-and-return","shoulder-check","press-and-cut","save-the-rebound",
 ];
 export const indoorFlagFootball = [
   "pocket-escape","qb-progression","snap-count",

@@ -5,7 +5,7 @@ import { participantName } from "./roster.js";
 // One scheduler around the ordinary runner. A handoff has no game clock.
 export function createPracticeRunner(render,clock) {
   const game=createDrillRunner(receive,clock);
-  let plan, names, settings, index, completed, idle, waiting, paused, started, generation=0;
+  let plan, names, settings, cueOnly, index, completed, idle, waiting, paused, started, generation=0;
   const group=()=>plan.groups[index];
   const series=()=>plan.groups.length>1;
   const players=()=>group().map(i=>names[i]).join(" & ");
@@ -45,7 +45,8 @@ export function createPracticeRunner(render,clock) {
   function publish(frame) {
     const scores=[...completed,...scoresFor(frame)];
     let leaders=frame.leaders;
-    if(series()) {
+    if(cueOnly) leaders=[];
+    else if(series()) {
       const eligible=frame.waiting ? completed : scores;
       if(frame.repGoal){
         const finished=eligible.filter(s=>s.points===frame.repGoal);
@@ -78,7 +79,7 @@ export function createPracticeRunner(render,clock) {
       if (seat>=0) turn={active:[seat],owner:plan.ownerKey,opening:frame.state===plan.definition.start,
         next:scores.length>1 && frame.turnNumber+1<rounds*scores.length ? scores[(seat+1)%scores.length].name : undefined};
     }
-    render({...frame,scores,leaders,extra,turn,instruction,intermission,series:series(),metric:plan.metric});
+    render({...frame,scores,leaders,extra,turn,instruction,intermission,series:series(),metric:plan.metric,cueOnly});
   }
   function receive(frame) {
     if(frame.phase==="idle") { idle=frame; return; }
@@ -103,6 +104,9 @@ export function createPracticeRunner(render,clock) {
   return {
     load(next,values={},roster) {
       plan=next;
+      // With no player or coach inputs during play, a turn counter measures
+      // scheduled cues, not performance. Preserve turns without declaring ties.
+      cueOnly=!!plan.metric && Object.values(plan.definition.states).every(s=>!s.on);
       names=roster ?? Array.from({length:plan.players},(_,i)=>participantName(i,plan.kind));
       settings=plan.group?.setting ? {...values,[plan.group.setting]:plan.players} : values;
       completed=[];

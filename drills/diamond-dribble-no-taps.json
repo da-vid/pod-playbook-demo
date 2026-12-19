@@ -1,0 +1,92 @@
+{
+  "version": 4,
+  "name": "Diamond Dribble (No Taps)",
+  "scope": "match",
+  "instructions": "Start in the middle with the ball. Dribble toward green and stop the ball just inside that corner. The light switches corners automatically, every 3 seconds by default. Follow the new green even if you’re still on the way. Keep the ball off the pods.",
+  "tags": {
+    "designedFor": ["Soccer"],
+    "skills": ["Dribbling","Ball control","Scanning"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "equipment": ["Soccer ball"]
+  },
+  "practice": {"maxPlayers":12,"metric":"Cues"},
+  "guide": {
+    "summary": "Dribble to green and stop the ball just short of the pod. The light moves on its own.",
+    "players": "1 at a time, up to 12 taking turns",
+    "objective": "Look up between touches and change direction without losing control of the ball.",
+    "setup": "Place A in front, B on the right, C behind you and D on the left. Set opposite pods 6 ft apart. Start in the middle facing A with the ball just ahead.",
+    "equipment": "4 floor pods and 1 soccer ball.",
+    "overview": "Take small touches toward the green corner. Stop the ball just inside the diamond, turn toward the middle and scan for the next light. Leave the pods untouched.\n\nIf the light changes before you get there, turn toward the new green right away. You can cut across the middle. With several players, the coach starts each turn once the next player is in position.",
+    "briefing": "Dribble to green. Stop the ball just short of the pod and look up. When green moves, go with it.",
+    "example": "A lights up in front. Bring the ball to a stop just inside A. When B lights on your right, turn toward it. If D lights before you reach B, cut back across the middle toward D.",
+    "scoring": "The clock runs for 45 seconds by default. The Cues counter shows how many targets appeared. There are no points or penalties. Try to stop the ball under control at each corner.",
+    "coaching": "Watch for a glance up between touches. If the ball keeps rolling past the corner, shorten the last two touches.",
+    "variation": "Try a round with just your weaker foot. Give yourself more time per corner while you learn the turns.",
+    "adaptation": "Set Time per corner to 3 seconds to start. For a bigger space, stretch the diagonals to 8 ft and try 5 seconds per corner."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,2],"B":[9,5],"C":[6,8],"D":[3,5]},
+    "markers": {"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}},
+    "routes": [
+      {"kind":"move","from":"player","to":[6,3.2]},
+      {"kind":"ball","from":"ball","to":[4.9,3.1]},
+      {"kind":"move","from":[6,3.2],"to":[7.8,5]}
+    ]
+  },
+  "illustration": {
+    "court":"soccer","background":"#144D36","ink":"#DEF6DF",
+    "lights":{"D":"#00FF00"},
+    "paths":[{"from":"A","to":"B"},{"from":"B","to":"D"}]
+  },
+  "lanes": [{"id":"solo","pods":["A","B","C","D"]}],
+  "rows": {"solo":"Player 1"},
+  "settings": {
+    "moveMs": {"label":"Time per corner","type":"integer","unit":"ms","min":1000,"default":3000,"max":10000},
+    "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":45,"max":300}
+  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "memory": {"cues":{"type":"integer","min":0,"max":300,"initial":0,"public":true}},
+  "start": "dribble",
+  "states": {
+    "dribble": {
+      "instruction": "Dribble toward green. Turn when it moves.",
+      "draw": [{"from":["A","B","C","D"],"as":["goal"],"noRepeat":true}],
+      "enter": [{"add":"cues","by":1}],
+      "lights": [{"pods":"=draw.goal","color":"target","effect":"countdown"}],
+      "after": [{"ms":"=setting.moveMs","go":"dribble"}]
+    }
+  },
+  "scoreboard": {"show":[],"extra":{"Cues":"=cues"}},
+  "scenarios": [
+    {
+      "name":"Follow the moving green",
+      "demo":true,
+      "choices":["A","B","D"],
+      "steps":[
+        {"caption":"Start in the middle. Find green at A.","expect":{"lit":["A"],"extra":{"Cues":1}}},
+        {"ms":2200,"caption":"Take small touches forward. Stop just inside A without touching the pod.","move":{"player":[6,3.2],"ball":[4.9,3.1]},"expect":{"lit":["A"]}},
+        {"ms":800,"caption":"Green moves to B on your right. Turn with the ball.","expect":{"lit":["B"],"extra":{"Cues":2}}},
+        {"ms":2300,"caption":"You’re partway to B. Look up between touches.","move":{"player":[7,4.3],"ball":[8,4.6]},"expect":{"lit":["B"]}},
+        {"ms":700,"caption":"D is green now. Change direction even though you didn’t reach B.","expect":{"lit":["D"],"extra":{"Cues":3}}},
+        {"ms":2500,"caption":"Cut across the middle and stop the ball just short of D.","move":{"player":[4.8,5.6],"ball":[3.8,5]},"expect":{"lit":["D"],"points":{"solo":0}}}
+      ]
+    },
+    {
+      "name":"A stray tap does not move the light",
+      "settings":{"moveMs":5000},
+      "choices":["C","A"],
+      "steps":[
+        {"ms":1200,"tap":"C","expect":{"lit":["C"],"points":{"solo":0}}},
+        {"ms":3799,"expect":{"lit":["C"]}},
+        {"ms":1,"expect":{"lit":["A"],"extra":{"Cues":2}}}
+      ]
+    }
+  ]
+}
