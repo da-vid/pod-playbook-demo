@@ -123,33 +123,35 @@
         {"caption":"A and B start yellow. Player 1 covers both. The other two watch their arcs.","ms":0,"expect":{"lit":["A","B"]}},
         {"caption":"Player 1 clears A but leaves B too long.","ms":800,"tap":"A","move":{"p1":[8,4.5]},"expect":{"lit":["B"]}},
         {
-          "caption": "A lights again. B turns red. Clear A first and B could spread to it on the next spread tick.",
+          "caption": "A lights again. Player 1 heads toward B as it turns red. Cool B before it spreads.",
           "ms": 2300,
+          "move": {"p1":[11,4.5]},
           "expect": {"colors":{"A":"#FFBF00","B":"#FF0000"},"extra":{"Burning":1}}
         },
         {
-          "caption": "Cool B first. Blue buys a second to deal with A.",
-          "ms": 200,
+          "caption": "Tap red B. While it cools to blue, head back to A.",
+          "ms": 550,
           "tap": "B",
           "move": {"p1":[14,4.5]},
           "expect": {"colors":{"B":"#0000FF"},"extra":{"Burning":0}}
         },
         {
-          "caption": "B has already returned to yellow by the time Player 1 reaches A. Clear A.",
+          "caption": "Player 1 clears A. B is yellow again. Player 2 moves toward C.",
           "ms": 1100,
           "tap": "A",
-          "move": {"p1":[8,4.5]},
+          "move": {"p1":[8,4.5],"p2":[18.5,12.5]},
           "expect": {"colors":{"B":"#FFBF00"}}
         },
         {
-          "caption": "C lit up during the cooldown. Player 2 takes C while Player 1 heads back to B.",
-          "ms": 100,
+          "caption": "Two yellow lights remain. Player 2 covers C while Player 1 heads back to B.",
+          "ms": 300,
+          "move": {"p1":[10,4.5]},
           "expect": {"colors":{"B":"#FFBF00","C":"#FFBF00"}}
         },
-        {"caption":"Player 2 clears C.","ms":200,"tap":"C","move":{"p2":[18.5,11]},"expect":{"lit":["B"]}},
+        {"caption":"Player 2 clears C.","ms":350,"tap":"C","move":{"p1":[12,4.5],"p2":[18.5,11]},"expect":{"lit":["B"]}},
         {
           "caption": "Player 1 finishes B. One clean sweep. Stay ready for the next warning.",
-          "ms": 900,
+          "ms": 450,
           "tap": "B",
           "move": {"p1":[14,4.5]},
           "expect": {"lit":[],"extra":{"Clean sweeps":1}}

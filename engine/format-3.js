@@ -185,7 +185,7 @@ export function drawPool(lane, from) {
 function validateState(state, path, d) {
   fields(state, path, ["draw", "lights", "on", "after", "instruction","rep"]);
   checkInstruction(state, path);
-  // A timer-only state is a dark pause. It cannot score or consume taps.
+  // Timer-only pauses cannot score or consume taps. A miss may use the first 300 ms for local feedback.
   if (state.draw === undefined) {
     fields(state, path, ["after", "instruction"]);
     list(state.after, path + ".after", 1);

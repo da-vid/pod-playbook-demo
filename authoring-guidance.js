@@ -13,6 +13,6 @@ const review = "Test a hit, mistake, miss, settings extremes and ending. Could a
 
 export function designGuidance(intent) {
   if (!Object.hasOwn(intents,intent)) throw new Error("Choose an authoring path.");
-  if (intent==="remix") return intents.remix+" Check scoring, extremes, misses, sightlines and recovery. Keep answers private. Audit natural movement, reports and independent deadlines. Return one complete JSON object.";
+  if (intent==="remix") return intents.remix+" Preserve the light sequence through retries, timeouts and handoffs in every layout. Check scoring, extremes, misses, sightlines and recovery. Keep answers private. Audit natural movement, reports and independent deadlines. Return one complete JSON object.";
   return [intents[intent], play, coaching, communication, review].join("\n\n");
 }

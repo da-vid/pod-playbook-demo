@@ -63,7 +63,7 @@
       "draw": [{"from":["#00FF00","#FFBF00","#A000A0"],"as":["side"]}],
       "enter": [{"add":"play","by":1}],
       "instruction": "Read the front pair, then track the ball. Once secure, report clean at green C or bobble at red D.",
-      "lights": [{"pods":"A","color":"=draw.side"},{"pods":"B","color":"=draw.side"},{"pods":"C","color":"target"},{"pods":"D","color":"avoid"}],
+      "lights": [{"pods":"A","color":"=draw.side","effect":"steady"},{"pods":"B","color":"=draw.side","effect":"steady"},{"pods":"C","color":"target"},{"pods":"D","color":"avoid"}],
       "on": [
         {
           "event": "tap",

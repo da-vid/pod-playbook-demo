@@ -63,7 +63,7 @@
         }
       ]
     },
-    {"name":"Late return","steps":[{"tap":"B"},{"ms":3010,"expect":{"lanes":{"north":"home"},"points":{"north":0}}}]}
+    {"name":"Late return","steps":[{"tap":"B"},{"ms":3010,"expect":{"lanes":{"north":"late"}}},{"ms":290,"expect":{"lanes":{"north":"home"},"points":{"north":0}}}]}
   ],
   "practice": {
     "maxPlayers": 12,
@@ -171,7 +171,11 @@
         {"event":"tap","when":"=pod == draw.ball","record":"hit","points":1,"go":"home"},
         {"event":"tap","when":"=pod == draw.decoy","record":"wrong","points":-1,"go":"home"}
       ],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"home"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"late"}]
+    },
+    "late": {
+      "instruction": "Time’s up. Return to center.",
+      "after": [{"ms":300,"go":"home"}]
     }
   },
   "scoreboard": {"show":["points"],"rankBy":"points"}

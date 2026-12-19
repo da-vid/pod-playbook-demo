@@ -60,6 +60,8 @@
   "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
   "start": "ready",
   "states": {
+    "late": {"cue":"timeout","instruction":"Too late. Return to the bag.","after":[{"ms":800,"go":"ready"}]},
+    "lastMiss": {"cue":"timeout","instruction":"Time’s up.","after":[{"ms":800,"go":"=end"}]},
     "ready": {
       "instruction": "Set up beside the bag. Tap purple A to begin.",
       "lights": [{"pods":"A","color":"special"}],
@@ -103,7 +105,7 @@
         },
         {"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}
       ],
-      "after": [{"ms":"=setting.moveMs","record":"miss","points":0,"go":"=(play >= setting.plays) ? end : 'ready'"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","points":0,"go":"=(play >= setting.plays) ? 'lastMiss' : 'late'"}]
     }
   },
   "scenarios": [

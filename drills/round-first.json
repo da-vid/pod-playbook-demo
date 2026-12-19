@@ -64,6 +64,8 @@
   "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
   "start": "ready",
   "states": {
+    "late": {"cue":"timeout","instruction":"Too late. Walk back to the start.","after":[{"ms":800,"go":"ready"}]},
+    "lastMiss": {"cue":"timeout","instruction":"Time’s up.","after":[{"ms":800,"go":"=end"}]},
     "ready": {
       "instruction": "Tap purple A when ready.",
       "lights": [{"pods":"A","color":"special"}],
@@ -88,7 +90,7 @@
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":2},
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
-      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? end : 'ready'","record":"miss"}]
+      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
     },
     "advance": {
       "instruction": "Keep going to green E. Tap when balanced.",
@@ -97,7 +99,7 @@
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'E'","record":"correct","points":3},
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
-      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? end : 'ready'","record":"miss"}]
+      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
     },
     "back": {
       "instruction": "Red sign! Return to green B. Tap when balanced.",
@@ -106,7 +108,7 @@
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'B'","record":"correct","points":3},
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
-      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? end : 'ready'","record":"miss"}]
+      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
     }
   },
   "scenarios": [

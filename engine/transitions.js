@@ -1,7 +1,7 @@
 import {measure} from "./rep.js";
 import { lightColor } from "./visual-cues.js?v=35";
 import { drawValues, rangeValue } from "./random-draw.js";
-import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=56";
+import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=72";
 import { drawPool } from "./format-3.js?v=69";
 
 // Format 3 lane rules. All times in a lane are relative to Go.
@@ -22,7 +22,18 @@ export function enter(lane, name, at, { states, choose, runId, match }) {
   const delay = () => ms?.range ? rangeValue(ms,request)
     : ms?.if ? ms.if[lane.score.hitStreak >= ms.if[0].gte[1] ? 1 : 2] : ms;
   if (!state.draw) {
-    return { ...lane, state: name, entry, draw: {}, lights: [], enteredMs: at, dueMs: at + delay() };
+    const duration=delay();
+    // Borrow only an authored pause. A new target or reset always wins.
+    // Never flash a decoy or guess which of several answers was missed.
+    let lights=[];
+    if (lane.last?.outcome==="miss" && match.tapFeedback!==false && duration>=FEEDBACK_MS) {
+      const hits=states[lane.state].on.filter(r=>r.record==="hit");
+      if(hits.length===1) {
+        const target=lane.draw[hits[0].when.eq[1].slice("$draw.".length)];
+        lights=resultLights("miss",lane.pods,target,at,match.palette);
+      }
+    }
+    return { ...lane, state: name, entry, draw: {}, lights, enteredMs: at, dueMs: at + duration };
   }
   const [draw] = state.draw;
   const mixes = { ...lane.mixes };

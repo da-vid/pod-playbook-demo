@@ -146,7 +146,7 @@
           "move": {"p1":[16,7],"p2":[6,23]}
         },
         {"ms":1400,"caption":"Player 1 opens B. Player 2 circles toward A.","tap":"B","move":{"p1":[25,13],"p2":[5,12]}},
-        {"ms":750,"caption":"A is bright blue now. Player 2 can repair it.","move":{"p2":[9,7]},"expect":{"colors":{"A":"#0000FF"}}},
+        {"ms":750,"caption":"Player 1 heads for C. A turns bright blue, so Player 2 can repair it now.","move":{"p1":[23,18],"p2":[9,7]},"expect":{"colors":{"A":"#0000FF"}}},
         {
           "ms": 700,
           "caption": "C makes three. F turns green. Player 1 cuts inside.",

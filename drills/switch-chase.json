@@ -166,6 +166,7 @@
   "memory": {"first":{"type":"pod","initial":"B"},"second":{"type":"pod","initial":"C"}},
   "start": "reset",
   "states": {
+    "late": {"cue":"miss","instruction":"Time’s up.","after":[{"ms":300,"go":"reset"}]},
     "reset": {
       "instruction": "Return home and tap blue to start a play.",
       "lights": [{"pods":"A","color":"#0000FF"}],
@@ -183,7 +184,7 @@
       "instruction": "Tap green.",
       "lights": [{"pods":"=first","color":"#00FF00","effect":"countdown"}],
       "on": [{"event":"tap","when":"=pod == first","record":"correct","points":1,"go":"reset"}],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"late"}]
     },
     "changed": {
       "instruction": "Change direction. Tap the new green and avoid red.",
@@ -192,7 +193,7 @@
         {"event":"tap","when":"=pod == second","record":"correct","points":1,"go":"reset"},
         {"event":"tap","when":"=pod == first","record":"wrong","points":-1,"go":"reset"}
       ],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"late"}]
     }
   },
   "scoreboard": {"show":["points"],"rankBy":"points"},
@@ -249,13 +250,13 @@
           "expect": {"colors":{"E":"#FF0000","B":"#00FF00"}}
         },
         {
-          "ms": 2000,
+          "ms": 2300,
           "move": {"runner":[4,6]},
           "caption": "Time runs out on that target. Leave it and return to blue. No points lost.",
           "expect": {"state":"reset","lit":["A"],"points":{"player":0}}
         },
         {
-          "ms": 1100,
+          "ms": 800,
           "tap": "A",
           "afterMs": 450,
           "move": {"runner":[5.5,7]},

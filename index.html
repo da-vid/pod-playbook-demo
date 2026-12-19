@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="style.css?v=66">
   <link rel="stylesheet" href="scoreboard.css?v=43">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=69">
-  <script type="module" src="app.js?v=69"></script>
+  <link rel="stylesheet" href="coach.css?v=71">
+  <script type="module" src="app.js?v=72"></script>
   <link rel="stylesheet" href="arena.css?v=66">
 </head>
 <body>
@@ -352,7 +352,7 @@
         <div class="c-line c-library-footer">
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build b4a793a4</small>
+          <small id="c-version">Build 41567548</small>
         </div>
       </section>
       <section id="c-author" hidden>
@@ -378,7 +378,8 @@
             <p id="c-guidance"></p>
             <textarea id="c-brief" rows="5" aria-describedby="c-guidance"></textarea>
             <div class="c-line"><button class="c-primary" id="c-copy-prompt">Copy AI prompt</button>
-              <a href="drills/authoring.md?v=69" target="_blank" rel="noopener">Authoring guide ↗</a></div>
+              <a id="c-download-prompt" hidden href="#" download="pod-playbook-prompt.md">Download prompt (.md)</a>
+              <a href="drills/authoring.md?v=72" target="_blank" rel="noopener">Authoring guide ↗</a></div>
             <p id="c-copy-status" role="status"></p>
           </div>
           <div class="c-paper">
@@ -453,6 +454,15 @@
             <p id="c-remove-status" role="status"></p>
           </div>
         </div>
+        <section id="c-quality" class="c-edit-panel" aria-labelledby="c-quality-title" hidden>
+          <div class="c-line">
+            <h2 id="c-quality-title">Drill review</h2>
+            <button id="c-copy-quality" type="button" hidden>Copy review for AI</button>
+          </div>
+          <p id="c-quality-summary" role="status"></p>
+          <div id="c-quality-notes"></div>
+          <p id="c-quality-copy-status" role="status"></p>
+        </section>
         <section class="c-edit-panel" id="c-history" hidden>
           <h2>Previous versions</h2>
           <p>Preview an earlier version. Save changes to restore it or save as new to keep both.</p>

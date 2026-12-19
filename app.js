@@ -1,10 +1,10 @@
 import {prepare} from "./engine/format-4.js";
-import { starters } from "./starter-library.js?v=69";
+import { starters } from "./starter-library.js?v=72";
 import { autoConnect } from "./auto-connect.js";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=69";
+import { bindCoach } from "./coach.js?v=72";
 import { effectFrame } from "./pod-effects.js?v=62";
-import { bindRehearsal } from "./rehearsal.js?v=69";
+import { bindRehearsal } from "./rehearsal.js?v=72";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=57";
 import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=34";
 import { lowBattery } from "./pod-health.js";

@@ -1,7 +1,8 @@
+import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=72";
 import { confirmDiscard } from "./coach-ui.js?v=66";
 import { bindCopy } from "./coach-copy.js?v=61";
-import { authorSession } from "./author-session.js?v=69";
-import { exampleText, feedbackPrompt, portableJSON, repairHint } from "./authoring.js?v=69";
+import { authorSession } from "./author-session.js?v=72";
+import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=72";
 import { cover } from "./coach-art.js?v=46";
 
 const hints = {
@@ -10,13 +11,14 @@ const hints = {
   remix: ["What would you change?", "The prompt includes the full drill. Your changes will be saved as a separate copy.", "Keep the layout and scoring. Give players another second to react."],
 };
 
-export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
+export function bindCoachAuthor({$,rows,connected,change,library,select,back,native=false}) {
   const session=authorSession();
+  const download=$("download-prompt");
   const brief=$("brief"), reply=$("reply"), json=$("json");
   let guide, entry, generation=0;
   async function readGuide() {
     if (!guide) {
-      const response=await fetch("drills/authoring.md?v=69");
+      const response=await fetch("drills/authoring.md?v=72");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guide=await response.text();
     }
@@ -54,6 +56,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
     $("preview").disabled=!reply.value.trim();
     $("example").hidden=Boolean(reply.value.trim() || session.definition || state.intent==="remix");
     $("copy-prompt").disabled=!brief.value.trim() || (state.intent==="remix" && !session.remixSource(rows()));
+    download.hidden=native || !guide || $("copy-prompt").disabled;
     $("retention").textContent=session.backedUp
       ? "Drafts stay in this tab until you save or discard them. Only paste information you want to share."
       : "Tab storage is unavailable. Save or copy your draft before reloading.";
@@ -89,6 +92,9 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
     resetCheck();
     path();
     change("author");
+    // Resolve the local guide before the user clicks the browser download link.
+    // Copy still retries a failed fetch and reports the error.
+    if(!native && !guide)void readGuide().then(controls).catch(()=>{});
   }
   function preview() {
     select({id:"draft",draft:true,category:"Draft preview",style:"Unsaved",definition:session.definition});
@@ -128,8 +134,20 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
     resetCheck();
     controls();
   };
-  $("copy-prompt").onclick=()=>copy($("copy-status"),
-    async ()=>session.prompt(await readGuide(),rows(),connected()),
+  const makePrompt=manual=>session.prompt(manual,rows(),connected());
+  download.onclick=event=>{
+    cancelCopy();
+    try{
+      const url=URL.createObjectURL(promptAttachment(makePrompt(guide)));
+      download.href=url;
+      setTimeout(()=>URL.revokeObjectURL(url),30000);
+      $("copy-status").textContent='Attach the file to your AI chat and say “Follow the attached guide and my drill request at the end.”';
+    }catch(error){
+      event.preventDefault();
+      $("copy-status").textContent=error.message;
+    }
+  };
+  $("copy-prompt").onclick=()=>copy($("copy-status"),async()=>makePrompt(await readGuide()),
     "Prompt copied. Paste it into your AI chat, then bring the finished drill back here.");
   $("feedback").onclick=()=>copy($("feedback-status"),
     async ()=>feedbackPrompt(await readGuide(),reply.value),
@@ -171,7 +189,49 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
     pendingEdits();
   },()=>applyChanges(),()=>resetChanges());
 
+  // Review only the last validated draft. Never block play, save or revision
+  // when an advisory check cannot inspect a new language feature.
+  function showReview(){
+    $("quality").hidden=!entry.draft;
+    $("copy-quality").hidden=true;
+    $("copy-quality").onclick=null;
+    $("quality-notes").replaceChildren();
+    $("quality-copy-status").textContent="";
+    if(!entry.draft)return;
+    const {definition}=entry;
+    try{
+      const result=reviewDrill(definition),groups=groupFindings(result);
+      const coverage=result.layouts===1 ? "1 layout" : result.layouts+" layouts";
+      $("quality-summary").textContent="Checked "+coverage+" · "+(groups.length
+        ? "Suggestions only. You can play or save as is."
+        : "No issues flagged. Try a full turn in the simulator.");
+      for(const group of groups){
+        const note=document.createElement("article"),title=document.createElement("h3");
+        note.className=group.level;
+        title.textContent=group.title;
+        note.append(title);
+        for(const detail of group.details){
+          const line=document.createElement("p");
+          line.textContent=detail;
+          note.append(line);
+        }
+        const suggestion=document.createElement("p"),where=document.createElement("small");
+        suggestion.textContent=group.advice;
+        where.textContent=[group.states.join(", "),...group.courts].filter(Boolean).join(" · ");
+        note.append(suggestion,where);
+        $("quality-notes").append(note);
+      }
+      if(!groups.length)return;
+      $("copy-quality").hidden=false;
+      $("copy-quality").onclick=()=>copy($("quality-copy-status"),
+        async()=>reviewPrompt(await readGuide(),definition,result),
+        "Review and full draft copied. Paste them into your AI chat, then preview the revised drill.");
+    }catch{
+      $("quality-summary").textContent="Review unavailable. You can still simulate and save this draft.";
+    }
+  }
   function resetJSON() {
+    showReview();
     json.value=portableJSON(entry.definition);
     $("copy-error").textContent="";
     if(entry.draft) copyPanel.fill(entry.definition);
@@ -228,6 +288,8 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
   };
   function pendingEdits() {
     cancelCopy();
+    $("quality").hidden=true;
+    $("copy-quality").onclick=null;
     $("apply").disabled=$("revert").disabled=false;
     $("preview-copy").disabled=$("reset-copy").disabled=false;
     $("save-as").disabled=true;

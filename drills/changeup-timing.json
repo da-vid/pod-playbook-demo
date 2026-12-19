@@ -46,6 +46,8 @@
   "memory": {"pitches":{"type":"integer","min":0,"max":24,"initial":0,"public":true}},
   "start": "ready",
   "states": {
+    "late": {"cue":"miss","instruction":"Too late.","after":[{"ms":300,"go":"ready"}]},
+    "lastMiss": {"cue":"miss","instruction":"Time’s up.","after":[{"ms":300,"go":"=end"}]},
     "ready": {
       "instruction": "Get balanced. Tap white C to start the pitch.",
       "lights": [{"pods":"C","color":"emphasis"}],
@@ -69,13 +71,13 @@
       "instruction": "Tap green A now.",
       "lights": [{"pods":"A","color":"target"}],
       "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":1,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? end : 'ready'"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? 'lastMiss' : 'late'"}]
     },
     "changeup": {
       "instruction": "Tap green A now.",
       "lights": [{"pods":"A","color":"target"}],
       "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":2,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? end : 'ready'"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? 'lastMiss' : 'late'"}]
     }
   },
   "scenarios": [

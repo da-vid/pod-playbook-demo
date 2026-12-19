@@ -81,7 +81,7 @@
     },
     "report": {
       "instruction": "Call Sit on red or Go on green. After the pass, report catch C or miss D.",
-      "lights": [{"pods":"=side","color":"=value == 2 ? 'target' : 'avoid'"},{"pods":"C","color":"target"},{"pods":"D","color":"avoid"}],
+      "lights": [{"pods":"=side","color":"=value == 2 ? 'target' : 'avoid'","effect":"steady"},{"pods":"C","color":"target"},{"pods":"D","color":"avoid"}],
       "on": [
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":"=value"},
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'D'","record":"wrong"}

@@ -2,11 +2,17 @@
 
 ## Create a Format 4 drill with AI
 
-Open **Create with AI** in the library or **Remix with AI** on an existing drill. Describe the players, space, available pods and a single play. Copy the prompt, paste the complete JSON reply and preview. A rejected draft offers **Copy feedback for AI**. Check the field named in the error, the selected court and the expected example step. Simulate a success, a miss and a reset before saving. **Edit drill → Advanced · Drill JSON** lets you inspect a saved copy.
+Open **Create with AI** in the library or **Remix with AI** on an existing drill. Describe the players, space, available pods and a single play. Copy the prompt or attach the same request using **Download prompt (.md)** in the browser. Paste the complete JSON reply and preview. A rejected draft offers **Copy feedback for AI**. Check the field named in the error, the selected court and the expected example step. Simulate a success, a miss and a reset before saving. **Edit drill → Advanced · Drill JSON** lets you inspect a saved copy.
+
+A valid draft also gets **Drill review**. It compares signals with tap rules, ready taps with scoring, reset instructions with available time, and selected scoring and handoff rules across layouts. It replays scripted examples to inspect the lights just before a tap. **Copy review for AI** carries the draft, guide and specific suggestions into a new chat. Preserve intentional exceptions such as a steady, hardware-timed light. Recheck any changes in the simulator. The [catalog review](../../tasks/drill-quality-review.md) explains the pacing estimates.
+
+Use steady lights for instructions and pulse only the inputs available now. See [Wall Ball Streak](wall-ball-streak.json). For a shared miss before reset use a short `miss` cue (300 ms) or the longer `timeout` (800 ms). For a lane with one hit target, send its miss to a timer-only pause of at least 300 ms to flash only that target when tap feedback is enabled. See [First Step Showdown](first-step-showdown.json). A transition straight to another target skips the flash. Separate the feedback interval from the time a player has to return home.
 
 Use the [copyable guide](authoring.md) for exact syntax and [production reference](../../spec/format-4.md) for the execution model. A portable drill has `version: 4`. A rule such as `"when":"=pod == draw.target"` is a bounded expression. An instruction such as “Tap blue to start” is text. The app runs embedded scenarios on each court at import. Supported drills can use physical pods. Timing-only scoreboards remain simulator tests.
 
 [Tap Green, Avoid Red](green-chase.json) runs independent lanes. [Beat the Handoff](rescue-relay.json) shares a timer across two cues. [Steal the Streak](steal-the-streak.json) remembers several taps with a simultaneous update. Choose the pattern that preserves the intended movement and scoring.
+
+The [lighting example](authoring.md#default-light-feedback) shows how [Dive Before Dark](dive-before-dark.json) separates a direction signal, a scoring target, a timeout animation and an unscored ready tap. Verify the effect in live simulation as well as the outcome in the example steps. Keep automatic feedback out of a continuous effort when it would delay the next target.
 
 ## Coaching and demonstration conventions
 

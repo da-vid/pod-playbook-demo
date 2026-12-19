@@ -54,6 +54,8 @@
   "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true},"chain":{"type":"integer","min":0,"max":3,"initial":0}},
   "start": "ready",
   "states": {
+    "late": {"cue":"timeout","instruction":"Too late. Walk back to center.","after":[{"ms":800,"go":"reset"}]},
+    "lastMiss": {"cue":"timeout","instruction":"Time’s up.","after":[{"ms":800,"go":"=end"}]},
     "ready": {"instruction":"Get set and watch the front lights.","after":[{"ms":1100,"go":"read"}]},
     "reset": {
       "instruction": "Walk back to center. Tap white E when balanced.",
@@ -92,7 +94,7 @@
           "ms": "=setting.moveMs",
           "record": "miss",
           "do": [{"set":"chain","value":0}],
-          "go": "=(play >= setting.plays) ? end : 'reset'"
+          "go": "=(play >= setting.plays) ? 'lastMiss' : 'late'"
         }
       ]
     }
@@ -164,7 +166,7 @@
       "name": "Late on a shallow ball",
       "settings": {"moveMs":2500},
       "choices": ["A"],
-      "steps": [{"ms":1100,"expect":{"colors":{"A":"#00FF00"}}},{"ms":2500,"expect":{"points":{"player":0},"state":"reset"}}]
+      "steps": [{"ms":1100,"expect":{"colors":{"A":"#00FF00"}}},{"ms":2500,"expect":{"points":{"player":0},"state":"late"}},{"ms":800,"expect":{"state":"reset"}}]
     }
   ]
 }

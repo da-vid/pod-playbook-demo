@@ -1,5 +1,5 @@
 import { pulsePeriod, screenBrightness } from "./feedback.js?v=62";
-import { createDrillRunner } from "./runner.js?v=69";
+import { createDrillRunner } from "./runner.js?v=72";
 import { courtView, publicView } from "./views.js?v=69";
 import { sampleChoice } from "./random-draw.js";
 import { check } from "./checks.js?v=23";
@@ -45,7 +45,7 @@ function compare(snapshot,expected,lights) {
   }
 }
 
-function run(d,s) {
+function run(d,s,inspect) {
   const clock=virtualClock(), picks=[...s.choices ?? []];
   const choose=request=>picks.length ? picks.shift() : sampleChoice(request,0);
   const positions=Object.fromEntries(Object.entries(d.layout.markers ?? {}).map(([key,m])=>[key,m.at]));
@@ -58,6 +58,9 @@ function run(d,s) {
     try {
       clock.advance(step.ms ?? 0);
       if (step.tap || step.coach) check(last.phase==="play","action","game is not in play");
+      // Optional synchronous observation for authoring checks. The public
+      // demo and spectator frames never receive internal scoring or timing data.
+      if(inspect && s.demo && step.tap)inspect(s,index,last,positions);
       if (step.tap) game.tap(step.tap);
       if (step.coach) {
         check(Object.hasOwn(last.controls,step.coach),"coach",step.coach+" is unavailable");
@@ -81,9 +84,9 @@ function run(d,s) {
 }
 
 // Caller supplies a structurally validated definition. Runner validation does not recurse into playback.
-export function runScenarios(d) {
+export function runScenarios(d,{inspect}={}) {
   return (d.scenarios ?? []).map((s,i)=>{
-    try { return run(d,s); }
+    try { return run(d,s,inspect); }
     catch (e) { throw new Error("scenarios["+i+"] ("+s.name+"): "+e.message); }
   });
 }

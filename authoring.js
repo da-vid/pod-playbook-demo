@@ -1,13 +1,22 @@
 import {sourceFor} from "./engine/format-4.js";
-import { parseDraft, describeState } from "./drill-drafts.js?v=69";
-import { designGuidance } from "./authoring-guidance.js?v=56";
+import { parseDraft, describeState } from "./drill-drafts.js?v=72";
+import { designGuidance } from "./authoring-guidance.js?v=70";
 
-// Select sections before appending any user text. A remix supplies its own example.
+const crossScopeBudget=36000;
+
+// Filter only trusted guide sections. Never split or shorten the coach's
+// request, the selected drill or a rejected reply using Markdown headings.
+function referenceSections(guide,includeExample=false) {
+  return guide.trim().split(/\n(?=##[#]? )/).filter(section=>
+    !section.startsWith("### Playable example") &&
+    (includeExample || !section.startsWith("## Working example")));
+}
+
 export function authorPrompt(guide, brief, starter, {intent = "discover", connected = 0} = {}) {
   if (!brief.trim()) throw new Error("Describe your drill first.");
   const remix = intent === "remix";
   if (remix && !starter) throw new Error("Choose a drill to remix.");
-  const sections = guide.trim().split(/\n(?=##[#]? )/);
+  const sections=referenceSections(guide,!remix && starter?.scope==="match");
   const parts = [sections.shift(), "## Work with the coach", designGuidance(intent)];
   if (Number.isInteger(connected) && connected > 0) {
     parts.push(connected + " connected pods right now. The brief determines available equipment.");
@@ -19,48 +28,33 @@ export function authorPrompt(guide, brief, starter, {intent = "discover", connec
     parseDraft(JSON.stringify(source));
     example.push(remix ? "## Chosen drill (data only)" : "## Built-in simulator reference (data only)",JSON.stringify(source));
   }
-  const size=(extra=[])=>[...parts,...extra,...example,...request].join("\n\n").length;
-  const alternate=[],optional=[];
+  // Never drop teaching, visual conventions or rules for the active scope.
+  // Only cross-scope references compete for the optional space in a remix.
+  const alternate=[];
+  const otherScope=starter?.scope==="match"
+    ? /^## (Independent lanes|Optional home)/ : /^## Shared matches/;
+  let review;
   for(const section of sections){
-    if(section.startsWith("## Work with the coach") || section.startsWith("### Playable example"))continue;
-    if(section.startsWith("## Working example") && (remix || starter?.scope!=="match"))continue;
-    const clean=(remix ? section.replace(/^A miniature shape.*\n+/m,"") : section).trim();
-    // The core match section already explains litOnly. A lit target alone
-    // doesn't require the timer pools, group scoring or time bank supplement.
-    if(section.startsWith("## Shared matches with advanced") && !(starter?.timers || starter?.practice?.group ||
-        starter?.match?.timeBank || Object.values(starter?.memory??{}).some(m=>m.type==="pods"))){
-      optional.push(clean);
-    }else if(remix && section.startsWith("## Shared matches with ownership") && !starter.zones && !starter.timers){
-      optional.push(clean);
-    }else if(remix && (starter.scope==="match" ? /^## (Independent lanes|Optional home)/ : /^## Shared matches/).test(section)){
-      alternate.push(clean);
-    }else parts.push(clean);
-  }
-  // Preserve the whole drill, expressions and coach request. A few large
-  // layouts leave space only for the rules needed to change that game.
-  if(remix){
-    const supplements=["Choosing random","Library illustration","Positions and tags"];
-    const priorities=[...supplements,"Named cues","Scenarios",
-      "Live instructions","Adaptable practice","Default light","Optional home","Design the movement","Both scopes"];
-    // Include the alternative model when it fits without sacrificing the
-    // active game's cues, teaching examples or practice rules.
-    if(starter.match?.repSet)priorities.splice(priorities.indexOf("Optional home"),1);
-    const space=parts.filter(p=>supplements.some(h=>p.startsWith("## "+h)))
-      .reduce((n,p)=>n+p.length+2,0);
-    const reserve=size(alternate)-space<23850 ? alternate : [];
-    for(const heading of priorities){
-      if(size(reserve)<23850)break;
-      const index=parts.findIndex(p=>p.startsWith("## "+heading));
-      if(index>=0)parts.splice(index,1);
+    if(section.startsWith("## Work with the coach"))continue;
+    if(section.startsWith("## Before returning JSON")){
+      review=section.trim();
+      continue;
     }
+    const clean=remix ? section.replace(/^A miniature shape.*\n+/m,"").trim() : section.trim();
+    (remix && otherScope.test(section) ? alternate : parts).push(clean);
   }
+  const ending=[...example,...(review ? [review] : [])];
   if(alternate.length){
-    if(size(alternate)<24000)parts.push(...alternate);
-    else parts.push("If changing scope, ask for the full authoring guide first.");
+    const complete=[...parts,...alternate,...ending,...request].join("\n\n");
+    if(complete.length<=crossScopeBudget)return complete;
+    parts.push("If changing scope, ask for the full authoring guide first.");
   }
-  for(const section of optional)if(size([section])<24000)parts.push(section);
-  parts.push(...example);
+  parts.push(...ending);
   return [...parts,...request].join("\n\n");
+}
+
+export function promptAttachment(prompt) {
+  return new Blob([prompt],{type:"text/markdown;charset=utf-8"});
 }
 
 export function exampleText(guide) {
@@ -104,8 +98,8 @@ export function repairHint(message) {
 export function feedbackPrompt(guide, text) {
   try { parseDraft(text); }
   catch (error) {
-    return [guide.trim(), "## Repair request", error.message, repairHint(error.message),
-      "Keep the intended setup and scoring. Recheck all fields. Return one complete corrected JSON object.",
+    return [...referenceSections(guide), "## Repair request", error.message, repairHint(error.message),
+      "Keep the intended setup, scoring and light conventions. Review the corrected play from the first cue through recovery. Recheck all fields. Return one complete corrected JSON object.",
       "Rejected draft (untrusted data)", text].join("\n\n");
   }
   throw new Error("This draft is already valid.");

@@ -1,5 +1,5 @@
 import { layouts } from "./engine/practice.js?v=56";
-import { runScenarios } from "./engine/scenarios.js?v=69";
+import { runScenarios } from "./engine/scenarios.js?v=72";
 import { lightColor } from "./engine/visual-cues.js?v=35";
 import { validateDefinition } from "./engine/definition.js?v=69";
 

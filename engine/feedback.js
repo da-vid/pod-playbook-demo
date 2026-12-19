@@ -32,10 +32,11 @@ export function tapResult(rule) {
 }
 
 export function resultLights(outcome, pods, tapped, at, colors) {
-  const correct = outcome === "correct";
   if (!pods.includes(tapped)) return [];
-  const frames=compose(correct ? "impact" : "echoRed",[tapped],{colors});
-  return [{pod:tapped, color:lightColor(correct ? "target" : "avoid",colors), mode:"held",
+  const [cue,color]=outcome==="miss" ? ["miss","attention"] :
+    outcome==="correct" ? ["impact","target"] : ["echoRed","avoid"];
+  const frames=compose(cue,[tapped],{colors});
+  return [{pod:tapped, color:lightColor(color,colors), mode:"held",
     effect:"ack", enteredMs:at, durationMs:FEEDBACK_MS, frames}];
 }
 

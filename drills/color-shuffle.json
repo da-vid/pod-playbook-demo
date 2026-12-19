@@ -119,10 +119,13 @@
             "demo": true,
             "settings": {"shuffle":false},
             "steps": [
-              {"ms":350,"caption":"Watch blue appear on A.","expect":{"lit":["A"]}},
-              {"ms":1200,"caption":"Blue appeared twice. Now all three lights are on.","expect":{"lit":["A","B","C"]}},
-              {"tap":"A","afterMs":350,"caption":"Tap blue once and remember it repeats.","move":{"solo":[1,2]}},
-              {"tap":"A","afterMs":350,"caption":"Tap blue again for a completed pair.","expect":{"extra":{"Longest":2}},"move":{"solo":[1,2]}}
+              {"ms":350,"caption":"Watch A. The first color is blue.","expect":{"lit":["A"],"colors":{"A":"#309AFF"}}},
+              {"ms":400,"caption":"The light goes out between colors. Keep watching A.","expect":{"lit":[]}},
+              {"ms":200,"caption":"Blue again. Remember blue, blue.","expect":{"lit":["A"],"colors":{"A":"#309AFF"}}},
+              {"ms":600,"caption":"All three lights are on. Find blue.","expect":{"lit":["A","B","C"]}},
+              {"ms":650,"caption":"Move toward blue A. Both taps will be on this pod.","move":{"solo":[2,3.5]},"expect":{"lit":["A","B","C"]}},
+              {"ms":500,"tap":"A","afterMs":350,"caption":"Tap blue once. Stay here for the repeat.","move":{"solo":[1,2]}},
+              {"ms":450,"tap":"A","afterMs":350,"caption":"Tap blue again for a completed pair.","expect":{"extra":{"Longest":2}},"move":{"solo":[1,2]}}
             ]
           }
         ]
