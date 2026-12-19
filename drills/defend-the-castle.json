@@ -9,7 +9,7 @@
     "summary": "Can you open three gates and reach the castle before your rival shuts you out?",
     "players": "2 rivals outdoors",
     "objective": "Create a path to the center by opening gates faster than the defender can repair them.",
-    "overview": "Player 1 attacks first. Tap a green gate to open it. Get three gates blue at once and the purple castle in the middle turns green. Tap the green castle to score.\n\nPlayer 2 guards the ring. Each new blue gate stays dim for two seconds. It already counts, but only bright blue can be repaired. Tap bright blue to turn it green again. The instant fewer than three gates are open, the castle turns purple. A repaired gate can be reopened immediately.\n\nGold means stop. After one second all gates reset to green and the same player attacks again. Goals use up time on the clock.\n\nAfter 30 seconds, the break lights signal a role swap. Trade tracks and wait for five green gates. Player 2 now gets a fresh 30 seconds to attack. Most goals wins.",
+    "overview": "Player 1 attacks first. Tap a green gate to open it. Get three gates blue at once and the dim purple castle in the middle turns green. Tap the green castle to score.\n\nPlayer 2 guards the ring. Each new blue gate stays dim for two seconds. It already counts, but only bright blue can be repaired. Tap bright blue to turn it green again. The instant fewer than three gates are open, the castle turns dim purple. A repaired gate can be reopened immediately.\n\nGold means stop. After one second all gates reset to green and the same player attacks again. Goals use up time on the clock.\n\nAfter 30 seconds, the break lights signal a role swap. Trade tracks and wait for five green gates. Player 2 now gets a fresh 30 seconds to attack. Most goals wins.",
     "setup": "Outdoors, put F in the center and space A through E clockwise on a ring about 20 ft across, A at the top. Player 1 starts inside near A facing up. Player 2 starts outside near D facing up. Attack along the inside, defend along the outside. Leave the center to the attacker.",
     "equipment": "Six floor pods and a controller. Check that dim blue and bright blue look distinct from across the ring.",
     "briefing": "Use light foot taps. Player 1, turn three gates blue, then get the green center. Player 2, stay outside and repair bright blue. Let each other clear a gate before moving in. Stop on gold. Go when the gates reset. Swap jobs at the break.",
@@ -91,7 +91,8 @@
           "when": "=live && (includes(pending.shield, 'E') == false)"
         },
         {"pods":"=pending.shield","color":"instruction","effect":"dim"},
-        {"pods":"F","when":"=live","color":"=canScore ? '#00FF00' : '#A000A0'"},
+        {"pods":"F","when":"=canScore","color":"target"},
+        {"pods":"F","when":"=live && (canScore == false)","color":"special","effect":"dim"},
         {"pods":"=all","color":"attention","when":"=includes(pending.cheer, 'F')"}
       ],
       "on": [

@@ -1,4 +1,4 @@
-import { pulsePeriod, rhythm, changesBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=56";
+import { pulsePeriod, rhythm, changesBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=62";
 import { sampleCue } from "./engine/visual-cues.js?v=35";
 
 // Sample effects against the engine's original cue deadline. A slow radio can
@@ -22,13 +22,20 @@ function pulseColor(color, age, period) {
 export function effectFrame(snapshot, elapsed) {
   let nextMs = Infinity;
   const moving = snapshot.lanes.reduce((n, lane) => n + lane.lights.filter(l =>
-    changesBrightness(l.effect) && (pulsePeriod(l.effect) || l.effect==="pulse" || elapsed<l.enteredMs+l.durationMs)).length, 0);
+    l.effect!=="protect" && changesBrightness(l.effect) && (pulsePeriod(l.effect) || l.effect==="pulse" || elapsed<l.enteredMs+l.durationMs)).length, 0);
   // Bound the total update rate when several pods fade together.
   const step = 30 * Math.max(1, moving);
   function sample(light) {
     if (!light.effect) return light;
     const age = Math.max(0, elapsed - light.enteredMs);
-    if(light.effect==="dim")return {...light,color:scaled(light.color,.08)};
+    // Hold a low, steady color while unavailable. Wake once at unlock.
+    if (light.effect==="protect" || light.effect==="dim") {
+      if (light.effect==="protect") {
+        if (age>=light.durationMs) return light;
+        nextMs=Math.min(nextMs,light.durationMs-age);
+      }
+      return {...light,color:scaled(light.color,.02)};
+    }
     if(pulsePeriod(light.effect)){
       const interval=Math.max(60,step);
       nextMs=Math.min(nextMs,interval-age%interval);
@@ -57,11 +64,6 @@ export function effectFrame(snapshot, elapsed) {
       const remaining=light.durationMs-age;
       nextMs=Math.min(nextMs,step,remaining);
       return {...light,color:scaled(light.color,.025+.975*(remaining/(light.durationMs-hold))**2.5)};
-    }
-    if (light.effect==="protect") {
-      if(age>=light.durationMs)return light;
-      nextMs=Math.min(nextMs,step,light.durationMs-age);
-      return {...light,color:scaled(light.color,.05+.95*(1-age/light.durationMs)**2.5)};
     }
     if (age >= light.durationMs) return { ...light, color:null };
     const flash = light.effect === "flash";

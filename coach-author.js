@@ -15,7 +15,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
   let guide, entry, generation=0;
   async function readGuide() {
     if (!guide) {
-      const response=await fetch("drills/authoring.md?v=61");
+      const response=await fetch("drills/authoring.md?v=62");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guide=await response.text();
     }

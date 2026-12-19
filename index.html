@@ -7,8 +7,8 @@
   <link rel="stylesheet" href="style.css?v=33">
   <link rel="stylesheet" href="scoreboard.css?v=43">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=58">
-  <script type="module" src="app.js?v=61"></script>
+  <link rel="stylesheet" href="coach.css?v=62">
+  <script type="module" src="app.js?v=62"></script>
   <link rel="stylesheet" href="arena.css?v=59">
 </head>
 <body>
@@ -52,11 +52,11 @@
       <button type="button" data-mode="single" aria-pressed="true">Single tap</button>
       <button type="button" data-mode="random" data-definition="drills/random.json" aria-pressed="false">Random</button>
       <button type="button" data-mode="best" data-definition="drills/best-reaction.json" aria-pressed="false">Best Reaction</button>
-      <button type="button" data-mode="green-chase" data-lanes data-definition="drills/green-chase.json?v=57" aria-pressed="false">Tap Green, Avoid Red</button>
-      <button type="button" data-mode="first-step-showdown" data-lanes data-definition="drills/first-step-showdown.json?v=56" aria-pressed="false">First Step</button>
-      <button type="button" data-mode="late-call" data-lanes data-definition="drills/late-call.json?v=61" aria-pressed="false">Ground Ball Decisions</button>
-      <button type="button" data-mode="color-shuffle" data-lanes data-definition="drills/color-shuffle.json?v=61" aria-pressed="false">Color Shuffle</button>
-      <button type="button" data-mode="bank-or-bust" data-lanes data-definition="drills/bank-or-bust.json?v=56" aria-pressed="false">Bank or Bust</button>
+      <button type="button" data-mode="green-chase" data-lanes data-definition="drills/green-chase.json?v=62" aria-pressed="false">Tap Green, Avoid Red</button>
+      <button type="button" data-mode="first-step-showdown" data-lanes data-definition="drills/first-step-showdown.json?v=62" aria-pressed="false">First Step</button>
+      <button type="button" data-mode="late-call" data-lanes data-definition="drills/late-call.json?v=62" aria-pressed="false">Ground Ball Decisions</button>
+      <button type="button" data-mode="color-shuffle" data-lanes data-definition="drills/color-shuffle.json?v=62" aria-pressed="false">Color Shuffle</button>
+      <button type="button" data-mode="bank-or-bust" data-lanes data-definition="drills/bank-or-bust.json?v=62" aria-pressed="false">Bank or Bust</button>
       <button type="button" data-mode="teams" data-definition="drills/team-chase.json" aria-pressed="false">Team Chase</button>
       <button type="button" data-mode="buzzer" data-definition="drills/buzzer.json" aria-pressed="false">Quiz buzzer</button>
       <button type="button" data-mode="softball" data-definition="drills/softball.json" aria-pressed="false">Softball</button>
@@ -341,7 +341,10 @@
           <h2>Removed drills</h2>
           <div id="c-restore"></div>
         </section>
-        <button id="c-classic" class="c-link">Single tap &amp; other tests ↗</button>
+        <div class="c-line c-library-footer">
+          <button id="c-classic" class="c-link">Single tap &amp; other tests ↗</button>
+          <small id="c-version">Build 97350839</small>
+        </div>
       </section>
       <section id="c-author" hidden>
         <div class="c-line">
@@ -366,7 +369,7 @@
             <p id="c-guidance"></p>
             <textarea id="c-brief" rows="5" aria-describedby="c-guidance"></textarea>
             <div class="c-line"><button class="c-primary" id="c-copy-prompt">Copy AI prompt</button>
-              <a href="drills/authoring.md?v=61" target="_blank" rel="noopener">Authoring guide ↗</a></div>
+              <a href="drills/authoring.md?v=62" target="_blank" rel="noopener">Authoring guide ↗</a></div>
             <p id="c-copy-status" role="status"></p>
           </div>
           <div class="c-paper">

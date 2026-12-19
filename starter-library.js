@@ -33,4 +33,4 @@ export const starters = [
   ...indoorSoccer,
   ...indoorAgility,
   "green-chase","first-step-showdown","late-call","color-shuffle","bank-or-bust",
-].map(id=>({id,url:"drills/"+id+".json?v=61"}));
+].map(id=>({id,url:"drills/"+id+".json?v=62"}));

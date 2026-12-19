@@ -83,7 +83,7 @@
         {"append":"spots","value":"=draw.four","when":"=alive >= 5"},
         {"append":"spots","value":"=draw.five","when":"=alive >= 6"}
       ],
-      "lights": [{"pods":"=openSpots","color":"target"},{"pods":"=taken","color":"emphasis"}],
+      "lights": [{"pods":"=openSpots","color":"target"},{"pods":"=taken","color":"emphasis","effect":"dim"}],
       "instruction": "Tap one green. Stand beside your white spot. Coach can replay a dispute.",
       "on": [
         {
@@ -120,7 +120,7 @@
           "expect": {"lit":["A","B","C","D"],"colors":{"A":"#00FF00","B":"#00FF00","C":"#00FF00","D":"#00FF00"}}
         },
         {
-          "caption": "Player 1 taps A first. White holds that spot.",
+          "caption": "Player 1 taps A first. Dim white holds that spot.",
           "ms": 700,
           "tap": "A",
           "move": {"p1":[15,5],"p5":[12,3]},

@@ -1,15 +1,15 @@
 import {sourceFor} from "./engine/format-4.js";
-import { pulsePeriod, screenBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=56";
-import { showResponse } from "./pod-effects.js?v=56";
+import { pulsePeriod, screenBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=62";
+import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
 import { cover } from "./coach-art.js?v=46";
 import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=61";
 import { createDrillRunner } from "./engine/runner.js?v=61";
 import { durationSeconds } from "./engine/format-3.js?v=61";
 import { courtView, viewTime } from "./engine/views.js?v=56";
-import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=61";
+import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=62";
 import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=56";
-import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=56";
+import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=62";
 
 // Light effects are presentation only. Repainting the same activation must not restart its clock.
 export function animateLight(pad,effect,id,duration,age) {
@@ -17,7 +17,8 @@ export function animateLight(pad,effect,id,duration,age) {
   if(pad.effectId===animationKey)return;
   pad.effectId=animationKey;
   pad.lightAnimation?.cancel();
-  if (!effect || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // A fixed lock indicator still matters with motion reduced.
+  if (!effect || (effect!=="dim" && effect!=="protect" && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
   if(pulsePeriod(effect)){
     const frames=Array.from({length:25},(_,i)=>({filter:"brightness("+screenBrightness(effect,i/24)+")"}));
     pad.lightAnimation=pad.animate(frames,{duration,iterations:Infinity,delay:-age});
@@ -357,7 +358,7 @@ export function bindRehearsal(panel, kit, refresh) {
 
   async function readGuide() {
     if (!guideText) {
-      const response = await fetch("drills/authoring.md?v=61");
+      const response = await fetch("drills/authoring.md?v=62");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guideText = await response.text();
     }

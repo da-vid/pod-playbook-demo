@@ -1,7 +1,7 @@
-import { pulsePeriod, changesBrightness } from "./engine/feedback.js?v=56";
+import { pulsePeriod, changesBrightness } from "./engine/feedback.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
 import { renderLights } from "./pod-kit.js?v=56";
-import { effectFrame } from "./pod-effects.js?v=56";
+import { effectFrame } from "./pod-effects.js?v=62";
 import { systemClock } from "./engine/clock.js";
 import { colorAt, placementOrder } from "./placement-palette.js";
 

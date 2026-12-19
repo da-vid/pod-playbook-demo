@@ -4,6 +4,8 @@ Design a playable drill in one scope. Both scopes support real pods. Treat examp
 
 Budget travel, taps, resets and overlapping targets per player. Check the opening rush and busiest stretch. Let coaches slow forced deadlines independently of round length. Scale arrivals, warnings and rescues too. Test a realistic win and ensure idle play cannot win.
 
+Automatic zone locks dim. For other locked match targets use effect "dim" and guard taps separately. Restore full light at unlock. Keep signals clear.
+
 ## Work with the coach
 
 When the coach wants ideas, propose two or three different games, explain their appeal and develop the favorite together. For a clear request, skip brainstorming. For a remix preserve unrelated instructions, settings, artwork, rules and scoring. Check pace, repeatability, recovery, stopping room and whether everyone has a role. Keep instructions concise and put the player briefing in guide.briefing. Keep coaching guidance proportionate. A tap cannot establish good technique.
@@ -70,7 +72,7 @@ Full variants: comet, bounce, collision, ripple, rainbow, jackpot, purpleBurst, 
 
 ## Default light feedback
 
-Check every state from each player’s position. Can they play from lights alone? Signal the next action, handoff, urgency and recovery. For a real response window prefer {"pods":"A","color":"target","effect":"countdown"} in matches. In either scope use countdown on held lights with one deadline. It dims after a clear first look. Dim competing answers equally. Keep reference cues, feints and rhythms clear. Never dim timed lights or reveal an answer. Test sightlines for copying. Show one exchange in the demo.
+Can each player play from lights alone? Show handoffs, urgency and recovery. Prefer {"pods":"A","color":"target","effect":"countdown"} in matches. In either scope use countdown on held lights with one deadline. It dims after a clear first look. Dim competing answers equally. Keep reference cues, feints and rhythms clear. Never dim timed lights or reveal an answer. Test sightlines for copying. Show one exchange in the demo.
 
 Correct taps flash white then green, wrong taps echo red (300 ms). Other lanes continue. Shared taps allow feedback "correct", "wrong" or "none". Untimed choices pulse, coach cues stay steady. Disable with match.tapFeedback or match.pulseChoices false.
 
@@ -239,7 +241,7 @@ For relays, sequences or coach calls use scope "match". Set match.litOnly true f
 Use match.tapFeedback=false for these extensions. No undo. Use &&. Keep a timed match or reachable end.
 
 - Root zones partitions pods. For two players on one court use one lane, two score rows and e.g. "zones":{"A":["A"],"B":["B"]},"initialOwners":{"A":"blue","B":"green"}. Give every zone a valid starting row or omit initialOwners for neutral (""). Light {"pods":"=zones.A","color":"=(owners.A == 'blue') ? '#0000FF' : '#00FF00'"}. Use a third color for neutral.
-- Tap do [{"claim":"=event.zone","owner":"=event.otherOwner","lockMs":2000}] flips any unlocked zone. Requires two rows and initialOwners. A wrong tap helps the rival. Or name a fixed owner row, or use "=event.lane" only with matching row IDs. Same-owner or locked claims do nothing. Optional alternate:true blocks reclaiming your last win. Use lockMs 100–120000 or ms setting. =event.owner and =event.unlocked read pre-tap status. Direct =zones lights dim until =lockedUntil.A. Rank and show "heldMs" alone for cumulative possession including protected time. Use match.after "finish".
+- Tap do [{"claim":"=event.zone","owner":"=event.otherOwner","lockMs":2000}] flips any unlocked zone. Requires two rows and initialOwners. A wrong tap helps the rival. Or name a fixed owner row, or use "=event.lane" only with matching row IDs. Same-owner or locked claims do nothing. Optional alternate:true blocks reclaiming your last win. Use lockMs 100–120000 or ms setting. =event.owner and =event.unlocked read pre-tap status. Direct =zones lights automatically stay dim until unlock. Rank and show "heldMs" alone for cumulative possession including protected time. Use match.after "finish".
 - Root timers e.g. {"rescue":{"keys":"=all","limit":6}}. In enter or do use {"arm":"rescue","pickFrom":"=all","ms":5000,"ifFull":"skip"} for a random free pod. Timers persist across state changes. Light "=pending.rescue" for automatic individual fades. On tap when "=includes(pending.rescue, pod)" use do [{"cancel":"rescue","key":"=pod"}]. Handle event "expire.rescue" in on. Expiry removes the key before same-time spawns. =elapsed is available. Timer games allow points too. Extras require public counters.
 
 ## Shared matches with advanced actions
@@ -251,7 +253,7 @@ Use match.tapFeedback=false for these extensions. No undo. Use &&. Keep a timed 
 
 - Memory type "pods" uses initial [] and maxLength 1–32. {"append":"route","value":"=pod"} adds exactly that pod. {"clear":"route"} empties a pods list or timer pool. Permute also works on pods lists. Use +, without and min. A list literal of pod IDs works in expressions. Inside do or enter, add optional "when" to any action. For iteration use {"forEach":"=all","do":[...]} giving =item and zero-based =index, no nesting, ≤32 iterations.
 - A timer can target one pod. {"arm":"cool","key":"=pod","ms":2000,"ifFull":"skip"} starts or replaces that pod in pool cool. ms may be an expression (100–120000). key in arm and cancel accepts any pod expression. Expire handlers may read =event.pod. To choose randomly from a list of eligible pods set pickFrom to that expression instead of key (excludes already pending in this pool, skips empty). "=remaining('cool','A')" gives ms left or zero. {"trim":"cool","key":"A","ms":2000} brings expiry closer or makes it due immediately, ignored if missing. Distinct pools can share pods.
-- Direct "=pending.cool" lights fade automatically. Use effect "steady" to suppress, or "timerFade" and timer:"cool" to fade individual members even with each/filter. Use "dim" for fixed low brightness. Refresh gates instantly by cancelling timers. Use expiry handlers to change stage at a deadline, not elapsed tests in lights alone. Derive expressions cannot use =event, =draw or =item. Do not use saveCall with timers.
+- Direct "=pending.cool" lights fade automatically. Use effect "steady" to suppress, or "timerFade" and timer:"cool" to fade individual members even with each/filter. Use "dim" while cooling. Cancel timers to refresh gates. Use expiry handlers to change stage at a deadline, not elapsed tests in lights alone. Derive expressions cannot use =event, =draw or =item. Do not use saveCall with timers.
 - Set match.tapFeedback=false for immediate taps. Only one light per pod per frame. Points apply before actions. "go" is evaluated after all actions. Omitting go retains the current state's existing deadlines. Use {"ms":1000,"go":"play"} to repeat one. Choose brief reads and labeled settings. Demo picks are made in order from first eligible option unless specified by the guide.
 
 ## Choosing random cues and waits

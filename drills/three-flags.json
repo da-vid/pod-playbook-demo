@@ -111,7 +111,7 @@
   "start": "capture",
   "states": {
     "capture": {
-      "instruction": "Player 1 taps green · Player 2 taps blue · All six in play",
+      "instruction": "Player 1 taps bright green · Player 2 taps bright blue",
       "lights": [
         {"pods":"=zones.A","color":"=(owners.A == 'blue') ? '#0000FF' : '#00FF00'"},
         {"pods":"=zones.B","color":"=(owners.B == 'blue') ? '#0000FF' : '#00FF00'"},

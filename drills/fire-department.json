@@ -2,15 +2,15 @@
   "version": 4,
   "scope": "match",
   "name": "Fire Department",
-  "instructions": "Tap yellow once. Tap red, wait through blue and tap yellow again. Survive 60 seconds without six reds. Change crews at 20 and 40 seconds.",
+  "instructions": "Tap yellow once. Tap red, wait through dim blue and tap yellow again. Survive 60 seconds without six reds. Change crews at 20 and 40 seconds.",
   "guide": {
     "summary": "Fight spreading fires with a crew. Cool red buildings, clear yellow warnings and keep one building safe for a minute.",
     "players": "2–6 teammates, up to 3 active at once",
     "objective": "Keep all six buildings from turning red at once. Call out the next one to save and count how often your crew clears the whole ring.",
-    "overview": "Start with two yellow warnings. Tap yellow once to clear it. At the default pace an untouched warning turns red after three seconds. Tap red to cool it. Wait through one second of blue, then tap the new yellow to finish. Anyone on the crew can take that second tap.\n\nAt the usual pace, every three seconds each red building lights one clear neighbor yellow. It picks randomly if both are clear and skips if neither is clear. Fire never jumps a building. A blue building cannot spread fire or take another warning.\n\nBy default new warnings land on clear buildings every two seconds. At 20 seconds they come every second. At 40 seconds they come in pairs every second. Any that cannot fit are skipped.\n\nWith six players, exchange all three responders with their partners at 20 and 40 seconds. Have a waiting player call the changes from the clock. The outgoing player steps aside before the partner moves in. The clock keeps running.\n\nBy default, survive one minute without six fires at once. For longer rounds the final pace continues until time runs out.",
+    "overview": "Start with two yellow warnings. Tap yellow once to clear it. At the default pace an untouched warning turns red after three seconds. Tap red to cool it. Wait through one second of dim blue, then tap the new yellow to finish. Anyone on the crew can take that second tap.\n\nAt the usual pace, every three seconds each red building lights one clear neighbor yellow. It picks randomly if both are clear and skips if neither is clear. Fire never jumps a building. A blue building cannot spread fire or take another warning.\n\nBy default new warnings land on clear buildings every two seconds. At 20 seconds they come every second. At 40 seconds they come in pairs every second. Any that cannot fit are skipped.\n\nWith six players, exchange all three responders with their partners at 20 and 40 seconds. Have a waiting player call the changes from the clock. The outgoing player steps aside before the partner moves in. The clock keeps running.\n\nBy default, survive one minute without six fires at once. For longer rounds the final pace continues until time runs out.",
     "setup": "Outdoors, make a six-building ring with A and B across the top, then C through F clockwise. Work from outside. Players 1–3 cover AB, CD and EF. Players 4–6 wait behind them. With four or five, change only staffed pairs. With two, start above A and below D and cover FAB and CDE. Walk the routes before speeding up.",
     "equipment": "Six floor pods and a controller. Keep the controller outside the ring where a waiting teammate can watch the clock.",
-    "briefing": "Use light foot taps. Clear yellow. Cool red first if it's about to spread. Blue means wait. Call who will finish it when yellow returns. Stay on your arc unless you agree to hand off. If we hit the fire limit, we lose. Let's empty the ring!",
+    "briefing": "Use light foot taps. Clear yellow. Cool red first if it's about to spread. Dim blue means wait. Call who will finish it when yellow returns. Stay on your arc unless you agree to hand off. If we hit the fire limit, we lose. Let's empty the ring!",
     "example": "B is red, A is yellow and C is clear. Clearing A first gives B another place to spread if its three seconds are nearly up. Cool B, clear A, then finish B when it turns yellow. Call for help if you need someone to take the last tap.",
     "scoring": "Burning counts red buildings. Until loss shows how many more would end the run. Stay below the fire limit (six by default, adjustable down to four) until time runs out. Each time you clear the last active building you earn a clean sweep. Warning time also applies after cooling.",
     "coaching": "Watch for players waiting over blue while a nearby red spreads. Call the color and letter of the next threat, then name who will finish the cooling building.",
@@ -71,7 +71,7 @@
       "lights": [
         {"pods":"=pending.warning","color":"attention"},
         {"pods":"=pending.fire","color":"avoid","effect":"steady"},
-        {"pods":"=pending.cool","color":"instruction","effect":"steady"}
+        {"pods":"=pending.cool","color":"instruction","effect":"dim"}
       ],
       "on": [
         {

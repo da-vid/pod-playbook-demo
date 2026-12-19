@@ -18,9 +18,8 @@ export const changesBrightness = effect => !!pulsePeriod(effect) || ["fade","pro
 // Interpolate up to the last frame. The renderer releases the filter on unlock.
 export function screenBrightness(effect,progress) {
   if(pulsePeriod(effect))return .3+.7*rhythm(effect,progress);
-  if(effect==="dim")return .35;
+  if (effect==="dim" || effect==="protect") return .32;
   if (effect==="countdown") return 1-.76*Math.max(0,(progress-COUNTDOWN_HOLD)/(1-COUNTDOWN_HOLD));
-  if (effect==="protect") return 1-.7*progress;
   if (effect==="fade") return 1-.88*progress;
   return 1;
 }

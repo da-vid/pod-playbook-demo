@@ -106,7 +106,9 @@ Use the [concurrent match guide](../../spec/format-3.md#concurrent-shared-games)
 
 Decide who gets credit before assigning pods. In a match, a lane groups locations. Players can share the whole lane. For a cooperative game, give both partners one row as in [Clear the Lights](high-water.json). For a race with separate reaction timers use independent lanes. The pod cannot tell you who tapped.
 
-[Color Takeover](three-flags.json) uses one court, two score rows and one zone per pod. `initialOwners` names a row for every zone. A tap with `{"claim":"=event.zone","owner":"=event.otherOwner","lockMs":2000}` flips ownership. Each pod dims independently until it can change hands again. Explain what happens on a mistaken tap. A fixed row ID also works as owner. Use `=event.lane` only when the location determines the score row. See [rules and limits](../../spec/format-3.md#concurrent-shared-games).
+[Color Takeover](three-flags.json) uses one court, two score rows and one zone per pod. `initialOwners` names a row for every zone. A tap with `{"claim":"=event.zone","owner":"=event.otherOwner","lockMs":2000}` flips ownership. Each captured pod immediately stays dim in its new color until it can change hands again. At unlock it snaps to full brightness. Explain what happens on a mistaken tap. A fixed row ID also works as owner. Use `=event.lane` only when the location determines the score row. See [rules and limits](../../spec/format-3.md#concurrent-shared-games).
+
+Use `"effect":"dim"` on a shared target that must wait, such as the blue cooling period in [Fire Department](fire-department.json). Guard the tap separately and test one early attempt and one after the wait. Direct zone lights handle protection automatically. Keep actionable deadlines fading, bonus pulses playable and signals like a throw direction easy to see.
 
 ## Classic test formats
 

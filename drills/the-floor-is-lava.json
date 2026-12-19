@@ -28,7 +28,7 @@
     "summary": "Save a fading island and its opposite loses time. Can your team keep four alive until the finish?",
     "players": "1–4 teammates",
     "objective": "Keep at least four islands alive until the round ends.",
-    "overview": "All six islands start green. When an island fades to yellow, tap it to buy more time. At the usual pace you have five seconds of yellow and a tap gives the island 20 fresh seconds.\n\nLook across the ring first. Saving A takes two seconds off D, and vice versa. A white flash shows the cost. An island that runs out turns red. A normal tap cannot bring it back.\n\nWatch for purple. At the usual pace it appears every 30 seconds for up to five seconds. Tap it to refill all six, even red ones. Its clock still runs, so get there before it sinks.\n\nThree red at once ends the game. Keep at least four alive until time runs out to win together.",
+    "overview": "All six islands start green. When an island fades to yellow, tap it to buy more time. At the usual pace you have five seconds of yellow and a tap gives the island 20 fresh seconds.\n\nLook across the ring first. Saving A takes two seconds off D, and vice versa. A white flash shows the cost. An island that runs out turns dim red. A normal tap cannot bring it back.\n\nWatch for purple. At the usual pace it appears every 30 seconds for up to five seconds. Tap it to refill all six, even red ones. Its clock still runs, so get there before it sinks.\n\nThree red at once ends the game. Keep at least four alive until time runs out to win together.",
     "setup": "Make a ring outdoors. Place A through F clockwise. Check the three lines through the centre, A–D, B–E and C–F. Player 1 covers A, B and C from above the map. Player 2 covers D, E and F from below. Move along your own edge.",
     "equipment": "Six floor pods and the controller. Leave stopping space outside the ring. Use light foot taps. Never kick or put weight on a pod.",
     "briefing": "Watch the fading greens. Call out the island you’re saving so your partner can check the one opposite. Go straight for purple. It saves everybody. Three red and we lose.",
@@ -75,7 +75,7 @@
         {"arm":"rescue","pickFrom":"=pending.life","ms":"=gap * 2","ifFull":"skip","when":"=elapsed > 0"}
       ],
       "lights": [
-        {"each":"=all","pods":"=item","color":"avoid","when":"=false == includes(pending.life, item)"},
+        {"each":"=all","pods":"=item","color":"avoid","effect":"dim","when":"=false == includes(pending.life, item)"},
         {"each":"=all","pods":"=item","color":"emphasis","when":"=includes(pending.life, item) && includes(pending.cost, item)"},
         {
           "each": "=all",

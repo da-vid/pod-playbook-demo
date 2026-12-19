@@ -68,7 +68,8 @@ body.coaching { display:block; place-items:normal; padding:0; background:#f6f7f2
 .c-copy span { font-size:.89rem; font-weight:500; color:var(--muted) }
 .c-copy .c-summary { color:#304f46; line-height:1.4; margin-top:.15rem; text-wrap:pretty }
 .c-arrow { font-size:1.32rem; position:absolute; right:1.3rem; bottom:1.95rem; color:#335c4f }
-#coach #c-classic { margin-top:1.5rem }
+.c-library-footer { margin-top:1.5rem; flex-wrap:wrap }
+#c-version { color:var(--muted); font-size:.78rem; font-variant-numeric:tabular-nums }
 .c-empty { grid-column:1/-1; padding:3rem 1rem; text-align:center; background:#fff; border:1px dashed var(--edge); border-radius:16px }
 .c-empty button { margin-top:1rem }
 .c-columns { display:grid; grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr); gap:clamp(2rem,6vw,6rem); align-items:start }
