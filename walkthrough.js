@@ -2,24 +2,13 @@ import { runScenarios } from "./engine/scenarios.js?v=62";
 import { pulsePeriod, screenBrightness } from "./engine/feedback.js?v=62";
 import { position } from "./playbook-map.js?v=56";
 
-export function playback(count,draw,clock=globalThis) {
-  let index=0, timer, generation=0;
-  function dispose() {
-    generation++;
-    clock.clearTimeout(timer);
-  }
-  function show(next,running) {
-    dispose();
+export function playback(count,draw) {
+  let index=0;
+  function seek(next) {
     index=Math.min(count-1,Math.max(0,next));
-    running=running && index<count-1;
-    const token=generation;
-    draw(index,running);
-    if (running) timer=clock.setTimeout(()=>{
-      if (token===generation) show(index+1,true);
-    },4800);
+    draw(index);
   }
-  return {play:()=>show(index===count-1 ? 0 : index,true),pause:()=>show(index,false),
-    seek:next=>show(next,false),dispose};
+  return {seek,back:()=>seek(index-1),next:()=>seek((index+1)%count)};
 }
 
 export function demoScores(view,names={}) {
@@ -64,7 +53,7 @@ export function moveMarkers(markers,positions,layout,animate,commit) {
   return ()=>{ active=false; for (const m of moves) m.cancel(); };
 }
 
-// Paint prechecked engine snapshots. The only clock here is for reading the story.
+// Paint prechecked engine snapshots. Only a reader action advances the story.
 export function walkthrough($) {
   let player, map, definition, demos, cancelMove;
   const host=$("detail-map");
@@ -76,10 +65,8 @@ export function walkthrough($) {
   const close=()=>{
     cancelMove?.();
     stopRhythms();
-    player?.dispose();
     player=null;
     $("story").hidden=true;
-    $("diagram").textContent="Show demo";
     $("stories").hidden=true;
     host.classList.remove("pb-playing");
     if (!map) return;
@@ -93,11 +80,10 @@ export function walkthrough($) {
     const {frames,name}=demos[selected];
     const {steps}=definition.scenarios.filter(s=>s.demo)[selected];
     $("story").hidden=false;
-    $("diagram").textContent="Setup diagram";
     $("stories").hidden=demos.length<2;
     host.classList.add("pb-playing");
     let previous=-1;
-    player=playback(frames.length,(index,running)=>{
+    player=playback(frames.length,index=>{
       const frame=frames[index];
       cancelMove?.();
       const forward=previous>=0 && index===previous+1;
@@ -106,7 +92,7 @@ export function walkthrough($) {
       const paint=()=>{
         stopRhythms();
         for (const {pod,color,brightness,rhythm} of frame.lights) {
-          if(running && rhythm && !matchMedia("(prefers-reduced-motion: reduce)").matches){
+          if(rhythm && !matchMedia("(prefers-reduced-motion: reduce)").matches){
             const keys=Array.from({length:25},(_,i)=>({filter:"brightness("+screenBrightness(rhythm,i/24)+")"}));
             rhythms.push(map.nodes.get(pod).animate(keys,{duration:pulsePeriod(rhythm),iterations:Infinity}));
           }
@@ -123,20 +109,16 @@ export function walkthrough($) {
       if (!contact) paint();
       cancelMove=moveMarkers(map.markers,frame.positions,definition.layout,animate,contact ? paint : ()=>{});
       $("prev").disabled=index===0;
-      $("next").disabled=index===frames.length-1;
-      $("play").toggleAttribute("data-playing",running);
-      $("play").textContent=running ? "Pause" : index===frames.length-1 ? "Replay" : "Play demo";
-      $("play").onclick=()=>running ? player.pause() : player.play();
-      $("prev").onclick=()=>player.seek(index-1);
-      $("next").onclick=()=>player.seek(index+1);
+      $("next").textContent=index===frames.length-1 ? "Start over" : "Next step →";
     });
-    $("play").hidden=frames.length<2;
+    $("prev").onclick=player.back;
+    $("next").onclick=player.next;
+    $("next").hidden=$("prev").hidden=frames.length<2;
     // Show the opening cue without starting a clock, moving focus or scrolling.
     player.seek(0);
   }
   $("stories").onchange=start;
-  $("diagram").onclick=()=>player ? close() : start();
-  return {close,pause:()=>player?.pause(),bind(d,drawing) {
+  return {close,bind(d,drawing) {
     close();
     definition=d;
     map=drawing;
@@ -146,7 +128,6 @@ export function walkthrough($) {
     try { demos=runScenarios(d).filter(s=>s.demo); }
     catch (error) { $("demo-error").textContent="Demonstration unavailable. "+error.message; }
     $("stories").replaceChildren(...demos.map(s=>new Option(s.name)));
-    $("demo-tools").hidden=!demos.length;
     if (demos.length) start();
   }};
 }

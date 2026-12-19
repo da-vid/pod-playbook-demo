@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Sell a straight stem until the lights call a left out or a right slant. Finish on green to score.",
+    "summary": "Start straight upfield, then break left or right as soon as the lights call your route.",
     "players": "1 receiver, or up to 12 taking turns",
     "objective": "Stay square through the stem so you can break either way. Finish balanced enough to show both hands.",
     "setup": "Face up the map from just behind A. Put B 3 ft straight ahead of A. Set C 3 ft left of B for the out and D 3 ft right and 2 ft farther up for the slant. Leave the space beyond both cuts clear.",
@@ -47,8 +47,9 @@
   "rows": {"route":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Turn length","unit":"s","min":15,"default":30,"max":300},
-    "moveMs": {"label":"Time to finish the cut","type":"integer","unit":"ms","min":1800,"default":2600,"max":6500},
-    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"}
+    "moveMs": {"label":"Time to finish the cut","type":"integer","unit":"ms","min":1800,"default":2600,"max":6500,"pace":[4700,1800]},
+    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1800,"pace":[2950,1450]}
   },
   "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
   "scoreboard": {"show":["points"],"rankBy":"points"},
@@ -75,7 +76,7 @@
       "draw": [{"from":["C","D"],"as":["open","closed"]}],
       "after": [{"ms":"=setting.moveMs","go":"recover","record":"miss"}]
     },
-    "recover": {"instruction":"Show hands and walk back to the line.","after":[{"ms":1800,"go":"ready"}]}
+    "recover": {"instruction":"Show hands and walk back to the line.","after":[{"ms":"=setting.resetMs","go":"ready"}]}
   },
   "scenarios": [
     {

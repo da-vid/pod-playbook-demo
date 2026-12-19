@@ -2,9 +2,9 @@
   "version": 4,
   "name": "Build a Route",
   "scope": "match",
-  "instructions": "Tap blue to start your turn. On white, repeat the whole route from memory. On purple, add one stop. Your team earns one point for each route repeated correctly. Reach the goal or play until a mistake (32 max).",
+  "instructions": "Build a route together, one stop at a time. Tap blue to take your turn. When the lights turn white, tap every stop in order from memory. On purple, choose a stop to add for the next player. Each perfect repeat earns the team a point.",
   "guide": {
-    "summary": "Build one route together. Remember every stop, then add one for the next player.",
+    "summary": "Take turns repeating the whole team’s route from memory, then add a stop for the next player.",
     "players": "2–6 players in a fixed rotation, one moving at a time",
     "objective": "Remember a growing sequence of locations. Aim to repeat eight stops together.",
     "setup": "Set A, B, C left to right in the far row and D, E, F in the near row, three feet apart both ways. Choose a turn order. Player 1 stands by A. The map shows four players. Others watch from behind the near row, outside the movement area. Keep the same view of the rows.",
@@ -44,7 +44,7 @@
   "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
   "rows": {"team":"Team 1"},
   "settings": {
-    "gap": {"type":"integer","unit":"ms","label":"Recall time per stop","min":3000,"max":8000,"default":5000},
+    "gap": {"type":"integer","unit":"ms","label":"Recall time per stop","min":3000,"max":8000,"default":5000,"pace":[7500,3250]},
     "goal": {"type":"integer","label":"Goal length (normal mode)","min":2,"max":32,"default":8},
     "untilMiss": {"label":"Keep going until a mistake (up to 32)","type":"boolean","default":false}
   },

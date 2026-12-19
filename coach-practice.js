@@ -77,12 +77,12 @@ export function practiceControls($,connected,refresh) {
   return {
     select(d,filters={}) {
       source=d;
-      coach.checked=false;
+      coach.checked=filters.coach===true;
       const filtered=d.practice ? matchingOptions(d,filters) : [];
       const preferred=filtered.filter(o=>o.players===defaultPlayers(d));
       const choices=preferred.length ? preferred : filtered;
       const choice=choices.find(o=>!connected() || o.pods<=connected()) ?? choices[0];
-      plan=choosePractice(d,{connected:connected(),players:choice?.players,layout:choice?.layout});
+      plan=choosePractice(d,{connected:connected(),players:choice?.players,layout:choice?.layout,coach:coach.checked});
       draw();
     },
     get plan(){return plan;},

@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Beat the Handoff",
   "scope": "match",
-  "instructions": "Player 1 taps green to launch. Player 2 taps blue in the middle, then a green wing before the light fades. That green scores a point and starts Player 1’s turn. Keep trading until time runs out.",
+  "instructions": "You and a partner are keeping a rally alive. Player 1 taps green to serve. Player 2 taps the blue middle, then the green wing before it fades. That scores a point and sends the turn straight back to Player 1. Each exchange gets faster. The first timeout ends the rally.",
   "tags": {
     "general": true,
     "skills": ["Reaction","Lateral movement","Communication"],
@@ -12,7 +12,7 @@
     "audience": ["Youth","Adults"]
   },
   "guide": {
-    "summary": "Pass a shrinking time limit back and forth. How long can your team keep it alive?",
+    "summary": "Race the fading light together. Each player’s last tap starts a shorter turn for their partner.",
     "players": "2 partners",
     "objective": "Complete as many blue-to-green handoffs as you can together.",
     "setup": "Make two rows of three with 3 ft between neighbors. Player 1 stands behind B facing A–C. Player 2 stands behind E facing D–F. Each player stays in their row.",
@@ -47,7 +47,7 @@
   "lanes": [{"id":"upper","pods":["A","B","C"]},{"id":"lower","pods":["D","E","F"]}],
   "rows": {"team":"Team 1"},
   "settings": {
-    "startMs": {"label":"First handoff","type":"integer","min":2500,"max":8000,"default":3000,"unit":"ms"},
+    "startMs": {"label":"First handoff","type":"integer","min":2500,"max":8000,"default":3000,"unit":"ms","pace":[5500,2500]},
     "percent": {"label":"Decrease per point (%)","type":"integer","min":1,"max":20,"default":10}
   },
   "match": {"tapFeedback":false,"litOnly":true,"after":"finish"},
@@ -79,6 +79,7 @@
     "window": {"type":"integer","initial":"=setting.startMs","min":1000,"max":8000,"public":true},
     "hits": {"type":"integer","initial":0,"min":0,"max":100}
   },
+  "presentation": {"liveOnly":["Allowance ms"]},
   "scoreboard": {"show":["points"],"extra":{"Allowance ms":"=window"}},
   "timers": {"clock":{"keys":"=all","limit":1}},
   "states": {

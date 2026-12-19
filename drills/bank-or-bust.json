@@ -1,13 +1,13 @@
 {
   "settings": {
     "rounds": {"label":"Turns per player","type":"integer","min":1,"default":3,"max":6},
-    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+    "startMs": {"type":"integer","label":"First target","unit":"ms","min":2400,"max":7000,"default":3000,"pace":[5500,2500]}
   },
   "version": 4,
   "name": "Bank or Bust",
-  "instructions": "Tap blue to start. Each fading green target you hit adds a point to the pot. Tap gold to bank or green to risk another try. Miss and lose the pot. Most banked points wins.",
+  "instructions": "Tap blue to start your turn. Hit the fading green before it goes out to put one point in the pot. Now choose. Tap gold to keep the whole pot and end your turn, or green to try a faster target. Miss and you lose everything in the pot. Points you’ve banked are safe. Most banked points wins.",
   "guide": {
-    "summary": "Keep the points or risk the whole pot for one more hit.",
+    "summary": "Hit green to grow your pot. Bank it now or risk losing it all on a faster target.",
     "players": "2 players taking turns",
     "objective": "How many points will you risk for one more shot at a faster light?",
     "setup": "Put three targets in a shallow arc. Place E near left and D near right, 6 ft apart. Start behind D facing the arc.",
@@ -17,7 +17,7 @@
     "variation": "Start with an extra second on each target, then remove it for the rematch.",
     "overview": "Tap blue D to start unless the coach starts your turn. Chase the fading green target. Every hit adds a point to your pot.\n\nNow choose. Tap gold E to bank the pot and end your turn, or green D to chase another target. Take your time deciding. A miss or wrong target costs the whole pot. At ten hits, bank all ten.",
     "equipment": "Five floor pods.",
-    "scoring": "Most banked points wins. The default is three turns each. Targets get faster from 3 seconds down to 1. Extra time adds a second throughout.",
+    "scoring": "Most banked points wins. The default is three turns each. At standard pace the targets speed up from 3 seconds to 1. A slower start adds time throughout.",
     "adaptation": "Bring the arc closer for shorter trips. Keep both decision pods together at the opposite end."
   },
   "tags": {
@@ -108,11 +108,11 @@
         },
         "lanes": [{"id":"targets","pods":["A","B"]},{"id":"play","pods":["D"]},{"id":"bank","pods":["E"]}],
         "rows": {"blue":"Player 1","orange":"Player 2"},
-        "instructions": "Chase the fading green target. Tap gold E to save or green D to risk another try.",
+        "instructions": "Tap blue D to start. Each green you hit adds a point to the pot. Choose gold E to keep it or green D to try a faster target. Miss and you lose the pot. Beat your last banked score.",
         "guide": {
           "setup": "Put A and B at the far end, E near left and D near right. Start behind D.",
           "overview": "Tap blue D or wait for the coach to start. Catch a fading green target before time runs out. Each hit adds one point to the pot. Choose gold E to bank it or green D to risk it. The next target is always on the other side and gets faster. You can take as long as you like to decide.",
-          "scoring": "Most banked points wins. The default is three turns each. Targets get faster from 3 seconds down to 1. Extra time adds a second throughout.",
+          "scoring": "Most banked points wins. The default is three turns each. At standard pace the targets speed up from 3 seconds to 1. A slower start adds time throughout.",
           "equipment": "Four floor pods.",
           "adaptation": "Shorten the runs by bringing both far targets closer."
         },
@@ -161,7 +161,7 @@
   "derive": {
     "lastTurn": "=(2 * setting.rounds) - 1",
     "active": "=at(['blue', 'orange'], (turn % 2))",
-    "baseMs": "=setting.extra ? (at([3000, 2780, 2560, 2330, 2110, 1890, 1670, 1440, 1220, 1000], pot) - -1000) : at([3000, 2780, 2560, 2330, 2110, 1890, 1670, 1440, 1220, 1000], pot)"
+    "baseMs": "=max(1000, setting.startMs - at([0,220,440,670,890,1110,1330,1560,1780,2000], pot))"
   },
   "start": "opening",
   "states": {
@@ -191,7 +191,7 @@
       ],
       "after": [
         {
-          "ms": "=includes([0, 9], pot) ? baseMs : (baseMs - draw.trimMs)",
+          "ms": "=includes([0, 9], pot) ? baseMs : max(1000, baseMs - draw.trimMs)",
           "do": [{"set":"pot","value":0}],
           "go": "=(turn == lastTurn) ? 'lastTimeout' : 'timeout'"
         }
@@ -207,7 +207,7 @@
           "to": "=active",
           "points": "=pot",
           "do": [{"set":"pot","value":0}],
-          "go": "=(turn == lastTurn) ? end : 'handoff'"
+          "go": "=(turn == lastTurn) ? 'lastBank' : 'banked'"
         },
         {"event":"tap","when":"=pod == 'D'","go":"chase"}
       ]
@@ -222,10 +222,12 @@
           "to": "=active",
           "points": "=pot",
           "do": [{"set":"pot","value":0}],
-          "go": "=(turn == lastTurn) ? end : 'handoff'"
+          "go": "=(turn == lastTurn) ? 'lastBank' : 'banked'"
         }
       ]
     },
+    "banked": {"cue":"bonus","after":[{"ms":1750,"go":"handoff"}]},
+    "lastBank": {"cue":"bonus","after":[{"ms":1750,"go":"=end"}]},
     "timeout": {"cue":"timeout","after":[{"ms":800,"go":"handoff"}]},
     "lastTimeout": {"cue":"timeout","after":[{"ms":800,"go":"=end"}]},
     "handoff": {
@@ -235,6 +237,6 @@
       "on": [{"event":"tap","when":"=pod == 'D'","go":"chase"}]
     }
   },
-  "presentation": {"spotlight":"At risk","sounds":{"timeout":"bust","lastTimeout":"bust"}},
+  "presentation": {"spotlight":"At risk","bankStates":["decide","bankOnly"],"sounds":{"timeout":"bust","lastTimeout":"bust"}},
   "scoreboard": {"show":["points"],"labels":{"points":"Banked"},"rankBy":"points","extra":{"Turn owner":"=active","At risk":"=pot"}}
 }

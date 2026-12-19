@@ -13,7 +13,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Dribble to the green corner. Every third hit in a row earns triple points.",
+    "summary": "Dribble to the green corner and stop the ball under control. Every third straight hit pays triple.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Find the next light while the ball is still under control and string together as many triples as possible.",
     "setup": "Make a diamond with A at the front, B on the right, C at the back and D on the left. A and C are 6 ft apart, as are B and D. Start in the middle facing A with the ball just ahead.",
@@ -51,7 +51,7 @@
   "rows": {"solo":"Player 1"},
   "settings": {
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"max":300,"default":45},
-    "moveMs": {"label":"Time per corner","type":"integer","unit":"ms","min":3200,"default":4500,"max":10000}
+    "moveMs": {"label":"Time per corner","type":"integer","unit":"ms","min":3200,"default":4500,"max":10000,"pace":[8100,3200]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
   "start": "first",

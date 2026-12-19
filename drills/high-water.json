@@ -2,7 +2,7 @@
   "version": 4,
   "scope": "match",
   "name": "Clear the Lights",
-  "instructions": "Share all six pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+  "instructions": "You and your partner share the whole court. Green lights keep appearing faster. Call the one you’re taking and tap it before it fades out. A dim green needs you first. Each tap earns a team point. You share three lives and lose one for every green you miss. Finish with a life left to win.",
   "practice": {
     "maxPlayers": 2,
     "partners": true,
@@ -21,7 +21,7 @@
         },
         "lanes": [{"id":"court","pods":["A","B","C","D","E"]}],
         "rows": {"pair":"Partners"},
-        "instructions": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+        "instructions": "You and your partner share the whole court. Green lights keep appearing faster. Call the one you’re taking and tap it before it fades out. A dim green needs you first. Each tap earns a team point. You share three lives and lose one for every green you miss. Finish with a life left to win.",
         "guide": {
           "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
           "equipment": "5 floor pods.",
@@ -56,7 +56,7 @@
         },
         "lanes": [{"id":"court","pods":["A","B","C","D"]}],
         "rows": {"pair":"Partners"},
-        "instructions": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+        "instructions": "You and your partner share the whole court. Green lights keep appearing faster. Call the one you’re taking and tap it before it fades out. A dim green needs you first. Each tap earns a team point. You share three lives and lose one for every green you miss. Finish with a life left to win.",
         "guide": {
           "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
           "equipment": "4 floor pods.",
@@ -91,7 +91,7 @@
         },
         "lanes": [{"id":"court","pods":["A","B","C"]}],
         "rows": {"pair":"Partners"},
-        "instructions": "Share all pods. Either partner can tap any green within five seconds for one team point. Call the light you’re taking. The dimmest has the least time left. Survive the clock with fewer than three misses between you.",
+        "instructions": "You and your partner share the whole court. Green lights keep appearing faster. Call the one you’re taking and tap it before it fades out. A dim green needs you first. Each tap earns a team point. You share three lives and lose one for every green you miss. Finish with a life left to win.",
         "guide": {
           "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
           "equipment": "3 floor pods.",
@@ -123,7 +123,7 @@
     "audience": ["Youth","Adults"]
   },
   "guide": {
-    "summary": "Clear green lights together as they appear faster and faster. Can you finish with all three lives?",
+    "summary": "Split the court with a partner and clear the fading greens together before you lose three lives.",
     "players": "2 partners sharing one score",
     "objective": "You have three lives between you. Keep up with the green lights until time runs out.",
     "overview": "Both players can clear any green. Call “mine” as you move, then tap the light to turn it off and score a team point.\n\nEach light lasts five seconds. If two greens appear at the same end, one of you can cover each. If you’re handling both yourself, go for the dimmer one first. It has less time left.\n\nThe pace picks up after 20 seconds and again after 40. Keep looking across the whole court for a light your partner can’t get to.",
@@ -159,7 +159,7 @@
   "rows": {"pair":"Partners"},
   "settings": {
     "seconds": {"label":"Run length","type":"integer","unit":"s","min":25,"max":300,"default":60},
-    "gapMs": {"label":"Opening gap between lights","type":"integer","unit":"ms","min":2000,"default":2000,"max":4500}
+    "gapMs": {"label":"Opening gap between lights","type":"integer","unit":"ms","min":2000,"default":2000,"max":4500,"pace":[3600,2000]}
   },
   "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish","tapFeedback":false},
   "memory": {"lives":{"type":"integer","min":0,"max":3,"initial":3,"public":true}},
@@ -182,7 +182,7 @@
       ]
     }
   },
-  "presentation": {"goal":{"metric":"Lives","min":1}},
+  "presentation": {"lives":"Lives","goal":{"metric":"Lives","min":1}},
   "scoreboard": {"show":["points"],"extra":{"Lives":"=lives"}},
   "scenarios": [
     {

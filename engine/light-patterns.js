@@ -46,6 +46,13 @@ export function mix(a,b,fraction) {
   }).toUpperCase();
 }
 
+export const COUNTDOWN_HOLD=.4;
+// Same physical brightness samples for gameplay and side-by-side auditions.
+export function fadeLevel(progress,{hold=0,peak=1,power=2.5,floor=0}={}){
+  const left=Math.min(1,Math.max(0,(1-progress)/(1-hold)));
+  return floor+(peak-floor)*left**power;
+}
+
 export function dim(color,factor) {
   if (!color || factor<=0) return null;
   if (factor===1) return color;

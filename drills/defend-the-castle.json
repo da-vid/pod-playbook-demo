@@ -2,11 +2,11 @@
   "version": 4,
   "name": "Defend the Castle",
   "scope": "match",
-  "instructions": "Player 1 attacks first. Open green gates, then tap the green center for a goal. Player 2 repairs bright blue gates. Dim blue is protected but counts. Stop on gold and resume on green gates. Swap roles at the break. Most goals wins.",
+  "instructions": "Player 1 is trying to storm the castle in the middle. Tap green gates to turn them blue. Get three open together and the castle turns green. Tap it for a goal. Player 2 defends by tapping blue gates to close them as soon as they brighten. Swap roles at the break. Most goals wins.",
   "practice": {"maxPlayers":2},
   "tags": {"general":true,"skills":["Agility","Decision making"],"format":"Head to head","intensity":"High","supervision":"Independent"},
   "guide": {
-    "summary": "Can you open three gates and reach the castle before your rival shuts you out?",
+    "summary": "One player opens gates to attack the castle in the middle. The other races to close them.",
     "players": "2 rivals outdoors",
     "objective": "Create a path to the center by opening gates faster than the defender can repair them.",
     "overview": "Player 1 attacks first. Tap a green gate to open it. Get three gates blue at once and the dim purple castle in the middle turns green. Tap the green castle to score.\n\nPlayer 2 guards the ring. Each new blue gate stays dim for two seconds. It already counts, but only bright blue can be repaired. Tap bright blue to turn it green again. The instant fewer than three gates are open, the castle turns dim purple. A repaired gate can be reopened immediately.\n\nGold means stop. After one second all gates reset to green and the same player attacks again. Goals use up time on the clock.\n\nAfter 30 seconds, the break lights signal a role swap. Trade tracks and wait for five green gates. Player 2 now gets a fresh 30 seconds to attack. Most goals wins.",
@@ -127,6 +127,7 @@
     },
     "swap": {"cue":"break","instruction":"Swap roles. Player 2 attacks when the five green gates return.","after":[{"ms":4000,"go":"attack"}]}
   },
+  "presentation": {"liveOnly":["Attacking player"]},
   "scoreboard": {"show":["points"],"labels":{"points":"Goals"},"rankBy":"points","extra":{"Attacking player":"=half"}},
   "scenarios": [
     {

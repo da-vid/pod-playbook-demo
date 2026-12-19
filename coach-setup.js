@@ -25,6 +25,11 @@ export function validSettings(specs, settings) {
 function oldPace(id,specs,saved) {
   if (!saved || id.startsWith("saved-")) return saved;
   const values={...saved};
+  if (values.extra || values.longer || values.outdoors) {
+    for (const key of ["moveMs","crossMs","streakMs","startMs"]) {
+      if (specs[key] && values[key]===undefined) values[key]=specs[key].default+(values.extra ? 1000 : 2000);
+    }
+  }
   if (specs.moveMs && values.moveMs===undefined) {
     const flag=["drop-step","charge-or-set","block-or-receive"].includes(id) ? "challenge"
       : id==="snap-count" ? "fast" : id==="double-move" ? "tight" : "quick";
@@ -108,7 +113,7 @@ export function timingControl(spec,value) {
   row.className="c-setting";
   label.textContent=spec.label;
   row.append(label,output);
-  const step=!spec.intervals && spec.max>=1800 && [spec.min,spec.max,spec.default,value].every(v=>v%50===0) ? 50 : n;
+  const step=!spec.intervals && spec.max>=1800 && [spec.min,spec.max,spec.default,value,...(spec.pace ?? [])].every(v=>v%50===0) ? 50 : n;
   Object.assign(input,{type:"range",min:spec.min*n,max:spec.max*n,step,value:value*n});
   input.setAttribute("aria-label",spec.label);
   for (const t of [spec.min,spec.max]) {

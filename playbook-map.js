@@ -47,13 +47,43 @@ export function liveMap({width,depth,positions}) {
   // On narrow screens six in-line buttons cannot fit across 212px.
   // Stagger the live tap pads only. The physical setup remains a straight line.
   const stagger=top===bottom && points.length>5 && gap*zoom*212<48;
-  return {
-    positions:Object.fromEntries(points.map(([pod,x,y],i)=>[pod,[
-      Math.max(0,Math.min(1,scale(x,left,right))),
-      stagger ? (i%2 ? .63 : .37) : Math.max(0,Math.min(1,scale(y,top,bottom)))
-    ]])),
-    minHeight:dense ? Math.min(300,Math.ceil(52/(gap*zoom))) : 0,
-  };
+  const vertical=left===right && points.length>5;
+  const pads=points.map(([pod,x,y],i)=>[pod,[
+    vertical ? (i%2 ? .63 : .37) : Math.max(0,Math.min(1,scale(x,left,right))),
+    stagger ? (i%2 ? .63 : .37) : Math.max(0,Math.min(1,scale(y,top,bottom)))
+  ]]);
+  // Two reset pods can be close together on a wide field. Spread crowded
+  // horizontal rows in the simulator without moving the setup or demo.
+  const spacing=52/212;
+  const rows=[...new Set(pads.map(([,p])=>p[1]))].sort((a,b)=>a-b);
+  let spread=false;
+  for(const y of rows){
+    const row=pads.map(([,p])=>p).filter(p=>p[1]===y).sort((a,b)=>a[0]-b[0]);
+    if(!row.some(([x],i)=>i && x-row[i-1][0]<spacing))continue;
+    const span=(row.length-1)*spacing;
+    if(span>1)continue;
+    spread=true;
+    const center=(row[0][0]+row.at(-1)[0])/2;
+    const start=Math.max(0,Math.min(1-span,center-span/2));
+    row.forEach((p,i)=>{p[0]=start+i*spacing;});
+  }
+  // Use the full pad height for nearby wings instead of pushing the
+  // scoreboard offscreen to preserve empty margins around the field.
+  if(spread && rows.length>1){
+    for(const [,p] of pads)p[1]=rows.indexOf(p[1])/(rows.length-1);
+  }
+  // Only reserve the vertical separation a pair still needs after accounting
+  // for its horizontal distance on the narrowest court.
+  let minHeight=0;
+  for (const [i,[,[x,y]]] of pads.entries()) {
+    for (const [,[a,b]] of pads.slice(i+1)) {
+      const dx=(x-a)*212;
+      if (Math.abs(dx)<48 && y!==b) {
+        minHeight=Math.max(minHeight,Math.ceil(Math.sqrt(48**2-dx**2)/Math.abs(y-b)));
+      }
+    }
+  }
+  return {positions:Object.fromEntries(pads),minHeight:Math.min(300,minHeight)};
 }
 
 export function guideSections({guide={}}) {

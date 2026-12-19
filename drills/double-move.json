@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Sell an inside break. Take the easy completion or fool a defender who jumps the short route.",
+    "summary": "Sell an inside cut, then read the defender. Settle for the short pass or break deep.",
     "players": "1 receiver, or up to 12 taking turns",
     "objective": "Make both routes look the same until the first cut. Only take the bonus when the defender sits on the short route.",
     "setup": "Start behind A on the right, facing up the map. Place B 3 ft left and 2 ft up from A. From B put short C 3 ft left and counter D 2 ft right and 3 ft up. Keep the space past both finishes clear.",
@@ -47,8 +47,9 @@
   "rows": {"receiver":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","unit":"s","label":"Turn length","min":15,"default":45,"max":300},
-    "moveMs": {"label":"Time to finish the route","type":"integer","unit":"ms","min":2200,"default":3000,"max":7000},
-    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"}
+    "moveMs": {"label":"Time to finish the route","type":"integer","unit":"ms","min":2200,"default":3000,"max":7000,"pace":[5400,2200]},
+    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":2300,"pace":[3800,1850]}
   },
   "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
   "scoreboard": {"show":["points"],"rankBy":"points"},
@@ -83,8 +84,8 @@
       ],
       "after": [{"ms":"=setting.moveMs","record":"miss","go":"recover"}]
     },
-    "finishRoute": {"instruction":"Show hands, then walk back to the line.","after":[{"ms":2300,"go":"ready"}]},
-    "recover": {"instruction":"Reset at the line for the next read.","after":[{"ms":2300,"go":"ready"}]}
+    "finishRoute": {"instruction":"Show hands, then walk back to the line.","after":[{"ms":"=setting.resetMs","go":"ready"}]},
+    "recover": {"instruction":"Reset at the line for the next read.","after":[{"ms":"=setting.resetMs","go":"ready"}]}
   },
   "scenarios": [
     {

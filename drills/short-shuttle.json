@@ -46,7 +46,7 @@
           "overview": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. One end turns green. Shuffle over and tap lightly with the nearer foot. Reverse direction and tap the opposite end. Come back to the blue middle for a point. Either side can light first on the next shuttle.\n\nIf you miss a deadline, tap yellow in the middle to start a new shuttle.",
           "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Make two rows side by side, A–B–C and D–E–F. Space the pods 3 ft apart in each row. Face your own row from just behind B or E.",
           "equipment": "Six floor pods.",
-          "scoring": "The player with the most complete shuttles wins. The default is 30 seconds. You get 3 seconds out, 4 across and 3 back. Extra time adds a second to each leg. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+          "scoring": "The player with the most complete shuttles wins. The default is 30 seconds. You get 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
           "adaptation": "Keep both ends equally far from center. Try 4 ft each way outdoors and add a second per leg."
         },
         "scenarios": [
@@ -88,7 +88,7 @@
     ]
   },
   "guide": {
-    "summary": "Race out, across and home. The first side is a surprise, and only a complete shuttle earns a point.",
+    "summary": "Shuffle out to one end, across to the other and back home. Only a full trip earns a point.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Change direction twice while staying balanced. Complete as many out, across and home shuttles as you can in one turn.",
     "overview": "One end turns green. Shuffle over and tap lightly with the nearer foot. Reverse direction and tap the opposite end. Come back to the blue middle for a point. Either side can light first on the next shuttle.\n\nIf you miss a deadline, tap yellow in the middle to start a new shuttle.",
@@ -96,7 +96,7 @@
     "equipment": "3 floor pods.",
     "briefing": "Go to green, cross to the far end and come home to blue. Yellow means start over.",
     "example": "Left turns green. You tap it, but the right light goes out before you get there. Tap yellow in the middle to restart with no point. This time right lights first. Tap right, cross to green on the left, then come home and tap blue. That's 1 point.",
-    "scoring": "Most completed shuttles wins. The default is 30 seconds. You get 3 seconds out, 4 across and 3 back. Extra time adds a second to each leg. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+    "scoring": "Most completed shuttles wins. The default is 30 seconds. You get 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
     "coaching": "Watch the last two steps into each turn. Can the player push back the other way without an extra hop?",
     "variation": "Set Match length to 15 seconds for a quick sprint or 45 seconds to challenge players to keep the same control late in the turn.",
     "adaptation": "Keep both ends equally far from center. Try 4 ft each way outdoors and add a second per leg. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
@@ -127,7 +127,8 @@
   "rows": {"row":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Match length","unit":"s","min":15,"max":300,"default":30},
-    "extra": {"label":"Extra second per leg","type":"boolean","default":false}
+    "moveMs": {"type":"integer","label":"Time to or from center","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]},
+    "crossMs": {"type":"integer","label":"Time across both ends","unit":"ms","min":2000,"max":12000,"default":4000,"pace":[7000,2750]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","tapFeedback":false},
   "start": "out",
@@ -137,7 +138,7 @@
       "draw": [{"from":"=lane.groups.wings","as":["side"]}],
       "lights": [{"pods":"=draw.side","color":"target","mode":"held","effect":"countdown"}],
       "on": [{"event":"tap","when":"=pod == draw.side","record":"hit","go":"across"}],
-      "after": [{"ms":"=setting.extra ? 4000 : 3000","record":"miss","go":"reset","rep":"cancel"}],
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset","rep":"cancel"}],
       "rep": "start"
     },
     "across": {
@@ -145,14 +146,14 @@
       "draw": [{"from":"=lane.groups.wings","exclude":["=lastTapped"],"as":["side"]}],
       "lights": [{"pods":"=draw.side","color":"target","mode":"held","effect":"countdown"}],
       "on": [{"event":"tap","when":"=pod == draw.side","record":"hit","go":"home"}],
-      "after": [{"ms":"=setting.extra ? 5000 : 4000","record":"miss","go":"reset","rep":"cancel"}]
+      "after": [{"ms":"=setting.crossMs","record":"miss","go":"reset","rep":"cancel"}]
     },
     "home": {
       "instruction": "Return to the middle and tap blue for 1 point.",
       "draw": [{"from":"=lane.groups.home","as":["middle"]}],
       "lights": [{"pods":"=draw.middle","color":"instruction","mode":"held","effect":"countdown"}],
       "on": [{"event":"tap","when":"=pod == draw.middle","record":"hit","points":1,"go":"out","rep":"finish"}],
-      "after": [{"ms":"=setting.extra ? 4000 : 3000","record":"miss","go":"reset","rep":"cancel"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset","rep":"cancel"}]
     },
     "reset": {
       "instruction": "Tap yellow in the middle to start over.",

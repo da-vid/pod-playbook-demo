@@ -1,14 +1,15 @@
+import { confirmDiscard } from "./coach-ui.js?v=66";
 import {sourceFor} from "./engine/format-4.js";
 import { pulsePeriod, screenBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=62";
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
 import { cover } from "./coach-art.js?v=46";
-import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=61";
+import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=67";
 import { createDrillRunner } from "./engine/runner.js?v=61";
 import { durationSeconds } from "./engine/format-3.js?v=61";
-import { courtView, viewTime } from "./engine/views.js?v=56";
+import { courtView, viewTime } from "./engine/views.js?v=66";
 import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=62";
-import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=56";
+import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=66";
 import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=62";
 
 // Light effects are presentation only. Repainting the same activation must not restart its clock.
@@ -358,7 +359,7 @@ export function bindRehearsal(panel, kit, refresh) {
 
   async function readGuide() {
     if (!guideText) {
-      const response = await fetch("drills/authoring.md?v=62");
+      const response = await fetch("drills/authoring.md?v=66");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guideText = await response.text();
     }
@@ -531,8 +532,13 @@ export function bindRehearsal(panel, kit, refresh) {
 
   return {
     get mode() { return mode; },
-    canSwitch(next) {
-      return mode === next || !(dirty || unsaved) || confirm("Discard your unsaved drill edits and open another drill?");
+    async confirmSwitch(next) {
+      if (mode === next || !(dirty || unsaved)) return true;
+      if (!await confirmDiscard()) return false;
+      // The same diagnostic can reopen without reloading its definition.
+      reset();
+      showEditor(false);
+      return true;
     },
     get roles() { return connected && !physical ? [] : [...pads.keys()]; },
     get locked() { return !panel.hidden && (playing() || run.placing); },

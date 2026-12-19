@@ -4,7 +4,7 @@
   "scope": "match",
   "instructions": "Start behind the lone home pod facing the five-pod fan. Tap blue. Three lights appear. Shuffle to the color you see just once and tap it for 1 point. Either matching light costs 1 point. A miss scores zero. Return to tap blue after every play. Highest score wins.",
   "guide": {
-    "summary": "Three lights, two colors. Spot the odd one, shuffle out to tap it and get back to blue.",
+    "summary": "Find the one light that’s a different color, shuffle out to tap it and get back to blue.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Read all three lights before you commit. Score as many accurate trips out and back as you can before the clock expires.",
     "overview": "Tap blue at home to light three targets. Two match. Shuffle to the odd color and tap it lightly with your foot. Two yellows and one purple? Go for purple. Two purples and one yellow? Go for yellow.\n\nAfter each try, return to blue and tap for a fresh puzzle.",
@@ -120,7 +120,7 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":30,"max":300},
-    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+    "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
   "start": "homeBase",
@@ -143,7 +143,7 @@
         {"event":"tap","when":"=pod == draw.pairLeft","record":"wrong","points":-1,"go":"homeBase"},
         {"event":"tap","when":"=pod == draw.pairRight","record":"wrong","points":-1,"go":"homeBase"}
       ],
-      "after": [{"ms":"=setting.extra ? 4000 : 3000","record":"miss","go":"homeBase"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"homeBase"}]
     }
   },
   "scoreboard": {"show":["points"],"rankBy":"points"},

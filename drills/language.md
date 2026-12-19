@@ -10,11 +10,19 @@ Use the [copyable guide](authoring.md) for exact syntax and [production referenc
 
 ## Coaching and demonstration conventions
 
-The base URL opens the library. Use **Single tap & other tests** for classic examples. Teach a play with its starting point, decisions, goal and recovery. Skip boilerplate precautions and explanations of routine hit flashes, dark inputs and finish lights. Keep cues like the blue reset or a yellow return when they change the next action.
+The base URL opens the library. Use **Pod diagnostics** for classic examples. Teach a play with its starting point, decisions, goal and recovery. Skip boilerplate precautions and explanations of routine hit flashes, dark inputs and finish lights. Keep cues like the blue reset or a yellow return when they change the next action.
 
-Prefer a useful length and one difficulty option with playable defaults. Coaches set these before starting and on replay. [First Step Showdown](first-step-showdown.json) uses a boolean option in a lane deadline, [Moving Target](switch-chase.json) has a switch slider and [Bank or Bust](bank-or-bust.json) uses adjustable rotations. See the [control rules](../../spec/format-3.md#coach-settings).
+Prefer a useful length and one difficulty option with playable defaults. Coaches set these before starting and on replay. [First Step Showdown](first-step-showdown.json) separates the set delay from the target deadline, [Moving Target](switch-chase.json) has a switch slider and [Bank or Bust](bank-or-bust.json) uses adjustable rotations. See the [control rules](../../spec/format-3.md#coach-settings).
 
-In a demonstration show the target first. Pair the arrival position with the tap on the same step. The display holds the previous result until movement finishes. Use a separate step for a mid-run target switch. Captions describe what just happened.
+The coach advances one step at a time. In a demonstration show the target first. Pair the arrival position with the tap on the same step. The display holds the previous result until movement finishes. Use a separate step for a mid-run target switch. Captions describe what just happened.
+
+### Travel, reset and scoring
+
+Give the library card one action with a reason. Use `instructions` for a short explanation of one exchange and how to win. Save exceptions and detail for the coach guide. A result report can lead straight to a timed recovery, as in [Read the Changeup](read-the-changeup.json). Offer a boolean wait for self-paced play. Keep home taps that teach positioning and waits for a partner or a real ball.
+
+For timing controls, opt each relevant integer setting into Pace with `"pace":[5500,2000]` for a 3000 ms default. Relaxed comes first. Standard uses the default. Intense comes last. Give movement and recovery separate bounds. Keep clocks, pitch flight, tactical locks and intentional rhythm independent. The coach can always override an individual setting in Advanced timing.
+
+Use `presentation.lives` to name a public count. For a bankable pot, show points, name a numeric extra in `spotlight`, and list the decision states in `bankStates`. See [Bank or Bust](bank-or-bust.json). The display computes a possible total only for the current decision. The drill still owns every award. Credit the outgoing seat, hold it through a 1750 ms bonus cue and only then advance or finish. Use `presentation.liveOnly` for temporary secondary extras like the current attacker. For whole trips, mark the first actionable cue with `rep: "start"`, a completed return with `rep: "finish"` and a miss with `rep: "cancel"`. The board shows each active split and retains completed times automatically.
 
 ### Match length
 

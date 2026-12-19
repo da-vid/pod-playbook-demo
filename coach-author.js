@@ -1,6 +1,7 @@
+import { confirmDiscard } from "./coach-ui.js?v=66";
 import { bindCopy } from "./coach-copy.js?v=61";
-import { authorSession } from "./author-session.js?v=61";
-import { exampleText, feedbackPrompt, portableJSON, repairHint } from "./authoring.js?v=61";
+import { authorSession } from "./author-session.js?v=67";
+import { exampleText, feedbackPrompt, portableJSON, repairHint } from "./authoring.js?v=67";
 import { cover } from "./coach-art.js?v=46";
 
 const hints = {
@@ -15,7 +16,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
   let guide, entry, generation=0;
   async function readGuide() {
     if (!guide) {
-      const response=await fetch("drills/authoring.md?v=62");
+      const response=await fetch("drills/authoring.md?v=66");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guide=await response.text();
     }
@@ -98,19 +99,19 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
     if (session.state.preview) preview();
     else compose();
   }
-  function discard() {
-    if (session.pending && !confirm("Discard the work in this tab? Saved drills will stay in your library.")) return false;
+  async function discard() {
+    if (session.pending && !await confirmDiscard()) return false;
     session.clear();
     return true;
   }
-  function remix(row) {
-    if (!discard()) return;
+  async function remix(row) {
+    if (!await discard()) return;
     session.update({intent:"remix",source:row.id});
     compose();
   }
   $("create").onclick=open;
-  $("discard").onclick=()=>{ if (discard()) compose(); };
-  $("discard-preview").onclick=()=>{ if (discard()) library(); };
+  $("discard").onclick=async()=>{ if (await discard()) compose(); };
+  $("discard-preview").onclick=async()=>{ if (await discard()) library(); };
   $("author-back").onclick=()=>{
     if (!session.definition) return library();
     session.back();
@@ -155,8 +156,8 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back}) {
     } catch (error) { if (token===generation) $("check").textContent=error.message; }
   };
 
-  function edit(definition) {
-    if(!discard()) return;
+  async function edit(definition) {
+    if(!await discard()) return;
     session.edit(definition,entry.revisionId);
     preview();
     $("copy-panel").open=true;

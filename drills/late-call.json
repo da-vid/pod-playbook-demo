@@ -1,14 +1,14 @@
 {
   "settings": {
     "reps": {"label":"Ground balls per player","type":"integer","min":1,"default":6,"max":12},
-    "switchMs": {"type":"integer","unit":"ms","min":400,"default":900,"max":3000,"label":"First possible change"},
+    "switchMs": {"type":"integer","unit":"ms","min":400,"default":900,"max":3000,"label":"First possible change","pace":[1500,550]},
     "changes": {"label":"Allow late changes","type":"boolean","default":true}
   },
   "version": 4,
   "name": "Ground Ball Decisions",
   "instructions": "Field the ground ball. Call the white signal at pickup and point to first or third, or hold the ball. The coach freezes and scores each decision.",
   "guide": {
-    "summary": "Read a changing base call as you field a ground ball.",
+    "summary": "Field a ground ball and call the throw. The play can change right up to the moment you pick it up.",
     "players": "1 fielder + coach",
     "objective": "Can you change your mind about where to throw while a ground ball is on its way to your glove?",
     "setup": "Face the coach with Hold just to your right. Third is far left and First far right. The coach rolls between Third and Hold.",

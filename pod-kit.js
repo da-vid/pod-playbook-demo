@@ -1,6 +1,16 @@
 import { changesBrightness } from "./engine/feedback.js?v=56";
-import { choosePod, connectPod, tapReading } from "./bluetooth.js?v=33";
+import { choosePod, connectPod, tapReading } from "./bluetooth.js?v=34";
 import { createPodMemory, LETTERS } from "./pod-memory.js";
+
+// Only the installed app packages this module. Loading the library and playing
+// a simulation must never initialize the native Bluetooth manager.
+export function podRadio(native, savedIds, web = globalThis.navigator?.bluetooth) {
+  if (!native) return { open:connectPod, getDevices:web?.getDevices && (() => web.getDevices()) };
+  return {
+    getDevices:async () => savedIds().map(id => ({id})),
+    open:async options => (await import("./native-ble.js")).openPod(options),
+  };
+}
 
 export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => performance.now(), open = connectPod, storage }) {
   const slots = new Map();
@@ -52,7 +62,7 @@ export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => pe
       if (dropped) throw new Error("Pod disconnected during setup. Wake it and retry.");
       label = memory.remember(pod.id);
     } catch (error) {
-      pod.close();
+      await pod.close();
       throw error;
     }
     slot = { label, pod, tail: Promise.resolve(), request: 0, sent: 0, color:null, cue:null, autoOff:false };
@@ -90,8 +100,9 @@ export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => pe
 
   async function disconnect() {
     await dark();
-    for (const slot of slots.values()) slot.pod.close();
+    const closing = [...slots.values()].map(slot => slot.pod.close());
     slots.clear();
+    await Promise.allSettled(closing);
   }
 
   async function inspectAccess(bluetooth, selected) {

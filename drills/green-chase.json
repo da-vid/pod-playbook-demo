@@ -1,9 +1,9 @@
 {
   "version": 4,
   "name": "Tap Green, Avoid Red",
-  "instructions": "Each player taps only the green light in their own row. Green earns one point, red loses one and a miss scores nothing. Three straight hits speed up your row. The highest score wins.",
+  "instructions": "Each player gets a row. Find the green light in yours and tap it with your foot for a point. A red tap costs a point. Go straight to the next green. Three hits in a row make your lights faster until you miss. See who has more points when the clock runs out.",
   "guide": {
-    "summary": "Race the other row. Three straight hits make your lights faster.",
+    "summary": "Race the other row to tap greens and avoid reds. Three straight hits speed up your row.",
     "players": "2 players",
     "objective": "Can you keep picking out the right light when your row starts speeding up?",
     "setup": "Make two parallel rows of three, 6 ft apart with 4 ft between neighbors. Stand behind B and E, both facing the top of the diagram.",
@@ -13,7 +13,7 @@
     "variation": "Add an extra second while learning the movement. Keep the same spacing when you try the faster pace.",
     "overview": "Start behind the middle pod of your row. Tap green lightly with your foot and go straight to the next green. There’s no need to return to the middle.\n\nThree hits in a row speed up your targets. Your opponent’s row runs independently. See who scores more before time runs out.",
     "equipment": "Six floor pods.",
-    "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Three straight hits shorten your window from 2 to 1.25 seconds. A miss or mistake resets it. Extra time adds 1 second per target.",
+    "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Three straight hits shorten your window from 2 to 1.25 seconds. A miss or mistake resets it. Adjust Pace for wider spacing.",
     "adaptation": "Bring both ends closer to center for quicker changes. Widen both rows equally for more travel."
   },
   "tags": {
@@ -39,7 +39,8 @@
   ],
   "settings": {
     "seconds": {"label":"Match length","unit":"s","type":"integer","min":10,"max":300,"default":30},
-    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+    "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1200,"max":8000,"default":2000,"pace":[3600,1400]},
+    "streakMs": {"type":"integer","label":"Time on a streak","unit":"ms","min":850,"max":7000,"default":1250,"pace":[2650,950]}
   },
   "illustration": {
     "background": "#bce9b4",
@@ -86,7 +87,7 @@
         "guide": {
           "setup": "Stand behind B, facing your row. Put A on the left and C on the right, 4 ft from B.",
           "overview": "After the countdown, one pod turns green and another turns red. Tap green lightly with your foot, then find the next green light. You can move straight to it without returning to the middle. Try to beat your score each time.",
-          "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Three straight hits shorten your window from 2 to 1.25 seconds. A miss or mistake resets it. Extra time adds 1 second per target.",
+          "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Three straight hits shorten your window from 2 to 1.25 seconds. A miss or mistake resets it. Adjust Pace for wider spacing.",
           "equipment": "Three floor pods.",
           "adaptation": "Move the two outside pods equally closer to B for shorter steps."
         },
@@ -111,7 +112,7 @@
         {"event":"tap","when":"=pod == draw.decoy","record":"wrong","points":-1,"go":"chase"},
         {"event":"tap","record":"wrong","go":"chase"}
       ],
-      "after": [{"ms":"=setting.extra ? ((streak >= 3) ? 2250 : 3000) : ((streak >= 3) ? 1250 : 2000)","record":"miss","go":"chase"}]
+      "after": [{"ms":"=streak >= 3 ? setting.streakMs : setting.moveMs","record":"miss","go":"chase"}]
     }
   },
   "presentation": {"streakEvery":3},

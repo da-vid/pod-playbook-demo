@@ -13,7 +13,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Hold the bag through a hanging fly, then tag and go or stay put.",
+    "summary": "Hold the bag until the catch, then read the light to decide whether to tag and run.",
     "players": "1 runner at a time, up to 12 in turns",
     "objective": "Stay connected to the bag until the catch. Make one decisive first move only when the ball is deep enough.",
     "setup": "Set A at the bag and B 3 ft to its right toward the next base. Stand just below A on the map facing B. Keep the floor beside A as your contact spot. Leave the right half of the space open to slow down.",
@@ -47,7 +47,7 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
-    "moveMs": {"label":"Time to tag or hold","type":"integer","unit":"ms","min":1400,"default":2200,"max":6000}
+    "moveMs": {"label":"Time to tag or hold","type":"integer","unit":"ms","min":1400,"default":2200,"max":6000,"pace":[3950,1550]}
   },
   "match": {"after":"finish"},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},

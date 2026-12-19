@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Load on purple. Can you hold your balance for one extra beat and cash in a two-point changeup?",
+    "summary": "Load as the pitcher starts. Wait for green at the plate and tap it, even when a changeup makes you wait longer.",
     "players": "One hitter at a time, up to 12",
     "objective": "Start on time, then keep your weight back until the pitch arrives. Beat your last score without jumping early.",
     "setup": "In a 12 × 10 ft space face B, the far pitcher cue. Place A 2 ft ahead and C 2 ft to your right. For optional tee work, use a separate clear lane to the right, facing the top wall. Place the tee just ahead of your lead hip. Keep pods and bystanders clear of the swing, ball flight and rebounds.",
@@ -38,7 +38,7 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "pitches": {"label":"Pitches","type":"integer","min":3,"max":24,"default":10},
-    "moveMs": {"label":"Time to tap green","type":"integer","unit":"ms","min":650,"default":1000,"max":2500}
+    "moveMs": {"label":"Time to tap green","type":"integer","unit":"ms","min":650,"default":1000,"max":2500,"pace":[1800,700]}
   },
   "match": {"before":"readySetGo","after":"finish"},
   "presentation": {"progress":{"metric":"Pitch","total":"=setting.pitches"}},

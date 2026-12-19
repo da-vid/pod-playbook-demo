@@ -1,0 +1,1109 @@
+{
+  "version": 4,
+  "name": "Dive Before Dark",
+  "instructions": "Set behind blue. Yellow calls the side. Tap the green wing lightly with your glove before it goes dark. After the rep, tap either pulsing blue center pod to start the next one.",
+  "scope": "match",
+  "tags": {
+    "designedFor": [
+      "Softball"
+    ],
+    "alsoFor": [
+      "Baseball"
+    ],
+    "skills": [
+      "Fielding",
+      "First step"
+    ],
+    "format": "Solo",
+    "intensity": "High",
+    "supervision": "Supervised",
+    "equipment": [
+      "Glove"
+    ]
+  },
+  "guide": {
+    "summary": "Read left or right and reach the green pod with your glove before it goes dark. Every rep gives you less time.",
+    "players": "One fielder. A coach can run the reset.",
+    "objective": "Read the first cue, take a decisive first step and reach with the glove before the window closes.",
+    "overview": "Start in a fielding stance behind the blue center pods. When one turns yellow, move to the green wing on that side. Break straight out to a level wing. If the farther wing behind your starting line lights up, drop-step to open toward it, then dive to reach it. Tap green lightly with your glove.\n\nA tap before green goes dark earns one point. If green goes dark first, let that rep go. Between reps, both center pods pulse blue. Get up, return to center and tap either pulsing pod when ready. Settle back into your stance while you wait for the next cue. The next side can repeat.\n\nEvery rep gives you less time, hit or miss. Aim for a perfect set. The coach can pause from the controller.",
+    "setup": "Place the two center pods close together in front of the fielder. On each side, place a wing level with the starting mark and a farther wing slightly behind it. Keep the pods within glove reach and clear of the fielder's landing and recovery path.",
+    "equipment": "Six floor pods, a controller and a fielding glove. The four-pod court uses the same gear with one wing per side. Use a clear area of the field with room beyond both wings.",
+    "briefing": "Yellow calls the side. Touch green lightly with your glove before it goes dark. When blue pulses, get up and come back to center. Tap either blue pod when you're ready, then get back in your stance.",
+    "example": "Yellow left and green near left light together. You tap green in time for one point. Back at center, tap a pulsing blue pod to start the next rep. This time the rear right wing lights. You drop-step to open right, but green goes dark before your glove gets there. The timeout lights play, then you reset on pulsing blue with one point.",
+    "scoring": "One point for a glove tap on the current green wing before it goes dark. A timeout plays the standard light sequence, uses one rep and earns zero. Tapping pulsing blue starts the next rep without scoring. Reps sets the length. Pace changes the opening time, the wait for the cue and timed recovery. The default opening window is 3.2 seconds. Each rep removes another 6 percent of that opening window. Turn off Wait until ready for an automatic reset using Recovery time.",
+    "coaching": "Watch the first step and glove reach. If the fielder reaches across their body or lunges only to beat the light, bring the wings in or give them more time. A tap counts arrival. The coach watches the movement.",
+    "variation": "Wait until ready is on by default. Turn it off to use a timed recovery between reps. For fewer pods choose the four-pod court.",
+    "adaptation": "Treat the map as a starting point. Adjust the two level wings together and the two rear wings together. Keep the rear wings slightly behind the starting line. Rehearse both sides at a relaxed pace before using shorter windows."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 24,
+    "depth": 18,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {
+      "A": [
+        11,
+        7
+      ],
+      "B": [
+        13,
+        7
+      ],
+      "C": [
+        5,
+        10
+      ],
+      "D": [
+        2,
+        12
+      ],
+      "E": [
+        19,
+        10
+      ],
+      "F": [
+        22,
+        12
+      ]
+    },
+    "markers": {
+      "fielder": {
+        "kind": "player",
+        "label": "Fielder",
+        "at": [
+          12,
+          10
+        ],
+        "face": "up"
+      }
+    }
+  },
+  "lanes": [
+    {
+      "id": "court",
+      "pods": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ]
+    }
+  ],
+  "rows": {
+    "fielder": "Player 1"
+  },
+  "settings": {
+    "reps": {
+      "label": "Reps",
+      "type": "integer",
+      "min": 4,
+      "default": 8,
+      "max": 10
+    },
+    "openingMs": {
+      "label": "Opening reach time",
+      "type": "integer",
+      "unit": "ms",
+      "min": 2000,
+      "default": 3200,
+      "max": 6000,
+      "pace": [
+        4600,
+        2500
+      ]
+    },
+    "waitMs": {
+      "label": "Set before the cue",
+      "type": "integer",
+      "unit": "ms",
+      "min": 250,
+      "default": 500,
+      "max": 2000,
+      "pace": [
+        850,
+        300
+      ]
+    },
+    "recoverMs": {
+      "label": "Recovery time",
+      "type": "integer",
+      "unit": "ms",
+      "min": 3000,
+      "default": 4500,
+      "max": 12000,
+      "pace": [
+        6500,
+        3500
+      ]
+    },
+    "waitReady": {
+      "label": "Wait until ready",
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "litOnly": true,
+    "pulseChoices": false
+  },
+  "presentation": {
+    "accent": "lime",
+    "primary": "points",
+    "progress": {
+      "metric": "attempts",
+      "total": "=setting.reps"
+    },
+    "goal": {
+      "metric": "points",
+      "min": "=setting.reps"
+    }
+  },
+  "scoreboard": {
+    "show": [
+      "points",
+      "attempts",
+      "misses"
+    ],
+    "labels": {
+      "points": "Hits",
+      "attempts": "Reps"
+    }
+  },
+  "start": "set",
+  "states": {
+    "set": {
+      "instruction": "Set behind both blue pods. Break when a wing turns green.",
+      "draw": [
+        {
+          "range": [
+            200,
+            700
+          ],
+          "step": 100,
+          "as": [
+            "pauseMs"
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "pods": [
+            "A",
+            "B"
+          ],
+          "color": "instruction"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.waitMs + draw.pauseMs",
+          "go": "reach"
+        }
+      ]
+    },
+    "reach": {
+      "instruction": "Follow yellow and tap the green wing with your glove.",
+      "draw": [
+        {
+          "from": "=all",
+          "exclude": [
+            "A",
+            "B"
+          ],
+          "as": [
+            "wing"
+          ]
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=(draw.wing == 'C' || draw.wing == 'D') ? 'A' : 'B'",
+          "color": "attention",
+          "effect": "steady"
+        },
+        {
+          "pods": "=draw.wing",
+          "color": "target",
+          "effect": "countdown"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.wing",
+          "record": "correct",
+          "points": 1,
+          "go": "=score.attempts >= setting.reps || !setting.waitReady ? 'recover' : 'confirm'"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=percentDrop(setting.openingMs, 6 * score.attempts, 100)",
+          "record": "miss",
+          "go": "=score.attempts >= setting.reps || !setting.waitReady ? 'timeoutRecover' : 'timeoutReady'"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Get up, return to the blue center pods and reset.",
+      "lights": [
+        {
+          "pods": [
+            "A",
+            "B"
+          ],
+          "color": "instruction"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.recoverMs",
+          "go": "=score.attempts >= setting.reps ? end : 'set'"
+        }
+      ]
+    },
+    "confirm": {
+      "instruction": "Return to center. Tap either pulsing blue pod when ready, then get set.",
+      "lights": [
+        {
+          "pods": [
+            "A",
+            "B"
+          ],
+          "color": "instruction",
+          "effect": "slowPulse"
+        }
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A' || pod == 'B'",
+          "feedback": "none",
+          "go": "set"
+        }
+      ]
+    },
+    "timeoutReady": {
+      "cue": "timeout",
+      "instruction": "Time's up. Return to center.",
+      "after": [
+        {
+          "ms": 800,
+          "go": "confirm"
+        }
+      ]
+    },
+    "timeoutRecover": {
+      "cue": "timeout",
+      "instruction": "Time's up. Return to center.",
+      "after": [
+        {
+          "ms": 800,
+          "go": "recover"
+        }
+      ]
+    }
+  },
+  "practice": {
+    "maxPlayers": 1,
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 24,
+          "depth": 18,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {
+            "A": [
+              11,
+              7
+            ],
+            "B": [
+              13,
+              7
+            ],
+            "C": [
+              5,
+              10
+            ],
+            "E": [
+              19,
+              10
+            ]
+          },
+          "markers": {
+            "fielder": {
+              "kind": "player",
+              "label": "Fielder",
+              "at": [
+                12,
+                10
+              ],
+              "face": "up"
+            }
+          }
+        },
+        "lanes": [
+          {
+            "id": "court",
+            "pods": [
+              "A",
+              "B",
+              "C",
+              "E"
+            ]
+          }
+        ],
+        "rows": {
+          "fielder": "Player 1"
+        },
+        "instructions": "Set behind blue. Yellow calls the side. Tap the green wing lightly with your glove before it goes dark. Between reps, tap either pulsing blue center pod when ready.",
+        "guide": {
+          "setup": "Place the two center pods close together in front of the fielder. Set one wing well out to each side, level with the starting mark. Leave room for the fielder to land and recover clear of the pods.",
+          "overview": "Start in a fielding stance behind the two blue center pods. When one turns yellow, break to the wing on that side. Tap green lightly with your glove to score before it goes dark.\n\nBetween reps, both center pods pulse blue. Get up and come back to center. Tap either blue pod when ready, then get back in your stance. The next side can repeat. Every rep gives you less time. Aim to hit every green before it goes dark.",
+          "example": "Yellow left and green left light together. A glove tap on green earns one point. Return and tap pulsing blue to start the next rep. Green right goes dark before you reach it. The timeout lights play, then you reset on pulsing blue with one point.",
+          "equipment": "Four floor pods, a controller and a fielding glove.",
+          "adaptation": "Start with the same distance on both sides. Move both wings closer to the fielder or slow the Pace if the opening reach feels rushed."
+        },
+        "scenarios": [
+          {
+            "name": "Four reps on four pods",
+            "demo": true,
+            "settings": {
+              "reps": 4
+            },
+            "choices": [
+              400,
+              "C",
+              500,
+              "E",
+              300,
+              "E",
+              600,
+              "C"
+            ],
+            "steps": [
+              {
+                "caption": "Start in a fielding stance behind the two blue pods set close together. The wings sit well out to either side.",
+                "expect": {
+                  "state": "set",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "colors": {
+                    "A": "#0000FF",
+                    "B": "#0000FF"
+                  }
+                }
+              },
+              {
+                "ms": 900,
+                "caption": "The left center turns yellow and wing C turns green. Break straight out to the left.",
+                "expect": {
+                  "state": "reach",
+                  "lit": [
+                    "A",
+                    "C"
+                  ],
+                  "colors": {
+                    "A": "#FFBF00",
+                    "C": "#00FF00"
+                  }
+                }
+              },
+              {
+                "ms": 1450,
+                "tap": "C",
+                "afterMs": 300,
+                "move": {
+                  "fielder": [
+                    6,
+                    10
+                  ]
+                },
+                "caption": "A light glove tap while wing C is green earns point 1. Both blue center pods pulse as you recover.",
+                "expect": {
+                  "state": "confirm",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "points": {
+                    "fielder": 1
+                  }
+                }
+              },
+              {
+                "ms": 4500,
+                "tap": "A",
+                "move": {
+                  "fielder": [
+                    11,
+                    8.5
+                  ]
+                },
+                "caption": "Get up, come back to center and tap pulsing blue when ready. The blue lights go steady while you get back in your stance.",
+                "expect": {
+                  "state": "set",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "points": {
+                    "fielder": 1
+                  }
+                }
+              },
+              {
+                "ms": 1000,
+                "caption": "The right center turns yellow and wing E turns green. Break right.",
+                "expect": {
+                  "state": "reach",
+                  "lit": [
+                    "B",
+                    "E"
+                  ],
+                  "colors": {
+                    "B": "#FFBF00",
+                    "E": "#00FF00"
+                  }
+                },
+                "move": {
+                  "fielder": [
+                    12,
+                    10
+                  ]
+                }
+              },
+              {
+                "ms": 3100,
+                "move": {
+                  "fielder": [
+                    17,
+                    10
+                  ]
+                },
+                "caption": "The green wing goes dark before the glove gets there. In live play the timeout lights run now. The score stays at one.",
+                "expect": {
+                  "state": "timeoutReady",
+                  "points": {
+                    "fielder": 1
+                  }
+                }
+              },
+              {
+                "ms": 708,
+                "caption": "The timeout sequence ends. Both center pods pulse blue and wait for your ready tap.",
+                "expect": {
+                  "state": "confirm",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "colors": {
+                    "A": "#0000FF",
+                    "B": "#0000FF"
+                  },
+                  "points": {
+                    "fielder": 1
+                  }
+                }
+              },
+              {
+                "ms": 4500,
+                "tap": "B",
+                "move": {
+                  "fielder": [
+                    13,
+                    8.5
+                  ]
+                },
+                "caption": "Get up, come back to center and tap pulsing blue when ready. The blue lights go steady while you get back in your stance.",
+                "expect": {
+                  "state": "set",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "points": {
+                    "fielder": 1
+                  }
+                }
+              },
+              {
+                "ms": 800,
+                "caption": "The right center turns yellow and wing E turns green. Break right.",
+                "expect": {
+                  "state": "reach",
+                  "lit": [
+                    "B",
+                    "E"
+                  ],
+                  "colors": {
+                    "B": "#FFBF00",
+                    "E": "#00FF00"
+                  }
+                },
+                "move": {
+                  "fielder": [
+                    12,
+                    10
+                  ]
+                }
+              },
+              {
+                "ms": 1650,
+                "tap": "E",
+                "afterMs": 300,
+                "move": {
+                  "fielder": [
+                    18,
+                    10
+                  ]
+                },
+                "caption": "You reach the right wing in time. That's your second hit. Return to the pulsing blue pods.",
+                "expect": {
+                  "state": "confirm",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "points": {
+                    "fielder": 2
+                  }
+                }
+              },
+              {
+                "ms": 4500,
+                "tap": "B",
+                "move": {
+                  "fielder": [
+                    13,
+                    8.5
+                  ]
+                },
+                "caption": "Get up, come back to center and tap pulsing blue when ready. The blue lights go steady while you get back in your stance.",
+                "expect": {
+                  "state": "set",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "points": {
+                    "fielder": 2
+                  }
+                }
+              },
+              {
+                "ms": 1100,
+                "caption": "The left center turns yellow and wing C turns green. Break left.",
+                "expect": {
+                  "state": "reach",
+                  "lit": [
+                    "A",
+                    "C"
+                  ],
+                  "colors": {
+                    "A": "#FFBF00",
+                    "C": "#00FF00"
+                  }
+                },
+                "move": {
+                  "fielder": [
+                    12,
+                    10
+                  ]
+                }
+              },
+              {
+                "ms": 1750,
+                "tap": "C",
+                "afterMs": 300,
+                "move": {
+                  "fielder": [
+                    6,
+                    10
+                  ]
+                },
+                "caption": "A light glove tap while wing C is green earns point 3. Both center pods glow blue while you recover from the last rep.",
+                "expect": {
+                  "state": "recover",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "points": {
+                    "fielder": 3
+                  }
+                }
+              },
+              {
+                "ms": 4500,
+                "move": {
+                  "fielder": [
+                    12,
+                    10
+                  ]
+                },
+                "caption": "The set ends after you recover. Three hits in four reps.",
+                "expect": {
+                  "phase": "finish",
+                  "points": {
+                    "fielder": 3
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "name": "A late glove tap cannot score or start the next rep",
+            "choices": [
+              400,
+              "C"
+            ],
+            "steps": [
+              {
+                "ms": 4100,
+                "expect": {
+                  "state": "timeoutReady",
+                  "points": {
+                    "fielder": 0
+                  }
+                }
+              },
+              {
+                "ms": 800,
+                "tap": "C",
+                "expect": {
+                  "state": "confirm",
+                  "lit": [
+                    "A",
+                    "B"
+                  ],
+                  "points": {
+                    "fielder": 0
+                  }
+                }
+              }
+            ]
+          }
+        ],
+        "illustration": {
+          "court": "softball",
+          "background": "#B9E1AE",
+          "ink": "#19493F",
+          "lights": {
+            "A": "#FFBF00",
+            "C": "#00FF00"
+          },
+          "players": [
+            [
+              12,
+              10
+            ]
+          ],
+          "paths": [
+            {
+              "from": [
+                12,
+                10
+              ],
+              "to": "C",
+              "arrow": true
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "First set",
+      "demo": true,
+      "settings": {
+        "reps": 4
+      },
+      "choices": [
+        400,
+        "C",
+        500,
+        "F",
+        300,
+        "E",
+        600,
+        "D"
+      ],
+      "steps": [
+        {
+          "caption": "Start in a fielding stance behind the two blue pods set close together. The wings sit well out to either side.",
+          "expect": {
+            "state": "set",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "colors": {
+              "A": "#0000FF",
+              "B": "#0000FF"
+            }
+          }
+        },
+        {
+          "ms": 900,
+          "caption": "The left center turns yellow and wing C turns green. Break straight out to the left.",
+          "expect": {
+            "state": "reach",
+            "lit": [
+              "A",
+              "C"
+            ],
+            "colors": {
+              "A": "#FFBF00",
+              "C": "#00FF00"
+            }
+          }
+        },
+        {
+          "ms": 1450,
+          "tap": "C",
+          "afterMs": 300,
+          "move": {
+            "fielder": [
+              6,
+              10
+            ]
+          },
+          "caption": "A light glove tap while wing C is green earns point 1. Both blue center pods pulse as you recover.",
+          "expect": {
+            "state": "confirm",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "points": {
+              "fielder": 1
+            }
+          }
+        },
+        {
+          "ms": 4500,
+          "tap": "A",
+          "move": {
+            "fielder": [
+              11,
+              8.5
+            ]
+          },
+          "caption": "Get up, come back to center and tap pulsing blue when ready. The blue lights go steady while you get back in your stance.",
+          "expect": {
+            "state": "set",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "points": {
+              "fielder": 1
+            }
+          }
+        },
+        {
+          "ms": 1000,
+          "caption": "The right center turns yellow and rear wing F turns green behind your starting line.",
+          "expect": {
+            "state": "reach",
+            "lit": [
+              "B",
+              "F"
+            ],
+            "colors": {
+              "B": "#FFBF00",
+              "F": "#00FF00"
+            }
+          },
+          "move": {
+            "fielder": [
+              12,
+              10
+            ]
+          }
+        },
+        {
+          "ms": 350,
+          "move": {
+            "fielder": [
+              13.5,
+              11
+            ]
+          },
+          "caption": "Drop-step to open toward the right rear wing, then drive toward it.",
+          "expect": {
+            "state": "reach",
+            "lit": [
+              "B",
+              "F"
+            ]
+          }
+        },
+        {
+          "ms": 2750,
+          "move": {
+            "fielder": [
+              20,
+              12
+            ]
+          },
+          "caption": "The green wing goes dark before the glove gets there. In live play the timeout lights run now. The score stays at one.",
+          "expect": {
+            "state": "timeoutReady",
+            "points": {
+              "fielder": 1
+            }
+          }
+        },
+        {
+          "ms": 708,
+          "caption": "The timeout sequence ends. Both center pods pulse blue and wait for your ready tap.",
+          "expect": {
+            "state": "confirm",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "colors": {
+              "A": "#0000FF",
+              "B": "#0000FF"
+            },
+            "points": {
+              "fielder": 1
+            }
+          }
+        },
+        {
+          "ms": 4500,
+          "tap": "B",
+          "move": {
+            "fielder": [
+              13,
+              8.5
+            ]
+          },
+          "caption": "Get up, come back to center and tap pulsing blue when ready. The blue lights go steady while you get back in your stance.",
+          "expect": {
+            "state": "set",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "points": {
+              "fielder": 1
+            }
+          }
+        },
+        {
+          "ms": 800,
+          "caption": "The right center turns yellow and wing E turns green. Break right.",
+          "expect": {
+            "state": "reach",
+            "lit": [
+              "B",
+              "E"
+            ],
+            "colors": {
+              "B": "#FFBF00",
+              "E": "#00FF00"
+            }
+          },
+          "move": {
+            "fielder": [
+              12,
+              10
+            ]
+          }
+        },
+        {
+          "ms": 1650,
+          "tap": "E",
+          "afterMs": 300,
+          "move": {
+            "fielder": [
+              18,
+              10
+            ]
+          },
+          "caption": "You reach the right wing in time. That's your second hit. Return to the pulsing blue pods.",
+          "expect": {
+            "state": "confirm",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "points": {
+              "fielder": 2
+            }
+          }
+        },
+        {
+          "ms": 4500,
+          "tap": "B",
+          "move": {
+            "fielder": [
+              13,
+              8.5
+            ]
+          },
+          "caption": "Get up, come back to center and tap pulsing blue when ready. The blue lights go steady while you get back in your stance.",
+          "expect": {
+            "state": "set",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "points": {
+              "fielder": 2
+            }
+          }
+        },
+        {
+          "ms": 1100,
+          "caption": "The left center turns yellow and rear wing D turns green behind your starting line.",
+          "expect": {
+            "state": "reach",
+            "lit": [
+              "A",
+              "D"
+            ],
+            "colors": {
+              "A": "#FFBF00",
+              "D": "#00FF00"
+            }
+          },
+          "move": {
+            "fielder": [
+              12,
+              10
+            ]
+          }
+        },
+        {
+          "ms": 350,
+          "move": {
+            "fielder": [
+              10.5,
+              11
+            ]
+          },
+          "caption": "Drop-step to open toward the left rear wing, then drive toward it.",
+          "expect": {
+            "state": "reach",
+            "lit": [
+              "A",
+              "D"
+            ]
+          }
+        },
+        {
+          "ms": 1400,
+          "tap": "D",
+          "afterMs": 300,
+          "move": {
+            "fielder": [
+              3,
+              12
+            ]
+          },
+          "caption": "A light glove tap while wing D is green earns point 3. Both center pods glow blue while you recover from the last rep.",
+          "expect": {
+            "state": "recover",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "points": {
+              "fielder": 3
+            }
+          }
+        },
+        {
+          "ms": 4500,
+          "move": {
+            "fielder": [
+              12,
+              10
+            ]
+          },
+          "caption": "The set ends after you recover. Three hits in four reps.",
+          "expect": {
+            "phase": "finish",
+            "points": {
+              "fielder": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A late glove tap cannot score or start the next rep",
+      "choices": [
+        400,
+        "C"
+      ],
+      "steps": [
+        {
+          "ms": 4100,
+          "expect": {
+            "state": "timeoutReady",
+            "points": {
+              "fielder": 0
+            }
+          }
+        },
+        {
+          "ms": 800,
+          "tap": "C",
+          "expect": {
+            "state": "confirm",
+            "lit": [
+              "A",
+              "B"
+            ],
+            "points": {
+              "fielder": 0
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "illustration": {
+    "court": "softball",
+    "background": "#B9E1AE",
+    "ink": "#19493F",
+    "lights": {
+      "A": "#FFBF00",
+      "C": "#00FF00"
+    },
+    "players": [
+      [
+        12,
+        10
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          12,
+          10
+        ],
+        "to": "C",
+        "arrow": true
+      }
+    ]
+  }
+}

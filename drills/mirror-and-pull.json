@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Match the cut, then close on the exposed hip for a three-point stop.",
+    "summary": "Mirror the runner’s first cut, then close on the exposed hip for a pretend flag pull.",
     "players": "1 defender at a time, up to 12 taking turns",
     "objective": "Stay square through a cut and arrive close enough to pull a flag without lunging.",
     "equipment": "6 floor pods. No flags or ball needed.",
@@ -51,7 +51,8 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Round length","unit":"s","default":45,"min":15,"max":300},
-    "moveMs": {"label":"Time to mirror the cut","type":"integer","unit":"ms","min":1800,"default":2500,"max":6000}
+    "moveMs": {"label":"Time to mirror the cut","type":"integer","unit":"ms","min":1800,"default":2500,"max":6000,"pace":[4500,1800]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3200,"pace":[5300,2550]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
   "scoreboard": {"show":["points"]},
@@ -94,7 +95,7 @@
       ],
       "after": [{"ms":"=setting.moveMs + min(300, setting.moveMs - 1600)","record":"miss","go":"reset"}]
     },
-    "reset": {"instruction":"Return to center behind the near pair.","after":[{"ms":3200,"go":"cut"}]}
+    "reset": {"instruction":"Return to center behind the near pair.","after":[{"ms":"=setting.resetMs","go":"cut"}]}
   },
   "scenarios": [
     {

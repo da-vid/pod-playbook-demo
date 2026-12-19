@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Read the pretend pass, get a foot down in bounds and freeze through yellow.",
+    "summary": "Track an imaginary pass, get a foot down in bounds and hold your balance to complete the catch.",
     "players": "1 receiver, or up to 12 taking turns",
     "objective": "Brake early enough to gather a pretend pass and hold a stable plant just inside the sideline.",
     "setup": "Put B and C 6 ft apart on a horizontal row. Imagine the sideline 1 ft beyond them toward the top of the map. A sits 3 ft behind their midpoint. Face the line from 2 ft behind A. The space above the line stays empty.",
@@ -46,9 +46,10 @@
   "lanes": [{"id":"field","pods":["A","B","C"]}],
   "rows": {"receiver":"Player 1"},
   "settings": {
-    "moveMs": {"label":"Time to reach the pass","type":"integer","unit":"ms","min":1800,"default":3500,"max":7500},
+    "moveMs": {"label":"Time to reach the pass","type":"integer","unit":"ms","min":1800,"default":3500,"max":7500,"pace":[6300,2450]},
     "seconds": {"type":"integer","unit":"s","label":"Turn length","min":15,"default":30,"max":300},
-    "longHold": {"type":"boolean","label":"Long hold","default":false}
+    "longHold": {"type":"boolean","label":"Long hold","default":false},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":2100,"pace":[3450,1700]}
   },
   "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
   "scoreboard": {"show":["points"],"rankBy":"points"},
@@ -77,7 +78,7 @@
       "on": [{"event":"tap","when":"=pod == side","record":"wrong","go":"recover"}],
       "after": [{"ms":"=setting.longHold ? 2500 : 1500","record":"correct","points":1,"go":"recover"}]
     },
-    "recover": {"instruction":"Walk back to the middle and get set.","after":[{"ms":2100,"go":"ready"}]}
+    "recover": {"instruction":"Walk back to the middle and get set.","after":[{"ms":"=setting.resetMs","go":"ready"}]}
   },
   "scenarios": [
     {

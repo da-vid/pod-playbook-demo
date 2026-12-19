@@ -2,11 +2,11 @@
   "version": 4,
   "name": "Steal the Streak",
   "scope": "match",
-  "instructions": "Player 1 chases blue and Player 2 chases green. Stay on opposite sides. Tap your color for one. Two in a row give you ×2 starting on the second tap. Only a rival pair steals it. Tapping the other color helps your rival. Most points wins.",
+  "instructions": "Stand on opposite sides of the court. Player 1 taps blue and Player 2 taps green. Tap your color twice before your rival answers and you start earning double points. They can steal the bonus by landing two in a row themselves. Be careful where you tap. The points always go to the color you hit.",
   "practice": {"maxPlayers":2},
   "tags": {"general":true,"skills":["Reaction","Agility"],"format":"Head to head","intensity":"High","supervision":"Independent"},
   "guide": {
-    "summary": "Chase your color along a shared line. Land two taps in a row to steal double points from your rival.",
+    "summary": "Race for your own color. Land two taps in a row to steal double points from your rival.",
     "players": "2 rivals, one on each side",
     "objective": "Find your next light quickly enough to score twice before your rival answers, then defend double points by breaking up their pairs.",
     "overview": "After the countdown, both players go at once. Player 1 follows blue and Player 2 follows green. Use light foot taps. A blue tap gives Player 1 a point and moves blue to a different empty pod. Green stays put. A green tap works the same way for Player 2.\n\nScore two taps of the same color in a row and the second already counts for two. That color starts pulsing twice and ×2 appears beside its score. Tap at any point in the pulse. Each tap of that color keeps scoring two.\n\nOne rival tap starts a steal. Answer before the next one to break up the pair and keep your bonus. Two rival taps in a row transfer the pulse and ×2. Both players keep all their points.\n\nA tap always helps the color you touch, even by mistake. Keep playing until the finish signal.",

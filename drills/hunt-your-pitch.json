@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Look for a pitch on the left, middle or right of the plate. Earn a tee swing by sticking to the plan.",
+    "summary": "Pick out your pitch over the plate. Commit only when it crosses the part you’re hunting.",
     "players": "One hitter at a time, up to 12 turns",
     "objective": "Remember one part of the plate and attack only a pitch in that spot. Try for a perfect round.",
     "overview": "With several hitters, the next hitter taps blue A for the handoff before the countdown. Use light foot taps throughout. Stand between the choices with your bat put away. Tap gold A when ready, then settle back. One of the three far pods lights purple. That's the third you want. Name it out loud.\n\nAfter a dark beat, white shows where the pitch crossed. Choose green Swing if it landed in the purple third. Choose blue Take anywhere else. Only the two near choices score.\n\nAfter a correct Swing, mime driving the ball. For tee work, walk clear of the pods, pick up the bat and set your stance beside the tee. Put your eyes on the ball and hit toward the practice wall or net. Put the bat down, retrieve the ball and re-tee. The lights can wait.\n\nAfter a Take or a mistake, come back to center. Start again with gold A. The last read ends scoring. You can still hit an earned final swing before handing over.",
@@ -44,7 +44,7 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "pitches": {"label":"Pitches","type":"integer","min":3,"max":24,"default":10},
-    "moveMs": {"label":"Time to decide","type":"integer","unit":"ms","min":1100,"default":2000,"max":5000}
+    "moveMs": {"label":"Time to decide","type":"integer","unit":"ms","min":1100,"default":2000,"max":5000,"pace":[3600,1400]}
   },
   "match": {"before":"readySetGo","after":"finish"},
   "presentation": {"progress":{"metric":"Pitch","total":"=setting.pitches"}},

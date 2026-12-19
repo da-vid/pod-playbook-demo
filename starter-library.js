@@ -17,7 +17,7 @@ export const indoorSoftball = [
   "hunt-your-pitch","two-strike-battle","changeup-timing",
   "dirt-ball-read","tag-up","round-first",
 ];
-export const outdoorSoftball = ["pitchers-corners","double-play-feed","outfield-relay"];
+export const outdoorSoftball = ["dive-before-dark","pitchers-corners","double-play-feed","outfield-relay"];
 export const sharedGames=["rescue-relay","three-flags","high-water"];
 export const sharedCourtGames=[
   "steal-the-streak","defend-the-castle","build-a-route","hit-the-jackpot",
@@ -33,4 +33,4 @@ export const starters = [
   ...indoorSoccer,
   ...indoorAgility,
   "green-chase","first-step-showdown","late-call","color-shuffle","bank-or-bust",
-].map(id=>({id,url:"drills/"+id+".json?v=62"}));
+].map(id=>({id,url:"drills/"+id+".json?v=67"}));

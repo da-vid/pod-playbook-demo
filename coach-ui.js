@@ -1,0 +1,222 @@
+// Shared line icons. All paths are local constants. Button names remain available
+// when the compact toolbar hides its text.
+export const paths={
+  pause:"M7 5v14M17 5v14",
+  stop:"M5 5h14v14H5z",
+  play:"M6 4l13 8-13 8z",
+  restart:"M3 4v6h6M3.5 10a9 9 0 1 1 1 7",
+  sound:"M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 5q7 7 0 14",
+  mute:"M3 9h4l5-4v14l-5-4H3zM16 9l6 6M22 9l-6 6",
+  star:"m12 2 3 6.5 7 .9-5.1 5 1.3 7-6.2-3.3-6.2 3.3 1.3-7-5.1-5 7-.9z",
+  expand:"M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5",
+  compact:"M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5",
+  screen:"M3 4h18v13H3zM12 17v4M8 21h8",
+  controls:"M3 6h4m4 0h10M3 18h10m4 0h4M7 3v6h4V3zM13 15v6h4v-6z",
+  back:"M20 12H4m7-7-7 7 7 7"
+};
+export function iconButton(button,icon,name,only=false){
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 24 24");
+  svg.setAttribute("aria-hidden","true");
+  const line=document.createElementNS(svg.namespaceURI,"path");
+  line.setAttribute("d",paths[icon]);
+  svg.append(line);
+  const label=document.createElement("span");
+  label.textContent=name;
+  button.classList.add("c-icon");
+  button.title=name;
+  button.setAttribute("aria-label",name);
+  button.replaceChildren(svg);
+  if(!only)button.append(label);
+  return button;
+}
+
+export function libraryActivity(storage){
+  const key="pod-playbook.library.activity.v1";
+  let stars=new Set(),played=new Map();
+  try {
+    storage??=globalThis.localStorage;
+    const data=JSON.parse(storage.getItem(key));
+    if(Array.isArray(data?.stars))stars=new Set(data.stars.filter(k=>typeof k==="string"));
+    if(Array.isArray(data?.played))played=new Map(data.played);
+  } catch { /* Private sessions still have in-memory collections. */ }
+  function persist(){
+    try { storage.setItem(key,JSON.stringify({stars:[...stars],played:[...played]})); } catch {}
+  }
+  return {
+    favorites:()=>[...stars].reverse(), recent:()=>[...played.keys()].reverse().slice(0,10),
+    last:id=>played.get(id), has:id=>stars.has(id),
+    toggle(id){if(!stars.delete(id))stars.add(id);persist();},
+    launch(id,options){
+      played.delete(id);
+      played.set(id,structuredClone(options));
+      if(played.size>100)played.delete(played.keys().next().value);
+      persist();
+    }
+  };
+}
+
+export function collections(entries,activity){
+  const sections=[], lookup=new Map(entries.map(e=>[e.id,e]));
+  function add(title,items,quick=false){
+    if(items.length)sections.push({title,items,quick});
+  }
+  const find=ids=>ids.map(id=>lookup.get(id)).filter(Boolean);
+  add("Favorites",find(activity.favorites()),true);
+  add("Recently played",find(activity.recent()),true);
+  const select=fn=>entries.filter(e=>fn(e.definition.tags??{}));
+  add("Competitive games",select(t=>["Head to head","Teams","Turn taking"].includes(t.format)));
+  const sports=new Set(entries.flatMap(e=>e.definition.tags?.designedFor??[]));
+  for(const sport of sports)add(sport,select(t=>t.designedFor?.includes(sport)));
+  for(const [title,pattern] of [["Agility & footwork",/agility|footwork|first step|lateral|change of direction/i],
+      ["Reaction & decisions",/reaction|decision|awareness/i],["Memory",/memory/i],
+      ["Teamwork",/teamwork|communication|relay/i]]){
+    add(title,select(t=>t.skills?.some(s=>pattern.test(s))));
+  }
+  const shown=new Set(sections.filter(s=>!s.quick).flatMap(s=>s.items));
+  add("More to try",entries.filter(e=>!shown.has(e)));
+  return sections;
+}
+
+// A pointer may deliver a click *after* the long press has already fired.
+export function restartGesture(restart,ask,clock=globalThis){
+  let timer,consumed=false;
+  function release(){clock.clearTimeout(timer);}
+  return {
+    down(){
+      release();
+      consumed=false;
+      timer=clock.setTimeout(()=>{consumed=true;restart();},1000);
+    },
+    cancel(){release();consumed=true;},
+    release,
+    click(keyboard=false){if(keyboard || !consumed)ask();}
+  };
+}
+
+export function paceValues(specs,level){
+  const values={};
+  for(const [key,s] of Object.entries(specs)){
+    if(!s.pace)continue;
+    const end=s.pace[level<0 ? 0 : 1];
+    const step=s.unit==="ms" && s.max>=1800 && [s.min,s.max,s.default,...s.pace].every(n=>n%50===0) ? 50 : 1;
+    values[key]=Math.round((s.default+(end-s.default)*Math.abs(level)/100)/step)*step;
+  }
+  return values;
+}
+
+// Do not offer a dead half of the slider when Standard is already a limit.
+export function paceBounds(specs){
+  const paced=Object.values(specs).filter(s=>s.pace);
+  return {
+    min:paced.some(s=>s.pace[0]>s.default) ? -100 : 0,
+    max:paced.some(s=>s.pace[1]<s.default) ? 100 : 0
+  };
+}
+
+export function paceControl(specs,settings,fields){
+  if(!fields.size)return [];
+  const group=document.createElement("div"), title=document.createElement("label");
+  const slider=document.createElement("input"), output=document.createElement("strong");
+  const toggle=document.createElement("button"), bounds=document.createElement("div");
+  const panel=document.createElement("div");
+  group.className="c-duration c-pace";
+  title.className="c-setting";
+  title.htmlFor="c-pace";
+  title.append("Pace",output);
+  const {min,max}=paceBounds(specs);
+  Object.assign(slider,{id:"c-pace",type:"range",min,max,step:10,value:0});
+  slider.setAttribute("aria-label","Pace");
+  for(const text of [min<0 && "Relaxed","Standard",max>0 && "Intense"].filter(Boolean)){
+    const label=document.createElement("span");
+    label.textContent=text;
+    bounds.append(label);
+  }
+  group.append(title,slider,bounds);
+  toggle.className="c-link";
+  toggle.textContent="Advanced timing";
+  panel.id="c-pace-details";
+  toggle.setAttribute("aria-controls",panel.id);
+  function expand(on){
+    panel.hidden=!on;
+    toggle.setAttribute("aria-expanded",String(on));
+  }
+  toggle.onclick=()=>expand(panel.hidden);
+  function sync(){
+    const matches=level=>Object.entries(paceValues(specs,level)).every(([key,value])=>settings[key]===value);
+    const level=matches(slider.valueAsNumber) ? slider.valueAsNumber :
+      Array.from({length:(max-min)/10+1},(_,i)=>min+10*i).find(matches);
+    if(level!=null)slider.value=level;
+    output.textContent=level==null ? "Custom" : level===0 ? "Standard" :
+      (level<0?"Relaxed":"Intense")+(Math.abs(level)===100 ? "" : " · "+Math.abs(level)+"%");
+    slider.setAttribute("aria-valuetext",output.textContent);
+    return level==null;
+  }
+  for(const field of fields.values())panel.append(field.group);
+  panel.oninput=sync;
+  slider.oninput=()=>{
+    const level=slider.valueAsNumber;
+    for(const [key,value] of Object.entries(paceValues(specs,level))){
+      const {input}=fields.get(key);
+      input.value=value;
+      input.dispatchEvent(new Event("input"));
+    }
+    slider.value=level;
+    sync();
+  };
+  const standard=document.createElement("button");
+  standard.textContent="Restore standard pace";
+  standard.onclick=()=>{slider.value=0;slider.oninput();};
+  panel.append(standard);
+  expand(sync());
+  return [group,toggle,panel];
+}
+
+// Leave touch scrolling and taps to the browser. Capture a mouse only after
+// deliberate horizontal movement, including when it starts on a card button.
+export function dragShelf(el) {
+  let start,dragging=false;
+  el.addEventListener("pointerdown",event=>{
+    if(event.pointerType!=="mouse" || event.button!==0 || el.classList.contains("expanded") ||
+        el.scrollWidth<=el.clientWidth) return;
+    start={id:event.pointerId,x:event.clientX,y:event.clientY,left:el.scrollLeft};
+  });
+  el.addEventListener("pointermove",event=>{
+    if(start?.id!==event.pointerId)return;
+    const delta=start.x-event.clientX;
+    if(!dragging){
+      if(Math.abs(delta)<6 || Math.abs(delta)<Math.abs(start.y-event.clientY))return;
+      el.setPointerCapture(start.id);
+      el.classList.toggle("dragging",true);
+      dragging=true;
+    }
+    el.scrollLeft=start.left+delta;
+  });
+  function end(event){
+    if(start?.id!==event.pointerId)return;
+    start=null;
+    el.classList.toggle("dragging",false);
+    if(dragging && event.type==="pointerup"){
+      const block=click=>{
+        if(!click.detail)return;
+        click.preventDefault();
+        click.stopPropagation();
+      };
+      el.addEventListener("click",block,{capture:true,once:true});
+      setTimeout(()=>el.removeEventListener("click",block,true),0);
+    }
+    dragging=false;
+  }
+  for(const name of ["pointerup","pointercancel","lostpointercapture"])el.addEventListener(name,end);
+  el.addEventListener("dragstart",e=>{if(start)e.preventDefault();});
+}
+
+// Only the destructive submit button accepts. Escape, Back and close() cancel.
+export function confirmDiscard(dialog=document.getElementById("discard-dialog")) {
+  if(dialog.open)return Promise.resolve(false);
+  dialog.returnValue="";
+  return new Promise(resolve=>{
+    dialog.addEventListener("close",()=>resolve(dialog.returnValue==="discard"),{once:true});
+    dialog.showModal();
+  });
+}

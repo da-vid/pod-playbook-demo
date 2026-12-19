@@ -1,15 +1,24 @@
-import { resultText,viewTime } from "./engine/views.js?v=56";
+import { resultText,viewTime } from "./engine/views.js?v=66";
 
 const captions={lastRepMs:"Last",bestRepMs:"Fastest",points:"Points",attempts:"Attempts",bestMs:"Best time",misses:"Misses",bestStreak:"Best streak",hitStreak:"Streak"};
 const metric=(k,v)=>v==null ? "—" : k?.endsWith("RepMs") ? (v/1000).toFixed(2)+" s" : k==="bestMs" ? v+" ms" : v;
+// The display can advance between snapshots. Only the engine records a finish.
+export function repTime(view,row,age) {
+  if(row.repMs==null || !["play","paused"].includes(view.phase))return null;
+  const delta=view.phase==="play" ? Math.max(0,Math.min(age,view.remaining ?? Infinity)) : 0;
+  return ((row.repMs+delta)/1000).toFixed(2);
+}
+
 export function boardModel(v){
   const a=v.arena,extra=v.extra ?? {},labels={...captions,...v.labels};
   const final=["finish","done"].includes(v.phase) && !v.intermission;
   const end=final || v.phase==="stopped";
+  const closeFinish=end && v.rows.some((r,i)=>r.heldMs!=null && v.rows.slice(i+1).some(other=>
+    other.heldMs!==r.heldMs && (other.heldMs/1000).toFixed(1)===(r.heldMs/1000).toFixed(1)));
   const rows=v.rows.map((r,index)=>{
     if(r.heldMs!==undefined){
       const seconds=r.heldMs/1000;
-      return {...r,index,points:r.heldMs,value:seconds.toFixed(1),caption:"Seconds held"};
+      return {...r,index,points:r.heldMs,value:seconds.toFixed(closeFinish ? 3 : 1),caption:"Seconds held"};
     }
     const keys=Object.keys(r).filter(k=>Object.hasOwn(captions,k)).sort((a,b)=>Number(a.endsWith("RepMs"))-Number(b.endsWith("RepMs")));
     const main=keys.includes(a.primary) && !end ? a.primary : a.ranked && keys.includes("points") ? "points" : keys[0];
@@ -20,6 +29,12 @@ export function boardModel(v){
     return {...r,index,value:metric(main,main ? r[main] : extra[counter]),caption:labels[main] || counter || "Score",
       details:details.join(" · "),counter};
   });
+  // Identity is the seat in the original roster, independent of name or rank.
+  const tones=["var(--lime)","var(--coral)","#cbb6ff","#ffdb72","#80ddff","#ffacd8",
+    "#63ebc6","#fdbb7c","#91baff","#d1e769","#ff909f","#e5dcbd"];
+  for(const row of rows)row.tone=tones[row.index%tones.length];
+  const winners=rows.filter(r=>r.leading);
+  const winnerTone=final && rows.length>1 && winners.length===1 && v.goalMet==null ? winners[0].tone : "neutral";
   const ranks=rows.slice();
   if(a.ranked)ranks.sort((x,y)=>y.points-x.points);
   ranks.forEach((r,i)=>r.rank=i && r.points===ranks[i-1].points ? ranks[i-1].rank : i+1);
@@ -27,14 +42,27 @@ export function boardModel(v){
   const podium=medals.length<=3 ? medals : [];
   const focus=end && rows.length>2 ? podium : !end && a.active.length ? rows.filter(r=>a.active.includes(r.index)) : rows.slice(0,2);
   const k=a.progress?.metric;
-  const progress=k && focus.length===1 && {value:focus[0][k] ?? extra[k],total:a.progress.total,label:labels[k] ?? k};
+  const progress=k && !a.hiddenExtras?.includes(k) && focus.length===1 && {value:focus[0][k] ?? extra[k],total:a.progress.total,label:labels[k] ?? k};
   const margin=ranks.length>1 && a.ranked ? ranks[0].points-ranks[1].points : null;
   const delta=rows[0]?.heldMs===undefined ? margin : (margin/1000).toFixed(margin<10 ? 3 : 2)+" s";
   const gap=margin===null ? "" : margin===0 ? (final ? "Tie game" : "All square") :
     ranks[0].name+(final ? " won by " : " leads by ")+delta;
   // Keep opposing scores at the same scale even as one gains another digit.
   const scoreWidth=Math.max(2,...focus.map(r=>String(r.value).length));
-  return {focus,ranks,podium,progress,final,end,gap,scoreWidth};
+  const pot=a.bank ? extra[a.spotlight] : undefined;
+  const bankTotal=a.canBank && focus.length===1 && v.phase==="play" && pot>0 ? focus[0].points+pot : undefined;
+  const standings=rows.length===2 ? rows : ranks;
+  const extras=Object.entries(extra).filter(([k])=>k!==a.lives && k!==a.owner && k!==a.spotlight &&
+    !a.hiddenExtras?.includes(k) && !focus.some(r=>r.counter===k) && !(progress && k===a.progress.metric));
+  return {focus,ranks,standings,extras,podium,progress,final,end,gap,scoreWidth,winnerTone,pot,bankTotal,run:v.runId};
+}
+
+export function settlement(old,next){
+  if(!old?.pot || next.pot!==0 || old.run!==next.run || old.focus.length!==1)return;
+  const before=old.focus[0],after=next.ranks.find(r=>r.index===before.index);
+  // Never animate a transfer over a different player's score on an instant handoff.
+  if(after && next.focus.length===1 && next.focus[0].index===before.index && !next.end)
+    return {name:before.name,amount:old.pot,banked:after.points>before.points};
 }
 
 function el(cls,text){
@@ -46,9 +74,15 @@ function el(cls,text){
 export function arenaDisplay(root){
   root.classList.add("arena");
   let frame,clock,previous;
+  const splits=new Map();
   function tick(){
-    if(!clock)return;
+    if(!clock && !splits.size)return;
     const v=frame.view,age=Math.max(0,performance.timeOrigin+performance.now()-frame.at);
+    for(const [node,row] of splits){
+      const text=repTime(v,row,age);
+      if(node.textContent!==text)node.textContent=text;
+    }
+    if(!clock)return;
     const {stage,clock:time}=viewTime(v,age);
     const text=stage==="Live" ? time : stage;
     if(clock.textContent!==text)clock.textContent=text;
@@ -56,22 +90,41 @@ export function arenaDisplay(root){
   }
   function show(next){
     frame=next;
-    const v=next.view,a=v.arena,m=boardModel(v),old=previous;
+    const v=next.view,a=v.arena,m=boardModel(v);
+    const old=previous?.run===m.run ? previous : null;
     previous=m;
     root.dataset.accent=a.accent;
     root.dataset.rival=a.rival;
     const stage=el("stage"),grid=el("grid");
     grid.style.setProperty("--score-width",m.scoreWidth);
     if(m.end || v.phase==="countdown" || a.opening || (v.waiting && a.active.includes(0)))stage.append(el("title",v.title));
-    if(resultText(v))stage.append(el("result",resultText(v)));
+    if(resultText(v)){
+      const result=el("result",resultText(v));
+      if(m.winnerTone!=="neutral")result.style.color=m.winnerTone;
+      stage.append(result);
+    }
     if(m.final && v.phase==="done")stage.classList.add("celebrate");
     if(v.phase==="countdown")stage.classList.add("intro");
     clock=null;
+    splits.clear();
     for(const [i,r] of m.focus.entries()){
       const col=el("player"),number=el("number",r.value);
+      col.style.setProperty("--seat",r.tone);
       const before=old?.ranks.find(x=>x.index===r.index);
-      if(before && before.value!==r.value && r.heldMs===undefined)number.classList.add("pop");
-      col.append(el("name",r.multiplier>1 && !m.end ? r.name+"  ×"+r.multiplier : r.name),number,el("label",m.podium.length ? "#"+r.rank : r.caption));
+      if(before && before.caption===r.caption && before.value!==r.value && r.heldMs===undefined)number.classList.add("pop");
+      const name=el("name",r.name);
+      if(r.multiplier>1 && !m.end)name.append(el("multiplier","×"+r.multiplier));
+      const label=el("label",m.podium.length ? "#"+r.rank : r.caption);
+      if(r.repMs!=null && !m.end){
+        col.classList.add("ar-timed");
+        const split=el("split",repTime(v,r,0));
+        splits.set(split,r);
+        label.textContent=r.caption+" "+r.value;
+        col.append(name,split,label);
+      }else if(a.bank && !m.end){
+        label.classList.add("ar-secured");
+        col.append(name,label,number);
+      }else col.append(name,number,label);
       if(r.details){
         const detail=el("detail",r.details);
         if(before && r.details!==before.details && a.streaks?.[r.index]>=2)detail.classList.add("pass");
@@ -93,29 +146,40 @@ export function arenaDisplay(root){
     if(a.spotlight && !m.end){
       const pot=el("pot");
       pot.style.setProperty("--score-width",Math.max(2,String(v.extra[a.spotlight]).length));
-      pot.append(el("label",a.spotlight),el("number",v.extra[a.spotlight]));
+      const risk=v.extra[a.spotlight];
+      if(a.bank)pot.classList.add("ar-risk");
+      pot.append(el("label",a.spotlight),el("number",a.bank && risk>0 ? "+"+risk : risk));
+      if(a.bank)pot.style.setProperty("--score-width",Math.max(2,String(risk).length+1));
       grid.append(pot);
     }
     stage.append(grid);
+    if(m.bankTotal!=null)stage.append(el("offer","Bank now for "+m.bankTotal+(m.bankTotal===1 ? " point" : " points")));
+    const transfer=settlement(old,m);
+    if(transfer && v.phase!=="stopped"){
+      const note=el("transfer",transfer.name+(transfer.banked ? " banked +" : " lost ")+transfer.amount);
+      note.classList.add(transfer.banked ? "saved":"bust");
+      grid.append(note);
+    }
     if(m.focus.length===2 && a.ranked && !a.active.length && v.rows.length===2){
       const [x,y]=m.focus,d=x.points-y.points,bar=el("balance");
       bar.style.setProperty("--share",50+45*d/(Math.abs(x.points)+Math.abs(y.points)||1)+"%");
       stage.append(bar);
       if(!m.end || (m.final && d)){
         const gap=el("gap",m.gap);
-        if(old?.ranks[0]?.index!==m.ranks[0].index && d) gap.classList.add("pass");
+        if(old && old.ranks[0]?.index!==m.ranks[0].index && d) gap.classList.add("pass");
         stage.append(gap);
       }
     }
-    const extras=Object.entries(v.extra ?? {}).filter(([k])=>k!==a.owner && k!==a.spotlight && !m.focus.some(r=>r.counter===k) && !(m.progress && k===a.progress.metric));
-    if(extras.length)stage.append(el("detail",extras.map(([k,n])=>k+" "+n).join("  ·  ")));
+    if(a.lives)stage.append(el("lives","♥ "+a.lives+" · "+v.extra[a.lives]));
+    if(m.extras.length)stage.append(el("detail",m.extras.map(([k,n])=>k+" "+n).join("  ·  ")));
     if(v.instruction)stage.append(el("hint",v.instruction));
     if(a.next && !m.end)stage.append(el("next","Up next · "+a.next));
     if(v.rows.length>2 || (!m.end && a.active.length && v.rows.length>1)){
       const list=el("ranks");
       const all=m.end || v.waiting || v.intermission || a.opening;
-      for(const r of all ? m.ranks : m.ranks.slice(0,3)){
+      for(const r of all ? m.standings : m.standings.slice(0,3)){
         const row=el("rank");
+        row.style.setProperty("--seat",r.tone);
         if(!m.end && a.active.includes(r.index))row.classList.add("active");
         row.append(el("place",a.ranked ? "#"+r.rank : ""),el("who",r.name),el("points",a.ranked && r.heldMs===undefined?r.points:r.value));
         list.append(row);
@@ -125,5 +189,5 @@ export function arenaDisplay(root){
     root.replaceChildren(stage);
     tick();
   }
-  return {show,tick,reset(){previous=null;clock=null;}};
+  return {show,tick,reset(){previous=null;clock=null;splits.clear();}};
 }

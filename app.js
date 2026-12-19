@@ -1,12 +1,12 @@
 import {prepare} from "./engine/format-4.js";
-import { starters } from "./starter-library.js?v=62";
+import { starters } from "./starter-library.js?v=67";
 import { autoConnect } from "./auto-connect.js";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=62";
+import { bindCoach } from "./coach.js?v=67";
 import { effectFrame } from "./pod-effects.js?v=62";
-import { bindRehearsal } from "./rehearsal.js?v=62";
-import { createPodKit, renderLights } from "./pod-kit.js?v=56";
-import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=33";
+import { bindRehearsal } from "./rehearsal.js?v=67";
+import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=57";
+import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=34";
 import { lowBattery } from "./pod-health.js";
 import { bindSimulator } from "./drill-simulator.js?v=61";
 import { bindSoftball } from "./softball.js?v=56";
@@ -50,19 +50,26 @@ const enableBattery = document.querySelector("#enable-battery");
 const autoToggle = document.querySelector("#auto-connect");
 const autoStatus = document.querySelector("#auto-status");
 const preference = "pod-playbook.auto-connect.v1";
-const supported = Boolean(navigator.bluetooth?.getDevices);
-document.querySelector("#auto-options").hidden = !supported;
+const native = document.documentElement.hasAttribute("data-native-ble");
+const radio = podRadio(native, () => kit.savedIds);
+const supported = Boolean(radio.getDevices);
+if (native) {
+  document.getElementById("browser-access").hidden = true;
+  document.querySelector("#spectate").hidden = true;
+}
 try { autoToggle.checked = supported && localStorage.getItem(preference) === "on"; } catch {}
 let leaving = false;
 let busy = false;
 let physical = false;
 let notice = "";
+let approvedCandidates = false;
 let roles = ["A"];
 let state = null;
 let demoPod = null;
 let trial = null;
 
 const kit = createPodKit({
+  open: radio.open,
   onBattery: showBatteries,
   onEvent: event => coach.visible ? coach.event(event) : rehearsal.event(event),
   onTap(label, ms) {
@@ -90,7 +97,7 @@ const kit = createPodKit({
 });
 
 const auto = autoConnect({
-  kit, list: () => navigator.bluetooth.getDevices(),
+  kit, list: radio.getDevices,
   ready() {
     physical = true;
     notice = "";
@@ -123,7 +130,10 @@ window.addEventListener("storage", event => {
     refresh();
   }
 });
-document.addEventListener("visibilitychange", () => refresh());
+document.addEventListener("visibilitychange", () => {
+  if (native && document.hidden && physical && trial) cancelTrial();
+  refresh();
+});
 window.addEventListener("pagehide", () => { leaving = true; auto.sync(false); });
 window.addEventListener("pageshow", () => { leaving = false; refresh(); });
 
@@ -132,16 +142,24 @@ const rehearsal = bindRehearsal(document.querySelector("#rehearsal"), kit, refre
 const openCoach = document.querySelector("#open-coach");
 const coach = bindCoach({
   kit, refresh, identify, panel:document.querySelector(".pod-kit"),
-  starters,
+  starters, native,
   leave() {
+    access.open = false;
     main.hidden = false;
+    openCoach.focus({preventScroll:true});
     refresh();
   },
 });
-function showLibrary(create=false,sourceId,route) {
-  if (busy || rehearsal.locked || trial || state?.phase === "playing") return;
-  if (main.classList.contains("is-rehearsal") && !rehearsal.canSwitch("coach")) return;
-  void selectMode(modes[0]);
+async function showLibrary(create=false,sourceId,route) {
+  if (busy || rehearsal.locked || state?.phase === "playing") return;
+  if (main.classList.contains("is-rehearsal") && !await rehearsal.confirmSwitch("coach")) {
+    if (route) history.forward();
+    return;
+  }
+  if (trial || demoPod) cancelTrial();
+  // Switching back to Single tap releases the editor and the diagnostic loop.
+  await selectMode(modes[0]);
+  access.open = false;
   main.hidden = true;
   coach.show(create,sourceId,route);
 }
@@ -196,13 +214,19 @@ function refresh() {
   const missing = activeRoles.length - assigned.size;
   const playing = state?.phase === "playing";
   const locked = busy || lockedForPlay();
-  openCoach.disabled = locked;
+  openCoach.disabled = busy || rehearsal.locked || playing;
   coach.sync(busy);
   const single = !singleTest.hidden;
   const count = labels.length;
   connection.textContent = count ? `${count} pod${count === 1 ? "" : "s"} connected`
     : physical ? "Disconnected" : single && !demoPod ? "Disconnected" : "Simulation";
-  reconnect.hidden = count === 12 || !navigator.bluetooth?.getDevices;
+  const saved = kit.savedIds.length;
+  document.getElementById("kit-count").textContent = count ? connection.textContent : "No pods connected";
+  document.getElementById("kit-saved").textContent = saved ? saved+" saved" : "";
+  // With no local letters, a previous Chrome grant can still be recovered
+  // through Connection help, including an interrupted first connection.
+  reconnect.hidden = count === 12 || !supported || (saved<=count && !approvedCandidates);
+  document.getElementById("auto-options").hidden = !supported || (!saved && !autoToggle.checked);
   reconnect.classList.toggle("primary", !reconnect.hidden && kit.savedIds.length > count);
   author.disabled = locked;
   autoToggle.disabled = locked;
@@ -214,7 +238,8 @@ function refresh() {
   connect.textContent = count ? "Add pod" : "Connect pod";
   connect.classList.toggle("primary", !count && (reconnect.hidden || !kit.savedIds.length));
   disconnect.hidden = !physical && !autoToggle.checked;
-  disconnect.textContent = count || autoToggle.checked ? "Release all pods" : "Use simulation";
+  disconnect.textContent = count ? (autoToggle.checked ? "Disconnect all & turn off auto-connect" : "Disconnect all") :
+    autoToggle.checked ? "Turn off auto-connect" : "Use simulation";
   disconnect.disabled = locked;
   if (letters.dataset.labels !== labels.join("")) {
     letters.dataset.labels = labels.join("");
@@ -245,7 +270,13 @@ function refresh() {
   } else if (!physical && !single && !playing && !busy) {
     hint = `Simulate now or connect ${activeRoles.length} pod${activeRoles.length === 1 ? "" : "s"} to play.`;
   }
-  kitStatus.textContent = [playing ? "" : notice, coach.visible ? (count ? "Tap a letter to flash that pod." : "") : hint].filter(Boolean).join(" ");
+  if (coach.visible) {
+    hint = count ? "" : saved && supported
+      ? "Wake your pods to reconnect. Use Connect pod for a new one."
+      : "Wake a pod, then select it to connect.";
+  }
+  document.getElementById("kit-flash-help").hidden = !coach.visible || !count || locked;
+  kitStatus.textContent = playing ? "" : notice || hint;
   drills.setInput(physical, !busy && (!physical || !missing));
   demo.hidden = physical || Boolean(demoPod);
   demo.disabled = busy;
@@ -341,28 +372,34 @@ async function identify(label) {
 async function checkSavedAccess() {
   cleanupPanel.hidden = true;
   letterPlan = null;
-  if (!navigator.bluetooth?.getDevices) {
-    report.textContent = location.origin + " · This browser cannot list approved Bluetooth devices.";
+  if (!radio.getDevices || native) {
+    report.textContent = "This browser can’t check saved permissions. Select each pod to connect.";
     return;
   }
   try {
-    const { saved, returned, matched, candidates, cleanup } = await kit.inspectAccess(navigator.bluetooth);
-    report.textContent = `${location.origin} · ${saved} saved ${saved === 1 ? "letter" : "letters"}. ` +
-      `Chrome returned ${returned} ${returned === 1 ? "device" : "devices"}. ${matched} matched by ID. ` +
-      `${candidates.length} available to try.`;
+    const { saved, matched, candidates, cleanup } = await kit.inspectAccess(radio);
+    approvedCandidates = candidates.length>0;
+    reconnect.hidden = kit.labels.length===12 || (saved<=kit.labels.length && !approvedCandidates);
+    report.textContent = saved
+      ? `Chrome has permission for ${matched} of ${saved} saved pods on this site. ` +
+        (matched < saved ? "Use the same Chrome profile and site address as before." :
+          kit.labels.length<saved ? "A saved pod may still be asleep." : "")
+      : candidates.length ? "Chrome remembers pods here. Try Reconnect saved pods." : "Connect a pod to save it on this site.";
     if (cleanup) {
       letterPlan = cleanup;
       const count = cleanup.removed;
-      letterPreview.textContent = `Free ${count} ${count === 1 ? "letter" : "letters"} for IDs Chrome didn’t return. ` +
-        "Keep connected and approved pods in order. " + cleanup.moves.join(", ") +
-        " Only do this if Chrome lists your current kit.";
+      letterPreview.textContent = coach.visible
+        ? "Unused letters? Open Pod diagnostics from the library to review and reassign them."
+        : `Remove ${count} old ${count === 1 ? "letter" : "letters"} without permission. ` +
+          cleanup.moves.join(", ") + " Only do this if all your current pods are accounted for.";
+      compact.hidden = coach.visible;
       cleanupPanel.hidden = false;
     }
   } catch (error) {
     report.textContent = "Chrome could not list devices. " + error.message;
   }
 }
-access.ontoggle = () => { if (access.open) void checkSavedAccess(); };
+access.ontoggle = () => { if (access.open && !native) void checkSavedAccess(); };
 checkAccess.onclick = checkSavedAccess;
 
 compact.onclick = async () => {
@@ -371,7 +408,7 @@ compact.onclick = async () => {
   busy = true;
   refresh();
   try {
-    const { cleanup } = await kit.inspectAccess(navigator.bluetooth);
+    const { cleanup } = await kit.inspectAccess(radio);
     if (JSON.stringify(cleanup) !== JSON.stringify(preview)) {
       notice = "The kit changed. Review the updated letter assignments.";
       return;
@@ -390,18 +427,18 @@ compact.onclick = async () => {
 
 async function pair(restore, scan = false) {
   busy = true;
+  approvedCandidates = false;
   notice = scan ? "Wait for your pods to appear, then select one." :
-    restore ? "Wake your pods. Reconnecting…" : "Choose a pod in Chrome.";
+    restore ? "Wake your pods. Reconnecting…" : native ? "Choose a nearby BlazePod." : "Choose a pod in Chrome.";
   refresh();
   try {
     if (restore) {
-      const candidates = await kit.reconnectCandidates(navigator.bluetooth, scan ? choosePod : undefined);
+      const candidates = await kit.reconnectCandidates(radio, scan && !native ? choosePod : undefined);
       notice = await reconnectPods({
         ids: kit.savedIds, devices: candidates, connected: kit.connectedIds,
         liveIds: () => kit.connectedIds, connect: kit.connect, progress(message) { notice = message; refresh(); },
       });
-      findKit.hidden = kit.savedIds.length <= kit.labels.length || candidates.length > 0;
-      if (!findKit.hidden) notice += " Or choose one to retry the kit.";
+      findKit.hidden = native || kit.savedIds.length <= kit.labels.length || candidates.length > 0;
       if (!candidates.length) return;
     } else {
       const label = await kit.connect(undefined, message => { kitStatus.textContent = message; });
@@ -413,12 +450,12 @@ async function pair(restore, scan = false) {
       if (!restore) findKit.hidden = true;
     }
   } catch (error) {
-    notice = error.name === "NotFoundError" && /chooser/i.test(error.message)
+    notice = (native && /cancel/i.test(error.message)) || (error.name === "NotFoundError" && /chooser/i.test(error.message))
       ? "No pod selected. Wake it and try again." : error.message;
   } finally {
     busy = false;
     refresh();
-    if (access.open) void checkSavedAccess();
+    if (access.open && !native) void checkSavedAccess();
   }
 }
 
@@ -432,8 +469,8 @@ document.querySelector("#open-harness").addEventListener("click", async event =>
     kitStatus.textContent = "Wait for the current operation to finish before opening the harness.";
     return;
   }
-  if (!rehearsal.canSwitch("harness")) return;
   const href = event.currentTarget.href;
+  if (!await rehearsal.confirmSwitch("harness")) return;
   busy = true;
   leaving = true;
   notice = "Turning off and releasing pods…";
@@ -496,7 +533,8 @@ for (const mode of modes) {
 
 async function selectMode(mode, pasted) {
   if (mode.getAttribute("aria-pressed") === "true" && loadStatus.hidden) return;
-  if (mode.hasAttribute("data-lanes") && !rehearsal.canSwitch(mode.dataset.mode)) return;
+  if ((mode.hasAttribute("data-lanes") || main.classList.contains("is-rehearsal")) &&
+      !await rehearsal.confirmSwitch(mode.dataset.mode)) return;
   const request = ++selection;
   for (const button of modes) button.setAttribute("aria-pressed", String(button === mode));
 
@@ -554,6 +592,8 @@ else {
   }
 }
 window.addEventListener("popstate",({state:route})=>{
+  const discard=document.getElementById("discard-dialog");
+  if (discard.open) { discard.close("keep"); history.forward(); return; }
   if (!route?.screen) return;
   if (!coach.visible && route.screen!=="classic") {
     showLibrary(false,undefined,route);

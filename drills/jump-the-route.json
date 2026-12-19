@@ -70,7 +70,7 @@
     ]
   },
   "guide": {
-    "summary": "Can you sit on the pump fake and still get there in time for the pick?",
+    "summary": "Watch for a pump fake. Break on the real throw and tap the receiver’s light for an interception.",
     "players": "1 defender at a time, up to 12 taking turns",
     "objective": "Keep your weight centered until you read a throw. Cut in front of the receiver and finish under control.",
     "equipment": "3 floor pods. No ball needed.",
@@ -105,7 +105,8 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Round length","unit":"s","default":45,"min":15,"max":300},
-    "moveMs": {"label":"Time to reach the pass","type":"integer","unit":"ms","min":1900,"default":2600,"max":6000}
+    "moveMs": {"label":"Time to reach the pass","type":"integer","unit":"ms","min":1900,"default":2600,"max":6000,"pace":[4700,1900]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3200,"pace":[5300,2550]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
   "scoreboard": {"show":["points"]},
@@ -141,7 +142,7 @@
       ],
       "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset"}]
     },
-    "reset": {"instruction":"Return to the middle and face the routes.","after":[{"ms":3200,"go":"snap"}]}
+    "reset": {"instruction":"Return to the middle and face the routes.","after":[{"ms":"=setting.resetMs","go":"snap"}]}
   },
   "scenarios": [
     {

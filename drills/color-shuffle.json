@@ -3,7 +3,7 @@
   "name": "Color Shuffle",
   "instructions": "Watch A show a pattern, then tap those colors in order. Each round adds one color. Play to your goal or keep going. A wrong tap ends either mode. The longest pattern is 32.",
   "guide": {
-    "summary": "Remember the colors as the pattern grows and the lights move.",
+    "summary": "Watch a growing pattern, then tap the colors in order even when they move to different pods.",
     "players": "1 player",
     "objective": "Can you remember a pattern when the colors keep changing places?",
     "setup": "Make a square with 4 ft sides. Stand behind C and D facing the far row. A is on your far left.",
@@ -63,7 +63,7 @@
   ],
   "settings": {
     "shuffle": {"type":"boolean","label":"Move colors each round","default":true},
-    "showMs": {"type":"integer","unit":"ms","min":400,"default":400,"max":1800,"label":"Time per color"},
+    "showMs": {"type":"integer","unit":"ms","min":400,"default":400,"max":1800,"label":"Time per color","pace":[950,400]},
     "goal": {"label":"Goal length (normal mode)","type":"integer","min":2,"default":6,"max":32},
     "untilMiss": {"label":"Keep going until a mistake (up to 32)","type":"boolean","default":false}
   },

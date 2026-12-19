@@ -27,7 +27,7 @@
   "practice": {"maxPlayers":2},
   "settings": {
     "waves": {"type":"integer","label":"Waves","min":1,"max":10,"default":10},
-    "fastMs": {"type":"integer","label":"Fastest stage","unit":"ms","min":1000,"max":4000,"default":1000}
+    "fastMs": {"type":"integer","label":"Fastest stage","unit":"ms","min":1000,"max":4000,"default":1000,"pace":[2600,1000]}
   },
   "match": {"before":"readySetGo","after":"podium","tapFeedback":false,"pulseChoices":false,"litOnly":true},
   "memory": {
@@ -105,7 +105,7 @@
   },
   "scoreboard": {"show":["points"],"rankBy":"points","extra":{"Wave":"=wave"}},
   "guide": {
-    "summary": "Take a sure point or wait for three. Miss the last pulse and your rival gets a chance to steal.",
+    "summary": "Race to tap your color before it flips. The faster the light pulses, the more it pays.",
     "players": "2 rivals, Blue and Green",
     "objective": "Outscore your rival by choosing when to cash in each light and spotting chances to steal.",
     "overview": "Player 1 takes blue and Player 2 takes green. Both players go together. Six pods light up, three blue and three green. Stay on your side of the line and tap your own color. A steady light earns one point and goes dark.\n\nLeave it alone and it starts pulsing for two points. Rapid pulses pay three. The six pods speed up at different times, so watch the whole line.\n\nIf you wait through the rapid pulses, the pod switches to your rival’s color. They can take three points before it fades. A tap always pays the color showing, whoever taps.\n\nWhen all six go dark, pause for one second. A fresh mix starts the next wave. After ten waves the higher score wins.",

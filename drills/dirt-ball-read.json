@@ -13,7 +13,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Take your lead on release, then beat the catcher on a ball in the dirt.",
+    "summary": "Take a lead as the pitch leaves the hand. Read the bounce to decide whether to steal or get back.",
     "players": "1 runner at a time, up to 12 in turns",
     "objective": "Separate the first shuffle from the decision to break. Arrive balanced enough to get back on a clean block.",
     "setup": "Line up A, B and C from left to right at 3 ft intervals. A is the bag, B the end of your lead and C your break toward the next base. Start beside A facing right. Move along the lower side of the row, leaving 3 ft at each end to stop.",
@@ -51,7 +51,7 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
-    "moveMs": {"label":"Time to break or return","type":"integer","unit":"ms","min":1200,"default":1800,"max":5000},
+    "moveMs": {"label":"Time to break or return","type":"integer","unit":"ms","min":1200,"default":1800,"max":5000,"pace":[3250,1250]},
     "leadMs": {"label":"Time to take the lead","type":"integer","min":700,"max":2500,"default":1300,"unit":"ms"}
   },
   "match": {"after":"finish"},

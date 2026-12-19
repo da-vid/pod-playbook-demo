@@ -86,7 +86,7 @@
     ]
   },
   "guide": {
-    "summary": "Pull back, cut to a green wing and dribble back to blue. Only a full trip earns a point.",
+    "summary": "Pull the ball back, cut diagonally toward green and dribble home to blue for a point.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Change direction cleanly with a sole pull, then get the ball back home under control.",
     "setup": "Place A on the left and C on the right, 6 ft apart and 2 ft from the front edge. Center B 6 ft behind them. Start a step in front of B facing the gap with the ball a stride ahead.",
@@ -129,7 +129,7 @@
   "rows": {"solo":"Player 1"},
   "settings": {
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"max":300,"default":45},
-    "moveMs": {"label":"Time each way","type":"integer","unit":"ms","min":3500,"default":5000,"max":10000}
+    "moveMs": {"label":"Time each way","type":"integer","unit":"ms","min":3500,"default":5000,"max":10000,"pace":[9000,3500]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","tapFeedback":false},
   "start": "pull",

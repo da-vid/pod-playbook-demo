@@ -1,4 +1,4 @@
-import { resultText, scoreSummary, viewTime, scoreboardFeed } from "./engine/views.js?v=56";
+import { resultText, scoreSummary, viewTime, scoreboardFeed } from "./engine/views.js?v=66";
 
 export const timestamp = () => performance.timeOrigin + performance.now();
 
@@ -90,7 +90,7 @@ export function spectatorLink() {
       channel = new BroadcastChannel(room);
       channel.onmessage = event => send(feed.receive(event.data));
     }
-    popup = window.open("scoreboard.html?v=58#" + room, "_blank", "popup,width=1100,height=700");
+    popup = window.open("scoreboard.html?v=66#" + room, "_blank", "popup,width=1100,height=700");
     if (popup) popup.opener = null;
     return Boolean(popup);
   }

@@ -1,22 +1,23 @@
-import { arenaDisplay } from "./arena.js?v=58";
+import { iconButton, paceControl, restartGesture, libraryActivity, collections, dragShelf } from "./coach-ui.js?v=66";
+import { arenaDisplay } from "./arena.js?v=66";
 import { coachAudio } from "./live-sound.js";
 import { kitColors } from "./placement-palette.js";
 import { coachHistory } from "./coach-navigation.js";
-import { walkthrough } from "./walkthrough.js?v=62";
+import { walkthrough } from "./walkthrough.js?v=66";
 import { libraryControls, showTags } from "./library-filters.js?v=56";
-import { annotate, guideSections, liveMap } from "./playbook-map.js?v=56";
+import { annotate, guideSections, liveMap } from "./playbook-map.js?v=67";
 import { durationSeconds } from "./engine/format-3.js?v=61";
 import { showResponse } from "./pod-effects.js?v=62";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
 import { createPracticeRunner } from "./engine/practice-runner.js?v=61";
 import { practiceControls } from "./coach-practice.js?v=56";
 import { layouts } from "./engine/practice.js?v=56";
-import { courtView, resultText } from "./engine/views.js?v=56";
+import { courtView, resultText } from "./engine/views.js?v=66";
 import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=62";
-import { animateLight } from "./rehearsal.js?v=62";
-import { bindCoachAuthor } from "./coach-author.js?v=62";
+import { animateLight } from "./rehearsal.js?v=66";
+import { bindCoachAuthor } from "./coach-author.js?v=67";
 import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=62";
-import { spectatorLink, timestamp } from "./score-display.js?v=58";
+import { spectatorLink, timestamp } from "./score-display.js?v=66";
 import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=61";
 import { cover } from "./coach-art.js?v=46";
 
@@ -44,15 +45,26 @@ function button(text,action,cls) {
 const titleCase = s => s[0].toUpperCase()+s.slice(1);
 const demoKit = [..."ABCDEF"];
 
-export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
+export function bindCoach({kit,refresh,identify,panel,starters,leave,native=false}) {
   const root = document.getElementById("coach");
   const $ = id => root.querySelector("#c-"+id);
+  if (native) {
+    $("version").textContent="iPhone & iPad · Bluetooth trial";
+    $("project").hidden=$("final-project").hidden=true;
+  }
+  for (const [id,icon,name] of [
+    ["restart","restart","Restart"],["adjust","controls","Settings"],["home","back","Library"],
+    ["stop","stop","Stop"],["pause","pause","Pause"],["resume","play","Resume"],
+    ["project","screen","Spectator"],["final-project","screen","Spectator"],
+    ["sound","controls","Sound settings"],["again","restart","Run again"],
+    ["real","play","Play with pods"],["start","play","Start game"]
+  ]) iconButton($(id),icon,name);
   const prefs = coachPreferences();
   const link = spectatorLink();
   const anchor = document.createComment("pod panel");
   panel.before(anchor);
   const demoAssignments = new Map();
-  let rows=[], item, screen, filter="all", busy=false, usingKit=false, demo=false;
+  let rows=[], item, screen, filter="browse", busy=false, usingKit=false, demo=false;
   let settings, assigned, plan, pads, snapshot, frame, flashTimer, timer, heartbeat;
   let demoOnline=new Set(demoKit), low=[], pauseReason="", simulatedFlash, placement=false;
   const labels = () => demo ? [...demoOnline].sort() : kit.labels;
@@ -83,7 +95,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
   };
   function compact(small){
     board.classList.toggle("small",small);
-    $("compact").textContent=small ? "Expand" : "Compact";
+    iconButton($("compact"),small ? "expand":"compact",small ? "Expand" : "Compact");
     $("compact").setAttribute("aria-pressed",String(small));
   }
   const nav=coachHistory(history,location.pathname);
@@ -130,6 +142,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     document.body.classList.remove("coaching");
     document.title="BlazePod · Tests and drills";
     leave();
+    window.scrollTo(0,0);
   }
 
   function status() {
@@ -137,15 +150,17 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     $("kit").classList.toggle("warning",!demo && !!low.length);
     $("kit").querySelector("span").textContent=(demo ? "Demo · " : "")+countText(labels().length)+(!demo && low.length ? " · Low" : "");
   }
+  const activity=libraryActivity();
   const controls=libraryControls($,list);
   function list() {
     $("create").textContent=editor.pending ? "Continue draft" : "Create with AI";
     $("create").classList.toggle("c-new",!editor.pending);
     const visible=controls.apply(rows.filter(({definition:d,saved})=>
-      filter==="all" || (filter==="saved" ? saved : layouts(d).some(court=>rolesOf(court).length<=labels().length) && !hardwareBlocker(d))),filter==="ready" ? labels().length : undefined);
+      filter==="browse" || filter==="all" || (filter==="saved" ? saved : layouts(d).some(court=>rolesOf(court).length<=labels().length) && !hardwareBlocker(d))),filter==="ready" ? labels().length : undefined);
     $("show-matches").textContent="Show "+visible.length+(visible.length===1 ? " drill" : " drills");
     const query=!$("clear").hidden;
-    const cards=visible.map(entry=>{
+    function tile(entry,quick=false){
+      const box=make("div",undefined,"c-tile");
       const {definition:d,category,style,saved}=entry;
       const card=button("",()=>select(entry),"c-card");
       const art=make("div",undefined,"c-art");
@@ -159,8 +174,49 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
       if (d.guide?.summary) copy.append(make("span",d.guide.summary,"c-summary"));
       card.append(art,copy,make("span","→","c-arrow"));
       if (saved) card.classList.add("c-saved");
-      return card;
-    });
+      const star=iconButton(button("",()=>{
+        activity.toggle(entry.id);
+        list();
+        const replacement=[...$("list").querySelectorAll(".c-star")].find(b=>b.dataset.drill===entry.id);
+        replacement?.focus({preventScroll:true});
+      },"c-star"),"star","Favorite "+d.name,true);
+      star.dataset.drill=entry.id;
+      star.setAttribute("aria-pressed",String(activity.has(entry.id)));
+      box.append(card,star);
+      if(quick)box.append(iconButton(button("",()=>{
+        select(entry,true);
+        const last=activity.last(entry.id);
+        if(last?.settings && validSettings(specs(),last.settings))settings=Object.fromEntries(
+          Object.keys(specs()).map(key=>[key,last.settings[key]]));
+        setup(last?.pods!==false && !hardwareBlocker(current()));
+      },"c-quick"),"play","Quick play "+d.name,true));
+      return box;
+    }
+    const browse=filter==="browse" && !query;
+    const host=$("list");
+    const expanded=new Set([...host.querySelectorAll(".c-shelf.expanded")].map(s=>s.ariaLabel));
+    const offsets=new Map([...host.querySelectorAll(".c-shelf")].map(s=>[s.ariaLabel,s.scrollLeft]));
+    host.classList.toggle("explore",browse);
+    const cards=browse ? collections(visible,activity).map(({title,items,quick})=>{
+      const section=make("section"),head=make("div",undefined,"c-line");
+      const scroller=make("div",undefined,"c-shelf");
+      scroller.setAttribute("aria-label",title);
+      scroller.setAttribute("role","region");
+      const more=button("See all · "+items.length,()=>{
+        const open=more.getAttribute("aria-expanded")==="true";
+        more.setAttribute("aria-expanded",String(!open));
+        more.textContent=open ? "See all · "+items.length : "Show less";
+        scroller.classList.toggle("expanded",!open);
+      },"c-show-all");
+      more.setAttribute("aria-expanded","false");
+      if(expanded.has(title))more.click();
+      more.hidden=items.length<2;
+      head.append(make("h2",title),more);
+      scroller.append(...items.map(e=>tile(e,quick)));
+      dragShelf(scroller);
+      section.append(head,scroller);
+      return section;
+    }) : visible.map(entry=>tile(entry));
     if (!cards.length) {
       const empty=make("div",undefined,"c-empty");
       const hint = query ? "No drills match this search." : filter==="ready" ? "Connect more pods or try the demo kit." :
@@ -169,7 +225,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
       if (!query && filter==="ready") empty.append(button("Manage pods",openKit));
       cards.push(empty);
     }
-    $("list").replaceChildren(...cards);
+    host.replaceChildren(...cards);
+    for(const row of host.querySelectorAll(".c-shelf"))row.scrollLeft=offsets.get(row.ariaLabel)??0;
     $("removed").hidden = filter !== "saved" || !$("restore").childElementCount;
   }
   async function changeRemoval(id, removed) {
@@ -230,7 +287,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     const d=current(), {positions,width,depth}=d.layout;
     const floor=make("div",undefined,"c-floor");
     const controls=live ? liveMap(d.layout) : null;
-    if (controls?.minHeight) floor.style.minHeight=controls.minHeight+"px";
+    if (controls?.minHeight) floor.style.setProperty("--control-height",controls.minHeight+"px");
     const nodes=new Map();
     const colors=usingKit && !live ? placementColors(d) : null;
     for (const role of roles()) {
@@ -268,9 +325,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
   }
   function renderGuide(d) {
     const guide=d.guide ?? {};
-    $("objective").textContent=guide.objective ?? "";
-    $("instructions").textContent=guide.overview ?? d.instructions;
-    $("rules").textContent=guide.overview && !guide.scoring ? d.instructions : "";
+    $("instructions").textContent=d.instructions || guide.overview || guide.objective;
+    $("rules").textContent=!guide.scoring && guide.overview!==d.instructions ? guide.overview ?? "" : "";
     $("starting").textContent=guide.setup ?? "";
     $("placement").hidden=!guide.setup;
     $("scoring").hidden=!guide.scoring;
@@ -282,7 +338,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     $("guide").hidden=!notes.length;
   }
 
-  function select(entry) {
+  function select(entry,quick=false) {
     stopPlacement();
     if (item?.id!==entry.id) assigned=undefined;
     item=entry;
@@ -292,7 +348,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
       if(index<0) rows.push(entry);
       else rows[index]=entry;
     }
-    practice.select(entry.definition,entry.draft ? {} : controls.selected);
+    const last=quick && activity.last(entry.id);
+    practice.select(entry.definition,last ? {players:String(last.players),pods:String(last.count),coach:last.coach} : entry.draft ? {} : controls.selected);
     settings=prefs.get(item.id,specs());
     detailInfo();
     $("remove").hidden=!entry.saved;
@@ -300,7 +357,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     $("real").disabled=!!hardwareBlocker(current());
     editor.detail(entry);
     $("details").textContent=entry.draft ? "← Draft preview" : "← Drill details";
-    $("home").textContent=entry.draft ? "Back to draft" : "Back to library";
+    iconButton($("home"),"back",entry.draft ? "Back to draft" : "Library");
     change("detail");
   }
   function detailInfo() {
@@ -338,13 +395,15 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     $("setup-title").textContent=current().name;
     if (!validSettings(specs(),settings)) settings=prefs.get(item.id,specs());
     $("assign").hidden=!usingKit;
+    $("setup-map").hidden=!usingKit;
+    $("identify").setAttribute("aria-expanded","false");
     $("settings").replaceChildren();
     if (Object.keys(specs()).length) {
       $("settings").append(make("h2","Drill settings"));
       const save=button("Save for next run",()=>{
         save.textContent=prefs.save(item.id,specs(),settings) ? "Settings saved" : "Saved for this visit";
       },"c-link");
-      const timings=[];
+      const timings=[], paced=new Map();
       function updateSetting(key,value) {
         settings[key]=value;
         for (const timing of timings) timing.refresh(settings);
@@ -359,7 +418,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
           timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
           timing.refresh(settings);
           timings.push(timing);
-          $("settings").append(timing.group);
+          if(spec.pace)paced.set(key,timing);
+          else $("settings").append(timing.group);
           continue;
         }
         const row=make("label",undefined,"c-setting");
@@ -374,8 +434,11 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
         row.append(make("span",spec.label+(spec.type==="integer" ? " ("+spec.min+"–"+spec.max+(spec.unit ? " "+spec.unit : "")+")" : "")),input);
         input.oninput=()=>updateSetting(key,input.type==="checkbox" ? input.checked : input.valueAsNumber);
         const clock=current().match?.durationSeconds==="$settings."+key;
-        $("settings").append(clock || spec.unit==="s" ? clockControl(row,input,spec,clock) : row);
+        const group=clock || spec.unit==="s" ? clockControl(row,input,spec,clock) : row;
+        if(spec.pace)paced.set(key,{input,group});
+        else $("settings").append(group);
       }
+      $("settings").append(...paceControl(specs(),settings,paced));
       if (!item.draft) $("settings").append(save);
     }
     change("setup");
@@ -383,6 +446,10 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     refresh();
   }
   function modeLabel() {return !usingKit ? "Simulator" : demo ? "Demo kit" : "Physical pods";}
+  $("identify").onclick=()=>{
+    $("identify").setAttribute("aria-expanded",String($("roles").hidden));
+    setupStatus();
+  };
   function setupStatus() {
     if (screen!=="setup") return;
     const valid=validSettings(specs(),settings);
@@ -396,6 +463,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
       !ready ? "Waiting for "+countText(plan.missing.length)+". Connect or confirm replacements." :
       placement ? "Match the colors to the diagram, then tap Start." : "Ready when you are.";
     if (usingKit) {
+      $("identify").hidden=!ready;
+      $("roles").hidden=ready && $("identify").getAttribute("aria-expanded")!=="true";
       const colors=placementColors(current());
       $("roles").replaceChildren(...roles().map(role=>{
         const row=make("div",undefined,"c-role");
@@ -450,11 +519,16 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     setupStatus();
     refresh();
   };
-  $("start").onclick=()=>{
-    if (busy || !validSettings(specs(),settings) || missing().length) return setupStatus();
+  function launch(){
+    if (busy || !validSettings(specs(),settings) || missing().length) {
+      if(screen==="results")return adjust();
+      if(screen==="live")return recovery();
+      return setupStatus();
+    }
     stopLineup();
     stopPlacement();
     try {
+      pauseReason="";
       game.load(practice.plan,settings,practice.names);
       if (real()) run.start(snapshot,item.draft ? null : item.id,assigned);
       if (!item.draft && real()) prefs.remember(assignmentKey(),assigned,kit.savedIds);
@@ -467,14 +541,57 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
       $("game-map").hidden=real();
       $("board-content").append(board);
       pads=drawMap($("game-map"),true);
+      if(screen==="results")nav.replace("live",item.id,usingKit);
       change("live");
       game.advance();
+      if(!item.draft)activity.launch(item.id,{
+        players:practice.plan.players,count:roles().length,pods:usingKit,
+        coach:$("coach-start").checked,settings
+      });
     } catch (error) {
       game.stop();
       $("message").textContent=error.message;
     }
+  }
+  const adjust=()=>nav.back("setup") || setup(usingKit,true);
+  $("adjust").onclick=adjust;
+  $("start").onclick=$("again").onclick=launch;
+  const restart=$("restart"), confirm=$("confirm");
+  let wasPlaying=false;
+  const gesture=restartGesture(()=>{
+    restart.classList.remove("holding");
+    if(screen==="live" && !document.hidden && !restart.disabled && !restart.hidden)launch();
+  },()=>{
+    if(screen!=="live" || confirm.open)return;
+    wasPlaying=snapshot.phase!=="paused";
+    if(wasPlaying)pause();
+    confirm.returnValue="cancel";
+    confirm.showModal();
+  });
+  const cancelHold=()=>{gesture.cancel();restart.classList.remove("holding");};
+  restart.title="Hold one second to restart, or tap to confirm";
+  restart.onpointerdown=e=>{
+    if(e.button || !e.isPrimary)return;
+    restart.classList.add("holding");
+    gesture.down();
   };
-  $("again").onclick=()=>nav.back("setup") || setup(usingKit,true);
+  restart.onpointermove=e=>{
+    if(!restart.classList.contains("holding"))return;
+    const rect=restart.getBoundingClientRect();
+    if(e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom)cancelHold();
+  };
+  // Touch sends pointerleave between a normal release and its synthesized click.
+  restart.onpointerleave=()=>{if(restart.classList.contains("holding"))cancelHold();};
+  restart.onpointercancel=cancelHold;
+  restart.onpointerup=()=>{gesture.release();restart.classList.remove("holding");};
+  restart.oncontextmenu=e=>e.preventDefault();
+  restart.onclick=e=>gesture.click(e.detail===0);
+  window.addEventListener("blur",cancelHold);
+  confirm.onclose=()=>{
+    if(screen!=="live")return;
+    if(confirm.returnValue==="restart")launch();
+    else if(wasPlaying && !document.hidden)$("resume").click();
+  };
 
   let breakFrames;
   function tick() {
@@ -501,6 +618,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     const view=frame.view;
     display.show(frame);
     if (["done","stopped"].includes(next.phase)) {
+      cancelHold();
+      confirm.close();
       compact(false);
       $("devices").close();
       $("result").textContent=resultText(view);
@@ -512,6 +631,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
       return;
     }
     const paused=next.phase==="paused";
+    restart.hidden=next.phase==="finish";
     $("pause").hidden=paused || next.phase==="finish";
     $("recovery").hidden=!paused;
     $("game-map").querySelector(".c-map-label").hidden=paused;
@@ -546,6 +666,10 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     refresh();
   }
   function recovery() {
+    if(screen==="live"){
+      restart.disabled=busy || !!missing().length;
+      if(restart.disabled || restart.hidden)cancelHold();
+    }
     if (screen!=="live" || snapshot.phase!=="paused") return;
     const absent=missing().map(role=>"Pod "+assigned[role]+" ("+role+")");
     $("lost").textContent=absent.length ? absent.join(", ")+" disconnected. Reconnect to restart this cue." :
@@ -569,7 +693,6 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
   for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
   let closingDialog=false;
   function showDialog(id,remember=true) {
-    if (screen==="detail") story.pause();
     if (remember) history.pushState({...history.state,overlay:id},"",location.href);
     $(id).showModal();
     $(id).scrollTop=0;
@@ -618,6 +741,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     $("colors").disabled=busy && !lineup;
     $("colors").textContent=lineup ? "Turn off colors" : screen==="setup" && usingKit ? "Light assigned pods" : "Light by color";
     $("colors").setAttribute("aria-pressed",String(!!lineup));
+    $("swatches").hidden=!lineup;
     $("swatches").replaceChildren(...[...colors].map(([label,color])=>{
       const tag=make("span",label+" "+color.name);
       tag.style.setProperty("--swatch",color.screen);
@@ -628,7 +752,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
     $("demo-toggle").disabled=screen==="live" || busy;
     $("demo-toggle").textContent=demo ? "Use physical kit" : "Use demo kit";
     $("demo-hint").textContent=demo ? "Tap a demo pod to disconnect or reconnect it." :
-      "Try setup and connection recovery with six virtual pods.";
+      "Practice setup with six virtual pods.";
     $("demo-list").replaceChildren(...(demo ? demoKit.map(label=>{
       const online=demoOnline.has(label);
       const b=button(label,()=>{
@@ -663,6 +787,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave}) {
   };
   document.addEventListener("visibilitychange",()=>{
     if (root.hidden || !document.hidden) return;
+    cancelHold();
     stopLineup();
     if (placement) { stopPlacement(); refresh(); }
     if (run.active) pause("Coach screen was hidden.");

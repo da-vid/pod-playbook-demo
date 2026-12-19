@@ -113,7 +113,7 @@
     ]
   },
   "guide": {
-    "summary": "Race out to each target once in a surprise order. Get home to collect the set bonus.",
+    "summary": "Race from home to each green corner and back. Clear all four to earn the set bonus.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Finish as many complete sets as you can.",
     "setup": "Stand just behind A. Space the 5 targets around home as shown.",
@@ -147,8 +147,8 @@
   "lanes": [{"id":"home","pods":["A"]},{"id":"targets","pods":["B","C","D","E","F"]}],
   "rows": {"runner":"Player 1"},
   "settings": {
-    "outdoors": {"type":"boolean","label":"Allow 5 seconds per target","default":false},
-    "seconds": {"label":"Turn length","type":"integer","min":15,"default":30,"max":300,"unit":"s"}
+    "seconds": {"label":"Turn length","type":"integer","min":15,"default":30,"max":300,"unit":"s"},
+    "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","litOnly":true,"tapFeedback":false},
   "scenarios": [
@@ -183,7 +183,7 @@
         {"permute":"bag","from":"=group.targets","shuffle":true,"when":"=next == count(bag)"},
         {"set":"next","value":0,"when":"=next == count(bag)"}
       ],
-      "after": [{"ms":"=setting.outdoors ? 5000 : 3000","go":"retry","record":"miss"}]
+      "after": [{"ms":"=setting.moveMs","go":"retry","record":"miss"}]
     },
     "home": {
       "instruction": "Tap blue at home to score.",

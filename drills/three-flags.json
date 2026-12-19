@@ -19,7 +19,7 @@
         },
         "lanes": [{"id":"court","pods":["A","B","C","D"]}],
         "rows": {"blue":"Player 1","green":"Player 2"},
-        "instructions": "Share all pods. Player 1 taps green to turn it blue. Player 2 taps blue to turn it green. A newly changed light dims until it can be taken again. Each pod earns time for its color. Most total time wins.",
+        "instructions": "Imagine capture the flag, except every pod is a flag. Player 1 wants the court blue and Player 2 wants it green. Tap a bright light of the other color to steal it. It dims for two seconds by default, so your opponent can’t take it straight back. Every pod earns you a second of possession every second you hold it. Most possession wins.",
         "guide": {
           "setup": "Player 1 starts on the left facing A. Player 2 starts opposite, on the right. Both can reach every pod.",
           "equipment": "4 floor pods.",
@@ -57,9 +57,9 @@
       }
     ]
   },
-  "instructions": "Share all six pods. Player 1 taps green to turn it blue. Player 2 taps blue to turn it green. A newly changed light dims until it can be taken again. Each pod earns time for its color. Most total time wins.",
+  "instructions": "Imagine capture the flag, except every pod is a flag. Player 1 wants the court blue and Player 2 wants it green. Tap a bright light of the other color to steal it. It dims for two seconds by default, so your opponent can’t take it straight back. Every pod earns you a second of possession every second you hold it. Most possession wins.",
   "guide": {
-    "summary": "Steal a light by tapping your opponent’s color. How many can you keep?",
+    "summary": "Turn your opponent’s lights into yours. Every second you hold a pod adds to your score.",
     "players": "2 rivals",
     "objective": "Player 1 wants the whole court blue. Player 2 wants it green. The longer you hold each light, the more you score.",
     "setup": "Set two rows of three, 4 ft between pods and 6 ft between rows. Stand inside the rectangle at opposite corners. Player 1 faces A at the top left of the diagram. Player 2 faces F at the bottom right. Both can reach all six pods during play. Use light foot taps.",

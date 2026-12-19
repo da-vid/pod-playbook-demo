@@ -1,3 +1,4 @@
+import { iconButton } from "./coach-ui.js";
 import { createAudio, preferences, sounds } from "./audio/sound.js";
 
 // Fixed production mix. Playground stars and audition settings are independent.
@@ -81,7 +82,7 @@ export function coachAudio(root) {
   const failed=()=>{get("audio-status").textContent="Audio unavailable. You can keep playing.";};
   const audio=createAudio(p,failed),live=liveSound(audio,failed);
   function sync(){
-    get("mute").textContent=p.muted ? "Unmute" : "Mute";
+    iconButton(get("mute"),p.muted ? "mute":"sound",p.muted ? "Unmute":"Mute");
     get("mute").setAttribute("aria-pressed",String(p.muted));
     for (const group of ["effects","cues"]) get(group).checked=p[group];
     get("volume").value=p.volume;

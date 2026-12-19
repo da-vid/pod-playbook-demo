@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"B"},
   "guide": {
-    "summary": "Move across a low pitch, stick a strike or steal two points by refusing the fake.",
+    "summary": "Act out the catcher’s move on a low ball or a strike. Stay still on the fake for a bonus.",
     "players": "1 catcher at a time, up to 12 taking turns",
     "objective": "Separate a pitch in the dirt from a clean strike. Keep the body quiet when the pitcher holds the ball.",
     "setup": "Start behind B facing the row. A is to your left, C to your right. Stay behind the row as you shift.",
@@ -46,7 +46,9 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "plays": {"label":"Pitches","type":"integer","min":3,"max":40,"default":10},
-    "moveMs": {"label":"Time to block or receive","type":"integer","unit":"ms","min":1500,"default":2500,"max":6000}
+    "moveMs": {"label":"Time to block or receive","type":"integer","unit":"ms","min":1500,"default":2500,"max":6000,"pace":[4500,1750]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1500,"pace":[2500,1200]},
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
   },
   "match": {"before":"readySetGo","after":"finish","tapFeedback":false},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
@@ -54,7 +56,8 @@
   "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true}},
   "start": "ready",
   "states": {
-    "ready": {"instruction":"Return to your stance in the middle.","after":[{"ms":1500,"go":"read"}]},
+    "hold": {"instruction":"Tap blue B when set.","lights":[{"pods":"B","color":"instruction"}],"on":[{"event":"tap","when":"=pod == 'B'","feedback":"none","go":"ready"}]},
+    "ready": {"instruction":"Return to your stance in the middle.","after":[{"ms":"=setting.resetMs","go":"read"}]},
     "read": {
       "instruction": "Gold block · Green receive · Red hold",
       "lights": [
@@ -69,16 +72,16 @@
       "instruction": "After the play, report green A for clean or red C for missed.",
       "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'A'","record":"correct","points":1},
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"wrong"}
+        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'A'","record":"correct","points":1},
+        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'C'","record":"wrong"}
       ]
     },
     "fakeReport": {
       "instruction": "Held still? Tap green A for 2. Otherwise tap red C.",
       "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'A'","record":"correct","points":2},
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"wrong"}
+        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'A'","record":"correct","points":2},
+        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'C'","record":"wrong"}
       ]
     }
   },

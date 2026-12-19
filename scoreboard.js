@@ -1,6 +1,6 @@
-import { arenaDisplay } from "./arena.js?v=58";
-import { scoreDisplay } from "./score-display.js?v=58";
-import { scoreboardFeed } from "./engine/views.js?v=56";
+import { arenaDisplay } from "./arena.js?v=66";
+import { scoreDisplay } from "./score-display.js?v=66";
+import { scoreboardFeed } from "./engine/views.js?v=66";
 
 const main = document.querySelector("main");
 const signal = document.querySelector("#signal");
@@ -16,6 +16,7 @@ if (room) {
   const channel = new BroadcastChannel(room);
   channel.onmessage = ({ data }) => {
     if (data?.type === "away") {
+      arena.reset();
       lastSeen = Infinity;
       signal.textContent = "The coach left the drill.";
       main.hidden = true;

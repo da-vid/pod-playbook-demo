@@ -1,3 +1,4 @@
+import { COUNTDOWN_HOLD } from "./light-patterns.js";
 import { lightColor } from "./visual-cues.js?v=35";
 import { compose } from "./audition-cues.js?v=35";
 // A result owns its lane (or the shared court) briefly. It never consumes
@@ -5,7 +6,7 @@ import { compose } from "./audition-cues.js?v=35";
 export const FEEDBACK_MS = 300;
 export const PULSE_MS = 2000;
 
-export const COUNTDOWN_HOLD = .4;
+export { COUNTDOWN_HOLD };
 const periods={slowPulse:1200,fastPulse:600,doublePulse:1200};
 export const pulsePeriod=effect=>Object.hasOwn(periods,effect) ? periods[effect] : 0;
 export function rhythm(effect,progress){

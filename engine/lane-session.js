@@ -10,17 +10,24 @@ export function createLaneSession(definition, settings, render, clock, choose, n
   // Resolve pre-run options once. Never mutate the portable drill or change
   // a deadline halfway through a lane.
   const states=structuredClone(definition.states);
+  const resolve=value=>{
+    if(typeof value!=="string")return value;
+    const key=value.slice("$settings.".length);
+    return settings[key] ?? definition.settings[key].default;
+  };
   for (const state of Object.values(states)) {
     const timer=state.after?.[0];
-    if (typeof timer?.ms==="string" && timer.ms.startsWith("$settings.")) {
-      const key=timer.ms.slice("$settings.".length);
-      timer.ms=settings[key] ?? definition.settings[key].default;
-    }
+    if (!timer) continue;
+    timer.ms=resolve(timer.ms);
     const condition=timer?.ms?.if?.[0];
     if (typeof condition==="string") {
       const key=condition.slice("$settings.".length);
       const enabled=settings[key] ?? definition.settings[key].default;
       timer.ms=timer.ms.if[enabled ? 1 : 2];
+    }
+    if(timer.ms?.if){
+      const [condition,fast,slow]=timer.ms.if;
+      timer.ms.if=[condition,resolve(fast),resolve(slow)];
     }
   }
   const context = {

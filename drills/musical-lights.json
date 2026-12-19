@@ -24,7 +24,7 @@
   "rows": {"group":"Group"},
   "tags": {"general":true,"skills":["Reaction","Awareness"],"format":"Group","intensity":"Moderate","supervision":"Coach led"},
   "guide": {
-    "summary": "Follow a blue chase around a wide circle. When green appears, grab a spot before the last one turns white.",
+    "summary": "Play musical chairs with lights. When the chase stops, grab a green spot before someone else does.",
     "players": "3–6 players and a coach",
     "objective": "Find an open green before the other players fill the circle. Win the last spot in the two-player final.",
     "overview": "Start with everyone walking clockwise outside the circle. A blue light travels from pod to pod. Keep your spacing and let the light go by. Nobody taps yet.\n\nAfter a random number of beats, blue stops. There is one fewer green than players. Tap one green and stay beside it on the inside of the circle. The first tap turns it white. If someone beats you, keep looking for green. Pass occupied spots on the outside.\n\nWhen only white remains, stop and wait. The coach checks for one player beside each white. On a clean round the player without a spot steps out. Once the others are spread out again, the coach presses Confirm to begin the next chase.\n\nTwo players compete for one green in the final. The group names the player beside the white light as winner. Confirm ends the game.\n\nIf two players dispute a spot or somebody taps twice, stop everyone. Return the same players to the outside and press Replay for a fresh chase with the same number of spots.",
@@ -46,7 +46,7 @@
   },
   "settings": {
     "players": {"type":"integer","label":"Players","min":3,"max":6,"default":5},
-    "beat": {"type":"integer","label":"Beat","min":400,"max":800,"default":600,"unit":"ms"}
+    "beat": {"type":"integer","label":"Beat","min":400,"max":800,"default":600,"unit":"ms","pace":[800,450]}
   },
   "controls": {"confirm":"Confirm","replay":"Replay"},
   "memory": {

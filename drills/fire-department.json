@@ -2,9 +2,9 @@
   "version": 4,
   "scope": "match",
   "name": "Fire Department",
-  "instructions": "Tap yellow once. Tap red, wait through dim blue and tap yellow again. Survive 60 seconds without six reds. Change crews at 20 and 40 seconds.",
+  "instructions": "Each light is a building. Tap yellow to put out a small fire before it spreads. If you see red, tap it to cool it down, then come back when it turns yellow to finish the job. Call out which building you’re taking. Your crew wins if you finish the round without all six burning red at once.",
   "guide": {
-    "summary": "Fight spreading fires with a crew. Cool red buildings, clear yellow warnings and keep one building safe for a minute.",
+    "summary": "Put out yellow fires together before they turn red and spread to the next building.",
     "players": "2–6 teammates, up to 3 active at once",
     "objective": "Keep all six buildings from turning red at once. Call out the next one to save and count how often your crew clears the whole ring.",
     "overview": "Start with two yellow warnings. Tap yellow once to clear it. At the default pace an untouched warning turns red after three seconds. Tap red to cool it. Wait through one second of dim blue, then tap the new yellow to finish. Anyone on the crew can take that second tap.\n\nAt the usual pace, every three seconds each red building lights one clear neighbor yellow. It picks randomly if both are clear and skips if neither is clear. Fire never jumps a building. A blue building cannot spread fire or take another warning.\n\nBy default new warnings land on clear buildings every two seconds. At 20 seconds they come every second. At 40 seconds they come in pairs every second. Any that cannot fit are skipped.\n\nWith six players, exchange all three responders with their partners at 20 and 40 seconds. Have a waiting player call the changes from the clock. The outgoing player steps aside before the partner moves in. The clock keeps running.\n\nBy default, survive one minute without six fires at once. For longer rounds the final pace continues until time runs out.",
@@ -37,8 +37,8 @@
   "lanes": [{"id":"court","pods":["A","B","C","D","E","F"]}],
   "rows": {"team":"Team 1"},
   "settings": {
-    "waveSeconds": {"label":"Time between waves after 20 s","type":"integer","unit":"s","min":1,"default":1,"max":4},
-    "warningMs": {"label":"Warning time","type":"integer","unit":"ms","min":2000,"max":8000,"default":3000},
+    "waveSeconds": {"label":"Time between waves after 20 s","type":"integer","unit":"s","min":1,"default":1,"max":4,"pace":[3,1]},
+    "warningMs": {"label":"Warning time","type":"integer","unit":"ms","min":2000,"max":8000,"default":3000,"pace":[5500,2000]},
     "seconds": {"type":"integer","unit":"s","min":35,"max":300,"default":60,"label":"Match length"},
     "fireLimit": {"type":"integer","label":"Fire limit","min":4,"max":6,"default":6}
   },

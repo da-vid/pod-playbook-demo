@@ -1,9 +1,24 @@
 import { cueFrames, cueNames, palette } from "./classic-cues.js?v=35";
-import { dim, mix, patterns } from "./light-patterns.js";
+import { COUNTDOWN_HOLD, fadeLevel, dim, mix, patterns } from "./light-patterns.js";
 
 // Experimental scores stay outside the drill validator. The first edition
 // remains selectable and follows the production cue definitions exactly.
+const fades={
+  liveFade:{},
+  earlyFall:{power:4},
+  lowPeak:{peak:.35},
+  liveCountdown:{hold:COUNTDOWN_HOLD,floor:.025},
+  shortHold:{hold:.1,floor:.025},
+  lowCountdown:{hold:.1,peak:.35,floor:.025,power:3.5}
+};
 const families={
+  Dimming:[
+    ["liveFade","Live fade","Bank or Bust. Full green falls immediately with the current 2.5 curve."],
+    ["earlyFall","Earlier drop","Full brightness with a steeper curve. Look for a difference in the first second."],
+    ["lowPeak","Lower peak","Start at 35% and keep the live fade curve."],
+    ["liveCountdown","Live countdown","Hold full brightness for 40%, then fade to a visible floor."],
+    ["shortHold","Short hold","Same countdown curve with only 10% at full brightness."],
+    ["lowCountdown","Lower and earlier","35% peak, 10% hold and a 3.5 curve. Check visibility at a distance."]],
   Countdown:[
     ["gridStart","Racing grid","Yellow builds one position at a time. Two stronger beats, silence, then the first green target."],
     ["pincerStart","Closing grid","Two fronts charge inward before the final starting beats."],
@@ -93,6 +108,15 @@ export function compose(id,pods,{positions,layout,focus=pods[0],winners=pods,col
       if (radius===i-1) return dim(color,.18);
       return p===echo ? dim(v,.5) : null;
     });
+  }
+  if(Object.hasOwn(fades,id)){
+    // Cap combined writes near the live budget on large kits.
+    const count=Math.floor(3000/Math.max(60,30*pods.length));
+    for(let i=0;i<count;i++){
+      const ms=Math.round((i+1)*3000/count)-Math.round(i*3000/count);
+      beat(ms,dim(g,fadeLevel(i/count,fades[id])));
+    }
+    return frames;
   }
   if (Object.hasOwn(cueNames,id)) frames.push(...cueFrames(id,team,{positions,focus,colors}));
   else switch (id) {

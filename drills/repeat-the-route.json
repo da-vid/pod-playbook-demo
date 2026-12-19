@@ -4,7 +4,7 @@
   "scope": "match",
   "instructions": "Remember the two blue locations. When all lights turn white, tap the first. On yellow, tap the second. Both right earn 1 point. Return to center for the next pair.",
   "guide": {
-    "summary": "Remember two blue clues. Can you replay the route in the right order?",
+    "summary": "Watch two stops light up in blue. When you see white, tap both from memory in the same order.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Remember two locations, wait for white and tap both spots in order. Try for ten clean routes or beat the other players' scores.",
     "overview": "Stand inside the U facing the front row. Watch two pods light blue, one at a time. Remember both locations.\n\nWhen all the pods turn white, move to the first spot and tap it. Yellow means tap the second. Get both right to score. A wrong tap or a miss ends that route. You have three seconds to return to center before the next pair.",
@@ -12,9 +12,9 @@
     "equipment": "6 floor pods.",
     "briefing": "Watch two blues. On white, tap the first spot. On yellow, tap the second. Back to center for the next pair.",
     "example": "B flashes blue, then F. Wait for white and tap B. On yellow you tap E by mistake. E flashes red. No point. Return to center. Next you see A, then D. On white tap A, on yellow tap D. That's one point after two routes.",
-    "scoring": "Each correct pair earns 1 point. Highest score wins. The default is 10 routes with 3 seconds per tap. Longer reaches gives you 5 seconds per tap.",
+    "scoring": "Each correct pair earns 1 point. Highest score wins. The default is 10 routes with 3 seconds per tap. Relaxed pace gives you more time to reach each stop.",
     "coaching": "Watch for a player leaning too soon. Cue “See both, wait for white.”",
-    "variation": "Widen the U outdoors and turn on Longer reaches.",
+    "variation": "Widen the U outdoors and choose Relaxed pace.",
     "adaptation": "Narrow the U if getting back to center takes more than three seconds."
   },
   "tags": {
@@ -166,8 +166,9 @@
   "lanes": [{"id":"floor","pods":["A","B","C","D","E","F"]}],
   "rows": {"solo":"Player 1"},
   "settings": {
-    "longer": {"type":"boolean","label":"Longer reaches (5 seconds per tap)","default":false},
-    "routes": {"label":"Routes per player","type":"integer","min":1,"default":10,"max":10}
+    "routes": {"label":"Routes per player","type":"integer","min":1,"default":10,"max":10},
+    "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3000,"pace":[4950,2400]}
   },
   "match": {"before":"readySetGo","after":"finish"},
   "memory": {
@@ -198,7 +199,7 @@
         {"event":"tap","when":"=pod == firstPod","feedback":"correct","go":"secondTap"},
         {"event":"tap","record":"wrong","go":"=(route == setting.routes) ? end : 'resetFeet'"}
       ],
-      "after": [{"ms":"=setting.longer ? 5000 : 3000","record":"miss","go":"tooLate"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"tooLate"}]
     },
     "secondTap": {
       "instruction": "Tap the second location.",
@@ -207,14 +208,14 @@
         {"event":"tap","when":"=pod == secondPod","record":"correct","points":1,"go":"=(route == setting.routes) ? end : 'resetFeet'"},
         {"event":"tap","record":"wrong","go":"=(route == setting.routes) ? end : 'resetFeet'"}
       ],
-      "after": [{"ms":"=setting.longer ? 5000 : 3000","record":"miss","go":"tooLate"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"tooLate"}]
     },
     "tooLate": {
       "instruction": "Time is up. Stop tapping and return to center.",
       "lights": [{"pods":"=all","color":"avoid"}],
       "after": [{"ms":800,"go":"=(route == setting.routes) ? end : 'resetFeet'"}]
     },
-    "resetFeet": {"instruction":"Return to center and watch for blue.","after":[{"ms":3000,"go":"firstClue"}]}
+    "resetFeet": {"instruction":"Return to center and watch for blue.","after":[{"ms":"=setting.resetMs","go":"firstClue"}]}
   },
   "presentation": {"progress":{"metric":"Route","total":"=setting.routes"}},
   "scoreboard": {"show":["points"],"extra":{"Route":"=route"}},
@@ -288,7 +289,7 @@
     },
     {
       "name": "Longer reaches extends both windows",
-      "settings": {"longer":true},
+      "settings": {"moveMs":5000},
       "choices": ["C","E"],
       "steps": [
         {"ms":7000,"tap":"C","afterMs":350,"expect":{"state":"secondTap","points":{"solo":0}}},

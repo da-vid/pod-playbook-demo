@@ -2,7 +2,7 @@
   "version": 4,
   "name": "The Floor Is Lava",
   "scope": "match",
-  "instructions": "Keep four islands alive. A tap refills one but costs its opposite two seconds. Tap purple to rescue all six. Never stand on a pod.",
+  "instructions": "Each pod is an island. Keep at least four afloat until time runs out. When one turns yellow, tap it to save it. Check across the ring first, because saving one costs the opposite island time. Red means it sank. Tap a purple light to bring all six back.",
   "layout": {
     "unit": "ft",
     "mount": "floor",
@@ -25,7 +25,7 @@
     "supervision": "Independent"
   },
   "guide": {
-    "summary": "Save a fading island and its opposite loses time. Can your team keep four alive until the finish?",
+    "summary": "Keep four islands afloat. Save a fading island and the one across from it sinks faster.",
     "players": "1–4 teammates",
     "objective": "Keep at least four islands alive until the round ends.",
     "overview": "All six islands start green. When an island fades to yellow, tap it to buy more time. At the usual pace you have five seconds of yellow and a tap gives the island 20 fresh seconds.\n\nLook across the ring first. Saving A takes two seconds off D, and vice versa. A white flash shows the cost. An island that runs out turns dim red. A normal tap cannot bring it back.\n\nWatch for purple. At the usual pace it appears every 30 seconds for up to five seconds. Tap it to refill all six, even red ones. Its clock still runs, so get there before it sinks.\n\nThree red at once ends the game. Keep at least four alive until time runs out to win together.",
@@ -46,7 +46,7 @@
     "paths": [{"from":"A","to":"D","arrow":false},{"from":"B","to":"E","arrow":false},{"from":"C","to":"F","arrow":false}]
   },
   "settings": {
-    "lifeSeconds": {"label":"Island life · higher is easier","type":"integer","unit":"s","min":8,"default":20,"max":32},
+    "lifeSeconds": {"label":"Island life · higher is easier","type":"integer","unit":"s","min":8,"default":20,"max":32,"pace":[32,12]},
     "seconds": {"label":"Round length","type":"integer","unit":"s","min":25,"default":45,"max":300},
     "hard": {"type":"boolean","label":"Three-second cost on the opposite island","default":false}
   },

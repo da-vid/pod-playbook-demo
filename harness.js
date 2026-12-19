@@ -3,11 +3,16 @@ import { bindPlayground } from "./playground-panel.js?v=35";
 import { createPodMemory, LETTERS, reconnectPods } from "./pod-memory.js";
 import { savedSlots } from "./field-checks.js?v=36";
 import { placementPalette } from "./placement-palette.js";
-import { connectPod, simulatedPod, tapReading } from "./bluetooth.js?v=33";
+import { simulatedPod, tapReading } from "./bluetooth.js?v=34";
+import { podRadio } from "./pod-kit.js?v=57";
 import { lowBattery } from "./pod-health.js";
 import { CHECKS, runCheck } from "./harness-checks.js?v=5";
 
 const el = (id) => document.getElementById(id);
+const native = document.documentElement.hasAttribute("data-native-ble");
+if (native) {
+  el("kit-help").textContent = "Wake one pod and close other controllers. Connect it here or reconnect using the letters saved on this device.";
+}
 const slots = new Map();
 const events = [];
 const results = [];
@@ -21,6 +26,7 @@ let nextRun = 1;
 let switching = false;
 const live = () => [...slots.values()].filter((s) => s.pod);
 const memory = createPodMemory({ live });
+const radio = podRadio(native, () => memory.ids);
 const spec = () => CHECKS.find((c) => c.id === el("check").value);
 const stamp = () => Math.round((performance.now() - origin) * 10) / 10;
 
@@ -151,7 +157,7 @@ function refresh() {
   const recovering = run?.id === "reconnect" && run.lostId && !slots.get(run.primary)?.pod;
   const setupLocked = Boolean(run && !recovering) || switching;
   const full = active.length >= 6;
-  el("reconnect").hidden = !navigator.bluetooth?.getDevices;
+  el("reconnect").hidden = !radio.getDevices || (native && !memory.ids.length);
   el("reconnect").disabled = setupLocked || connecting || full || source === "simulation";
   el("demo-session-notice").hidden = source !== "simulation";
   el("connect").textContent = active.length ? "Add pod" : "Connect pod";
@@ -205,7 +211,7 @@ function makeSlot(key) {
     if (run && run.id !== "reconnect") await stop("Check interrupted by disconnect");
     try { await write(slot, [0, 0, 0], false, null); } catch { /* write failure already logged */ }
     if (slot.pod === pod) {
-      pod.close();
+      await pod.close();
       lost(slot, "Disconnected");
     }
   });
@@ -241,7 +247,7 @@ async function add(demo, saved = false) {
   try {
     if (!saved) return await openSlot(demo, undefined, connectionStatus);
     connectionStatus("Checking saved pods…");
-    const devices = await navigator.bluetooth.getDevices();
+    const devices = await radio.getDevices();
     const { ids, pending } = memory.read();
     const onlyId = run?.lostId;
     const active = live();
@@ -274,7 +280,7 @@ async function openSlot(demo, device, status) {
   let disconnected = false;
   try {
     const onTap = (packet) => { if (pod && slot?.pod === pod) receive(slot, packet); };
-    pod = demo ? simulatedPod(onTap) : await connectPod({
+    pod = demo ? simulatedPod(onTap) : await radio.open({
       status, onTap, device, diagnostics: true,
       onBattery(level) {
         if (!pod || slot?.pod !== pod) return;
@@ -315,7 +321,7 @@ async function openSlot(demo, device, status) {
     return key;
   } catch (error) {
     if (pod) {
-      pod.close();
+      await pod.close();
       if (slot?.pod === pod) lost(slot, "Connection setup failed");
     }
     if (device) record("Connection issue", { pod: LETTERS[memory.ids.indexOf(device.id)] ?? "unassigned", message: error.message });
@@ -468,7 +474,7 @@ document.querySelector('a[href="./"]').addEventListener("click", async (event) =
   const href = event.currentTarget.href;
   await stop("Returning to drills.");
   for (const slot of live()) {
-    slot.pod.close();
+    await slot.pod.close();
     lost(slot, "Released for drills");
   }
   connectionStatus("Pods released. Reconnect to continue.");

@@ -2,7 +2,7 @@
   "version": 4,
   "name": "QB Pocket Escape",
   "scope": "match",
-  "instructions": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E and tap blue for the next snap.",
+  "instructions": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E for the next snap.",
   "tags": {
     "designedFor": ["Flag Football"],
     "skills": ["Quarterback","Pocket movement","Footwork"],
@@ -12,13 +12,13 @@
   },
   "practice": {"maxPlayers":12,"startPod":"E"},
   "guide": {
-    "summary": "Dodge an edge rush, climb the pocket and set to pass. Only a finished play scores.",
+    "summary": "Slide away from a red pass rusher and step into the open lane to make a pretend throw.",
     "players": "1 quarterback at a time, up to 12 taking turns",
     "objective": "Stay ready to pass as you slide away from the rush. Finish balanced and beat your last score.",
     "setup": "Face upfield from behind E. A and C are the two rushers. B and D are the finishes ahead of them.",
     "equipment": "Five floor pods. No ball or extra gear.",
-    "overview": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E and tap blue for the next snap.",
-    "briefing": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E and tap blue for the next snap.",
+    "overview": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E for the next snap.",
+    "briefing": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E for the next snap.",
     "example": "A is red. Slide right past C, step up to D and set to pass. Tap D for 1.",
     "scoring": "Each green finish earns 1. Red or time running out ends the snap for zero. Judge your passing stance yourself.",
     "coaching": "Keep both hands ready to throw while you climb.",
@@ -46,7 +46,9 @@
   "rows": {"qb":"Player 1"},
   "settings": {
     "snaps": {"type":"integer","label":"Snaps","min":2,"max":24,"default":8},
-    "moveMs": {"label":"Time to escape","type":"integer","unit":"ms","min":2200,"default":3500,"max":7500}
+    "moveMs": {"label":"Time to escape","type":"integer","unit":"ms","min":2200,"default":3500,"max":7500,"pace":[6300,2450]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1600,"pace":[2650,1300]},
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
   },
   "match": {"before":"readySetGo","after":"finish"},
   "presentation": {"progress":{"metric":"Snap","total":"=setting.snaps"}},
@@ -65,7 +67,7 @@
       ],
       "after": [{"ms":"=setting.moveMs","go":"recover","record":"miss"}]
     },
-    "recover": {"instruction":"Play over. Return behind E.","after":[{"ms":1600,"go":"=(snap == setting.snaps) ? end : 'reset'"}]},
+    "recover": {"instruction":"Play over. Return behind E.","after":[{"ms":"=setting.resetMs","go":"=(snap == setting.snaps) ? end : (setting.waitReady ? 'reset' : 'rush')"}]},
     "reset": {
       "instruction": "Tap blue when set for the next snap.",
       "lights": [{"pods":"E","color":"instruction"}],

@@ -60,7 +60,15 @@ export function createAudio(p,onError){
   function unlock(){
     if(p.muted)return;
     try {
-      if(!ctx){
+      if (typeof document !== "undefined" && document.documentElement.hasAttribute("data-native-ble")) {
+        // Reassert after interruptions. Older WebKit falls back to the native session.
+        try {
+          if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback";
+        } catch { /* AudioContext can still run. */ }
+      }
+      if(!ctx || ctx.state==="closed"){
+        cache.clear();
+        voice=null;
         ctx=new AudioContext();
         output=ctx.createGain();
         output.gain.value=p.volume/100;

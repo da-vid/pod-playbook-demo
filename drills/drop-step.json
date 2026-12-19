@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"E"},
   "guide": {
-    "summary": "Take a shallow fly or open up for a ball over your shoulder. Connect three reads for a bonus.",
+    "summary": "Read a fly ball off the lights. Charge a shallow one or turn and chase it over your shoulder.",
     "players": "1 outfielder at a time, up to 12 taking turns",
     "objective": "Find the right shoulder before crossing over and finish under control. String together sets of three clean reads.",
     "setup": "In a 12 × 10 ft space, place front A and B 6 ft apart. Put C and D 6 ft behind them on the same sides. Place E midway across, 1 ft behind the front line. Stand 18 inches behind E facing A and B. Leave the 2 ft beyond each row and 3 ft along each side empty for braking.",
@@ -46,7 +46,7 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "plays": {"label":"Plays","type":"integer","min":3,"max":40,"default":10},
-    "moveMs": {"label":"Time to reach the ball","type":"integer","unit":"ms","min":2500,"default":3500,"max":8000}
+    "moveMs": {"label":"Time to reach the ball","type":"integer","unit":"ms","min":2500,"default":3500,"max":8000,"pace":[6300,2500]}
   },
   "match": {"before":"readySetGo","after":"finish"},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},

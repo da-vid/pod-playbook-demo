@@ -1,5 +1,5 @@
 import {localPlan} from "./parallel.js";
-import { validatePresentation } from "./presentation.js?v=56";
+import { validatePresentation } from "./presentation.js?v=66";
 import { validatePractice } from "./practice.js?v=56";
 import { validateScenarios } from "./scenario-schema.js";
 import { validateMap, validateTags } from "./playbook.js";
@@ -41,6 +41,7 @@ function validateMatch(d, settings) {
     const path = "settings." + key;
     id(key, path);
     const keys=["type", "label", "unit", "min", "max", "default"];
+    if (spec?.unit==="s" || spec?.unit==="ms") keys.push("pace");
     fields(spec, path, spec?.unit==="ms" ? [...keys,"intervals","addedTo"] : keys);
     label(spec.label, path + ".label");
     if (spec.type === "boolean") {
@@ -61,6 +62,14 @@ function validateMatch(d, settings) {
     integer(spec.min, path + ".min", 1, spec.unit==="ms" ? 120000 : 3600);
     integer(spec.max, path + ".max", spec.min, spec.unit==="ms" ? 120000 : 3600);
     integer(spec.default, path + ".default", spec.min, spec.max);
+    if ("pace" in spec) {
+      const pair=spec.pace;
+      check(Array.isArray(pair) && pair.length===2 && pair[0]!==pair[1] &&
+        d.match.durationSeconds!=="$settings."+key && !spec.intervals && !spec.addedTo,
+        path+".pace","choose two different timing anchors for movement or recovery");
+      integer(pair[0],path+".pace[0]",spec.default,spec.max);
+      integer(pair[1],path+".pace[1]",spec.min,spec.default);
+    }
     if (Object.hasOwn(settings, key)) integer(settings[key], path, spec.min, spec.max);
   }
   const ref = d.match.durationSeconds;
@@ -149,8 +158,10 @@ function validateDelay(ms, path, settings) {
   const args = condition.gte;
   check(Array.isArray(args) && args.length === 2 && args[0] === "$score.hitStreak", path, "use a streak threshold");
   integer(args[1], path + ".if[0].gte[1]", 0, Number.MAX_SAFE_INTEGER);
-  integer(fast, path + ".if[1]", 100, 120000);
-  integer(slow, path + ".if[2]", 100, 120000);
+  for(const [i,delay] of [fast,slow].entries()){
+    check(typeof delay==="number" || typeof delay==="string",path,"use a fixed or configured streak window");
+    validateDelay(delay,path+".if["+(i+1)+"]",settings);
+  }
 }
 
 // No arbitrary property traversal. Both validation and execution resolve the same pool.
@@ -170,6 +181,7 @@ function validateState(state, path, d) {
     const timer = state.after[0], key = path + ".after[0]";
     fields(timer, key, ["ms", "go"]);
     if (timer.ms?.range !== undefined) validateRange(timer.ms,key+".ms",true);
+    else if(typeof timer.ms==="string") validateDelay(timer.ms,key+".ms",d.settings);
     else integer(timer.ms, key + ".ms", 100, 120000);
     check(typeof timer.go === "string" && Object.hasOwn(d.states, timer.go), key + ".go", "unknown state");
     return;

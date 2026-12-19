@@ -13,7 +13,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Charge first and choose your route. Read one more sign on the turn for a bonus.",
+    "summary": "Run through first or round the bag. On the turn, read the next sign for a chance to take second.",
     "players": "1 runner at a time, up to 12 in turns",
     "objective": "Read the play at first, then stay under control on the turn so you can get back if the coach puts up a stop sign.",
     "setup": "Stand beside A facing first at B. C is beyond first. D marks the curve toward E on the left. Run beside the markers.",
@@ -53,7 +53,7 @@
   "lanes": [{"id":"path","pods":["A","B","C","D","E"]}],
   "rows": {"player":"Player 1"},
   "settings": {
-    "moveMs": {"label":"Time to reach the finish","type":"integer","unit":"ms","min":1500,"default":3000,"max":7500},
+    "moveMs": {"label":"Time to reach the finish","type":"integer","unit":"ms","min":1500,"default":3000,"max":7500,"pace":[5400,2100]},
     "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
     "quick": {"type":"boolean","default":false,"label":"Earlier sign on the turn"},
     "revealMs": {"label":"First sign after","type":"integer","min":400,"max":1600,"default":800,"unit":"ms"}

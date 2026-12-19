@@ -57,7 +57,7 @@ export function createPodMemory({ storage, live }) {
     read();
     if (live().some(slot => slot.id === id)) throw new Error("That pod is already connected.");
     if (!ids.includes(id)) {
-      if (ids.length >= LETTERS.length) throw new Error("All twelve letters are assigned. Check Saved pod access before adding another pod.");
+      if (ids.length >= LETTERS.length) throw new Error("All twelve letters are assigned. Check old letters in Pod diagnostics under Connection help.");
       ids.push(id);
       pending = pending.filter(other => other !== id);
       save();
@@ -117,7 +117,7 @@ export async function reconnectPods({ ids, devices, connected, connect, liveIds,
     for (const [reason, labels] of failures) messages.push(describe(labels) + " couldn’t reconnect. " + reason);
   }
   if (unavailable.length) {
-    messages.push(describe(unavailable) + " missing from Chrome’s saved access. Use Connect pod or Add pod to select again.");
+    messages.push(describe(unavailable) + " · Permission missing. Use Connect pod or Add pod to select again.");
   }
   return messages.join(" ") || (connected.length ? "All saved pods are already connected."
     : "No saved pods available here. Use Connect pod to select one.");

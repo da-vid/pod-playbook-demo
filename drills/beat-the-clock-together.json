@@ -1,10 +1,10 @@
 {
   "version": 4,
   "name": "Beat the Clock Together",
-  "instructions": "Player 1 taps three greens. Exit right on blue. Once clear, the next runner taps blue A and follows three new greens. Repeat in order. Beat your previous route total.",
+  "instructions": "Line up in running order. The first runner taps three greens in a row to earn a point and buy the team more time. When A turns blue, clear the court to the right. The next runner taps blue to start a new route. How many routes can you finish before the clock runs out?",
   "scope": "match",
   "guide": {
-    "summary": "Beat the clock as a relay team. Each three-tap route buys time for the next runner, but the bonus shrinks as you go.",
+    "summary": "Run three green lights to buy your team more time, then hand off to the next runner.",
     "players": "2 to 12 players, one runner at a time",
     "objective": "Finish as many three-stop routes as possible. Beat your team’s previous total with quick changes and clean taps.",
     "overview": "Player 1 starts on the first green light after the countdown. Tap it to reveal the next green. The third green tap completes the route and gives the team one point and extra time immediately.\n\nWhen A turns blue, the runner clears the court to the right and joins the back of the line. The next player taps blue to reveal a fresh route. The clock keeps running through the changeover. After the last player, Player 1 goes again. Follow the line order because the pods sense taps only.\n\nKeep going until the finish lights. No phone input is needed between runners. Compare the final route count with your last run.",
@@ -36,7 +36,7 @@
   "rows": {"team":"Team 1"},
   "settings": {
     "runners": {"type":"integer","min":2,"max":12,"default":2,"label":"Players"},
-    "bonusSeconds": {"type":"integer","unit":"s","min":5,"max":12,"default":5,"label":"First route bonus"},
+    "bonusSeconds": {"type":"integer","unit":"s","min":5,"max":12,"default":5,"label":"First route bonus","pace":[9,5]},
     "startSeconds": {"type":"integer","unit":"s","min":10,"max":30,"default":15,"label":"Starting time"},
     "hard": {"type":"boolean","label":"Lower the bonus every two routes","default":false}
   },
@@ -94,6 +94,7 @@
       "on": [{"event":"tap","when":"=pod == 'A'","go":"first"}]
     }
   },
+  "presentation": {"liveOnly":["Runner","Next bonus (s)"]},
   "scoreboard": {"show":["points"],"labels":{"points":"Routes"},"extra":{"Next bonus (s)":"=bonus","Runner":"=runner"}},
   "scenarios": [
     {

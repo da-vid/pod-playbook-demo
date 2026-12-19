@@ -76,7 +76,7 @@
     ]
   },
   "guide": {
-    "summary": "Check your shoulder between touches, then carry the ball to the matching color.",
+    "summary": "Glance behind you while keeping the ball moving. Dribble to the matching color in front.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Glance behind you between touches, then take your first touch toward the open side.",
     "setup": "Set A to the left and B to the right, 6 ft apart and 3 ft from the front edge. Center C 2 ft from the back edge. Start 2 ft in front of C facing the gap between A and B, ball just ahead.",
@@ -114,7 +114,8 @@
   "rows": {"solo":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Turn length","unit":"s","min":20,"max":300,"default":45},
-    "moveMs": {"label":"Time to scan and dribble","type":"integer","unit":"ms","min":4000,"default":6000,"max":12000}
+    "moveMs": {"label":"Time to scan and dribble","type":"integer","unit":"ms","min":4000,"default":6000,"max":12000,"pace":[10800,4200]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":2000,"pace":[3300,1600]}
   },
   "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
   "start": "scan",
@@ -138,7 +139,7 @@
       "lights": [{"pods":"C","color":"instruction"}],
       "on": [{"event":"tap","when":"=pod == 'C'","go":"ready"}]
     },
-    "ready": {"instruction":"Face front and keep the ball moving.","after":[{"ms":2000,"go":"scan"}]}
+    "ready": {"instruction":"Face front and keep the ball moving.","after":[{"ms":"=setting.resetMs","go":"scan"}]}
   },
   "scoreboard": {"show":["points"]},
   "scenarios": [

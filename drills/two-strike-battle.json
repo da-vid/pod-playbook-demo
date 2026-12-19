@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"E"},
   "guide": {
-    "summary": "Down two strikes, fight off one edge pitch and drive the next, or work a four-ball walk.",
+    "summary": "Start with two strikes. Protect the edges, take balls and look for a pitch to drive.",
     "players": "One hitter at a time, up to 12",
     "objective": "Reach base as often as you can. Recognize the difference between a pitch on the black and one off the plate.",
     "setup": "Center the four pitch markers across a 12 × 10 ft floor. From left to right, A is wide, B and C mark the plate edges and D is wide. Face that row from between the two near choices. E is left, F right. Keep the space behind clear to reset.",
@@ -44,10 +44,11 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "batters": {"label":"At-bats","type":"integer","min":1,"max":12,"default":5},
-    "moveMs": {"label":"Time to decide","type":"integer","unit":"ms","min":1100,"default":2000,"max":5000}
+    "moveMs": {"label":"Time to decide","type":"integer","unit":"ms","min":1100,"default":2000,"max":5000,"pace":[3600,1400]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1500,"pace":[2500,1200]}
   },
   "match": {"before":"readySetGo","after":"finish"},
-  "presentation": {"progress":{"metric":"At bat","total":"=setting.batters"}},
+  "presentation": {"liveOnly":["Balls","Strikes","Foul"],"progress":{"metric":"At bat","total":"=setting.batters"}},
   "scoreboard": {"show":["points"],"extra":{"At bat":"=batters","Balls":"=balls","Strikes":"=strikes","Foul":"=foul"}},
   "memory": {
     "batters": {"type":"integer","min":0,"max":12,"initial":0,"public":true},
@@ -59,7 +60,7 @@
   "states": {
     "newBatter": {
       "instruction": "New at-bat. Get set with two strikes.",
-      "after": [{"ms":1500,"go":"pitch"}],
+      "after": [{"ms":"=setting.resetMs","go":"pitch"}],
       "enter": [{"add":"batters","by":1},{"set":"balls","value":0},{"set":"strikes","value":2},{"set":"foul","value":0}]
     },
     "pitch": {
@@ -106,13 +107,13 @@
       ],
       "after": [{"ms":"=setting.moveMs","record":"miss","go":"out"}]
     },
-    "ball": {"instruction":"Ball. Get set for the next pitch.","after":[{"ms":1500,"go":"pitch"}]},
-    "foulBall": {"instruction":"Foul. Reset. Next protected edge wins.","after":[{"ms":1500,"go":"pitch"}]},
-    "single": {"instruction":"Base hit! Return to center.","after":[{"ms":1500,"go":"=(batters == setting.batters) ? end : 'newBatter'"}]},
-    "walk": {"instruction":"Ball four! Return to center.","after":[{"ms":1500,"go":"=(batters == setting.batters) ? end : 'newBatter'"}]},
+    "ball": {"instruction":"Ball. Get set for the next pitch.","after":[{"ms":"=setting.resetMs","go":"pitch"}]},
+    "foulBall": {"instruction":"Foul. Reset. Next protected edge wins.","after":[{"ms":"=setting.resetMs","go":"pitch"}]},
+    "single": {"instruction":"Base hit! Return to center.","after":[{"ms":"=setting.resetMs","go":"=(batters == setting.batters) ? end : 'newBatter'"}]},
+    "walk": {"instruction":"Ball four! Return to center.","after":[{"ms":"=setting.resetMs","go":"=(batters == setting.batters) ? end : 'newBatter'"}]},
     "out": {
       "instruction": "Strike three. Return to center.",
-      "after": [{"ms":1500,"go":"=(batters == setting.batters) ? end : 'newBatter'"}],
+      "after": [{"ms":"=setting.resetMs","go":"=(batters == setting.batters) ? end : 'newBatter'"}],
       "enter": [{"set":"strikes","value":3}]
     }
   },

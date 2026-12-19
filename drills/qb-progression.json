@@ -2,7 +2,7 @@
   "version": 4,
   "name": "QB Progression",
   "scope": "match",
-  "instructions": "Start behind D. After the count, read A on the left first. Take green A even if B is green too. If A is red, look right for green B. Both red? Throw it away on yellow C in the middle. Choose with one light foot tap. Return to D and tap blue when ready. Score as many points as you can.",
+  "instructions": "Start behind D. After the count, read A on the left first. Take green A even if B is green too. If A is red, look right for green B. Both red? Throw it away on yellow C in the middle. Choose with one light foot tap. Return to D for the next read. Score as many points as you can.",
   "tags": {
     "designedFor": ["Flag Football"],
     "skills": ["Quarterback","Decision making","Reading coverage"],
@@ -12,13 +12,13 @@
   },
   "practice": {"maxPlayers":12,"startPod":"D"},
   "guide": {
-    "summary": "Two routes and one way out. Read the deep option first and know when to throw it away.",
+    "summary": "Look deep first, check down if covered, or throw it away. Tap the route you would choose.",
     "players": "1 quarterback at a time, up to 12 taking turns",
     "objective": "Find the best open route before the pocket closes. Keep the ball out of coverage.",
     "setup": "Stand 2 ft behind D facing up the map. Put C 2 ft straight ahead of D. Set A 2 ft left of C and 1 ft farther upfield. Set B 2 ft right of C and 1 ft closer to you. Leave room past all three options to stop.",
     "equipment": "Four floor pods. No ball or extra gear.",
-    "overview": "Use light foot taps. Between turns, the incoming player taps blue D for the countdown. Start each play behind D. The first look appears after the count. Green means open and red means covered. Yellow is always there if you need to throw it away.\n\nRead left first. Take A for the big gain if it is open. Only look right if A is covered. Take B for a shorter gain if it is open. If both are covered, save the play at yellow C.\n\nUse short steps to reach your choice. Each play ends on one answer or when time runs out. Return behind D and tap blue when ready for another look. Try to beat your score.",
-    "briefing": "Left gets first chance. Take green there even if both are open. Red on the left? Check right. Both red? Take yellow. One light foot tap decides the play. Come back to blue.",
+    "overview": "Use light foot taps. Between turns, the incoming player taps blue D for the countdown. Start each play behind D. The first look appears after the count. Green means open and red means covered. Yellow is always there if you need to throw it away.\n\nRead left first. Take A for the big gain if it is open. Only look right if A is covered. Take B for a shorter gain if it is open. If both are covered, save the play at yellow C.\n\nUse short steps to reach your choice. Each play ends on one answer or when time runs out. Return behind D for another look. Try to beat your score.",
+    "briefing": "Left gets first chance. Take green there even if both are open. Red on the left? Check right. Both red? Take yellow. One light foot tap decides the play. Come back to D.",
     "example": "Both routes are green. Taking B costs a point because A was open. Next time both are red. Tap yellow C to earn one back.",
     "scoring": "Take the open primary for 3 points. Check down when only B is open for 2. Throw it away when both are covered for 1. A wrong choice costs 1 point. A timeout earns zero. The app scores the tap alone. Default is 10 plays and 3 seconds per read. Compare equal sets. This scores the decision only. Judge the pretend throw yourself.",
     "coaching": "Watch for a shortcut to the closer route. Cue “left first” and look for a balanced stop beside the choice.",
@@ -46,7 +46,9 @@
   "rows": {"qb":"Player 1"},
   "settings": {
     "plays": {"type":"integer","label":"Plays","min":2,"max":30,"default":10},
-    "moveMs": {"label":"Time to read coverage","type":"integer","unit":"ms","min":2000,"default":3000,"max":6500}
+    "moveMs": {"label":"Time to read coverage","type":"integer","unit":"ms","min":2000,"default":3000,"max":6500,"pace":[5400,2100]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1600,"pace":[2650,1300]},
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
   },
   "match": {"before":"readySetGo","after":"finish"},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
@@ -71,7 +73,7 @@
       ],
       "after": [{"ms":"=setting.moveMs","record":"miss","go":"returnHome"}]
     },
-    "returnHome": {"instruction":"Play over. Step back behind D.","after":[{"ms":1600,"go":"=(play == setting.plays) ? end : 'reset'"}]},
+    "returnHome": {"instruction":"Play over. Step back behind D.","after":[{"ms":"=setting.resetMs","go":"=(play == setting.plays) ? end : (setting.waitReady ? 'reset' : 'read')"}]},
     "reset": {
       "instruction": "Tap blue for the next play.",
       "lights": [{"pods":"D","color":"instruction"}],
@@ -96,11 +98,10 @@
           "move": {"qb":[8,6]},
           "expect": {"points":{"qb":2}}
         },
-        {"caption":"Return behind D. Blue means you can start again.","ms":2200,"move":{"qb":[6,8]},"expect":{"lit":["D"]}},
+        {"caption":"Return behind D. The next play will start automatically.","ms":1400,"move":{"qb":[6,8]},"expect":{"state":"returnHome"}},
         {
-          "caption": "Tap blue. This time both routes are covered.",
-          "ms": 500,
-          "tap": "D",
+          "caption": "This time both routes are covered.",
+          "ms": 800,
           "move": {"qb":[6,8]},
           "expect": {"colors":{"A":"#FF0000","B":"#FF0000","C":"#FFBF00"}}
         },

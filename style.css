@@ -112,6 +112,24 @@ output {
 .actions { display: flex; flex-wrap: wrap; gap: .625rem; }
 .actions button { flex: 1 1 8rem; }
 .pod-kit { margin-top: 1rem; }
+/* The scanner is also used from the hardware harness, outside the coach view. */
+.pod-picker {
+  margin:clamp(.75rem,15dvh,8rem) auto 0; width:min(90vw,22rem); max-height:76dvh;
+  padding:1rem; color:#f0f5f1; background:#18221c; border:1px solid #52675a;
+  border-radius:1.15rem; overscroll-behavior:contain;
+}
+.pod-picker::backdrop { background:#041810b5 }
+.pod-picker header { flex-wrap:nowrap; gap:.5rem }
+.pod-picker h2 { font:700 1.15rem/1.25 system-ui; margin:0 }
+.pod-picker p { color:#c2d2cc; font-size:.91rem; line-height:1.4; margin:.65rem 0 0 }
+.pod-picker div { display:grid; gap:.45rem }
+.pod-picker div:not(:empty) { margin-top:.75rem }
+.pod-picker div button { color:#142719; background:#a1f9b0; overflow-wrap:anywhere }
+.pod-picker header button { padding-inline:.75rem }
+#kit-summary { display:flex; align-items:center; justify-content:space-between; gap:.6rem; margin-bottom:.75rem }
+#kit-saved { color:var(--muted); font-size:.86rem }
+#pod-access h3 { margin:.7rem 0 0; font-size:.95rem }
+#disconnect { margin-top:.65rem }
 #pod-access, #find-kit { margin-top: .65rem; }
 #pod-access { color: var(--muted); font-size: .86rem; line-height: 1.45; }
 #pod-access summary { cursor: pointer; width: fit-content; }
@@ -176,6 +194,19 @@ output {
 }
 
 .modes button[aria-pressed="true"] { background: #2a3b30; color: #f0f5f1; }
+
+/* Keep the active test next to its connection controls on a phone. */
+@media (max-width:625px) {
+  body:has(main:not([hidden]) #single-test:not([hidden])) { align-items:start; padding:.75rem }
+  main:has(#single-test:not([hidden])) { display:flex; flex-direction:column; padding:1rem }
+  main:has(#single-test:not([hidden])) > :is(header,.pod-kit,#single-test) { order:-1 }
+  #single-test .trial { grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); padding:.9rem .4rem; gap:.4rem; margin-top:.8rem }
+  #single-test .cue { width:min(100%,6.25rem); padding:.25rem }
+  #single-test .readout { align-self:center; font-size:.88rem; min-width:0 }
+  #single-test output { min-height:1.2em; font-size:clamp(1.5rem,7.5vw,2.2rem) }
+  #single-test .status { font-size:.93rem; margin:.75rem 0 }
+  #single-test .actions button { flex:1 1 6rem; padding-inline:.5rem }
+}
 
 .drill-heading {
   display: flex;

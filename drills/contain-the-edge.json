@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Seal the sideline, force the quarterback inside and string together stops.",
+    "summary": "Cut off the quarterback’s path to the sideline, then move in for the stop.",
     "players": "1 edge defender at a time, up to 12 taking turns",
     "objective": "Recognize the outside angle. Stay between the runner and the sideline until the runner cuts back.",
     "equipment": "5 floor pods. No ball or flags needed.",
@@ -51,7 +51,8 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Round length","unit":"s","default":45,"min":15,"max":300},
-    "moveMs": {"label":"Time to force outside","type":"integer","unit":"ms","min":2000,"default":2800,"max":6500}
+    "moveMs": {"label":"Time to force outside","type":"integer","unit":"ms","min":2000,"default":2800,"max":6500,"pace":[5050,2000]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3000,"pace":[4950,2400]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
   "scoreboard": {"show":["points"]},
@@ -87,7 +88,7 @@
       ],
       "after": [{"ms":"=max(1800, setting.moveMs - 400)","record":"miss","do":[{"set":"previous","value":0}],"go":"reset"}]
     },
-    "reset": {"instruction":"Step back behind B and face upfield.","after":[{"ms":3000,"go":"force"}]}
+    "reset": {"instruction":"Step back behind B and face upfield.","after":[{"ms":"=setting.resetMs","go":"force"}]}
   },
   "scenarios": [
     {

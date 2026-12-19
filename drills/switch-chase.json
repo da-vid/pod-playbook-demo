@@ -4,7 +4,7 @@
   "scope": "match",
   "instructions": "Start behind the lone home pod facing the five-pod fan. After the countdown, tap blue. Shuffle toward green. If it turns red, brake and change direction to the new green. Tap green for 1 point, even before a switch. Red costs 1. A miss scores zero. Return and tap blue after every play. Highest score wins.",
   "guide": {
-    "summary": "Can you beat the switch? Chase green, brake if it turns red and race back to blue.",
+    "summary": "Chase green from home. If it switches sides, brake and change direction before you tap.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Score as many green taps as you can before time runs out. Decide when to commit so you can still change direction if the target moves.",
     "overview": "Tap blue at home and shuffle toward green. A light tap with your foot scores as soon as you get there. But green might jump to a different pod. If your target turns red, brake and go for the new green.\n\nAfter each try, return to blue and tap to start again.",
@@ -12,7 +12,7 @@
     "equipment": "6 floor pods.",
     "briefing": "Tap blue. Chase green. If it moves, change direction. Red costs a point. Come home to blue after each try.",
     "example": "Tap blue and move left. Left turns red and the middle lights green. You tap left too late and drop to minus one. Return to blue. This time the right light stays green. Hit it to get back to zero. On the next play you miss the deadline. Your score stays at zero and blue calls you home.",
-    "scoring": "Green earns 1 point. Red costs 1. A miss scores zero. Highest score wins. Each target has a 50% chance of switching at the switch time (0.4 seconds by default). You then have 2 seconds to tap, or 3 with extra time.",
+    "scoring": "Green earns 1 point. Red costs 1. A miss scores zero. Highest score wins. Each target has a 50% chance of switching at the switch time (0.4 seconds by default). You then have 2 seconds to tap, or longer at a relaxed pace.",
     "coaching": "If the player keeps committing to red, cue a shorter first step so they can change direction.",
     "variation": "Try a 15-second sprint round, then a 45-second round. See whether you can keep your red taps down as you tire.",
     "adaptation": "Narrow the fan for shorter steps. Outdoors, widen it and add a second per target."
@@ -159,8 +159,8 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":30,"max":300},
-    "extra": {"label":"Extra second per target","type":"boolean","default":false},
-    "switchMs": {"label":"Possible switch after","type":"integer","min":200,"max":900,"default":400,"unit":"ms"}
+    "switchMs": {"label":"Possible switch after","type":"integer","min":200,"max":900,"default":400,"unit":"ms","pace":[700,300]},
+    "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1200,"max":8000,"default":2000,"pace":[3600,1400]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
   "memory": {"first":{"type":"pod","initial":"B"},"second":{"type":"pod","initial":"C"}},
@@ -183,7 +183,7 @@
       "instruction": "Tap green.",
       "lights": [{"pods":"=first","color":"#00FF00","effect":"countdown"}],
       "on": [{"event":"tap","when":"=pod == first","record":"correct","points":1,"go":"reset"}],
-      "after": [{"ms":"=setting.extra ? 3000 : 2000","record":"miss","go":"reset"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset"}]
     },
     "changed": {
       "instruction": "Change direction. Tap the new green and avoid red.",
@@ -192,7 +192,7 @@
         {"event":"tap","when":"=pod == second","record":"correct","points":1,"go":"reset"},
         {"event":"tap","when":"=pod == first","record":"wrong","points":-1,"go":"reset"}
       ],
-      "after": [{"ms":"=setting.extra ? 3000 : 2000","record":"miss","go":"reset"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"reset"}]
     }
   },
   "scoreboard": {"show":["points"],"rankBy":"points"},

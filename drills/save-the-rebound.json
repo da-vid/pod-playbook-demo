@@ -2,17 +2,17 @@
   "version": 4,
   "name": "Save the Rebound",
   "scope": "match",
-  "instructions": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss.",
+  "instructions": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss. Return to the middle for the next shot.",
   "tags": {"designedFor":["Soccer"],"skills":["Goalkeeping","Footwork"],"format":"Solo","intensity":"Moderate","supervision":"Independent"},
   "practice": {"maxPlayers":12,"startPod":"B"},
   "guide": {
-    "summary": "Cover the near and far posts. A surprise rebound can come straight back or fly across goal.",
+    "summary": "Shuffle to make a pretend save, then cover a surprise rebound before getting back to the middle.",
     "players": "1 keeper at a time, up to 12 taking turns",
     "objective": "Stay balanced enough to make a second save. Collect the most points before time runs out.",
     "equipment": "3 floor pods. No ball.",
     "setup": "Face the row from behind B, between the left post A and right post C. Stay behind the row and make saves at a natural height.",
-    "overview": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss.",
-    "briefing": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss.",
+    "overview": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss. Return to the middle for the next shot.",
+    "briefing": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss. Return to the middle for the next shot.",
     "example": "Green left, then gold right. Recover across goal and make the second save. Report green for 3.",
     "scoring": "A single save earns 1. A two-save play earns 3 if you make both. Report a missed play for zero before returning to center. Only reports before the horn count.",
     "coaching": "Recover your stance after the first save so you can go either way.",
@@ -40,11 +40,14 @@
   "rows": {"saves":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Turn length","unit":"s","min":10,"max":300,"default":30},
-    "moveMs": {"label":"Time for the first save","type":"integer","unit":"ms","min":1600,"default":2400,"max":6000}
+    "moveMs": {"label":"Time for the first save","type":"integer","unit":"ms","min":1600,"default":2400,"max":6000,"pace":[4300,1700]},
+    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1200,"max":9000,"default":2500,"pace":[4100,2000]},
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
   },
   "match": {"before":"readySetGo","after":"finish","durationSeconds":"=setting.seconds","tapFeedback":false},
   "start": "ready",
   "states": {
+    "reset": {"instruction":"Return to the middle for the next shot.","after":[{"ms":"=setting.resetMs","go":"shot"}]},
     "ready": {
       "instruction": "Set in the middle and tap white.",
       "lights": [{"pods":"B","color":"emphasis"}],
@@ -68,8 +71,8 @@
       "instruction": "Report the whole play. Green A for clean, red C for missed.",
       "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
       "on": [
-        {"event":"tap","go":"ready","when":"=pod == 'A'","record":"correct","points":"=value"},
-        {"event":"tap","go":"ready","when":"=pod == 'C'","record":"wrong"}
+        {"event":"tap","go":"=setting.waitReady ? 'ready' : 'reset'","when":"=pod == 'A'","record":"correct","points":"=value"},
+        {"event":"tap","go":"=setting.waitReady ? 'ready' : 'reset'","when":"=pod == 'C'","record":"wrong"}
       ]
     }
   },

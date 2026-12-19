@@ -1,3 +1,4 @@
+import { fadeLevel } from "./engine/light-patterns.js";
 import { pulsePeriod, rhythm, changesBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=62";
 import { sampleCue } from "./engine/visual-cues.js?v=35";
 
@@ -63,7 +64,7 @@ export function effectFrame(snapshot, elapsed) {
       if(age>=light.durationMs)return {...light,color:null};
       const remaining=light.durationMs-age;
       nextMs=Math.min(nextMs,step,remaining);
-      return {...light,color:scaled(light.color,.025+.975*(remaining/(light.durationMs-hold))**2.5)};
+      return {...light,color:scaled(light.color,fadeLevel(age/light.durationMs,{hold:COUNTDOWN_HOLD,floor:.025}))};
     }
     if (age >= light.durationMs) return { ...light, color:null };
     const flash = light.effect === "flash";
@@ -71,7 +72,7 @@ export function effectFrame(snapshot, elapsed) {
     const frame = Math.floor(age / interval);
     const next = (frame + 1) * interval;
     if (next < light.durationMs) nextMs = Math.min(nextMs, next - age);
-    const color = flash ? (frame % 2 ? null : light.color) : scaled(light.color, (1 - age / light.durationMs) ** 2.5);
+    const color = flash ? (frame % 2 ? null : light.color) : scaled(light.color, fadeLevel(age/light.durationMs));
     return { ...light, color };
   }
   const lanes = snapshot.lanes.map(lane => ({ ...lane, lights:lane.lights.map(sample) }));

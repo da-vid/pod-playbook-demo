@@ -2,7 +2,7 @@ export function lowBattery(level) {
   return Number.isInteger(level) && level >= 0 && level <= 20;
 }
 
-function percentage(value) {
+export function percentage(value) {
   if (value?.byteLength !== 1) return null;
   const level = value.getUint8(0);
   return level <= 100 ? level : null;

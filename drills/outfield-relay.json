@@ -13,7 +13,7 @@
   },
   "practice": {"maxPlayers":2,"partners":true},
   "guide": {
-    "summary": "Outdoor relay for two partners and a coach. Read the runner and decide whether a throw home is worth it.",
+    "summary": "Outdoor partners field and relay a ball. Read the runner to decide whether to throw home or hold.",
     "players": "2 partners and 1 non-playing coach",
     "objective": "Connect a clean pickup, catchable throw and smart cutoff decision. Keep the trail runner from advancing on a wasted throw home.",
     "setup": "Face the net up the map. Put the cutoff 28 ft from the net facing the outfielder, who starts 40 ft farther back. Coach stands 21 ft right of the throwing line, between the players. Place A and B 10 ft up from the coach, 9 ft apart, A nearer the line but 9 ft clear. The ball marker shows the start of the roll. Keep the lane and space behind the net clear.",
@@ -63,7 +63,7 @@
     "tactics": {"type":"boolean","default":false,"label":"Read the play at home"}
   },
   "match": {"after":"finish"},
-  "presentation": {"progress":{"metric":"attempts","total":"=setting.plays"},"accent":"gold"},
+  "presentation": {"liveOnly":["Play"],"progress":{"metric":"attempts","total":"=setting.plays"},"accent":"gold"},
   "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
   "controls": {"signal":"Show signs","clean":"Clean play +2","scramble":"Right read, bobble +1","mistake":"Wrong play","missed":"No play"},
   "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},

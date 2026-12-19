@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Hardware test harness · BlazePod</title>
-  <link rel="stylesheet" href="style.css?v=34">
+  <link rel="stylesheet" href="style.css?v=35">
   <link rel="stylesheet" href="playground.css?v=34">
-  <script type="module" src="harness.js?v=36"></script>
+  <script type="module" src="harness.js?v=38"></script>
 </head>
 <body>
   <main class="harness">
@@ -18,7 +18,7 @@
     </nav>
     <section aria-labelledby="kit-heading">
       <h2 id="kit-heading">Connected pods</h2>
-      <p>Wake your pods and close other controllers. Saved letters carry over from drills. Reconnect up to six at once, or choose a pod to grant access to device revisions.</p>
+      <p id="kit-help">Wake your pods and close other controllers. Saved letters carry over from drills. Reconnect up to six at once, or choose a pod to grant access to device revisions.</p>
       <div class="actions"><button id="reconnect">Reconnect saved pods</button><button id="connect" class="primary">Connect pod</button><button id="demo">Add demo pod</button></div>
       <p id="connection-status" role="status">No pods connected. Demo pods let you rehearse the checks.</p>
       <p id="demo-session-notice" hidden>Demo pods stay separate from your saved kit. <a href="harness.html" target="_blank" rel="noopener">Open a fresh hardware session</a> to keep this report open.</p>

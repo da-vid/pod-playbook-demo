@@ -6,7 +6,7 @@
   "tags": {"designedFor":["Soccer"],"skills":["Defending","Footwork"],"format":"Solo","intensity":"Moderate","supervision":"Independent"},
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Press blue and read the yellow hint. Can you wait for green and cut out a late switch?",
+    "summary": "Press blue, then cut to green. A yellow hint can send you the wrong way.",
     "players": "1 defender at a time, up to 12 taking turns",
     "objective": "Stay balanced through the hint. Cut off as many green passes as you can.",
     "setup": "Put B on the left and C on the right, 6 ft apart and 3 ft from the back edge. Stand 1 ft ahead of their midpoint facing A, which is 4 ft in front of you.",
@@ -41,7 +41,7 @@
   "rows": {"pitch":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Turn length","unit":"s","min":10,"max":300,"default":30},
-    "moveMs": {"label":"Time to cut","type":"integer","unit":"ms","min":2300,"default":3000,"max":7000}
+    "moveMs": {"label":"Time to cut","type":"integer","unit":"ms","min":2300,"default":3000,"max":7000,"pace":[5400,2300]}
   },
   "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
   "start": "press",

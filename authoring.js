@@ -25,8 +25,10 @@ export function authorPrompt(guide, brief, starter, {intent = "discover", connec
     if(section.startsWith("## Work with the coach") || section.startsWith("### Playable example"))continue;
     if(section.startsWith("## Working example") && (remix || starter?.scope!=="match"))continue;
     const clean=(remix ? section.replace(/^A miniature shape.*\n+/m,"") : section).trim();
+    // The core match section already explains litOnly. A lit target alone
+    // doesn't require the timer pools, group scoring or time bank supplement.
     if(section.startsWith("## Shared matches with advanced") && !(starter?.timers || starter?.practice?.group ||
-        starter?.match?.timeBank || starter?.match?.litOnly || Object.values(starter?.memory??{}).some(m=>m.type==="pods"))){
+        starter?.match?.timeBank || Object.values(starter?.memory??{}).some(m=>m.type==="pods"))){
       optional.push(clean);
     }else if(remix && section.startsWith("## Shared matches with ownership") && !starter.zones && !starter.timers){
       optional.push(clean);

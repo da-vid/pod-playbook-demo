@@ -7,6 +7,7 @@ const COLOR = ["50c97bfa-4cb8-4c84-b745-0e58a0280cd6", "50c912a2-4cb8-4c84-b745-
 const TAP = ["50c928bd-4cb8-4c84-b745-0e58a0280cd6", "50c9727e-4cb8-4c84-b745-0e58a0280cd6"];
 const GREEN = [0, 128, 0];
 const DARK = [0, 0, 0];
+export const POD_GATT = { company:COYOTTA, uart:UART, color:COLOR, tap:TAP };
 
 export function colorBytes([red, green, blue], offOnTap = false) {
   return offOnTap ? Uint8Array.of(green, blue, red, 1) : Uint8Array.of(green, blue, red);

@@ -107,10 +107,11 @@ export function describeState(state, colors, settings) {
     const usual=branch(off);
     return {...usual,pace:usual.pace+" · "+option.slice("$settings.".length)+" on: "+branch(on).pace};
   }
+  const time=value=>(typeof value==="number" ? value : settings[value.slice(10)].default)/1000;
   const seconds = ms.range ? ms.range.map(n => n/1000).join("–") : ms/1000;
   if (!state.draw) return { cues: [], pace: `Get set for ${seconds} s`, timeout: null };
   const pace = setting ? setting.label+" · "+seconds+" s by default" : typeof ms === "number" || ms.range ? `${seconds} s per cue`
-    : `${ms.if[2] / 1000} s → ${ms.if[1] / 1000} s after ${ms.if[0].gte[1]} straight hits`;
+    : `${time(ms.if[2])} s → ${time(ms.if[1])} s after ${ms.if[0].gte[1]} straight hits`;
   const cues = [...state.lights, null].map(light => {
     const rule = state.on.find(r => !r.when || r.when.eq[1] === light?.pods);
     return { color: lightColor(light?.color, colors) ?? null, points: rule ? rule.points ?? 0 : null,

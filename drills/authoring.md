@@ -6,6 +6,10 @@ Budget travel, taps, resets and overlapping targets per player. Check the openin
 
 Automatic zone locks dim. For other locked match targets use effect "dim" and guard taps separately. Restore full light at unlock. Keep signals clear.
 
+Offer length and difficulty. Wire seconds (up to 300) or reps to rules. For movement settings in ms use "pace":[5500,2000]. Pace interpolates relaxed ≥ default ≥ intense in s or ms. Tune movement, frequency and reset separately. Exclude match clocks, pitch flight and fixed rhythms. Auto-reset after reports. Offer Wait until ready when useful. Keep home taps and handoffs.
+
+In presentation, lives and spotlight name public numeric extras. For banking show points, spotlight the pot and list decision state IDs in bankStates. Keep the scoring player through a 1750 ms bonus cue before handoff. Put temporary secondary extras like Runner in liveOnly.
+
 ## Work with the coach
 
 When the coach wants ideas, propose two or three different games, explain their appeal and develop the favorite together. For a clear request, skip brainstorming. For a remix preserve unrelated instructions, settings, artwork, rules and scoring. Check pace, repeatability, recovery, stopping room and whether everyone has a role. Keep instructions concise and put the player briefing in guide.briefing. Keep coaching guidance proportionate. A tap cannot establish good technique.
@@ -22,7 +26,7 @@ Test small kits and wider courts for space, roles and fairness. Show first choic
 
 ## Coach guide
 
-Assume sport knowledge, no pod experience. Give a short, clear name. In overview, teach one point before exceptions. Who acts first, what changes for each player, who scores? Match the demo. Skip jargon, generic safety and standard feedback. Keep instructions self-contained. Plain text only. Omit blanks and personal details.
+Assume sport knowledge, no pod experience. Name the game clearly. Make summary one concrete action and stake. Write instructions as if explaining the game to a friend. Start with the idea, who stands where, first action, response and how to win. Teach one point before exceptions in overview. Match the demo. Skip jargon, generic safety and standard feedback. Plain text only.
 
 Say “tap” when either hand or foot works, including resets. Default to light foot taps for soccer and upright agility. Keep hands free for natural fielding, exchanges and saves. Name the contact once. No kicks or weight on pods. Verify catches or pulls via coach calls or explicit self-report. Align variants, prompts and demos.
 
@@ -40,7 +44,7 @@ Root tags example {"designedFor":["Softball"],"alsoFor":["Baseball"],"skills":["
 
 ## Scenarios
 
-Include a playable demo per court. Its paused opening frame introduces the players and first cue. Root scenarios holds 1–6 entries like {"name":"Opening","demo":true,"steps":[{"caption":"Watch A.","expect":{"lit":["A"]}}]}. Use a unique name ≤80, optional settings and choices (1–128 eligible values in engine order, including every draw and range). Include single-option draws too. Defaults pick first eligible or minimum. No unused picks.
+Include a playable demo per court. Players advance manually. Show players and the first cue up front. Root scenarios holds 1–6 entries like {"name":"Opening","demo":true,"steps":[{"caption":"Watch A.","expect":{"lit":["A"]}}]}. Use a unique name ≤80, optional settings and choices (1–128 eligible values in engine order, including every draw and range). Include single-option draws too. Defaults pick first eligible or minimum. No unused picks.
 
 After countdown use 1–32 steps. Wait ms, optionally tap (pod ID) or coach (control ID), wait afterMs. Default 0. Allow 300 ms feedback. Max 120000 ms and 512 timer events. Optional move maps marker IDs to new points. Show the target first. Move within 2 ft of the pod on the same step as the tap, even if stationary. Move the ball with its carrier or pass. Separate markers on phones. Results appear on arrival. Movement alone never scores. demo:true requires a caption ≤380 per step. Omit demo for tests. Include expect on at least one step. Use lit for exact lit IDs, colors for selected pod hex values, points or heldMs by row ID, extra by public label, phase (play/finish/done), state for shared state or lanes for lane IDs to state names. Expected outcomes verify the engine, never override it. Replay after rules changes.
 
@@ -90,7 +94,7 @@ Use distinct memory and derive names, setting.id, draw.id, group.id, constants.i
 
 Actions run in order. For simultaneous writes to declared pod fields use {"update":{"previous":"=last","last":"=pod"}}. For one clock across phases arm on B, use {"pods":"=wing","color":"target","effect":"timerFade","timer":"clock","timerKey":"B"}, handle expire.clock and cancel on success. Never restart on an intermediate tap.
 
-For full trips disable match.tapFeedback. Mark first cue "rep":"start", completion "rep":"finish" and misses "rep":"cancel". Use lanes or one row. Last and fastest display automatically. Exclude delays. Separate reactions from trips. Explain recall caps and goal vs until-mistake modes. A goal can include "unless":"=setting.untilMiss".
+For full trips disable match.tapFeedback. Mark first cue "rep":"start", completion "rep":"finish" and misses "rep":"cancel". Use lanes or one row. Live, last and fastest times display automatically. Exclude delays. Separate reactions from trips. Explain recall caps and goal vs until-mistake modes. A goal can include "unless":"=setting.untilMiss".
 
 ## Both scopes
 
@@ -99,11 +103,11 @@ Consider a shared court first. A tap identifies which pod, never who tapped it. 
 - Require version 4, name, instructions, scope "lane" or "match", layout, lanes, rows, match, start, states and scoreboard. Max 64 KiB UTF-8. IDs start with a letter then letters or digits. No JS built-ins, device IDs, personal details, code, links or logs.
 - Floor only. Use "ft", positive integer width and depth, distinct integer [x,y] positions within 0..width and 0..depth. Use short logical pod names A–L. List each of 1–12 pods in one lane only. Name score rows. Never depend on dark taps (5 of 10 detected).
 
-Optional presentation defaults to Arena. primary selects a shown metric. accent and rival use lime, gold, ice or violet. Single-row match goal {"metric":"Lives","min":1} tests a visible count at finish. min accepts a count setting too. spotlight highlights a public numeric extra. streakEvery (2–100) shares streaks. Example progress {"metric":"attempts","total":"=setting.reps"} uses a shown metric or numeric extra and a count setting or 1–3600. Match sounds maps state IDs to release, reset, go, bonus, bank, bust or miss. Keep answers secret.
+Optional presentation defaults to Arena. primary selects a shown metric. accent and rival use lime, gold, ice or violet. Single-row match goal {"metric":"Lives","min":1} tests a visible count at finish. min accepts a count setting too. streakEvery (2–100) shares streaks. Example progress {"metric":"attempts","total":"=setting.reps"} uses a shown metric or numeric extra and a count setting or 1–3600. Match sounds maps state IDs to release, reset, go, bonus, bank, bust or miss. Keep answers secret.
 
 ## Adaptable practice
 
-Offer length and difficulty. Wire seconds (up to 300) or reps and a pace control to rules. Explain defaults and slower play in guide.variation. Example "moveMs":{"type":"integer","unit":"ms","label":"Time to reach the ball","min":1500,"default":3000,"max":7000}. Use Player 1, Player 2 or Team 1, Team 2. Keep meaningful roles.
+Use Player 1, Player 2 or Team 1, Team 2. Keep meaningful roles.
 
 Root "practice":{"maxPlayers":12,"startPod":"A"} enables turns or heats. Default count equals score rows. Optional kind "team" numbers teams. Prefer a reachable startPod in lane one for blue handoffs before each group’s countdown. Omit for coach starts. Explain separately. One group skips handoff. Lane games need points and a single-lane alternative for solo and individual turns. For fixed head-to-head shared play, set maxPlayers to the number of score rows. Shared turns need one points row or metric naming a public numeric extra with empty show. For a pair sharing a score use {"maxPlayers":2,"partners":true}. Preserve rotation on remixes. For adjustable rotation.rounds like "=setting.rounds" (1–32), use lastTurn = players × rounds minus one as "=2 * setting.rounds - 1" for two players. Size turn memory for the maximum.
 
@@ -114,7 +118,7 @@ practice.variants (≤8) replace layout, lanes, rows, instructions and scenarios
 A scoring state looks like {"draw":[{"from":"=lane.pods","as":["target"]}],"lights":[{"pods":"=draw.target","color":"#00FF00","mode":"held","effect":"countdown"}],"on":[{"event":"tap","when":"=pod == draw.target","record":"hit","points":1,"go":"play"}],"after":[{"ms":2000,"record":"miss","go":"play"}]}. Here "play" is the name of that state.
 
 - Name one row per lane ID. All lanes run the same states independently against one match clock. Practice schedules groups between matches.
-- match.durationSeconds is an integer 1–3600 or a reference like "=setting.seconds". Integer settings need label, optional unit "s", min ≤ default ≤ max within 1–3600 (unit "ms" allows 1–120000). For a scoring deadline use "ms":"=setting.moveMs" with an integer ms slider (min ≥100), or "=setting.extra ? 3000 : 2000" with a boolean setting. Either branch can be fixed ms or a streak rule.
+- match.durationSeconds accepts 1–3600 or "=setting.seconds". Integer settings need label, min ≤ default ≤ max in 1–3600 (unit "ms" up to 120000). Use "ms":"=setting.moveMs" (ms, min ≥100) or "=setting.extra ? 3000 : 2000" (boolean).
 - start names an existing state. Use 1–32 reachable states. Each scoring state needs exactly one draw entry, 1–12 lights, 1–32 ordered on rules and exactly one after entry. Each go must name a state. Even a self-loop redraws.
 - Draw from "=lane.pods" without replacement. Use unique names in as. Optionally exclude ["=lastTapped"]. Allow one pod per name plus one if excluding.
 - Each light uses a distinct "=draw.name" and named color or visible "#RRGGBB". Use mode "timed" for device timing. For points with a visible deadline use "held" (default) with effect "countdown". Decoys can stay steady.
@@ -125,11 +129,11 @@ A scoring state looks like {"draw":[{"from":"=lane.pods","as":["target"]}],"ligh
 
 ## Optional home and reset pattern
 
-Use matching groups on every lane, e.g. "groups":{"home":["B"],"wings":["A","C"]}. Draw from "=lane.groups.wings" without exclusions for two wings. A reset state draws one home, uses one held light and one guarded tap to advance, no after, record or points. A dark pause takes only optional instruction and one fixed or random after delay and go. Both preserve streaks and scores. The clock runs.
+Use matching groups on every lane, e.g. "groups":{"home":["B"],"wings":["A","C"]}. Draw from "=lane.groups.wings" without exclusions for two wings. A reset state draws one home, uses one held light and one guarded tap to advance, no after, record or points. A dark pause takes optional instruction, one fixed, setting or random ms delay and go. Both preserve streaks and scores. The clock runs.
 
 ## Working example
 
-Two softball infielders, four floor pods, 12 × 10 feet. One player per row. A green hit scores one point and lights the other pod blue. Hit blue for two more. Missing either cue resets that lane to green. Choose match length and optional extra time. Highest points wins.
+Two infielders, one pair each. Touch green then blue. Set the match clock and Pace.
 
 ```json
 {
@@ -197,7 +201,8 @@ Two softball infielders, four floor pods, 12 × 10 feet. One player per row. A g
   "rows": {"north":"Player 1","south":"Player 2"},
   "settings": {
     "seconds": {"label":"Match length","type":"integer","unit":"s","min":10,"max":300,"default":30},
-    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+    "fieldMs": {"label":"Green","type":"integer","unit":"ms","min":1500,"default":2500,"max":6000,"pace":[4500,1800]},
+    "throwMs": {"label":"Blue","type":"integer","unit":"ms","min":1200,"default":2000,"max":5000,"pace":[3500,1400]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
   "start": "field",
@@ -206,13 +211,13 @@ Two softball infielders, four floor pods, 12 × 10 feet. One player per row. A g
       "draw": [{"from":"=lane.pods","exclude":["=lastTapped"],"as":["target"]}],
       "lights": [{"pods":"=draw.target","color":"#00FF00","mode":"held","effect":"countdown"}],
       "on": [{"event":"tap","when":"=pod == draw.target","record":"hit","points":1,"go":"throw"}],
-      "after": [{"ms":"=setting.extra ? 3500 : 2500","record":"miss","go":"field"}]
+      "after": [{"ms":"=setting.fieldMs","record":"miss","go":"field"}]
     },
     "throw": {
       "draw": [{"from":"=lane.pods","exclude":["=lastTapped"],"as":["target"]}],
       "lights": [{"pods":"=draw.target","color":"#0000FF","mode":"held","effect":"countdown"}],
       "on": [{"event":"tap","when":"=pod == draw.target","record":"hit","points":2,"go":"field"}],
-      "after": [{"ms":"=setting.extra ? 3000 : 2000","record":"miss","go":"field"}]
+      "after": [{"ms":"=setting.throwMs","record":"miss","go":"field"}]
     }
   },
   "scoreboard": {"show":["points"],"rankBy":"points"}

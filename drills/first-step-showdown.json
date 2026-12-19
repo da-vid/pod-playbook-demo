@@ -3,7 +3,7 @@
   "name": "First Step Showdown",
   "instructions": "Each player taps the blue middle pod to get ready, then moves left or right to tap green with the fielding hand. Return to the middle after every play. Green earns a point, red costs a point and the higher score wins.",
   "guide": {
-    "summary": "Break left or right from a fielding stance. Reset at home every rep.",
+    "summary": "Start at blue in the middle. Push left or right to reach green, then race back to reset.",
     "players": "2 players",
     "objective": "Race another fielder to make the first move toward an imaginary ground ball, then get back into position.",
     "setup": "Make two parallel rows of three, 5 ft apart with 3 ft between neighbors. Stand behind B and E, both facing the top of the diagram.",
@@ -13,7 +13,7 @@
     "variation": "Add an extra second while learning the movement. Keep the same spacing when you try the faster pace.",
     "overview": "Start in a fielding stance behind the middle pod in your row. Tap blue, then use the one-second pause to get set. Imagine the ball is headed toward green. Push off, move sideways and tap green with your fielding hand.\n\nReturn to blue to start your next play. Each player moves at their own pace on the same clock.",
     "equipment": "Six floor pods. No ball needed.",
-    "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Each target lasts 2 seconds. Extra time adds 1 second per target. Set the wings within a natural low glove reach.",
+    "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Each target lasts 2 seconds. Adjust Pace for wider spacing. Set the wings within a natural low glove reach.",
     "adaptation": "Bring both ends closer to center for quicker changes. Widen both rows equally for more travel."
   },
   "tags": {
@@ -86,7 +86,7 @@
         "guide": {
           "setup": "Stand behind B, facing your row. Put A on the left and C on the right, 3 ft from B.",
           "overview": "Tap the blue middle pod and get into a fielding stance. Push toward green and tap it with your fielding hand. Return to blue to start your next rep.",
-          "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Each target lasts 2 seconds. Extra time adds 1 second per target. Set the wings within a natural low glove reach.",
+          "scoring": "Green earns 1 point. Red costs 1. Highest score wins. Each target lasts 2 seconds. Adjust Pace for wider spacing. Set the wings within a natural low glove reach.",
           "equipment": "Three floor pods.",
           "adaptation": "Move the two outside pods equally closer to B for shorter reaches."
         },
@@ -151,7 +151,8 @@
   "rows": {"north":"Player 1","south":"Player 2"},
   "settings": {
     "seconds": {"type":"integer","label":"Match length","unit":"s","min":10,"max":300,"default":30},
-    "extra": {"label":"Extra second per target","type":"boolean","default":false}
+    "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1200,"max":8000,"default":2000,"pace":[3600,1400]},
+    "resetMs": {"type":"integer","label":"Get set after home","unit":"ms","min":600,"max":4000,"default":1000,"pace":[1650,800]}
   },
   "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"podium"},
   "start": "home",
@@ -162,7 +163,7 @@
       "lights": [{"pods":"=draw.center","color":"#0000FF","mode":"held"}],
       "on": [{"event":"tap","when":"=pod == draw.center","go":"set"}]
     },
-    "set": {"instruction":"Get set.","after":[{"ms":1000,"go":"break"}]},
+    "set": {"instruction":"Get set.","after":[{"ms":"=setting.resetMs","go":"break"}]},
     "break": {
       "draw": [{"from":"=lane.groups.wings","as":["ball","decoy"]}],
       "lights": [{"pods":"=draw.ball","color":"#00FF00","mode":"timed"},{"pods":"=draw.decoy","color":"#FF0000","mode":"held"}],
@@ -170,7 +171,7 @@
         {"event":"tap","when":"=pod == draw.ball","record":"hit","points":1,"go":"home"},
         {"event":"tap","when":"=pod == draw.decoy","record":"wrong","points":-1,"go":"home"}
       ],
-      "after": [{"ms":"=setting.extra ? 3000 : 2000","record":"miss","go":"home"}]
+      "after": [{"ms":"=setting.moveMs","record":"miss","go":"home"}]
     }
   },
   "scoreboard": {"show":["points"],"rankBy":"points"}

@@ -1,4 +1,4 @@
-import { arenaView } from "./presentation.js?v=56";
+import { arenaView } from "./presentation.js?v=66";
 // Separate projections. The virtual court is private to the coach.
 export function courtView(snapshot) {
   return snapshot.lanes.flatMap(lane => lane.pods.map(pod => {
@@ -35,6 +35,10 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
     }),
     rows: scores.map(score => ({
       name: score.name,
+      // Only publish an active split. An unfinished rep from a previous heat
+      // must never resume when the next group starts.
+      ...(score.startedMs!==undefined && !waiting && (!series || score.laneId) &&
+        (phase==="play" || phase==="paused") && {repMs:Math.max(0,elapsedMs-score.startedMs)}),
       ...(score.lastRepMs!==undefined && {lastRepMs:score.lastRepMs,bestRepMs:score.bestRepMs}),
       ...(score.multiplier && {multiplier:score.multiplier}),
       ...(definition.scope === "lane" && (!series || score.laneId) && message(lanes?.find(l => l.id === (score.laneId ?? score.id))?.state)),
@@ -51,7 +55,7 @@ export function scoreSummary(view, row) {
   if(row.heldMs!==undefined)return {value:(row.heldMs/1000).toFixed(1),caption:"Seconds held"};
   const labels = {points:"Points", attempts:"Attempts", misses:"Misses", bestStreak:"Best streak",
     hitStreak:"Hit streak", ...view.labels};
-  const keys = Object.keys(row).filter(k => k !== "name" && k !== "leading" && k !== "multiplier" && k !== "lastRepMs" && k !== "bestRepMs");
+  const keys = Object.keys(row).filter(k => k !== "name" && k !== "leading" && k !== "multiplier" && k !== "repMs" && k !== "lastRepMs" && k !== "bestRepMs");
   if (!keys.length) {
     const [caption,value] = Object.entries(view.extra)[0];
     return {caption,value,usedExtra:caption};
