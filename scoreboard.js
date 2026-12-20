@@ -1,4 +1,4 @@
-import {gameBoard} from "./game-board.js?v=81";
+import {gameBoard} from "./game-board.js?v=83";
 import { arenaDisplay } from "./arena.js?v=79";
 import { scoreDisplay } from "./score-display.js?v=81";
 import { scoreboardFeed } from "./engine/views.js?v=79";

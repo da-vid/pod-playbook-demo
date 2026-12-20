@@ -1,3 +1,4 @@
+import { sportPicker } from "./sport-picker.js?v=85";
 import { supported, matchingOptions } from "./coach-practice.js?v=81";
 import { durationSeconds } from "./engine/format-3.js?v=81";
 
@@ -77,18 +78,34 @@ export function libraryControls($,refresh) {
     }
     selects[key]=select;
   }
+  const sports=sportPicker(selects.sport);
   $("general").onchange=refresh;
+  const fit=$("fits"),queryField=$("query"),clearQuery=$("clear-query");
+  fit.onclick=()=>{
+    fit.setAttribute("aria-pressed",String(fit.getAttribute("aria-pressed")!=="true"));
+    refresh();
+  };
   $("reset-filters").onclick=()=>{
     for (const [key,select] of Object.entries(selects)) if (key!=="sport") select.value="";
     refresh();
   };
-  $("clear").onclick=()=>{
+  function resetFilters(){
     for (const select of Object.values(selects)) select.value="";
     $("general").checked=false;
-    $("query").value="";
+    fit.setAttribute("aria-pressed","false");
+  }
+  $("clear").onclick=()=>{
+    resetFilters();
     refresh();
+    queryField.focus({preventScroll:true});
+  };
+  clearQuery.onclick=()=>{
+    queryField.value="";
+    refresh();
+    queryField.focus({preventScroll:true});
   };
   return {
+    reset(){resetFilters();queryField.value="";},
     get selected() { return {players:selects.players.value,pods:selects.pods.value,format:selects.format.value}; },
     options(rows) {
       for (const [key,select] of Object.entries(selects)) {
@@ -98,13 +115,18 @@ export function libraryControls($,refresh) {
         if (options.includes(previous)) select.value=previous;
         select.parentElement.hidden=!options.length;
       }
+      sports.build();
     },
-    apply(rows,available) {
-      const filters=Object.fromEntries(Object.entries(selects).map(([key,select])=>[key,select.value]));
-      const query=$("query").value.trim();
-      const sport=filters.sport || [...selects.sport.options].find(o=>o.value.toLowerCase()===query.toLowerCase())?.value;
+    get fits(){return fit.getAttribute("aria-pressed")==="true";},
+    apply(rows,available,drills=true) {
+      const filters=drills ? Object.fromEntries(Object.entries(selects).map(([key,select])=>[key,select.value])) : {};
+      const query=queryField.value.trim();
+      const sport=drills && (filters.sport || [...selects.sport.options].find(o=>o.value.toLowerCase()===query.toLowerCase())?.value);
+      $("sports").hidden=!drills;
+      sports.sync();
+      $("more").hidden=fit.hidden=!drills;
       $("include").hidden=!sport;
-      if (!sport) $("general").checked=false;
+      if (drills && !sport) $("general").checked=false;
       const active=Object.keys(filters).filter(key=>key!=="sport" && filters[key]);
       const n=active.length;
       $("filter-count").hidden=!n;
@@ -122,7 +144,8 @@ export function libraryControls($,refresh) {
         };
         return chip;
       }));
-      $("clear").hidden=!(n || query || sport);
+      clearQuery.hidden=!queryField.value;
+      $("clear").hidden=!(n || filters.sport || available!=null || (sport && $("general").checked));
       return filterLibrary(rows,query,{...filters,available,sport,general:$("general").checked});
     }
   };

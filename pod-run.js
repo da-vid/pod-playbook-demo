@@ -173,6 +173,12 @@ export function createPodRun(kit, game, clock = systemClock) {
     get labelsByRole() { return new Map([...bindings].map(([label, role]) => [role, label])); },
     get placement() { return placing ? placement : null; },
     get log() { return log; },
+    placeColors(colors) {
+      bindings=new Map([...colors.keys()].map(label=>[label,label]));
+      placing=true;
+      placement=colors;
+      return flood(colors);
+    },
     place(next, selected, assigned) {
       bindings = bind(next, assigned);
       placing = true;

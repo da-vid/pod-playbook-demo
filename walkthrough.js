@@ -35,6 +35,18 @@ function scoreBadge({name,value,unit}) {
   return entry;
 }
 
+// Size the slot for every frame at its actual width, including after rotation.
+function reserveSpace(current,layouts) {
+  const samples=layouts.map(contents=>{
+    const sample=document.createElement("p");
+    sample.className=current.className;
+    sample.setAttribute("aria-hidden","true");
+    sample.append(...contents);
+    return sample;
+  });
+  current.parentElement.replaceChildren(current,...samples);
+}
+
 // Keep the old lights, score and caption visible until all moving markers arrive.
 // Seeking, closing or rebinding the map supersedes any pending result.
 export function moveMarkers(markers,positions,layout,animate,commit) {
@@ -68,17 +80,21 @@ export function walkthrough($) {
     player=null;
     $("story").hidden=true;
     $("stories").hidden=true;
+    $("step-count").textContent="";
     host.classList.remove("pb-playing");
     if (!map) return;
     for (const [id,node] of map.markers) position(node,definition.layout.markers[id].at,definition.layout);
     for (const node of map.nodes.values()) node.style.removeProperty("--game");
-    map.caption.textContent=map.original;
   };
   function start() {
     close();
     const selected=$("stories").selectedIndex;
-    const {frames,name}=demos[selected];
+    const {frames}=demos[selected];
     const {steps}=definition.scenarios.filter(s=>s.demo)[selected];
+    const scores=frames.map(frame=>demoScores(frame.view,definition.rows));
+    const scoreLayouts=new Map(scores.map(rows=>[JSON.stringify(rows),rows]));
+    reserveSpace($("demo-score"),[...scoreLayouts.values()].map(rows=>rows.map(scoreBadge)));
+    reserveSpace($("caption"),[...new Set(frames.map(frame=>frame.caption))].map(caption=>[caption]));
     $("story").hidden=false;
     $("stories").hidden=demos.length<2;
     host.classList.add("pb-playing");
@@ -99,9 +115,9 @@ export function walkthrough($) {
           const ink=brightness ? "color-mix(in srgb,"+color+" "+brightness*100+"%,black)" : color;
           map.nodes.get(pod).style.setProperty("--game",ink ?? "#415953");
         }
-        map.caption.textContent=name+" · Step "+(index+1)+" of "+frames.length;
+        $("step-count").textContent="Step "+(index+1)+" of "+frames.length;
         $("caption").textContent=frame.caption;
-        $("demo-score").replaceChildren(...demoScores(frame.view,definition.rows).map(scoreBadge));
+        $("demo-score").replaceChildren(...scores[index].map(scoreBadge));
       };
       // A switch or a missed deadline can happen during travel. Only contact
       // and coach decisions depend on arrival.
@@ -122,7 +138,6 @@ export function walkthrough($) {
     close();
     definition=d;
     map=drawing;
-    map.original=map.caption.textContent;
     demos=[];
     $("demo-error").textContent="";
     try { demos=runScenarios(d).filter(s=>s.demo); }

@@ -81,7 +81,8 @@ export function coachAudio(root) {
   const p=preferences(saved);
   const get=id=>root.querySelector("#c-"+id);
   const failed=()=>{get("audio-status").textContent="Audio unavailable. You can keep playing.";};
-  const audio=createAudio(p,failed),live=liveSound(audio,failed);
+  const native=globalThis.webkit?.messageHandlers?.podAudio;
+  const audio=createAudio(p,failed,native),live=liveSound(audio,failed);
   function sync(){
     iconButton(get("mute"),p.muted ? "mute":"sound",p.muted ? "Unmute":"Mute");
     get("mute").setAttribute("aria-pressed",String(p.muted));
@@ -99,7 +100,13 @@ export function coachAudio(root) {
   for (const group of ["effects","cues"]) get(group).onchange=e=>{p[group]=e.target.checked; update();};
   get("volume").oninput=e=>{p.volume=Number(e.target.value); update();};
   get("listen").onclick=()=>{
-    try { audio.stop(); audio.play(p.effects ? "hit" : "go"); } catch { failed(); }
+    get("audio-status").textContent="";
+    try {
+      audio.stop();
+      audio.play(p.effects ? "hit" : "go","A",1,false,output=>{
+        get("audio-status").textContent=output;
+      });
+    } catch { failed(); }
   };
   sync();
   const keys=Object.keys(sounds);
@@ -108,7 +115,7 @@ export function coachAudio(root) {
     try { audio.prepare(k,arcade[k] ?? "A"); } catch { failed(); }
     if (keys.length) window.requestIdleCallback(warm);
   }
-  if (window.requestIdleCallback) window.requestIdleCallback(warm);
+  if (!native && window.requestIdleCallback) window.requestIdleCallback(warm);
   return {...live,unlock:audio.unlock,cue(key,streak=1){
     try {
       if(key==="horn")audio.play("pressure","A",1,true);

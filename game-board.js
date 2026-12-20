@@ -11,55 +11,82 @@ export function action(label,click,cls=""){
   return button;
 }
 
-// The public board gets no dispatch function and creates no buttons.
-export function gameBoard(host,dispatch){
-  const surface=element("div","gt-board"), time=element("strong","gt-clock"),
-    message=element("div","gt-message"), grid=element("div","gt-grid");
+// Keep a seat's controls mounted as its score changes and give the public
+// board the same display without any input controls.
+export function gameBoard(host,dispatch,simulate=false){
+  const surface=element("div","gt-board"), title=element("div","gt-title"),
+    time=element("strong","gt-clock"), message=element("div","gt-message"), grid=element("div","gt-grid");
+  const status=element("div","gt-status");
   message.setAttribute("role","status");
-  surface.append(time,message,grid);
+  status.append(title,time,message);
+  surface.append(status,grid);
   host.replaceChildren(surface);
-  let old="";
-  return frame=>{
-    if(time.textContent!==frame.clock)time.textContent=frame.clock;
-    time.hidden=!frame.clock;
-    if(message.textContent!==frame.message)message.textContent=frame.message;
-    // Brightness-only frames must never replace a button mid-contact.
-    function leds(){
-      if(!dispatch)return;
-      frame.rows.forEach((r,i)=>grid.children[i]?.style.setProperty("--led",r.light??"transparent"));
+  const seats=new Map();
+  function text(node,value){
+    if(node.textContent!==String(value??""))node.textContent=value??"";
+  }
+  function seat(row){
+    const box=element("div","gt-seat"), label=element("strong","gt-name"),
+      name=element("span",""), value=element("div","gt-value"),
+      detail=element("div","gt-detail"), bonus=element("b","gt-bonus");
+    let tap,dot,adjust;
+    if(dispatch){
+      dot=element("i","gt-dot");
+      label.append(dot);
+      tap=action("",()=>dispatch("tap",row.index),simulate?"gt-virtual":"gt-value");
+      adjust=element("div","gt-adjust");
+      for(const [mark,type] of [["−","minus"],["+","plus"]]){
+        adjust.append(action(mark,()=>dispatch(type,row.index)));
+      }
     }
-    const key=JSON.stringify(frame.rows, (k,v)=>k==="light"?undefined:v);
-    if(old===key)return leds();
-    old=key;
-    const n=frame.rows.length;
+    label.append(name);
+    box.append(label,value);
+    if(tap && !simulate)box.append(tap);
+    box.append(detail,bonus);
+    if(simulate && tap){
+      const controls=element("div","gt-sim-controls");
+      controls.append(tap,adjust);
+      box.append(controls);
+    }else if(adjust)box.append(adjust);
+    return {box,name,value,detail,bonus,tap,adjust};
+  }
+  return frame=>{
+    text(title,[frame.title,frame.mode].filter(Boolean).join(" · "));
+    title.hidden=!title.textContent;
+    text(time,frame.clock);
+    time.hidden=!frame.clock;
+    text(message,frame.message);
+    const n=frame.rows.length, cols=n<3?n:n<=4?2:n<=9?3:4;
     grid.dataset.count=n;
-    grid.style.setProperty("--cols",n<3?n:n<=4?2:n<=9?3:4);
-    grid.style.setProperty("--rows",Math.ceil(n/(n<3?n:n<=4?2:n<=9?3:4)));
-    grid.replaceChildren(...frame.rows.map(r=>{
-      const box=element("div","gt-seat");
+    grid.style.setProperty("--cols",cols);
+    grid.style.setProperty("--rows",Math.ceil(n/cols));
+    frame.rows.forEach((r,i)=>{
+      const id=r.index??i;
+      if(!seats.has(id))seats.set(id,seat(r));
+      const {box,name,value,detail,bonus,tap,adjust}=seats.get(id);
+      if(grid.children[i]!==box)grid.insertBefore(box,grid.children[i]??null);
       box.style.setProperty("--team",r.color);
+      box.style.setProperty("--led",r.light??"transparent");
       box.classList.toggle("gt-highlight",!!r.highlight);
-      const label=element("strong","gt-name",r.name);
-      const score=dispatch && r.tap ? action(r.score,()=>dispatch(r.tap,r.index),"gt-value") : element("div","gt-value",r.score);
-      if(String(r.score).length>3)score.classList.add("gt-long");
-      if(score.tagName==="BUTTON"){
-        score.setAttribute("aria-label",r.name+" · "+r.tapLabel);
-        score.disabled=r.disabled;
+      text(name,r.name);
+      text(value,r.score);
+      text(detail,r.detail);
+      text(bonus,r.bonus);
+      bonus.hidden=!r.bonus;
+      const long=String(r.score).length>3;
+      value.classList.toggle("gt-long",long);
+      value.hidden=!!tap && !simulate && !!r.tap;
+      if(tap){
+        tap.hidden=!r.tap;
+        tap.disabled=!!r.disabled;
+        tap.classList.toggle("gt-long",!simulate && long);
+        text(tap,simulate?r.pod:r.score);
+        tap.setAttribute("aria-label",simulate?"Virtual pod "+r.pod+" · "+r.name+" · "+r.tapLabel:r.name+" · "+r.tapLabel);
+        adjust.hidden=!r.correct;
+        adjust.firstElementChild.setAttribute("aria-label","Subtract point from "+r.name);
+        adjust.lastElementChild.setAttribute("aria-label","Add point to "+r.name);
       }
-      if(dispatch)label.prepend(element("i","gt-dot"));
-      box.append(label,score,element("div","gt-detail",r.detail));
-      if(r.bonus)box.append(element("b","gt-bonus",r.bonus));
-      if(dispatch && r.correct){
-        const controls=element("div","gt-adjust");
-        for(const [text,type] of [["−","minus"],["+","plus"]]){
-          const b=action(text,()=>dispatch(type,r.index));
-          b.setAttribute("aria-label",(type==="plus"?"Add point to ":"Subtract point from ")+r.name);
-          controls.append(b);
-        }
-        box.append(controls);
-      }
-      return box;
-    }));
-    leds();
+    });
+    while(grid.children.length>n)grid.lastElementChild.remove();
   };
 }

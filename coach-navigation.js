@@ -3,7 +3,7 @@ export function coachHistory(history,base) {
   let current;
   function visit(screen,id,pods=false,force=false) {
     const same=current?.screen===screen && current.id===id;
-    const replace=force || !current || same || current.screen==="live" ||
+    const replace=force || !current || same || ["live","gameplay"].includes(current.screen) ||
       (current.id==="draft" && screen==="detail" && id?.startsWith("saved-"));
     const trail=replace ? current?.trail ?? [] : [...current.trail,current.screen];
     const query=screen==="classic" ? "?classic" : screen==="author" || id==="draft" ? "?drill=create"

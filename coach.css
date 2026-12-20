@@ -38,17 +38,21 @@ body.coaching { display:block; place-items:normal; padding:0; background:#f6f7f2
 #coach :is(button,select,input[type=range],input[type=checkbox]):enabled { cursor:pointer }
 .c-wrap { width:min(1120px,91%); margin:auto }
 .c-content { padding:clamp(1.5rem,4vw,3.25rem) 0 3rem }
-.c-line,.c-actions,.c-brand,.c-tools,.c-kit,.c-search,.c-role,.c-setting { display:flex; align-items:center; gap:.75rem; justify-content:space-between }
+.c-line,.c-actions,.c-brand,.c-kit,.c-role,.c-setting { display:flex; align-items:center; gap:.75rem; justify-content:space-between }
 .c-bar { border-bottom:1px solid var(--edge); background:#fff }
 .c-bar .c-line { min-height:77px }
-.c-brand { font-size:1.32rem; font-weight:800; letter-spacing:-.05em; gap:.62rem }
+#classic-home { padding:0; border:0; background:transparent }
+.c-brand:focus-visible { outline:3px solid #319c70; outline-offset:3px }
+.c-brand { color:inherit; text-decoration:none; min-height:44px; border-radius:8px; font-size:1.32rem; font-weight:800; letter-spacing:-.05em; gap:.62rem }
+.c-brand img { flex:none }
 #coach .c-kit { border-radius:40px; font-size:.88rem; min-height:40px; background:#f4f7f3; gap:.52rem; padding:.55rem 1rem }
 .c-kit i,.c-role i { display:inline-block; width:10px; height:10px; border-radius:50%; background:#8c9992 }
 .c-kit.online i { background:#259e66; box-shadow:0 0 0 3px #d9eee0 }
 .c-kit.warning i { background:#c94b19; box-shadow:0 0 0 3px #ffe7cc }
 #coach #c-create { display:flex; align-items:center; gap:.4rem; padding-inline:1.15rem }
 #c-create.c-new::before { content:"＋"; font-size:1.32rem; line-height:1; color:#cef999 }
-.c-tools { margin:1.75rem 0 1.3rem; gap:.65rem; flex-wrap:wrap }
+.c-tools { display:grid; gap:.7rem; margin:1.5rem 0 1rem }
+.c-library-query { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem }
 #c-filters { display:flex; padding:4px; gap:4px; background:#e7ede5; border:1px solid #d2dbd1; border-radius:15px; margin-right:auto }
 #coach #c-filters button { min-height:40px; padding:.5rem .85rem; font-size:.9rem; border-radius:10px; color:#2e5449; box-shadow:0 1px 2px #122f2610 }
 #coach #c-filters button[aria-pressed=true] { background:#153e35; border-color:#153e35; color:white }
@@ -56,14 +60,55 @@ body.coaching { display:block; place-items:normal; padding:0; background:#f6f7f2
 #coach #c-filters button:hover { border-color:#287552 }
 #coach #c-more:has(#c-filter-count:not([hidden])) { background:#e1f2df; border-color:#599775 }
 #c-filter-count { background:#205645; color:white; border-radius:50%; width:1.4rem; font-size:.84rem; line-height:1.4rem }
-#coach :is(#c-sports,#c-facets) select { width:100%; min-width:0; min-height:45px; margin:0; background:white; border:1px solid #c5d1ca; border-radius:12px; color:var(--ink); font:inherit; padding:.55rem; font-weight:500 }
-#c-sports { max-width:11rem; font-size:.94rem }
-.pb-find:has(#c-clear:not([hidden])) { margin:-.4rem 0 1.2rem; font-size:.9rem }
+#coach select {
+  min-width:0; min-height:45px; margin:0; background-color:white; border:1px solid #c5d1ca;
+  border-radius:12px; color:var(--ink); padding-block:.55rem; padding-inline-start:.75rem;
+}
+#coach select:hover:enabled { border-color:#287552 }
+#coach :is(#c-sports,#c-facets,#c-practice) select { width:100% }
+#c-sports { max-width:13rem }
+#coach #c-sport-choice { width:100%; padding:.55rem .8rem; anchor-name:--sport }
+#c-sports svg { width:1.25rem; height:1.25rem; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linejoin:round; stroke-linecap:round }
+#c-sports button span { flex:1; text-align:left; line-height:1.2 }
+#c-sport-choice span { overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+#c-sport-choice::after {
+  content:""; width:.46rem; height:.46rem; margin:0 .2rem .22rem .25rem;
+  border:solid currentColor; border-width:0 2px 2px 0; transform:rotate(45deg);
+}
+#coach #c-sport-choice:has(+ :popover-open) { border-color:#287552 }
+#c-sport-menu {
+  width:min(14rem,92vw); padding:.3rem; max-height:calc(100dvh - 2rem); overflow:auto; overscroll-behavior:contain;
+  border:1px solid #c5d1ca; border-radius:15px; background:white; color:var(--ink); box-shadow:0 8px 28px #102b2333;
+}
+@supports (top:anchor(bottom)) {
+  @media (min-height:660px) {
+    #c-sport-menu {
+      position-anchor:--sport; inset:clamp(.5rem,anchor(bottom) + 6px,100dvh - 22rem) auto auto clamp(.5rem,anchor(left),100vw - 14.5rem);
+      margin:0; max-height:21rem;
+    }
+  }
+}
+#coach #c-sport-menu button {
+  width:100%; border:0; border-radius:10px; padding:.55rem .75rem; gap:.7rem; font-weight:600;
+}
+#coach #c-sport-menu button:hover { background:#f0f4ee }
+#coach #c-sport-menu button:focus-visible { outline-offset:-3px }
+#coach #c-sport-menu button[aria-checked=true] { background:#e5f2df; color:#174f37; font-weight:700 }
+#c-sport-menu [aria-checked=true]::after {
+  content:""; width:.36rem; height:.65rem; border:solid currentColor; border-width:0 2px 2px 0;
+  margin:0 .25rem .2rem 0; transform:rotate(45deg);
+}
+.pb-find:has(#c-clear:not([hidden]),#c-include:not([hidden])) { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; margin:0 0 1rem; font-size:.9rem }
+#c-active { display:flex; flex-wrap:wrap; gap:.35rem }
 #c-active:empty { display:none }
 #coach #c-active button,#coach #c-clear { min-height:36px; padding:.35rem .75rem; font-size:.86rem }
 #coach #c-active button { color:#205645; border-radius:24px; background:#e0f0de }
-.c-search { width:min(100%,260px); padding:.55rem .9rem; background:white; color:var(--muted); border:1px solid var(--edge); border-radius:12px; min-height:44px }
+.c-search { display:flex; align-items:center; gap:.55rem; flex:0 1 19rem; min-width:0; min-height:45px; padding-inline:.75rem .3rem; background:white; color:var(--muted); border:1px solid var(--edge); border-radius:12px }
+.c-search>svg { flex:none }
 #coach .c-search input { width:100%; min-width:0; background:none; padding:0; margin:0; border:0; color:var(--ink); font:inherit; font-size:.95rem }
+#coach #c-query::-webkit-search-cancel-button { -webkit-appearance:none }
+#coach #c-clear-query { flex:none; min-width:44px; min-height:44px; padding:0; border:0; background:transparent; color:#245940 }
+#coach #c-clear-query:hover { background:#eaf1e8 }
 #c-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.35rem }
 #coach .c-card { display:grid; text-align:left; padding:0; overflow:hidden; position:relative; min-width:0;
   border-radius:20px; border:1px solid #dbe2db; background:#fff; box-shadow:0 3px 5px #233e2a05; transition:transform .16s ease,box-shadow .16s ease }
@@ -104,16 +149,18 @@ body.coaching { display:block; place-items:normal; padding:0; background:#f6f7f2
 .c-setting,.c-role { padding:.65rem 0; flex-wrap:wrap; border-bottom:1px solid var(--edge); font-size:.94rem }
 .c-role strong { margin-right:auto }
 .c-role span { color:var(--muted) }
-#coach .c-role button,#coach #c-place { font-size:.86rem }
-#coach #c-place { width:100%; margin-top:.85rem }
+#coach .c-role button { font-size:.86rem }
 #coach .c-setting input { width:6rem; min-height:44px; background:white; border:1px solid #c1cbc5; border-radius:10px; padding:.5rem; font:inherit; color:var(--ink) }
-#coach .c-setting select { min-height:44px; max-width:100%; background:white; border:1px solid #c1cbc5; border-radius:10px; padding:.5rem; font:inherit; color:var(--ink) }
 #coach .c-setting input[type=checkbox] { width:1.5rem; accent-color:#176b4d }
 #coach #c-stop { color:#9a3217 }
 #coach .score-display { padding:1.75rem; background:#163c34; border-radius:20px; margin:1rem 0; color:white }
 #coach .score-display h3 { color:var(--team) }
 #coach .score-display .standings { margin:1rem 0 }
 #coach dialog { color:var(--ink); width:min(92vw,520px); max-height:88dvh; border:none; border-radius:22px; padding:1.45rem; background:#f7f9f5; overscroll-behavior:contain }
+#coach #c-leave { width:min(92vw,25rem); padding:1.25rem }
+#coach #c-leave-note { margin:.6rem 0 1.25rem; color:#36554a }
+#coach #c-leave .c-actions { justify-content:flex-end; flex-wrap:wrap; gap:.5rem }
+#coach #c-leave button[value=leave] { color:white; background:#96392d; border-color:#96392d }
 #coach dialog::backdrop { background:#061d19aa }
 #coach dialog h2 { margin:0; min-width:0; line-height:1.25 }
 #coach dialog > form:first-child { z-index:2; text-align:left }
@@ -188,12 +235,26 @@ html:has(dialog[open]) { overflow:hidden }
 @media(max-width:1020px) {
   #c-filters { width:100%; margin:0 }
   #coach #c-filters button { flex:1 }
-  .c-search { flex:1; min-width:0 }
+}
+@media(min-width:626px) and (max-width:900px) {
+  .c-library-query { flex-wrap:nowrap }
+  .c-search { flex:1 }
+}
+@media(max-width:410px) {
+  #c-more { position:relative }
+  #c-filter-count {
+    position:absolute; top:-.45rem; right:-.35rem; width:1.2rem; line-height:1.2rem;
+    font-size:.75rem; box-shadow:0 0 0 2px #f6f7f2;
+  }
+}
+@media(max-width:365px) {
+  #coach #c-more { min-width:45px }
+  #c-more span:first-of-type { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden }
 }
 @media(max-width:625px) {
   .c-wrap { width:91% }
   .c-brand { font-size:1.08rem; gap:.4rem }
-  .c-brand svg { width:30px }
+  .c-brand img { width:30px; height:30px }
   .c-bar .c-line { min-height:64px }
   #coach .c-kit { font-size:.78rem; padding:.44rem .7rem }
   #coach .c-title h1 { font-size:clamp(1.45rem,6.8vw,2rem) }
@@ -202,10 +263,12 @@ html:has(dialog[open]) { overflow:hidden }
   .c-tools { margin:1.15rem 0; gap:.5rem }
   #coach #c-filters button { padding:.45rem .3rem; font-size:.84rem; gap:.3rem }
   #coach #c-filters svg { width:15px }
-  #coach #c-more { padding:.5rem .5rem; gap:.28rem; font-size:.85rem }
-  #c-sports { max-width:32%; font-size:.85rem }
-  .c-search { padding:.5rem }
-  .c-search svg { display:none }
+  #coach :is(#c-more,#c-fits) { padding:.5rem; gap:.28rem; font-size:.85rem }
+  .c-library-query #c-sports { flex:1 1 6rem; min-width:0; max-width:100% }
+  #coach #c-sport-choice { font-size:.85rem; padding:.5rem; gap:.28rem }
+  #c-sports svg { width:1.1rem; height:1.1rem }
+  #c-sport-choice::after { margin-inline:.1rem }
+  .c-search { flex:1 1 100% }
   #coach :is(#c-author,#c-detail)>.c-line:first-child button { padding:.5rem .6rem; font-size:.82rem }
   #c-list { grid-template-columns:1fr; gap:.8rem }
   #coach .c-card { grid-template-columns:31% minmax(0,1fr); align-items:center; border-radius:15px }
@@ -255,7 +318,7 @@ html:has(dialog[open]) { overflow:hidden }
 .c-paper h2 span { display:grid; place-items:center; color:#d6f8a1; background:#153e35; font-size:.91rem; border-radius:50%; width:1.8rem; height:1.8rem }
 #coach .c-paper p,#coach #c-json-status { color:var(--muted); font-size:.93rem; margin:.8rem 0 0 }
 #coach .c-paper a { color:#276649; text-underline-offset:3px; font-size:.9rem; font-weight:600 }
-#coach .c-paper .c-line,.c-author-tools,.c-preview-heading { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center }
+#coach .c-paper .c-line,.c-author-tools { display:flex; gap:.75rem; flex-wrap:wrap; align-items:center }
 #coach textarea { width:100%; display:block; font:inherit; color:var(--ink); background:#fafbf8; border:1px solid #bdcbc2; border-radius:12px; padding:.87rem; margin:1.1rem 0; resize:vertical }
 #coach textarea::placeholder { color:#657970 }
 #coach .c-paper textarea { flex:1 1 auto; min-height:9rem }
@@ -266,10 +329,8 @@ html:has(dialog[open]) { overflow:hidden }
 #coach #c-manual,#coach #c-advanced { margin-top:1.75rem; border-top:1px solid var(--edge); padding-top:1rem }
 #coach #c-advanced summary { cursor:pointer; font-weight:650; color:#276649; padding:.75rem 0 }
 #coach #c-json,#coach #c-copy-text { font: .9rem/1.55 ui-monospace,monospace; background:white }
-#c-cover { width:8.5rem; border-radius:12px; overflow:hidden }
+#c-cover { width:8.5rem; margin-bottom:.75rem; border-radius:12px; overflow:hidden }
 #c-cover svg { width:100%; display:block }
-#coach .c-preview-heading { margin-bottom:.75rem }
-#coach .c-preview-heading .c-eyebrow { margin:0 }
 @media(max-width:820px) {
   #c-author { max-width:610px; margin:auto }
   .c-writing,#c-paths { grid-template-columns:minmax(0,1fr) }
@@ -326,6 +387,7 @@ html:has(dialog[open]) { overflow:hidden }
 .c-demo-tools { margin-bottom:.7rem; justify-content:space-between; flex-wrap:wrap }
 #coach .c-playback button { min-width:44px; min-height:44px; padding:.5rem }
 #coach #c-next { min-width:7rem; padding-inline:.8rem }
+#c-step-count { flex:none; min-width:5rem; margin-inline-start:.2rem; color:#36554a; font-size:.8rem; font-weight:650; font-variant-numeric:tabular-nums; white-space:nowrap }
 .c-visual:has(#c-story[hidden]) .c-playback { display:none }
 .c-playback svg { width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round }
 @container (max-width:400px) {
@@ -333,17 +395,28 @@ html:has(dialog[open]) { overflow:hidden }
   #coach #c-next { min-width:6.2rem }
   .c-playback,.c-demo-tools { gap:.24rem }
 }
+@container (max-width:330px) {
+  .c-demo-tools { align-items:start }
+  .c-playback { display:grid; grid-template-columns:auto auto }
+  #c-step-count { grid-column:2 }
+}
 #c-stories { width:100%; margin-bottom:.75rem }
-#c-story:not([hidden]) + #c-placement { display:none }
-#coach #c-story { container-type:inline-size; margin-block:.8rem; padding:1rem; border-radius:16px; background:white; border:1px solid var(--edge) }
-#coach #c-demo-score { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-bottom:.8rem; color:#36554a; font-size:.9rem; font-weight:650 }
-#coach #c-demo-score:empty { display:none }
-#c-demo-score span { display:flex; align-items:center; gap:.45rem; min-width:0 }
-#c-demo-score strong { padding:.3rem .55rem; border-radius:9px; background:#153e35; color:#cdf897;
+.c-visual:has(.pb-playing) #c-placement { display:none }
+#c-detail-map>.c-field { padding-bottom:.8rem }
+#coach .c-diagram-note { margin-top:.6rem; text-align:center; color:#c9ded1; font-size:.76rem }
+.pb-playing>.c-field { border-radius:22px 22px 0 0 }
+#coach #c-story { padding:.8rem 1rem 1rem; border-radius:0 0 22px 22px; background:#0e302a; border-top:1px solid #ffffff24; color:#f4fff7 }
+.c-story-slot { display:grid; grid-template-columns:minmax(0,1fr); align-items:start }
+.c-story-slot>p { grid-area:1/1; min-width:0 }
+.c-story-slot>p[aria-hidden=true] { visibility:hidden }
+#coach .c-demo-score { display:flex; flex-wrap:wrap; gap:.45rem .85rem; margin-bottom:.55rem; color:#d8eadf; font-size:.86rem; font-weight:650 }
+#coach .c-demo-score:empty { display:none }
+.c-demo-score span { display:flex; align-items:center; gap:.45rem; min-width:0 }
+.c-demo-score strong { padding:.3rem .55rem; border-radius:9px; background:#153e35; color:#cdf897;
   font-size:1.25rem; font-weight:780; line-height:1.15; font-variant-numeric:tabular-nums }
-#c-demo-score small { color:white; font-size:.74rem; font-weight:650 }
-#c-demo-score span:not(:first-child) strong:not(:has(small)) { background:#e7efe5; color:#153e35; font-size:1rem }
-#coach #c-caption { line-height:1.5; min-height:3em }
+.c-demo-score small { color:white; font-size:.74rem; font-weight:650 }
+.c-demo-score span:not(:first-child) strong:not(:has(small)) { background:#e7efe5; color:#153e35; font-size:1rem }
+#coach .c-story-caption { font-size:clamp(1rem,4cqw,1.18rem); font-weight:640; line-height:1.45; text-wrap:pretty }
 #coach .pb-playing .c-puck { box-shadow:inset 0 0 0 6px var(--game),0 0 16px color-mix(in srgb,var(--game) 60%,transparent) !important }
 .pb-playing .pb-routes,.pb-playing .pb-key:has(.pb-route) { display:none }
 /* Configuration travels with the selected court from details into setup. */
@@ -351,7 +424,7 @@ html:has(dialog[open]) { overflow:hidden }
 .practice-controls, #c-name-fields { display:flex; flex-wrap:wrap; gap:.75rem }
 #coach #c-practice label, #coach #c-name-fields label { display:grid; gap:.3rem; font-size:.88rem; font-weight:620 }
 #coach .practice-controls label:last-child { flex:1 1 11rem }
-#coach #c-practice select, #coach #c-name-fields input { min-height:42px; min-width:0; width:100%; padding:.55rem .7rem; background:white; border:1px solid #bfcdc2; border-radius:10px; color:var(--ink); font:inherit; font-weight:550 }
+#coach #c-name-fields input { min-height:42px; min-width:0; width:100%; padding:.55rem .7rem; background:white; border:1px solid #bfcdc2; border-radius:10px; color:var(--ink); font:inherit; font-weight:550 }
 #coach #c-name-fields label { flex:1 1 9rem; min-width:0 }
 #coach #c-practice p { font-size:.9rem; line-height:1.5; color:#36554a; margin:.65rem 0 }
 #coach #c-practice .practice-check { display:flex; align-items:center; gap:.5rem; margin-bottom:.45rem }
@@ -411,17 +484,13 @@ html:has(dialog[open]) { overflow:hidden }
   #coach dialog.c-panel form { padding-block:.75rem; gap:.5rem }
   #coach dialog h2 { font-size:1.08rem }
   #coach dialog form button { padding:.55rem .8rem }
-  #coach #c-name-fields input,#coach #c-practice select,#coach .c-setting input:not([type=checkbox]),
-  #coach :is(#c-sports,#c-facets) select { font-size:1rem }
+  #coach #c-name-fields input,#coach .c-setting input:not([type=checkbox]) { font-size:1rem }
   #coach #c-facets { gap:.65rem }
   #coach .c-panel-actions button { padding:.5rem; font-size:.87rem }
   #coach #c-facets label { font-size:.85rem }
 }
 @media(max-width:380px) {
-  .c-search { flex-basis:100% }
-  .c-search svg { display:block }
-  #c-sports { flex:1; max-width:none }
-  #coach #c-filters svg,#coach #c-discard svg,#coach #c-discard-preview svg { display:none }
+  #coach #c-discard svg,#coach #c-discard-preview svg { display:none }
 }
 
 /* Setup keeps the primary action independent of court size and settings count. */
@@ -435,7 +504,8 @@ html:has(dialog[open]) { overflow:hidden }
 }
 #coach #c-setup-title { font-size:clamp(1.45rem,2.7vw,2.4rem) }
 #coach #c-ready { margin:0; line-height:1.35 }
-#coach #c-start { grid-area:1 / 2 / 3; min-width:clamp(7rem,18vw,15rem); min-height:54px; font-size:1.12rem }
+.c-launch-actions { grid-area:1 / 2 / 3; display:flex; gap:.5rem; align-items:stretch }
+#coach #c-start { min-width:clamp(7rem,18vw,15rem); min-height:54px; font-size:1.12rem }
 #coach #c-setup .c-columns { margin-top:1rem; gap:clamp(1rem,3vw,3rem) }
 #coach #c-setup :is(#c-practice,h2) { margin-top:0 }
 #coach #c-setup :is(button,input,select) { scroll-margin-block-start:8rem }
@@ -456,12 +526,18 @@ html:has(dialog[open]) { overflow:hidden }
   background:#fff0dc; border-radius:12px; gap:.55rem;
 }
 #c-roles .offline span { margin-right:auto }
-#coach #c-place { margin-top:.5rem; background:#e4efe2; border-color:#afc8b4 }
+#coach #c-place { min-width:11rem; min-height:44px; background:#e4efe2; border-color:#afc8b4 }
+#coach #c-place[data-lit] { background:#d2eac8; border-color:#488366 }
 #coach #c-setup .c-field { padding:clamp(1.9rem,3vw,2.5rem) }
 @media(max-width:625px) {
   .c-launch { gap:.3rem .6rem; padding:.65rem 0 }
+  .c-launch:has(#c-place:not([hidden])) { grid-template-columns:minmax(0,1fr) }
+  .c-launch-actions:has(#c-place:not([hidden])) {
+    grid-area:3 / 1 / 4 / -1; display:grid; grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); margin-top:.25rem
+  }
   #coach #c-ready { font-size:.85rem }
   #coach #c-start { min-width:5.6rem; min-height:48px }
+  #coach #c-place { min-width:0; padding:.5rem; font-size:.86rem }
   #c-roles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:.35rem }
   #coach #c-roles .c-role:not(.offline) button { font-size:.81rem; padding:.45rem .2rem; gap:.28rem; flex-wrap:wrap }
   #coach #c-assign h2 { font-size:1.04rem }
@@ -496,8 +572,8 @@ html:has(dialog[open]) { overflow:hidden }
 #coach .c-tile .c-quick { right:3.65rem; background:#153e35; color:white; border-color:#ffffff8a }
 .c-quick svg { fill:currentColor }
 @media(max-width:625px){
-  #coach #c-filters svg { display:none }
-  #coach #c-filters button { padding:.4rem .2rem; font-size:.8rem }
+  #coach #c-filters svg { width:15px; height:15px }
+  #coach #c-filters button { padding:.4rem .2rem; font-size:.8rem; gap:.22rem }
   .c-shelf { gap:.7rem; grid-auto-columns:min(88%,21rem) }
   #coach .c-tile .c-card { grid-template-columns:1fr; align-items:start }
   .c-tile .c-art { height:auto; min-height:116px; aspect-ratio:2.4 }
@@ -514,11 +590,10 @@ html:has(dialog[open]) { overflow:hidden }
 #coach #c-instructions { font-size:1.08rem; line-height:1.55; margin:.7rem 0 1.3rem; text-wrap:pretty }
 #coach #c-needs { font-size:.92rem; margin:.5rem 0 }
 #coach #c-assign { margin:.5rem 0 0 }
-#coach #c-identify { margin-top:.55rem; font-size:.85rem }
-#c-setup .c-columns>div:has(#c-setup-map[hidden]) { display:none }
-#c-setup .c-columns:has(#c-setup-map[hidden]) { grid-template-columns:minmax(0,38rem) }
+#coach #c-identify { font-size:.85rem }
+#c-setup .c-columns>div:has(#c-setup-map[hidden]):has(#c-assign[hidden]) { display:none }
+#c-setup .c-columns:has(#c-setup-map[hidden]):has(#c-assign[hidden]) { grid-template-columns:minmax(0,38rem) }
 @media(max-width:620px){
-  #coach #c-type { display:none }
   #coach #c-start { font-size:1rem; padding-inline:.7rem }
 }
 #c-restart { position:relative; overflow:hidden; user-select:none; -webkit-touch-callout:none; touch-action:manipulation }
@@ -559,18 +634,46 @@ html:has(dialog[open]) { overflow:hidden }
 
 #coach #c-filters { flex-wrap:wrap; min-width:0 }
 #coach #c-filters button { white-space:nowrap }
-#coach #c-presets { display:flex; align-items:center; flex-wrap:wrap; gap:.5rem; margin-block:.75rem }
-#coach #c-presets select { min-width:0; width:10rem; flex:1 }
 #coach #c-preset-panel { max-width:min(94vw,30rem); height:auto }
 #coach #c-preset-delete { color:#9c3527 }
-#coach .c-custom-art { display:grid; place-items:center; background:radial-gradient(circle at 80% 180%,#5bb881,transparent 65%),#133f39; color:#cbf58c }
-.c-custom-art strong { font-size:3rem; margin-top:1.15rem; letter-spacing:-.05em }
-.c-custom-art[data-kind="quiz"] { background:linear-gradient(135deg,#32165b,#714889) }
-.c-custom-art[data-kind="buzzer"] { background:linear-gradient(135deg,#142f52,#236691) }
-.c-custom-art[data-kind="fastest"] { background:linear-gradient(135deg,#512325,#b2532b) }
+#coach .c-custom-art { min-width:0; width:100%; background:#133f39 }
+#coach .c-custom-art[data-kind="quiz"] { background:linear-gradient(135deg,#32165b,#654182) }
+#coach .c-custom-art[data-kind="buzzer"] { background:linear-gradient(135deg,#142f52,#236691) }
+#coach .c-custom-art[data-kind="fastest"] { background:linear-gradient(135deg,#512325,#93482c) }
+#coach #c-cover.c-custom-art { width:8.5rem }
+#coach .c-tool-detail .c-columns { grid-template-columns:minmax(0,38rem) }
+#coach .c-setup-options {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.75rem 1.25rem;
+  margin-top:1rem; max-width:46rem; padding:.75rem; border:1px solid var(--edge);
+  border-radius:14px; background:#eef3eb;
+}
+#coach .c-setup-options:not(:has(#c-presets:not([hidden]))) { grid-template-columns:minmax(0,22rem); width:fit-content; max-width:100% }
+#coach #c-setup-presets:has(#c-presets[hidden]) { display:none }
+#coach #c-session-mode { min-width:0; margin:0; padding:0; border:0 }
+#coach :is(#c-session-mode legend,#c-presets>label) {
+  display:block; margin:0 0 .35rem; padding:0; font-size:.84rem; font-weight:700;
+}
+.c-mode-options { display:flex; gap:.25rem }
+.c-mode-options label {
+  position:relative; flex:1 1 0; min-width:0; display:grid; place-items:center; min-height:44px;
+  padding:.35rem .4rem; border:1px solid #c5d1ca; border-radius:9px;
+  background:white; text-align:center; font-size:.89rem; font-weight:650; cursor:pointer;
+}
+.c-mode-options input { position:absolute; width:1px; height:1px; margin:0; clip-path:inset(50%); overflow:hidden }
+.c-mode-options label:has(input:checked) { background:#153e35; border-color:#153e35; color:white }
+.c-mode-options label:has(input:focus-visible) { outline:3px solid #319c70; outline-offset:2px }
+.c-mode-options label:has(input:disabled) { opacity:.55; cursor:default }
+.c-preset-actions { display:flex; align-items:center; gap:.55rem; min-height:44px }
+.c-preset-actions :is(select,span) { flex:1; min-width:0; width:0 }
+#coach .c-preset-actions button { flex:none; min-height:44px; padding:.4rem .55rem; border-color:transparent; background:transparent }
+#coach .c-preset-actions button:hover { background:#e1ede0 }
+#coach #c-preset-note:empty { display:none }
+#coach .c-more-settings { margin-top:1rem; border:1px solid var(--edge); border-radius:12px; padding:.7rem .9rem }
+#coach .c-more-settings summary { min-height:32px; padding:.2rem 0; cursor:pointer; font-weight:650 }
+@media(max-width:700px) { #coach .c-setup-options { grid-template-columns:minmax(0,1fr) } }
+#coach #c-fits[aria-pressed=true] { background:#e1f3d9; border-color:#276649 }
 #coach #c-list .c-copy { overflow-wrap:anywhere }
 @media(max-width:650px){
   #coach #c-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   #coach #c-filters button { white-space:normal; line-height:1.1 }
-  #coach #c-filters button:first-child {grid-column:span 3}
 }

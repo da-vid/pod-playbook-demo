@@ -20,8 +20,8 @@ export function scoreLedger(players){
   };
 }
 
-export function publicBoard({title,clock,message,rows}){
-  return {title,clock,message,rows:rows.map(({name,color,score,detail,highlight,bonus})=>
+export function publicBoard({title,mode,clock,message,rows}){
+  return {title,mode,clock,message,rows:rows.map(({name,color,score,detail,highlight,bonus})=>
     ({name,color,score,detail,highlight,bonus}))};
 }
 

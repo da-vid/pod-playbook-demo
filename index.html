@@ -4,19 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BlazePod · Tests and drills</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
   <link rel="stylesheet" href="style.css?v=79">
-  <link rel="stylesheet" href="scoreboard.css?v=43">
+  <link rel="stylesheet" href="scoreboard.css?v=85">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=81">
-  <link rel="stylesheet" href="game-tools.css?v=81">
-  <script type="module" src="app.js?v=81"></script>
-  <link rel="stylesheet" href="arena.css?v=79">
+  <link rel="stylesheet" href="coach.css?v=85">
+  <link rel="stylesheet" href="game-tools.css?v=85">
+  <script type="module" src="app.js?v=85"></script>
+  <link rel="stylesheet" href="arena.css?v=83">
+  <link rel="stylesheet" href="selects.css?v=85">
 </head>
 <body>
   <main hidden>
     <button type="button" id="open-coach">← Back to drill library</button>
     <header>
-      <h1><span class="prototype-name">BlazePod test</span><span class="wordmark">Pod Playbook</span></h1>
+      <h1><span class="prototype-name">BlazePod test</span><button id="classic-home" class="wordmark" type="button" aria-label="Pod Playbook home">Pod Playbook</button></h1>
       <p id="connection" class="connection">Disconnected</p>
     </header>
 
@@ -322,7 +324,7 @@
   <div id="coach" role="main" hidden>
     <div class="c-bar">
       <div class="c-wrap c-line">
-        <div class="c-brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="12" fill="#153e35"/><circle cx="20" cy="20" r="12" fill="none" stroke="#c7f681" stroke-width="3"/><path d="M17 14v12l10-6z" fill="#c7f681"/></svg>Pod Playbook</div>
+        <a id="c-brand" href="./" aria-label="Pod Playbook home" class="c-brand"><img src="pod-playbook.svg" alt="" width="36" height="36">Pod Playbook</a>
         <button class="c-kit" id="c-kit" aria-haspopup="dialog"><i aria-hidden="true"></i><span>0 pods</span><small></small></button>
       </div>
     </div>
@@ -330,18 +332,20 @@
       <section id="c-library">
         <div class="c-line c-title"><h1>Drill library</h1><button id="c-create" class="c-primary">Create with AI</button></div>
         <div class="c-tools">
-          <div id="c-filters" role="group" aria-label="Filter drills">
-            <button data-filter="browse" aria-pressed="true">Explore</button>
-            <button data-filter="games" aria-pressed="false">Game Tools</button>
+          <div id="c-filters" role="group" aria-label="Library views">
+            <button data-filter="browse" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/></svg>Explore</button>
+            <button data-filter="games" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6 9h4m-4 6h4m4-6h4m-4 6h4m-6-8v10"/></svg>Game Tools</button>
             <button data-filter="training" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v4m6 2 2-2m-8 8 3-4"/></svg>Training Tools</button>
             <button data-filter="all" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All drills</button>
             <button data-filter="saved" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My drills</button>
-            <button data-filter="presets" aria-pressed="false">Presets</button>
-            <button data-filter="ready" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Fits my kit</button>
+            <button data-filter="presets" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4"/></svg>Presets</button>
           </div>
-          <label class="c-search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="c-query" aria-label="Search drills" placeholder="Search"></label>
-          <div id="c-sports"></div>
-          <button id="c-more" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 6h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Filters<span id="c-filter-count" hidden></span></button>
+          <div class="c-library-query">
+            <div class="c-search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="c-query" aria-label="Search library" placeholder="Search"><button id="c-clear-query" type="button" aria-label="Clear search" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button></div>
+            <div id="c-sports"></div>
+            <button id="c-fits" type="button" aria-pressed="false">Fits my kit</button>
+            <button id="c-more" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 6h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Filters</span><span id="c-filter-count" hidden></span></button>
+          </div>
         </div>
         <div class="pb-find">
           <label id="c-include" hidden><input type="checkbox" id="c-general"> Include general-purpose drills</label>
@@ -357,7 +361,7 @@
         <div class="c-line c-library-footer">
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build 81018824</small>
+          <small id="c-version">Build 7c14d77c</small>
         </div>
       </section>
       <section id="c-author" hidden>
@@ -407,18 +411,19 @@
         </div>
         <div class="c-columns">
           <div>
-            <div class="c-preview-heading"><div id="c-cover" hidden></div><p id="c-type" class="c-eyebrow"></p></div>
+            <div id="c-cover" hidden></div>
             <h1 id="c-name"></h1>
+            <p id="c-needs"></p>
             <div class="c-actions c-entry"><button class="c-primary" id="c-real">Play with pods</button><button id="c-sim">Simulate</button></div>
             <p class="c-hint" id="c-blocker"></p>
-            <p id="c-needs"></p>
             <p id="c-instructions"></p>
           </div>
-          <div class="c-visual">
+          <div class="c-visual" id="c-drill-visual">
             <div class="c-demo-tools" id="c-demo-tools">
               <div class="c-playback" role="group" aria-label="Step through the demonstration">
-                <button id="c-prev" aria-label="Previous" title="Previous"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
-                <button class="c-primary" id="c-next">Next step →</button>
+                <button id="c-prev" aria-label="Previous" aria-describedby="c-step-count" title="Previous"><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+                <button class="c-primary" id="c-next" aria-describedby="c-step-count">Next step →</button>
+                <span id="c-step-count"></span>
               </div>
               <button id="c-guide" aria-haspopup="dialog" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M12 6q-5-3-10-1v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>Coach guide</button>
             </div>
@@ -426,26 +431,14 @@
             <p id="c-demo-error" role="status"></p>
             <div id="c-detail-map"></div>
             <section id="c-story" hidden aria-label="Drill demonstration">
-              <div aria-live="polite"><p id="c-demo-score" aria-atomic="true"></p><p id="c-caption"></p></div>
-            </section>
-            <div id="c-placement"><h2>Setup</h2><p id="c-starting"></p></div>
-          </div>
-          <div class="c-detail-options">
-            <div id="c-detail-practice">
-              <div id="c-practice" hidden>
-                <div class="practice-controls">
-                  <label><span id="c-who">Players</span><select id="c-participants"></select></label>
-                  <label><span id="c-format-title">Play style</span><select id="c-format"></select></label>
-                </div>
-                <div id="c-interval"></div>
-                <p id="c-rotation"></p>
-                <label class="practice-check"><input type="checkbox" id="c-coach-start"> Coach starts each turn</label>
-                <div class="c-roster">
-                  <button id="c-names" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m3-14v6m-3-3h6"/></svg><span id="c-name-action">Add player names</span></button>
-                  <span id="c-name-summary"></span>
-                </div>
+              <div aria-live="polite">
+                <div class="c-story-slot" id="c-demo-scores"><p id="c-demo-score" class="c-demo-score" aria-atomic="true"></p></div>
+                <div class="c-story-slot"><p id="c-caption" class="c-story-caption"></p></div>
               </div>
-            </div>
+            </section>
+            <div id="c-placement"><h2>Placement guide</h2><p id="c-starting"></p></div>
+          </div>
+          <div class="c-detail-options" id="c-detail-options">
             <p id="c-rules"></p>
             <div id="c-scoring" hidden><h2>Scoring</h2><p></p></div>
             <div id="c-tags"></div>
@@ -488,22 +481,18 @@
           <p id="c-json-status" role="status"></p>
         </details>
       </section>
-      <section id="c-gameset" hidden>
-        <button id="c-game-library" class="c-back">← Library</button>
-        <h1 id="c-game-title"></h1>
-        <p id="c-game-desc"></p>
-        <button class="c-primary" id="c-game-start">Start game</button>
-        <div id="c-game-presets"></div>
-        <div id="c-game-fields"></div>
-      </section>
       <section id="c-gameplay" hidden>
         <h1 class="ar-sr" id="c-game-live-title"></h1>
-        <div class="ar-tools">
-          <button id="c-game-undo">↶ Undo</button>
-          <button id="c-game-project">Spectator</button>
+        <div class="gt-live-controls">
+          <div class="ar-tools">
+            <button id="c-game-pause">Pause</button>
+            <button id="c-game-finish">Finish</button>
+            <button id="c-game-undo">Undo</button>
+            <button id="c-game-project">Spectator</button>
+          </div>
+          <div class="gt-actions" id="c-game-actions"></div>
         </div>
         <div id="c-game-board"></div>
-        <div class="gt-actions" id="c-game-actions"></div>
       </section>
       <section id="c-setup" hidden>
         <div class="c-line">
@@ -513,17 +502,50 @@
         <div class="c-launch">
           <h1 id="c-setup-title"></h1>
           <p id="c-ready" role="status"></p>
-          <button id="c-start" class="c-primary" aria-describedby="c-ready">Start</button>
+          <div class="c-launch-actions">
+            <button id="c-place" type="button" hidden>Light placement colors</button>
+            <button id="c-start" class="c-primary" aria-describedby="c-ready">Start</button>
+          </div>
+        </div>
+        <div class="c-setup-options">
+          <fieldset id="c-session-mode">
+            <legend>Play mode</legend>
+            <div class="c-mode-options">
+              <label><input type="radio" name="c-play-mode" value="pods">Pods</label>
+              <label><input type="radio" name="c-play-mode" value="simulate" checked>Simulate</label>
+              <label hidden><input type="radio" name="c-play-mode" value="screen" disabled>Screen only</label>
+            </div>
+          </fieldset>
+          <div id="c-setup-presets">
+            <div id="c-presets" hidden>
+              <label for="c-preset-choice">Setup preset</label>
+              <div class="c-preset-actions">
+                <span id="c-preset-default">Default settings</span>
+                <select id="c-preset-choice" hidden></select>
+                <button id="c-preset-save" class="c-link">Save preset</button>
+              </div>
+              <small id="c-preset-note" role="status"></small>
+            </div>
+          </div>
         </div>
         <div class="c-columns">
           <div>
-            <div id="c-setup-presets">
-              <div id="c-presets" hidden>
-                <select id="c-preset-choice" aria-label="Preset"></select>
-                <button id="c-preset-save">Save preset</button><small id="c-preset-note" role="status"></small>
+            <div id="c-setup-practice">
+              <div id="c-practice" hidden>
+                <div class="practice-controls">
+                  <label><span id="c-who">Players</span><select id="c-participants"></select></label>
+                  <label><span id="c-format-title">Play style</span><select id="c-format"></select></label>
+                </div>
+                <div id="c-interval"></div>
+                <p id="c-rotation"></p>
+                <label class="practice-check"><input type="checkbox" id="c-coach-start"> Coach starts each turn</label>
+                <div class="c-roster">
+                  <button id="c-names" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m3-14v6m-3-3h6"/></svg><span id="c-name-action">Add player names</span></button>
+                  <span id="c-name-summary"></span>
+                </div>
               </div>
             </div>
-            <div id="c-setup-practice"></div>
+            <div id="c-game-fields" hidden></div>
             <div id="c-settings"></div>
             <div id="c-before"><div id="c-audio">
               <button id="c-mute">Mute</button>
@@ -533,15 +555,17 @@
                 <label><input type="checkbox" id="c-effects"> Arcade feedback</label>
                 <label>Volume <input type="range" min="0" max="100" id="c-volume"> <span id="c-volume-label"></span></label>
                 <button id="c-listen">Test sound</button>
+                <span id="c-audio-status" role="status"></span>
               </div>
-              <span id="c-audio-status" role="status"></span>
             </div></div>
           </div>
           <div>
             <div id="c-setup-map"></div>
             <div id="c-assign" hidden>
-              <div class="c-line"><button id="c-place">Light placement colors</button><button class="c-link" id="c-manage">Manage pods</button></div>
-              <button id="c-identify" aria-controls="c-roles" aria-expanded="false" class="c-link">Identify individual pods</button>
+              <div class="c-line">
+                <button id="c-identify" aria-controls="c-roles" aria-expanded="false" class="c-link">Identify individual pods</button>
+                <button class="c-link" id="c-manage">Manage pods</button>
+              </div>
               <div id="c-roles" hidden></div>
             </div>
           </div>
@@ -568,6 +592,7 @@
         <div class="ar-tools">
           <button id="c-again" class="c-primary">Run again</button>
           <button id="c-adjust">Settings</button>
+          <button id="c-final-undo" hidden>Undo</button>
           <button id="c-home">Back to library</button>
           <button id="c-final-project">Spectator ↗</button>
         </div>
@@ -577,6 +602,13 @@
       <div id="c-manual" hidden><label for="c-copy-text">Clipboard unavailable. Copy the selected text.</label><textarea id="c-copy-text" rows="6" readonly></textarea></div>
       <p id="c-message" role="alert"></p>
     </div>
+    <dialog id="c-leave" aria-labelledby="c-leave-title" aria-describedby="c-leave-note">
+      <form method="dialog">
+        <h2 id="c-leave-title">Leave this game?</h2>
+        <p id="c-leave-note"></p>
+        <div class="c-actions"><button value="stay" autofocus>Stay</button><button value="leave">End and leave</button></div>
+      </form>
+    </dialog>
     <dialog id="c-confirm" class="c-panel" aria-labelledby="c-restart-title">
       <form method="dialog">
         <h2 id="c-restart-title">Restart this game?</h2>

@@ -10,6 +10,7 @@ export const paths={
   star:"m12 2 3 6.5 7 .9-5.1 5 1.3 7-6.2-3.3-6.2 3.3 1.3-7-5.1-5 7-.9z",
   expand:"M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5",
   compact:"M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5",
+  undo:"M3 10h11a5 5 0 0 1 0 10h-3M8 5l-5 5 5 5",
   screen:"M3 4h18v13H3zM12 17v4M8 21h8",
   controls:"M3 6h4m4 0h10M3 18h10m4 0h4M7 3v6h4V3zM13 15v6h4v-6z",
   back:"M20 12H4m7-7-7 7 7 7"
@@ -33,25 +34,30 @@ export function iconButton(button,icon,name,only=false){
 
 export function libraryActivity(storage){
   const key="pod-playbook.library.activity.v1";
-  let stars=new Set(),played=new Map();
+  let stars=new Set(),played=new Map(),presetRuns=new Map();
   try {
     storage??=globalThis.localStorage;
     const data=JSON.parse(storage.getItem(key));
     if(Array.isArray(data?.stars))stars=new Set(data.stars.filter(k=>typeof k==="string"));
     if(Array.isArray(data?.played))played=new Map(data.played);
+    if(Array.isArray(data?.presetRuns))presetRuns=new Map(data.presetRuns);
   } catch { /* Private sessions still have in-memory collections. */ }
   function persist(){
-    try { storage.setItem(key,JSON.stringify({stars:[...stars],played:[...played]})); } catch {}
+    try { storage.setItem(key,JSON.stringify({stars:[...stars],played:[...played],presetRuns:[...presetRuns]})); } catch {}
   }
   return {
     favorites:()=>[...stars].reverse(), recent:()=>[...played.keys()].reverse().slice(0,10),
-    last:id=>played.get(id), has:id=>stars.has(id),
-    forget(id){stars.delete(id);played.delete(id);persist();},
+    last:id=>presetRuns.get(id)??played.get(id), has:id=>stars.has(id),
+    forget(id){stars.delete(id);played.delete(id);presetRuns.delete(id);persist();},
     toggle(id){if(!stars.delete(id))stars.add(id);persist();},
-    launch(id,options){
+    launch(id,options,source=id){
       played.delete(id);
-      played.set(id,structuredClone(options));
+      const setup=structuredClone(options);
+      played.set(id,setup);
+      presetRuns.delete(source);
+      if(source!==id)presetRuns.set(source,setup);
       if(played.size>100)played.delete(played.keys().next().value);
+      if(presetRuns.size>100)presetRuns.delete(presetRuns.keys().next().value);
       persist();
     }
   };

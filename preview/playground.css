@@ -5,7 +5,7 @@ body{-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
 a{color:var(--accent);font-weight:650;text-underline-offset:4px}
 button,select,nav a{font:inherit;font-weight:650;font-size:.91rem;color:var(--ink);border-radius:11px;background:white;border:1px solid #c7d5cb;padding:.64rem .94rem;min-height:44px;cursor:pointer;touch-action:manipulation}
-button:hover:enabled,select:hover,nav a:hover{background:#eff8ec;border-color:#719b83}
+button:hover:enabled,select:hover,nav a:hover{background-color:#eff8ec;border-color:#719b83}
 button:active:enabled{transform:translateY(1px)}
 :focus-visible{outline:3px solid #289564;outline-offset:3px}
 button:disabled{cursor:default;opacity:.55}

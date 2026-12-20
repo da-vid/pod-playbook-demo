@@ -3,7 +3,7 @@ import { starters } from "./starter-library.js?v=79";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=81";
+import { bindCoach } from "./coach.js?v=85";
 import { effectFrame } from "./pod-effects.js?v=79";
 import { bindRehearsal } from "./rehearsal.js?v=81";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=79";
@@ -149,6 +149,7 @@ window.addEventListener("pageshow", () => { leaving = false; refresh(); });
 
 const rehearsal = bindRehearsal(document.querySelector("#rehearsal"), kit, refresh);
 
+const classicHome = document.querySelector("#classic-home");
 const openCoach = document.querySelector("#open-coach");
 const coach = bindCoach({
   kit, refresh, identify, panel:document.querySelector(".pod-kit"),
@@ -173,7 +174,7 @@ async function showLibrary(create=false,sourceId,route) {
   main.hidden = true;
   coach.show(create,sourceId,route);
 }
-openCoach.onclick = () => { if (!coach.backToLibrary()) showLibrary(); };
+classicHome.onclick = openCoach.onclick = () => { if (!coach.backToLibrary()) showLibrary(); };
 
 function showBatteries() {
   const low = [], blocked = [], snapshots = [], missing = [];
@@ -224,7 +225,7 @@ function refresh() {
   const missing = activeRoles.length - assigned.size;
   const playing = state?.phase === "playing";
   const locked = busy || lockedForPlay();
-  openCoach.disabled = busy || rehearsal.locked || playing;
+  classicHome.disabled = openCoach.disabled = busy || rehearsal.locked || playing;
   coach.sync(busy);
   const single = !singleTest.hidden;
   const count = labels.length;

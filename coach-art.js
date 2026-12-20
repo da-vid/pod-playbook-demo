@@ -24,6 +24,27 @@ function puck([x,y],color,ink,scale) {
   </g>`;
 }
 
+export function toolCover(tool) {
+  const ink="#7ea89a";
+  const art={
+    pickup:`<rect x="115" y="38" width="90" height="49" rx="9" fill="#102d30" stroke="${ink}" stroke-width="3"/>
+      <text x="160" y="70" text-anchor="middle" font-size="25" font-weight="bold" fill="#c7f681">12 : 9</text>
+      ${puck([113,101],"#83bcff",ink,.75)}${puck([207,101],"#ffc391",ink,.75)}`,
+    buzzer:`${puck([120,76],"#c7f681",ink,1.35)}${puck([197,81],"#85c6ff",ink,1.35)}
+      <path d="M112 34l-6-9m16 6V20m10 15 6-9" fill="none" stroke="#c7f681" stroke-width="3" stroke-linecap="round"/>`,
+    quiz:`<rect x="128" y="24" width="63" height="61" rx="12" fill="#ece1fd" transform="rotate(-8 159 55)"/>
+      <text x="159" y="68" text-anchor="middle" font-weight="bold" font-size="37" fill="#52377d">?</text>
+      ${puck([160,106],"#ccabff",ink,1.1)}`,
+    fastest:`<path d="M150 28h20m-10 0v8m20 4 7-7" fill="none" stroke="#ffc08a" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="160" cy="65" r="29" fill="#442a2a" stroke="#ffc08a" stroke-width="4"/>
+      <path d="M160 49v17l11 6" fill="none" stroke="#ffc08a" stroke-width="4" stroke-linecap="round"/>
+      ${puck([160,111],"#ffc08a",ink,1)}`,
+  };
+  return `<svg viewBox="0 0 320 140" aria-hidden="true" preserveAspectRatio="xMidYMid meet"
+    font-family="system-ui,sans-serif"><path d="${markings.grid}" fill="none" stroke="#b7dfc6" opacity=".12"/>
+    ${art[tool]}</svg>`;
+}
+
 function player([x,y],ink) {
   return `<g class="player" transform="translate(${x} ${y})">
     <circle r="11" fill="${ink}" stroke="#fff" stroke-width="1.6"/>

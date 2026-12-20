@@ -1,4 +1,6 @@
 .wordmark {
+  color:inherit;
+  text-decoration:none;
   display: inline-flex;
   align-items: center;
   gap: .65rem;

@@ -1,7 +1,8 @@
 import {buzzer} from "./engine/buzzer.js?v=81";
-import {pickup,publicBoard} from "./engine/game-tools.js?v=81";
-import {action,element,gameBoard} from "./game-board.js?v=81";
-import {gameSettings} from "./game-settings.js?v=81";
+import {pickup,publicBoard} from "./engine/game-tools.js?v=83";
+import {action,gameBoard} from "./game-board.js?v=83";
+import {gameSettings} from "./game-settings.js?v=83";
+import {iconButton} from "./coach-ui.js?v=83";
 
 const pad=n=>String(n).padStart(2,"0");
 function clock(ms,round=Math.ceil){
@@ -29,8 +30,6 @@ function pickupView(g,c,now){
 }
 function pickupActions(g,c){
   const actions=[];
-  if(g.phase==="running")actions.push(["Pause","pause"]);
-  if(g.phase==="paused")actions.push(["Resume","resume"]);
   if(g.phase==="expired" || g.phase==="paused"){
     actions.push(["+30 s","extend",30],["+1 min","extend",60]);
     if(g.time)actions.push(["−30 s","extend",-30]);
@@ -142,45 +141,45 @@ export function routeGameTap(p,c,send){
   if(seat>=0 && p.cue==="game-"+seat)send("tap",seat,p.at);
 }
 
-export function gameController({$,kit,labels,virtual,activity,presets,change,link,audio,home,refresh,native}){
+export function gameController({$,kit,labels,virtual,activity,presets,change,link,audio,mode,prepare,changed,refresh,native}){
   let entry,form,g,c,board,timer,seen,lastView,buttons,confirming=false;
-  const live=$("gameplay"),actions=$("game-actions");
-  function setup(base,preset){
+  const live=$("gameplay"),actions=$("game-actions"),host=$("game-board");
+  const pause=$("game-pause"),finish=$("game-finish"),undo=$("game-undo"),finalUndo=$("final-undo");
+
+  function setup(base,options){
     stop();
     entry=base;
-    presets.reset(preset);
-    $("game-title").textContent=entry.definition.name;
-    $("game-desc").textContent=entry.definition.instructions;
-    function load(options){
-      form=gameSettings($("game-fields"),entry.tool,options,labels);
-      presets.mount($("game-presets"),entry.id,()=>form.read(),load);
-    }
-    load(preset?.options??activity.last(entry.id));
-    change("gameset");
+    form=gameSettings($("game-fields"),entry.tool,options,mode,labels,changed);
   }
   function stop(){
     clearInterval(timer);
-    if(g){
-      if(!virtual() && c.labels.length)void kit.dark();
-      audio.reset();
-      link.hide();
-    }
+    if(!g)return;
+    if(c.mode==="pods" && !virtual() && c.labels.length)void kit.dark();
+    audio.reset();
+    link.hide();
     g=null;
   }
   function start(){
     const options=form.read();
     if(!options)return;
-    c=form.config(options);
+    const config=form.config(options);
+    if(config.mode==="pods" && !config.labels.length){changed();return;}
+    stop();
+    prepare();
+    c=config;
     audio.reset();audio.unlock();
     const {names,...preferences}=options.settings;
-    activity.launch(presets.id??entry.id,{...options,settings:preferences});
+    activity.launch(presets.id??entry.id,{...options,settings:preferences},entry.id);
     g=entry.tool==="pickup"?pickup(c,performance.now()):buzzer(entry.tool,c,performance.now());
     lastView=buttons="";
     confirming=false;
     seen=0;
-    board=gameBoard($("game-board"),send);
+    board=gameBoard(host,send,c.mode==="simulate");
+    live.append(host);
     live.dataset.tool=entry.tool;
+    live.classList.toggle("gt-many",c.players>4);
     $("game-live-title").textContent=entry.definition.name;
+    undo.hidden=!["pickup","quiz"].includes(entry.tool);
     change("gameplay");
     refresh();
     render();
@@ -202,45 +201,75 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
     }
     const view=projectGame(g,c,now);
     view.title=entry.definition.name;
+    view.mode=c.mode==="pods" && virtual()?"Demo kit":c.mode==="pods"?"Physical pods":c.mode==="simulate"?"Simulation":"Screen only";
+    if(c.mode==="simulate")for(const row of view.rows){
+      row.pod=c.labels[row.index];
+      row.detail=row.detail.replace(/^Pod [A-L](?: · )?/,"");
+    }
     const data=publicBoard(view);
     const online=labels();
     for(const row of view.rows){
       const label=c.labels[row.index];
-      if(!label)continue;
+      if(c.mode!=="pods")continue;
+      if(!label){
+        row.detail=[row.detail,"On screen"].filter(Boolean).join(" · ");
+        continue;
+      }
       if(!online.includes(label))row.detail="Pod "+label+" offline · use screen";
       else if(!virtual())kit.light(label,row.light,false,row.light?"game-"+row.index:null)?.catch(()=>{});
     }
     board(view);
     const key=JSON.stringify(data);
     if(key!==lastView){link.tool(data);lastView=key;}
-    $("game-undo").hidden=!["pickup","quiz"].includes(entry.tool);
-    $("game-undo").disabled=!g.canUndo || (entry.tool==="quiz" && g.phase==="ended");
+    undo.disabled=finalUndo.disabled=!g.canUndo || (entry.tool==="quiz" && g.phase==="ended");
+    if(g.phase==="ended"){
+      if(host.parentElement!==$("final")){
+        clearInterval(timer);
+        finalUndo.hidden=entry.tool!=="pickup";
+        $("result").textContent=view.title+" results";
+        $("error").textContent="";
+        $("final").replaceChildren(host);
+        change("results");
+        refresh();
+      }
+      return;
+    }
+    const paused=g.phase==="paused";
+    const pauseLabel=paused?"Resume":"Pause";
+    if(pause.getAttribute("aria-label")!==pauseLabel)iconButton(pause,paused?"play":"pause",pauseLabel);
+    pause.hidden=entry.tool!=="pickup" || g.phase==="expired";
     const options=entry.tool==="pickup"?pickupActions(g,c):buzzerActions(g,c);
-    const done=g.phase==="ended";
-    const signature=JSON.stringify([options,done,confirming]);
+    const signature=JSON.stringify([options,confirming]);
     if(signature===buttons)return;
     buttons=signature;
-    const items=options.map(([label,type,value],i)=>action(label,()=>send(type,value),i?"":"c-primary"));
-    if(done)items.splice(0);
-    if(done)items.push(action("Play again",()=>{stop();start()},"c-primary"),
-      action("Settings",()=>{stop();change("gameset");form.update();refresh()}),
-      action("Library",exit));
-    else if(confirming)items.push(action("Keep playing",()=>{confirming=false;render()}),
-      action("End game",()=>send("end"),"gt-end"));
-    else items.push(action("Finish",()=>{confirming=true;render()}));
+    const items=confirming ? [action("Keep playing",()=>{confirming=false;render();finish.focus();}),
+      action("End game",()=>send("end"),"gt-end")] :
+      options.map(([label,type,value],i)=>action(label,()=>send(type,value),i?"":"c-primary"));
     actions.replaceChildren(...items);
+    if(confirming)items[0].focus();
   }
-  function exit(){stop();refresh();home()}
-  $("game-library").onclick=exit;
-  $("game-start").onclick=start;
-  $("game-undo").onclick=()=>send("undo");
+
+  iconButton(finish,"stop","Finish");
+  iconButton(undo,"undo","Undo");
+  iconButton(finalUndo,"undo","Undo");
+  iconButton($("game-project"),"screen","Spectator");
+  pause.onclick=()=>send(g.phase==="paused"?"resume":"pause");
+  finish.onclick=()=>{confirming=!confirming;render();};
+  undo.onclick=finalUndo.onclick=()=>send("undo");
   $("game-project").hidden=native;
-  $("game-project").onclick=()=>{$("message").textContent=link.open()?"":"Allow pop-ups to open the spectator window."};
+  $("game-project").onclick=()=>{$("message").textContent=link.open()?"":"Allow pop-ups to open the spectator window.";};
   return {
-    setup,stop,get active(){return !!g},
-    sync(){if(!g && !$("gameset").hidden)form?.update()},
-    event(p){
-      if(g && !virtual())routeGameTap(p,c,send);
-    }
+    setup,stop,start,get active(){return !!g},
+    pauseForExit(){
+      if(entry.tool!=="pickup" || g?.phase!=="running")return false;
+      send("pause");
+      return g.phase==="paused";
+    },
+    resumeAfterExit(){if(g?.phase==="paused")send("resume");},
+    canReplay(){return c.mode!=="pods" || form.config(form.read(false)).labels.join("")===c.labels.join("");},
+    preview(){return form.config(form.read(false));},
+    read(){return form.read();},
+    sync(){form?.update();},
+    event(p){if(g && c.mode==="pods" && !virtual())routeGameTap(p,c,send);}
   };
 }

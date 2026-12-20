@@ -2,21 +2,21 @@ import {presetStore} from "./presets.js?v=81";
 export function presetControls($,activity,open){
   const store=presetStore(), bar=$("presets"), dialog=$("preset-panel");
   const pick=$("preset-choice"), title=$("preset-name"), error=$("preset-error");
-  let source,read,apply,active;
+  let source,read,apply,active,last=false;
   function draw(message=""){
     const entries=store.list(source);
-    pick.replaceChildren(new Option("Default setup",""),...entries.map(p=>new Option(p.name,p.id)));
+    pick.replaceChildren(new Option("Default settings",""),...entries.map(p=>new Option(p.name,p.id)));
     if(activity.last(source))pick.add(new Option("Last played","last"));
-    pick.value=active?.id??"";
-    pick.hidden=!entries.length;
+    pick.value=active?.id??(last?"last":"");
+    pick.hidden=pick.options.length===1;
+    $("preset-default").hidden=!pick.hidden;
     $("preset-save").textContent=active ? "Manage preset" : "Save preset";
     $("preset-note").textContent=message;
   }
   pick.onchange=()=>{
     active=store.list(source).find(r=>r.id===pick.value);
-    const last=pick.value==="last";
+    last=pick.value==="last";
     apply(active?.options ?? (last ? activity.last(source) : null));
-    if(last)pick.value="last";
   };
   $("preset-save").onclick=()=>{
     title.value=active?.name??"";
@@ -36,6 +36,7 @@ export function presetControls($,activity,open){
       const options=read();
       if(!options)throw Error("Check your setup before saving.");
       active=store.save(source,title.value,options,id);
+      last=false;
       done("Saved");
     }catch(e){error.textContent=e.message;}
   }
@@ -60,7 +61,7 @@ export function presetControls($,activity,open){
       }));
     },
     get id(){return active?.id},
-    reset(preset){active=preset;},
+    reset(preset,useLast=false){active=preset;last=!preset && useLast;},
     mount(host,id,get,load){
       source=id;read=get;apply=load;
       if(active?.source!==source)active=null;

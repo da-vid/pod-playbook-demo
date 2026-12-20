@@ -7,6 +7,25 @@ export function supported(d) {
     .flatMap(players=>practiceOptions(d,players).map(option=>({...option,players})));
 }
 
+function countChoices(values,noun) {
+  const counts=[...new Set(values)].sort((a,b)=>a-b);
+  const first=counts[0],last=counts.at(-1);
+  if(counts.length===1)return first+" "+noun+(first===1?"":"s");
+  const choices=last-first===counts.length-1 ? first+"–"+last :
+    counts.slice(0,-1).join(", ")+" or "+last;
+  return choices+" "+noun+"s";
+}
+
+export function practiceSummary(d) {
+  const options=d.practice ? supported(d) : [];
+  if(!options.length)return [d.guide?.players,countChoices([Object.keys(d.layout.positions).length],"pod")].filter(Boolean);
+  const noun=d.practice.kind==="team" ? "team" : "player";
+  const perSeat=options[0].pods/options[0].players;
+  const pods=options.length>1 && Number.isInteger(perSeat) && options.every(o=>o.pods===o.players*perSeat) ?
+    countChoices([perSeat],"pod")+" per "+noun : countChoices(options.map(o=>o.pods),"pod");
+  return [countChoices(options.map(o=>o.players),noun),pods];
+}
+
 export function matchingOptions(d,filters) {
   return supported(d).filter(o=>(!filters.players || o.players===Number.parseInt(filters.players)) &&
     (!filters.pods || o.pods===Number(filters.pods)) && (!filters.format || o.format===filters.format) &&

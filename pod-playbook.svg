@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Pod Playbook logo, illustrated pod</title>
+  <rect width="256" height="256" rx="56" fill="#153e35"/>
+  <path d="M13 106C23 67 72 42 128 42c52 0 96 21 113 49" fill="none" stroke="#91b483" stroke-width="3.5" stroke-linecap="round" opacity=".35"/>
+  <path d="M34 184c24 16 61 24 99 23 39-1 70-11 90-25" fill="none" stroke="#91b483" stroke-width="3" stroke-linecap="round" opacity=".24"/>
+  <path d="M49 155c12-16 53-27 97-26 48 1 88 13 94 28 8 20-32 35-86 36-52 1-120-18-105-38z" fill="#102d2b" opacity=".65"/>
+  <path d="M20 117c2 29 39 58 103 66 46 5 92-12 108-37 5-8 7-21 6-29z" fill="#234c46"/>
+  <path d="M21 112C24 81 70 58 126 58c59-1 106 23 110 53 4 32-41 57-104 59-61 2-114-23-111-58z" fill="#4a776a"/>
+  <path d="M41 109c4-24 39-43 84-43 47-1 87 19 91 44 4 26-34 48-85 50-51 2-94-21-90-51z" fill="#c7f681"/>
+  <path d="M60 103c12-15 34-24 58-25" fill="none" stroke="#f0ffda" stroke-width="6" stroke-linecap="round" opacity=".75"/>
+  <path d="M113 89q-5-3-5 3v42q0 6 5 3l46-22q5-3 0-6z" fill="#153e35"/>
+</svg>

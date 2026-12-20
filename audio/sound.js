@@ -23,6 +23,7 @@ export const sounds={
 };
 
 export function samples(key,take="A"){
+  if(key==="horn")return synthesize("pressure",[[0,196,940],[0,246,940],[0,392,940]],"A");
   return synthesize(key,sounds[key].notes,take);
 }
 
@@ -54,11 +55,16 @@ export function admit(key,p,last,now){
   return elapsed>=140;
 }
 
-export function createAudio(p,onError){
+export function createAudio(p,onError,native){
+  // The device handles one voice. Keep priority and preferences in the shared mixer.
+  function send(message,report){
+    try { native.postMessage(message).then(report,onError); }
+    catch(error){onError(error);}
+  }
   let ctx,output,last,voice;
   const cache=new Map();
   function unlock(){
-    if(p.muted)return;
+    if(native || p.muted)return;
     try {
       if (typeof document !== "undefined" && document.documentElement.hasAttribute("data-native-ble")) {
         // Reassert after interruptions. Older WebKit falls back to the native session.
@@ -78,6 +84,7 @@ export function createAudio(p,onError){
     }catch{onError();}
   }
   function stop(){
+    if(native && last)send({action:"stop"});
     last=null;
     if(!voice)return;
     const {gain,source}=voice;
@@ -92,15 +99,20 @@ export function createAudio(p,onError){
     if(!dataCache.has(id))dataCache.set(id,samples(key,take));
     return dataCache.get(id);
   }
-  function play(key,take="A",speed=1,horn=false){
+  function play(key,take="A",speed=1,horn=false,report){
     if(horn)stop();
     const now=performance.now();
     if(!admit(key,p,last,now))return false;
+    if(native){
+      last={key,time:now};
+      send({action:"play",key:horn?"horn":key,volume:p.volume/100,speed},report);
+      return true;
+    }
     unlock();
     if(!ctx)return false;
     const id=horn?"period-horn":take+key;
     if(!cache.has(id)){
-      const data=horn?synthesize("pressure",[[0,196,940],[0,246,940],[0,392,940]],"A"):prepare(key,take);
+      const data=horn?samples("horn"):prepare(key,take);
       const buffer=ctx.createBuffer(1,data.length,rate);
       buffer.copyToChannel(data,0);
       cache.set(id,buffer);
@@ -119,5 +131,6 @@ export function createAudio(p,onError){
   return {unlock,play,stop,prepare,update(){
     if(output)output.gain.setTargetAtTime(p.volume/100,ctx.currentTime,.01);
     if(p.muted || !p.volume || (last && !p[sounds[last.key].group]))stop();
+    else if(native && last)send({action:"volume",volume:p.volume/100});
   }};
 }

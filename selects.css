@@ -1,0 +1,28 @@
+/* Native pickers retain OS keyboard and touch behavior. Leave room for the
+   same inset chevron on the light controls and dark diagnostics. */
+select, #player-count, #effects select, .is-softball select, .draft-tools select, .harness select, .toolbar select {
+  -webkit-appearance:none;
+  appearance:none;
+  font:inherit;
+  font-size:.95rem;
+  font-weight:660;
+  line-height:1.3;
+  min-height:44px;
+  max-width:100%;
+  padding-inline-end:2.1rem;
+  text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%2334544b' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right .65rem center;
+  background-size:16px;
+}
+:is(main.harness,main.is-softball,main.is-rehearsal) select, #player-count, #effects select, .draft-tools select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23c4d9cf' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 6l5 5 5-5'/%3E%3C/svg%3E");
+}
+select option { font:inherit }
+@media (max-width:625px), (pointer:coarse) {
+  select, #player-count, #effects select, .is-softball select, .draft-tools select, .harness select, .toolbar select { font-size:1rem }
+}
+@media (forced-colors:active) {
+  select { appearance:auto; background-image:none !important }
+}
