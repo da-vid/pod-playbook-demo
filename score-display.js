@@ -77,7 +77,7 @@ export function scoreDisplay(root) {
 export function spectatorLink() {
   const feed = scoreboardFeed();
   const room = crypto.randomUUID();
-  let channel, popup;
+  let channel, popup, tool;
   function send(message) {
     if (message && popup && !popup.closed) channel.postMessage(message);
   }
@@ -88,20 +88,22 @@ export function spectatorLink() {
     }
     if (!channel) {
       channel = new BroadcastChannel(room);
-      channel.onmessage = event => send(feed.receive(event.data));
+      channel.onmessage = event => send(tool && event.data?.type==="ready" ? tool : feed.receive(event.data));
     }
-    popup = window.open("scoreboard.html?v=69#" + room, "_blank", "popup,width=1100,height=700");
+    popup = window.open("scoreboard.html?v=81#" + room, "_blank", "popup,width=1100,height=700");
     if (popup) popup.opener = null;
     return Boolean(popup);
   }
   return {
     open,
+    tool(view){ tool={type:"tool",view}; send(tool); },
     publish(snapshot,settings) {
+      tool=null;
       const frame = feed.publish(snapshot, timestamp(),settings);
       send(frame);
       return frame;
     },
     heartbeat() { send({ type: "alive" }); },
-    hide() { send(feed.hide()); },
+    hide() { tool=null; send(feed.hide()); },
   };
 }

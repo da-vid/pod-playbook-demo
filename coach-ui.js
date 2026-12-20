@@ -46,6 +46,7 @@ export function libraryActivity(storage){
   return {
     favorites:()=>[...stars].reverse(), recent:()=>[...played.keys()].reverse().slice(0,10),
     last:id=>played.get(id), has:id=>stars.has(id),
+    forget(id){stars.delete(id);played.delete(id);persist();},
     toggle(id){if(!stars.delete(id))stars.add(id);persist();},
     launch(id,options){
       played.delete(id);
@@ -67,6 +68,7 @@ export function collections(entries,activity){
   const find=ids=>ids.map(id=>lookup.get(id)).filter(Boolean);
   add("Favorites",find(activity.favorites()),true);
   add("Recently played",find(activity.recent()),true);
+  entries=entries.filter(e=>!e.preset && !e.tool);
   const select=fn=>entries.filter(e=>!isTrainingTool(e) && fn(e.definition.tags??{}));
   add("What’s New",entries.filter(e=>e.fresh));
   add("Training Tools",entries.filter(isTrainingTool),true);

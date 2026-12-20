@@ -1,9 +1,9 @@
 // Advisory checks on validated execution plans. Keep this outside validation,
 // scoring and live play, and keep every finding traceable to one court.
 import {layouts} from "./engine/practice.js?v=79";
-import {runScenarios} from "./engine/scenarios.js?v=79";
+import {runScenarios} from "./engine/scenarios.js?v=81";
 import {pulsePeriod} from "./engine/feedback.js?v=79";
-import {authorPrompt} from "./authoring.js?v=79";
+import {authorPrompt} from "./authoring.js?v=81";
 
 const taps=s=>(s.on??[]).filter(r=>r.event==="tap");
 const hit=r=>["correct","hit"].includes(r.record);

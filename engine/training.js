@@ -33,6 +33,7 @@ export function trainingPlan(t){
     case "count":
       check(["laps","trips","legs","reps"].includes(t.unit),"training.unit","use laps, trips, legs or reps");
       for(const k of ["pair","teams"])if(k in t)check(typeof t[k]==="boolean","training."+k,"expected boolean");
+      if(!t.pair)settings.guardMs=number("Ignore repeat taps",300,3000,300,"ms");
       Object.assign(settings,{timed:flag("Count until time runs out"),
         count:number("Target "+t.unit,1,100,5),seconds:number("Time limit",5,600,30,"s")});
       break;

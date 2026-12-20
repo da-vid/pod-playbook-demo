@@ -1,4 +1,4 @@
-import {validateTraining} from "./training.js?v=79";
+import {validateTraining} from "./training.js?v=81";
 import {localPlan} from "./parallel.js?v=79";
 import { validatePresentation } from "./presentation.js?v=66";
 import { validatePractice } from "./practice.js?v=79";

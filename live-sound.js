@@ -1,5 +1,5 @@
-import { iconButton } from "./coach-ui.js?v=79";
-import { createAudio, preferences, sounds } from "./audio/sound.js";
+import { iconButton } from "./coach-ui.js?v=81";
+import { createAudio, preferences, sounds } from "./audio/sound.js?v=81";
 
 // Fixed production mix. Playground stars and audition settings are independent.
 export const arcade=Object.freeze({error:"B",countdown:"B",release:"B",bust:"D"});
@@ -109,5 +109,10 @@ export function coachAudio(root) {
     if (keys.length) window.requestIdleCallback(warm);
   }
   if (window.requestIdleCallback) window.requestIdleCallback(warm);
-  return {...live,unlock:audio.unlock};
+  return {...live,unlock:audio.unlock,cue(key,streak=1){
+    try {
+      if(key==="horn")audio.play("pressure","A",1,true);
+      else audio.play(key,arcade[key]??"A",key==="hit"?Math.min(1.75,1+.17*(streak-1)):1);
+    }catch{failed();}
+  }};
 }

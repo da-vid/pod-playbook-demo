@@ -385,7 +385,11 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
         else if(type==="watch" && l.points<opts.attempts)arm(l,time);
         else if(type==="count" && l.time==null){
           clear(l);
-          light(l,[l.pods[l.points%l.pods.length]],"target");
+          if(opts.guardMs && time<l.last+opts.guardMs){
+            // Acknowledge once, then dim without an active cue until rearmed.
+            l.lights=[{pod:l.pods[0],mode:"held",color:palette.target,effect:"dim"}];
+            l.due=l.last+opts.guardMs;
+          }else light(l,[l.pods[l.points%l.pods.length]],"target");
         }else clear(l);
       }
     }

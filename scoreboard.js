@@ -1,5 +1,6 @@
+import {gameBoard} from "./game-board.js?v=81";
 import { arenaDisplay } from "./arena.js?v=79";
-import { scoreDisplay } from "./score-display.js?v=79";
+import { scoreDisplay } from "./score-display.js?v=81";
 import { scoreboardFeed } from "./engine/views.js?v=79";
 
 const main = document.querySelector("main");
@@ -7,6 +8,11 @@ const signal = document.querySelector("#signal");
 const board=document.querySelector("#arena");
 const arena=arenaDisplay(board);
 let display;
+const tools=document.createElement("div");
+tools.className="gt-spectator";
+main.append(tools);
+const renderTool=gameBoard(tools);
+tools.hidden=true;
 const classic = scoreDisplay(main.querySelector(".score-display"));
 const feed = scoreboardFeed();
 const room = location.hash.slice(1);
@@ -28,7 +34,17 @@ if (room) {
       if (!main.hidden) signal.hidden = true;
       return;
     }
+    if(data?.type==="tool"){
+      lastSeen=performance.now();
+      main.hidden=tools.hidden=false;
+      board.hidden=signal.hidden=main.querySelector("h1").hidden=main.querySelector(".score-display").hidden=true;
+      document.body.classList.add("view-arena");
+      display=null;
+      renderTool(data.view);
+      return;
+    }
     if (!feed.accept(data)) return;
+    tools.hidden=true;
     lastSeen = performance.now();
     main.hidden = false;
     signal.hidden = true;
@@ -46,7 +62,7 @@ if (room) {
     if (performance.now() - lastSeen > 5000) {
       signal.hidden = false;
       signal.textContent = "Coach disconnected. Reopen the scoreboard from the drill.";
-    } else if (!main.hidden) display.tick();
+    } else if (!main.hidden) display?.tick();
   }, 100);
 } else signal.textContent = "Open this scoreboard from the coach’s drill.";
 

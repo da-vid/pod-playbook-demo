@@ -1,5 +1,5 @@
 // Source is portable data. Only the detached, checked execution plan reaches the runner.
-import {expandTraining} from "./training.js?v=79";
+import {expandTraining} from "./training.js?v=81";
 import {formula,reserved} from './expression.js';
 import {check,fields,id} from './checks.js';
 

@@ -1,24 +1,27 @@
+import {catalog} from "./game-settings.js?v=81";
+import {gameController} from "./game-controller.js?v=81";
+import {presetControls} from "./preset-controls.js?v=81";
 import { showConnectionBadge } from "./connection-status.js?v=79";
-import { iconButton, paceControl, restartGesture, libraryActivity, isTrainingTool, collections, dragShelf } from "./coach-ui.js?v=79";
+import { iconButton, paceControl, restartGesture, libraryActivity, isTrainingTool, collections, dragShelf } from "./coach-ui.js?v=81";
 import { arenaDisplay } from "./arena.js?v=79";
-import { coachAudio } from "./live-sound.js?v=79";
+import { coachAudio } from "./live-sound.js?v=81";
 import { kitColors } from "./placement-palette.js";
 import { coachHistory } from "./coach-navigation.js";
-import { walkthrough } from "./walkthrough.js?v=79";
-import { libraryControls, showTags } from "./library-filters.js?v=79";
+import { walkthrough } from "./walkthrough.js?v=81";
+import { libraryControls, showTags } from "./library-filters.js?v=81";
 import { annotate, guideSections, liveMap } from "./playbook-map.js?v=79";
-import { durationSeconds, repGoal } from "./engine/format-3.js?v=79";
+import { durationSeconds, repGoal } from "./engine/format-3.js?v=81";
 import { showResponse } from "./pod-effects.js?v=79";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=79";
-import { createPracticeRunner } from "./engine/practice-runner.js?v=79";
-import { practiceControls } from "./coach-practice.js?v=79";
+import { createPracticeRunner } from "./engine/practice-runner.js?v=81";
+import { practiceControls } from "./coach-practice.js?v=81";
 import { layouts } from "./engine/practice.js?v=79";
 import { courtView, resultText } from "./engine/views.js?v=79";
-import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=79";
-import { animateLight } from "./rehearsal.js?v=79";
-import { bindCoachAuthor } from "./coach-author.js?v=79";
+import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=81";
+import { animateLight } from "./rehearsal.js?v=81";
+import { bindCoachAuthor } from "./coach-author.js?v=81";
 import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=79";
-import { spectatorLink, timestamp } from "./score-display.js?v=79";
+import { spectatorLink, timestamp } from "./score-display.js?v=81";
 import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=79";
 import { cover } from "./coach-art.js?v=46";
 
@@ -113,7 +116,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     document.title=(writing ? "Create with AI" : "Drill library")+" · Pod Playbook";
     for (const section of root.querySelectorAll(".c-content > section")) section.hidden = section.id !== "c-"+next;
     screen=next;
-    if(next!=="live" && next!=="results") audio.reset();
+    if(next!=="live" && next!=="results" && next!=="gameplay") audio.reset();
     const toolbar=$(next).querySelector(".ar-tools");
     (toolbar ?? $("before")).append($("audio"));
     $("audio-options").hidden=true;
@@ -154,48 +157,88 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     } : connection,!demo && !!low.length);
   }
   const activity=libraryActivity();
+  const presets=presetControls($,activity,showDialog);
+  const tools=catalog;
+  const games=gameController({$,kit,labels,virtual:()=>demo,activity,presets,change,link,audio,home:goLibrary,refresh,native});
+  function openTool(base,preset){
+    item=base;
+    usingKit=false;
+    games.setup(base,preset);
+  }
+  function openSpecial(entry){
+    const base=entry.base??entry;
+    if(base.tool)return openTool(base,entry.preset);
+    select(base,false,entry.preset);
+    applyPreset(entry.preset.options);
+  }
   const controls=libraryControls($,list);
   function list() {
     $("create").textContent=editor.pending ? "Continue draft" : "Create with AI";
     $("create").classList.toggle("c-new",!editor.pending);
-    const visible=controls.apply(rows.filter(({definition:d,saved,id})=>
-      filter==="browse" || filter==="all" || (filter==="training" ? isTrainingTool({definition:d,id}) : filter==="saved" ? saved : layouts(d).some(court=>rolesOf(court).length<=labels().length) && !hardwareBlocker(d))),filter==="ready" ? labels().length : undefined);
+    const extras=presets.entries([...rows,...tools]);
+    const source=filter==="presets" ? extras : filter==="games" ? tools :
+      filter==="browse" ? [...rows,...tools,...extras] : rows;
+    const visible=controls.apply(source.filter(({definition:d,saved,id})=>
+      ["browse","presets","games","all"].includes(filter) || (filter==="training" ? isTrainingTool({definition:d,id}) : filter==="saved" ? saved : layouts(d).some(court=>rolesOf(court).length<=labels().length) && !hardwareBlocker(d))),filter==="ready" ? labels().length : undefined);
     $("show-matches").textContent="Show "+visible.length+(visible.length===1 ? " drill" : " drills");
     const query=!$("clear").hidden;
     function tile(entry,quick=false){
       const box=make("div",undefined,"c-tile");
       const {definition:d,category,style,saved}=entry;
-      const card=button("",()=>select(entry),"c-card");
+      const special=entry.preset || entry.tool;
+      const name=entry.preset?.name??d.name;
+      const card=button("",()=>special ? openSpecial(entry) : select(entry),"c-card");
       const art=make("div",undefined,"c-art");
-      art.innerHTML=cover(d);
-      art.style.background=art.firstElementChild.style.background;
-      const sizes=[...new Set(layouts(d).map(court=>rolesOf(court).length))].sort((a,b)=>a-b);
-      const range=sizes.length>2 && sizes.at(-1)-sizes[0]===sizes.length-1;
-      const badge=make("span",range ? sizes[0]+"–"+sizes.at(-1)+" pods" :
-        sizes.length===1 ? countText(sizes[0]) : sizes.join(" / ")+" pods","c-count");
-      art.append(badge);
-      const copy=make("span",undefined,"c-copy");
-      copy.append(make("strong",d.name),make("span",d.tags?.format ? [d.tags.skills?.[0],d.tags.format].filter(Boolean).join(" · ") : category+" · "+style));
-      if (d.guide?.summary) copy.append(make("span",d.guide.summary,"c-summary"));
-      if (entry.fresh && entry.notes) copy.append(make("span",entry.notes));
-      card.append(art,copy,make("span","→","c-arrow"));
+      if(special){
+        art.classList.add("c-custom-art");
+        art.dataset.kind=(entry.base??entry).tool??"preset";
+        art.append(make("span",entry.preset ? "Preset" : "Game Tool","c-count"),
+          make("strong",(entry.base??entry).glyph??"▶"));
+        const copy=make("span",undefined,"c-copy");
+        copy.append(make("strong",name),make("span",entry.preset ? d.name : d.instructions));
+        if(entry.preset){
+          const o=entry.preset.options;
+          const who=o.settings.kind==="team"?"team":"player";
+          const info=[o.players && o.players+" "+who+(o.players===1?"":"s"),
+            o.settings.timed==="timed" && o.settings.duration+" min",o.settings.timed==="open" && "Open play",
+            o.settings.series==="off" ? "Single rounds" : o.settings.rounds && o.settings.rounds+" rounds",
+            o.count && (o.autoPods?"Auto":o.count+" pods"),
+            o.settings.seconds && o.settings.seconds+" s",o.settings.moveMs && o.settings.moveMs/1000+" s per light"];
+          copy.append(make("span",info.filter(Boolean).join(" · "),"c-summary"));
+        }
+        card.append(art,copy,make("span","→","c-arrow"));
+      }else{
+        art.innerHTML=cover(d);
+        art.style.background=art.firstElementChild.style.background;
+        const sizes=[...new Set(layouts(d).map(court=>rolesOf(court).length))].sort((a,b)=>a-b);
+        const range=sizes.length>2 && sizes.at(-1)-sizes[0]===sizes.length-1;
+        const badge=make("span",range ? sizes[0]+"–"+sizes.at(-1)+" pods" :
+          sizes.length===1 ? countText(sizes[0]) : sizes.join(" / ")+" pods","c-count");
+        art.append(badge);
+        const copy=make("span",undefined,"c-copy");
+        copy.append(make("strong",d.name),make("span",d.tags?.format ? [d.tags.skills?.[0],d.tags.format].filter(Boolean).join(" · ") : category+" · "+style));
+        if (d.guide?.summary) copy.append(make("span",d.guide.summary,"c-summary"));
+        if (entry.fresh && entry.notes) copy.append(make("span",entry.notes));
+        card.append(art,copy,make("span","→","c-arrow"));
+      }
       if (saved) card.classList.add("c-saved");
       const star=iconButton(button("",()=>{
         activity.toggle(entry.id);
         list();
         const replacement=[...$("list").querySelectorAll(".c-star")].find(b=>b.dataset.drill===entry.id);
         replacement?.focus({preventScroll:true});
-      },"c-star"),"star","Favorite "+d.name,true);
+      },"c-star"),"star","Favorite "+name,true);
       star.dataset.drill=entry.id;
       star.setAttribute("aria-pressed",String(activity.has(entry.id)));
       box.append(card,star);
       if(quick)box.append(iconButton(button("",()=>{
+        if(special)return openSpecial(entry);
         select(entry,true);
         const last=activity.last(entry.id);
         if(last?.settings && validSettings(specs(),last.settings))settings=Object.fromEntries(
           Object.keys(specs()).map(key=>[key,last.settings[key]]));
         setup(last?.pods!==false && !hardwareBlocker(current()));
-      },"c-quick"),"play","Quick play "+d.name,true));
+      },"c-quick"),"play","Quick play "+name,true));
       return box;
     }
     const browse=filter==="browse" && !query;
@@ -203,6 +246,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     const expanded=new Set([...host.querySelectorAll(".c-shelf.expanded")].map(s=>s.ariaLabel));
     const offsets=new Map([...host.querySelectorAll(".c-shelf")].map(s=>[s.ariaLabel,s.scrollLeft]));
     host.classList.toggle("explore",browse);
+    host.classList.toggle("gt-cards",filter==="games");
     const cards=browse ? collections(visible,activity).map(({title,items,quick})=>{
       const section=make("section"),head=make("div",undefined,"c-line");
       const scroller=make("div",undefined,"c-shelf");
@@ -222,10 +266,11 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       dragShelf(scroller);
       section.append(head,scroller);
       return section;
-    }) : visible.map(entry=>tile(entry,filter==="training"));
+    }) : visible.map(entry=>tile(entry,filter==="training" || !!entry.preset));
     if (!cards.length) {
       const empty=make("div",undefined,"c-empty");
       const hint = query ? "No drills match this search." : filter==="ready" ? "Connect more pods or try the demo kit." :
+        filter==="presets" ? "Choose Save preset in a drill or game setup to keep it here." :
         filter==="saved" ? "Save a drill in Create with AI to see it here." : "Loading drills…";
       empty.append(make("p",hint));
       if (!query && filter==="ready") empty.append(button("Manage pods",openKit));
@@ -291,7 +336,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     }));
     if(native && raw.every(r=>r.status==="fulfilled")){
       try{
-        const {officialLibrary}=await import("./library-updates.js?v=79");
+        const {officialLibrary}=await import("./library-updates.js?v=81");
         const library=officialLibrary({idle});
         await library.open(await (await fetch("library.json")).json(),raw.map(r=>r.value));
         official=library;
@@ -403,7 +448,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     $("guide").hidden=!notes.length;
   }
 
-  function select(entry,quick=false) {
+  function select(entry,quick=false,preset) {
+    presets.reset(preset);
     stopPlacement();
     if (item?.id!==entry.id) assigned=undefined;
     item=entry;
@@ -470,6 +516,23 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
   }
   $("details").onclick=()=>nav.back("detail") || returnToDetail();
 
+  function captureDrill(){
+    if(!validSettings(specs(),settings))return null;
+    return {players:practice.plan.players,count:roles().length,autoPods:practice.autoPods,
+      layout:practice.plan.layout,pods:usingKit,coach:$("coach-start").checked,settings};
+  }
+  function applyPreset(o){
+    stopPlacement();
+    const physical=o?.pods??usingKit;
+    practice.select(item.definition,o ? {players:String(o.players),pods:o.autoPods?"":String(o.count),
+      layout:o.autoPods?undefined:o.layout,coach:o.coach} : {},!physical);
+    settings=Object.fromEntries(Object.entries(specs()).map(([k,s])=>[k,s.default]));
+    const valid=o && validSettings(specs(),o.settings);
+    if(valid)for(const key of Object.keys(settings))settings[key]=o.settings[key];
+    setup(physical);
+    if(o && (!valid || practice.plan.players!==o.players || (!o.autoPods && roles().length!==o.count)))
+      $("preset-note").textContent="Setup adjusted for this kit or drill. Check before starting.";
+  }
   function setup(pods,replay=false) {
     usingKit=pods;
     practice.mount($("setup-practice"),!usingKit);
@@ -480,6 +543,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     $("assign").hidden=!usingKit;
     $("setup-map").hidden=!usingKit;
     $("identify").setAttribute("aria-expanded","false");
+    presets.mount($("setup-presets"),item.draft?null:item.id,captureDrill,applyPreset);
     $("settings").replaceChildren();
     if (Object.keys(specs()).length) {
       $("settings").append(make("h2","Drill settings"));
@@ -679,10 +743,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       if(screen==="results")nav.replace("live",item.id,usingKit);
       change("live");
       game.advance();
-      if(!item.draft)activity.launch(item.id,{
-        players:practice.plan.players,count:roles().length,autoPods:practice.autoPods,pods:usingKit,
-        coach:$("coach-start").checked,settings
-      });
+      if(!item.draft)activity.launch(presets.id??item.id,captureDrill());
     } catch (error) {
       game.stop();
       $("message").textContent=error.message;
@@ -824,7 +885,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
   };
   $("stop").onclick=()=>game.stop();
   const panels={more:"filter-panel",names:"name-panel",guide:"guide-panel"};
-  const dialogs=["devices",...Object.values(panels)];
+  const dialogs=["devices","preset-panel",...Object.values(panels)];
   for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
   let closingDialog=false;
   function showDialog(id,remember=true) {
@@ -872,7 +933,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
   function kitPanel() {
     const colors=lineupColors();
     if (lineup && [...colors.keys()].join("")!==[...lineup.keys()].join("")) stopLineup();
-    $("lineup").hidden=!colors.size || screen==="live";
+    $("lineup").hidden=!colors.size || screen==="live" || games.active;
     $("colors").disabled=busy && !lineup;
     $("colors").textContent=lineup ? "Turn off colors" : screen==="setup" && usingKit ? "Light assigned pods" : "Light by color";
     $("colors").setAttribute("aria-pressed",String(!!lineup));
@@ -884,7 +945,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     }));
     $("physical-kit").hidden=demo;
     $("demo-panel").hidden=!!kit.labels.length || (!demo && screen==="live");
-    $("demo-toggle").disabled=screen==="live" || busy;
+    $("demo-toggle").disabled=screen==="live" || games.active || busy;
     $("demo-toggle").textContent=demo ? "Use physical kit" : "Use demo kit";
     $("demo-hint").textContent=demo ? "Tap a demo pod to disconnect or reconnect it." :
       "Practice setup with six virtual pods.";
@@ -928,7 +989,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     if (run.active) pause("Coach screen was hidden.");
   });
   window.addEventListener("pagehide",()=>{
-    if (!root.hidden) { stopLineup(); stopPlacement(); game.stop(); link.hide(); }
+    if (!root.hidden) { games.stop(); stopLineup(); stopPlacement(); game.stop(); link.hide(); }
   });
 
   return {
@@ -954,11 +1015,18 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       try {
         story.close();
         stopPlacement();
+        games.stop();
         if (screen==="live") game.stop();
         link.hide();
         nav.restore(route);
         if (route.screen==="classic") return exit();
         if (route.screen==="library") return void library();
+        const tool=tools.find(t=>t.id===route.id);
+        if(tool) {
+          openTool(tool);
+          if(route.screen!=="gameset") nav.replace("gameset",tool.id);
+          return;
+        }
         if (route.screen==="author" && editor.pending) return editor.compose();
         if (route.id==="draft" && editor.hasPreview) editor.preview();
         else {
@@ -1000,6 +1068,8 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
           return;
         }
         if (root.hidden || screen!=="library") return;
+        const tool=tools.find(t=>t.id===sourceId);
+        if(tool)return openTool(tool);
         const starter=rows.find(row=>row.id===sourceId);
         if (!create) { if(starter) select(starter); return; }
         if (starter && !editor.pending) editor.remix(starter);
@@ -1010,6 +1080,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     sync(connecting) {
       if (root.hidden) return;
       busy=connecting;
+      games.sync();
       status();
       $("classic").disabled=$("create").disabled=busy;
       if ($("devices").open) kitPanel();
@@ -1021,6 +1092,6 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     connection(summary) { connection=summary; status(); },
     batteries(values) { low=values; status(); },
     lost(label) { if (!demo) loss(label); },
-    event(packet) { if (packet.type!=="packet" || !clock.interrupted()) run.event(packet); },
+    event(packet) { if(games.active)return games.event(packet); if (packet.type!=="packet" || !clock.interrupted()) run.event(packet); },
   };
 }

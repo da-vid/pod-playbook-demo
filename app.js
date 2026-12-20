@@ -1,15 +1,15 @@
-import {prepare} from "./engine/format-4.js?v=79";
+import {prepare} from "./engine/format-4.js?v=81";
 import { starters } from "./starter-library.js?v=79";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=79";
+import { bindCoach } from "./coach.js?v=81";
 import { effectFrame } from "./pod-effects.js?v=79";
-import { bindRehearsal } from "./rehearsal.js?v=79";
+import { bindRehearsal } from "./rehearsal.js?v=81";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=79";
 import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=79";
 import { lowBattery } from "./pod-health.js";
-import { bindSimulator } from "./drill-simulator.js?v=79";
+import { bindSimulator } from "./drill-simulator.js?v=81";
 import { bindSoftball } from "./softball.js?v=79";
 
 const connection = document.querySelector("#connection");

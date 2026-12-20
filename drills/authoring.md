@@ -324,6 +324,10 @@ The coach advances after each pitch. The location favors A three to one. The col
 
 For a timer, counter or group signal, use scope "lane" and e.g. "training":{"type":"race","defaults":{"rounds":2}} IN PLACE OF settings, match, start, states and scoreboard. Keep rows keyed by lane ID. One finish pod per racer, one common Go. Everyone gets a time. Leave movement to the coach. No per-player cutoff. Include layouts for supported counts. Use explicit rules instead for custom transitions.
 
+### Game Tools
+
+For a standard pickup scoreboard, quiz or buzzer, suggest Game Tools. Named presets are local setup choices, never drill JSON. For a custom buzzer use a shared match. Capture =pod on the first tap, leave the locked state without tap handlers, light the claimant, then let the coach award to the corresponding row with record correct and saveCall and a review state with undoCall. Test a second tap while locked and an Undo.
+
 ### Training settings
 
 Use training.defaults only for these values. Never fade an open finish or hint at a hidden clock. Keep Up adds a 300 ms reset after each window. In choices script enabled color names or wait milliseconds. All except colors take challenge text (60 chars). One pod per lane unless noted. Test repeats, ties and last finish. Scenario coach "next" between races (afterMs 3000) or to rearm manual starts.
@@ -332,7 +336,7 @@ Use training.defaults only for these values. Never fade an open finish or hint a
 - race training.score "series" uses bestOf (odd 1–15), "elimination" lives (1–5). Both need ≥2 lanes. Replay ties for first or last respectively. "personal" rounds 2–30, showPace fades to own best then yellow still accepts finishes.
 - interval seconds 5–600, cycles 1–60. Tap once per set, rest until next fixed start.
 - watch attempts 1–30, guardMs 200–2000. Tap blue then green. Separate ends use training.pair true without guardMs. Turns require training.turns true, one lane, practice.maxPlayers and practice.startPod naming first pod.
-- count requires training.unit laps/reps/legs/trips. Optional training.pair alternates ends. For teams set training.teams true and practice.kind "team". timed true with seconds 5–600 or false with count 1–100.
+- count requires training.unit laps/reps/legs/trips. Single-pod lanes accept guardMs 300–3000 (default 300) to reject repeat taps. Optional training.pair alternates ends. For teams set training.teams true and practice.kind "team". timed true with seconds 5–600 or false with count 1–100.
 - pace firstMs 1000–60000, dropMs 0–2000, lives 1–10, limit 1–100, stay to continue after misses.
 - pool one lane, goal 1–1000, seconds 5–600, guardMs 300–2000.
 - signals one lane, no taps. training.mode "intervals" cycles 1–60, workMs/restMs 2000–120000. "starts" calls 1–100, waitMs 1000–15000, manual, resetMs 1000–60000. "colors" calls 1–100, intervalMs 800–30000, weights green/blue/yellow/purple/red 0–100 (one positive minimum), labels like greenText up to 60 chars.

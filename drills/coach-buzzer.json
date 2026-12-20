@@ -1,0 +1,45 @@
+{
+  "version":4, "scope":"match", "name":"Call It First",
+  "instructions":"Face your own pod. Wait for green and tap to answer. The coach gives the first responder a point for a correct answer.",
+  "layout":{"unit":"ft","width":8,"depth":6,"mount":"floor","positions":{"A":[2,2],"B":[6,2]}},
+  "lanes":[{"id":"left","pods":["A"]},{"id":"right","pods":["B"]}],
+  "rows":{"left":"Player 1","right":"Player 2"},
+  "controls":{"open":"Open buzzers","award":"Award point","skip":"Skip","next":"Next question","undo":"Undo","finish":"Finish"},
+  "memory":{"claim":{"type":"pod","initial":"A"}},
+  "match":{"litOnly":true,"after":"finish"},
+  "start":"wait",
+  "states":{
+    "wait":{
+      "instruction":"Wait for green.",
+      "lights":[{"pods":"=all","color":"attention"}],
+      "on":[{"event":"coach.open","go":"open"},{"event":"coach.finish","go":"=end"}]
+    },
+    "open":{
+      "instruction":"Buzz now!",
+      "lights":[{"pods":"=all","color":"target"}],
+      "on":[{"event":"tap","do":[{"set":"claim","value":"=pod"}],"go":"locked"},{"event":"coach.skip","go":"wait"}]
+    },
+    "locked":{
+      "instruction":"Lit player answers.",
+      "lights":[{"pods":"=claim","color":"emphasis"}],
+      "on":[
+        {"event":"coach.award","when":"=claim == 'A'","to":"left","saveCall":true,"record":"correct","points":1,"go":"review"},
+        {"event":"coach.award","to":"right","saveCall":true,"record":"correct","points":1,"go":"review"},
+        {"event":"coach.skip","go":"wait"}
+      ]
+    },
+    "review":{
+      "instruction":"Point awarded.",
+      "on":[{"event":"coach.undo","undoCall":true},{"event":"coach.next","go":"wait"},{"event":"coach.finish","go":"=end"}]
+    }
+  },
+  "scenarios":[{"name":"Who answered first?","demo":true,"steps":[
+    {"caption":"Each player stands beside their pod. Wait for the question."},
+    {"coach":"open","caption":"Both players may answer now."},
+    {"ms":450,"tap":"B","caption":"Player 2 buzzes first.","expect":{"state":"locked","lit":["B"]}},
+    {"ms":40,"tap":"A","caption":"Player 1 is too late. The answer still belongs to Player 2.","expect":{"lit":["B"]}},
+    {"ms":1500,"coach":"award","caption":"The coach awards Player 2 a point.","expect":{"points":{"right":1}}},
+    {"coach":"undo","caption":"Undo lets the coach reconsider that same answer.","expect":{"state":"locked","points":{"right":0}}}
+  ]}],
+  "scoreboard":{"show":["points"],"rankBy":"points"}
+}

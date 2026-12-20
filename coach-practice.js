@@ -118,7 +118,7 @@ export function practiceControls($,connected,refresh) {
       const usable=d.training && connected() && !simulation ? filtered.filter(o=>o.pods<=connected()) : filtered;
       const preferred=usable.filter(o=>o.players===defaultPlayers(d));
       const choices=preferred.length ? preferred : usable;
-      const choice=bestFit(choices,connected());
+      const choice=choices.find(o=>o.layout===filters.layout)??bestFit(choices,connected());
       automatic=!filters.pods && (!filters.format || sizeOnly(choices));
       resolve(choice?.players,choice?.layout);
       draw();

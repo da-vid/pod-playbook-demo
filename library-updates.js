@@ -1,4 +1,4 @@
-import {parseDraft} from './drill-drafts.js?v=79';
+import {parseDraft} from './drill-drafts.js?v=81';
 import {layouts} from './engine/practice.js?v=79';
 
 const origin='https://da-vid.github.io/pod-playbook-demo/';

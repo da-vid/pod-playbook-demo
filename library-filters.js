@@ -1,5 +1,5 @@
-import { supported, matchingOptions } from "./coach-practice.js?v=79";
-import { durationSeconds } from "./engine/format-3.js?v=79";
+import { supported, matchingOptions } from "./coach-practice.js?v=81";
+import { durationSeconds } from "./engine/format-3.js?v=81";
 
 const facets={sport:"Sport",players:"Players",pods:"Pods",skills:"Skill",format:"Game type",
   intensity:"Intensity",duration:"Default match clock",supervision:"Coach involvement",
@@ -33,8 +33,8 @@ function rank(tags={},sport) {
   if (includes(tags.alsoFor,sport)) return 1;
   return tags.general ? 2 : 3;
 }
-function searchNames({id,definition,saved}) {
-  const names=[definition.name];
+function searchNames({id,definition,saved,preset}) {
+  const names=preset?[preset.name,definition.name]:[definition.name];
   if (!saved && id) {
     names.push(id.replaceAll("-"," "));
     if (id==="diamond-dribble-no-taps") names.push("Dribble to Green");

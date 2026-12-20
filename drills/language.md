@@ -14,6 +14,12 @@ Use the [copyable guide](authoring.md) for exact syntax and [production referenc
 
 The [lighting example](authoring.md#default-light-feedback) shows how [Dive Before Dark](dive-before-dark.json) separates a direction signal, a scoring target, a timeout animation and an unscored ready tap. Verify the effect in live simulation as well as the outcome in the example steps. Keep automatic feedback out of a continuous effort when it would delay the next target.
 
+## Game Tools and named presets
+
+Use the dedicated tools for pickup scoring, quiz hosting and fastest-response competitions. Save a named setup from the app. The drill JSON remains unchanged. Presets cannot grant hardware access, change a running clock or add host commands.
+
+For custom rules, [Call It First](coach-buzzer.json) is a playable two-player Format 4 example. Store the first pod, leave the locked state's tap handlers empty and route the award to the claimant's row. The example tests a late tap, an award and an Undo. For one-pod-per-lane counters, `training.defaults.guardMs` sets 300–3000 ms between taps. The clock keeps running.
+
 ## Training Tools
 
 Start from [Finish Line](finish-line.json) to time a common start. For a team time, set `"training":{"type":"race","defaults":{"allTogether":true}}`. The last person sets the team time. Keep the per-person lanes. For individual starts see [Start to Finish](start-to-finish.json). For a shared station see [Time Trial](time-trial.json). Choose [Color Call](color-call.json) when the group only needs signals.

@@ -1,15 +1,15 @@
-import { confirmDiscard } from "./coach-ui.js?v=79";
-import {sourceFor} from "./engine/format-4.js?v=79";
+import { confirmDiscard } from "./coach-ui.js?v=81";
+import {sourceFor} from "./engine/format-4.js?v=81";
 import { pulsePeriod, screenBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=79";
 import { showResponse } from "./pod-effects.js?v=79";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=79";
 import { cover } from "./coach-art.js?v=46";
-import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=79";
-import { createDrillRunner } from "./engine/runner.js?v=79";
-import { durationSeconds } from "./engine/format-3.js?v=79";
+import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=81";
+import { createDrillRunner } from "./engine/runner.js?v=81";
+import { durationSeconds } from "./engine/format-3.js?v=81";
 import { courtView, viewTime } from "./engine/views.js?v=79";
-import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=79";
-import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=79";
+import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=81";
+import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=81";
 import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=79";
 
 // Light effects are presentation only. Repainting the same activation must not restart its clock.
@@ -359,7 +359,7 @@ export function bindRehearsal(panel, kit, refresh) {
 
   async function readGuide() {
     if (!guideText) {
-      const response = await fetch("drills/authoring.md?v=78");
+      const response = await fetch("drills/authoring.md?v=81");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guideText = await response.text();
     }

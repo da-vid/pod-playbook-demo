@@ -1,6 +1,6 @@
-import {sourceFor} from "./engine/format-4.js?v=79";
-import { revisionHistory } from "./drill-drafts.js?v=79";
-import { guideLimits } from "./engine/format-3.js?v=79";
+import {sourceFor} from "./engine/format-4.js?v=81";
+import { revisionHistory } from "./drill-drafts.js?v=81";
+import { guideLimits } from "./engine/format-3.js?v=81";
 
 // Work against a detached draft. All edits still pass the same JSON preview gate.
 export function bindCopy($,edit,change,apply,reset) {

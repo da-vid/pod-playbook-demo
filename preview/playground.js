@@ -2,7 +2,7 @@ import {sequence} from "../effects-playground.js?v=79";
 import {gallery} from "../engine/audition-cues.js?v=35";
 import {sampleCue} from "../engine/visual-cues.js?v=79";
 import {games,preview,advance,script,restLights} from "./games.js?v=2";
-import {sounds,preferences,createAudio,samples,rate,takes,readPicks,pickList} from "./sound.js?v=2";
+import {sounds,preferences,createAudio,samples,rate,takes,readPicks,pickList} from "./sound.js?v=81";
 import {clock,drawBoard,lights,illuminate} from "./stage.js";
 
 const $=id=>document.getElementById(id);

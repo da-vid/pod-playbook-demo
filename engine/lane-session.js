@@ -1,8 +1,8 @@
 import {localTransition} from "./parallel.js?v=79";
 import { FINISH_MS } from "./visual-cues.js?v=79";
 import { sampleChoice } from "./random-draw.js";
-import { newLane, enter, tapLane, expire } from "./transitions.js?v=79";
-import { durationSeconds, repGoal } from "./format-3.js?v=79";
+import { newLane, enter, tapLane, expire } from "./transitions.js?v=81";
+import { durationSeconds, repGoal } from "./format-3.js?v=81";
 
 export function createLaneSession(definition, settings, render, clock, choose, nextRunId) {
   const goal=repGoal(definition,settings);

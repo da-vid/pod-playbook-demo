@@ -1,8 +1,8 @@
-import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=79";
-import { confirmDiscard } from "./coach-ui.js?v=79";
-import { bindCopy } from "./coach-copy.js?v=79";
-import { authorSession } from "./author-session.js?v=79";
-import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=79";
+import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=81";
+import { confirmDiscard } from "./coach-ui.js?v=81";
+import { bindCopy } from "./coach-copy.js?v=81";
+import { authorSession } from "./author-session.js?v=81";
+import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=81";
 import { cover } from "./coach-art.js?v=46";
 
 const hints = {
@@ -18,7 +18,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
   let guide, entry, generation=0;
   async function readGuide() {
     if (!guide) {
-      const response=await fetch("drills/authoring.md?v=78");
+      const response=await fetch("drills/authoring.md?v=81");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guide=await response.text();
     }

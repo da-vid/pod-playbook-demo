@@ -92,14 +92,15 @@ export function createAudio(p,onError){
     if(!dataCache.has(id))dataCache.set(id,samples(key,take));
     return dataCache.get(id);
   }
-  function play(key,take="A"){
+  function play(key,take="A",speed=1,horn=false){
+    if(horn)stop();
     const now=performance.now();
     if(!admit(key,p,last,now))return false;
     unlock();
     if(!ctx)return false;
-    const id=take+key;
+    const id=horn?"period-horn":take+key;
     if(!cache.has(id)){
-      const data=prepare(key,take);
+      const data=horn?synthesize("pressure",[[0,196,940],[0,246,940],[0,392,940]],"A"):prepare(key,take);
       const buffer=ctx.createBuffer(1,data.length,rate);
       buffer.copyToChannel(data,0);
       cache.set(id,buffer);
@@ -107,6 +108,7 @@ export function createAudio(p,onError){
     stop();
     const source=ctx.createBufferSource(),gain=ctx.createGain();
     source.buffer=cache.get(id);
+    if(source.playbackRate)source.playbackRate.value=speed;
     source.connect(gain).connect(output);
     source.onended=()=>{source.disconnect();gain.disconnect();if(voice?.source===source)voice=null;};
     source.start();
