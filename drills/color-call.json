@@ -1,0 +1,178 @@
+{
+  "version": 4,
+  "name": "Color Call",
+  "scope": "lane",
+  "training": {
+    "type": "signals",
+    "mode": "colors"
+  },
+  "instructions": "Do the action for the color you see. A brief gap separates calls, so a repeated color means do it again. No taps.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Group training"
+    ],
+    "format": "Group",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Give each color a job. Everyone responds to the same random call.",
+    "players": "One group",
+    "objective": "Give each color a job. Everyone responds to the same random call.",
+    "setup": "Put the lights where the group can see them. Enter an action for each color or agree on the meanings aloud.",
+    "briefing": "Do the action for the color you see. A brief gap separates calls, so a repeated color means do it again. No taps.",
+    "overview": "Do the action for the color you see. A brief gap separates calls, so a repeated color means do it again. No taps. The board counts calls. A weight of 2 is twice as likely as 1. Zero removes a color.",
+    "scoring": "The board counts calls. A weight of 2 is twice as likely as 1. Zero removes a color.",
+    "example": "Green means move, blue means turn. Green, green, blue means move twice and turn once.",
+    "coaching": "Rehearse each action once. Check the scoreboard for a reminder.",
+    "variation": "For Stop and Go, set green to Go and red to Stop. Give each weight 1 and set all other weights to 0.",
+    "equipment": "1–12 pods. No taps.",
+    "adaptation": "The spacing is an example. Put the lights where everyone can see them."
+  },
+  "practice": {
+    "maxPlayers": 1,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[4,8]}},"routes":[{"kind":"look","from":"p1start","to":[4,2]}]},"lanes":[{"id":"p1","pods":["A"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[4,8]}},"routes":[{"kind":"look","from":"p1start","to":[4,2]}]},"lanes":[{"id":"p1","pods":["A","B"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[8,8]}},"routes":[{"kind":"look","from":"p1start","to":[8,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[10,8]}},"routes":[{"kind":"look","from":"p1start","to":[10,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[12,8]}},"routes":[{"kind":"look","from":"p1start","to":[12,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":28,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[14,8]}},"routes":[{"kind":"look","from":"p1start","to":[14,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":32,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[16,8]}},"routes":[{"kind":"look","from":"p1start","to":[16,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":36,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[18,8]}},"routes":[{"kind":"look","from":"p1start","to":[18,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":40,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[20,8]}},"routes":[{"kind":"look","from":"p1start","to":[20,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I","J"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":44,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[22,8]}},"routes":[{"kind":"look","from":"p1start","to":[22,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I","J","K"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]},
+      {"layout":{"width":48,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2],"L":[46,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[24,8]}},"routes":[{"kind":"look","from":"p1start","to":[24,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I","J","K","L"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Color Call","demo":true,"steps":[{"caption":"Everyone follows the same color. Here green means move.","ms":0,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"A short gap separates the calls.","ms":2850,"expect":{"lit":[]}},{"caption":"Green again. Do the assigned action again.","ms":150,"expect":{"colors":{"A":"#00FF00"}}},{"caption":"Blue means turn. Everyone turns together.","ms":3000,"expect":{"colors":{"A":"#0000FF"}}}],"choices":["green","green","blue"]}]}
+    ]
+  },
+  "layout": {
+    "width": 12,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        2
+      ],
+      "B": [
+        6,
+        2
+      ],
+      "C": [
+        10,
+        2
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Group",
+        "at": [
+          6,
+          8
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "look",
+        "from": "p1start",
+        "to": [
+          6,
+          2
+        ]
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Group"
+  },
+  "illustration": {
+    "background": "#563227",
+    "court": "grid",
+    "lights": {
+      "A": "#4EF275",
+      "B": "#4EF275",
+      "C": "#4EF275"
+    },
+    "players": [
+      [
+        6,
+        8
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          6,
+          8
+        ],
+        "to": [
+          6,
+          2
+        ],
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Color Call",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Everyone follows the same color. Here green means move.",
+          "ms": 0,
+          "expect": {
+            "colors": {
+              "A": "#00FF00"
+            }
+          }
+        },
+        {
+          "caption": "A short gap separates the calls.",
+          "ms": 2850,
+          "expect": {
+            "lit": []
+          }
+        },
+        {
+          "caption": "Green again. Do the assigned action again.",
+          "ms": 150,
+          "expect": {
+            "colors": {
+              "A": "#00FF00"
+            }
+          }
+        },
+        {
+          "caption": "Blue means turn. Everyone turns together.",
+          "ms": 3000,
+          "expect": {
+            "colors": {
+              "A": "#0000FF"
+            }
+          }
+        }
+      ],
+      "choices": [
+        "green",
+        "green",
+        "blue"
+      ]
+    }
+  ]
+}

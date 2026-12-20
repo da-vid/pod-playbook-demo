@@ -1,4 +1,4 @@
-import { practiceOptions, defaultPlayers, resolvePractice } from "./engine/practice.js?v=74";
+import { practiceOptions, defaultPlayers, resolvePractice } from "./engine/practice.js?v=79";
 import { participantName, practiceRoster } from "./engine/roster.js";
 
 const modes={solo:"Solo",simultaneous:"Together",turns:"Take turns",heats:"Heats"};
@@ -67,7 +67,8 @@ export function practiceControls($,connected,refresh) {
     if(panel.hidden) return;
     const {players,layout,groups,kind,rotation}=plan;
     const options=supported(source);
-    const counts=[...new Set(options.map(o=>o.players))];
+    const counts=[...new Set(options.filter(o=>!source.training || simulate || !lastCount ||
+      o.pods<=lastCount || o.players===players).map(o=>o.players))];
     count.replaceChildren(...counts.map(n=>new Option(n,n)));
     count.value=players;
     count.parentElement.hidden=counts.length===1 || !!(plan.group && !plan.group.setting);
@@ -87,7 +88,7 @@ export function practiceControls($,connected,refresh) {
       groups.length+(plan.mode==="heats" ? " heats" : " turns")+" · "+
       (plan.startPod ? "Tap blue to start each one." : "Coach starts each one.") :
       rotation ? (typeof source.practice.rotation.rounds==="number" ? source.practice.rotation.rounds+" turns each · " : "")+(plan.startPod ? "Tap blue to start." : "Coach starts each turn.") : "";
-    $("names").parentElement.hidden=!!source.practice.group;
+    $("names").parentElement.hidden=!!source.practice.group || ["signals","pool"].includes(source.training?.type);
     if(source.practice.group)return;
     showNames();
     $("name-fields").replaceChildren(...roster.names(players,kind).map((name,i)=>{
@@ -114,8 +115,9 @@ export function practiceControls($,connected,refresh) {
       simulate=simulation;
       coach.checked=filters.coach===true;
       const filtered=d.practice ? matchingOptions(d,filters) : [];
-      const preferred=filtered.filter(o=>o.players===defaultPlayers(d));
-      const choices=preferred.length ? preferred : filtered;
+      const usable=d.training && connected() && !simulation ? filtered.filter(o=>o.pods<=connected()) : filtered;
+      const preferred=usable.filter(o=>o.players===defaultPlayers(d));
+      const choices=preferred.length ? preferred : usable;
       const choice=bestFit(choices,connected());
       automatic=!filters.pods && (!filters.format || sizeOnly(choices));
       resolve(choice?.players,choice?.layout);

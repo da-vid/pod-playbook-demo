@@ -14,6 +14,14 @@ Use the [copyable guide](authoring.md) for exact syntax and [production referenc
 
 The [lighting example](authoring.md#default-light-feedback) shows how [Dive Before Dark](dive-before-dark.json) separates a direction signal, a scoring target, a timeout animation and an unscored ready tap. Verify the effect in live simulation as well as the outcome in the example steps. Keep automatic feedback out of a continuous effort when it would delay the next target.
 
+## Training Tools
+
+Start from [Finish Line](finish-line.json) to time a common start. For a team time, set `"training":{"type":"race","defaults":{"allTogether":true}}`. The last person sets the team time. Keep the per-person lanes. For individual starts see [Start to Finish](start-to-finish.json). For a shared station see [Time Trial](time-trial.json). Choose [Color Call](color-call.json) when the group only needs signals.
+
+The [preset reference](authoring.md#training-settings) replaces explicit rules, scoreboard and settings. Use one layout per roster size or supported group pod count. Scenario choices can name enabled colors or exact wait durations. [The Chase](the-chase.json) shows the coach’s next race command. In [Keep Up](keep-up.json) allow a 300 ms reset for miss feedback between green windows.
+
+See [Best of Five](best-of-five.json) for an odd `bestOf` series and [Last One Standing](last-one-standing.json) for lives. Both require at least two players. [Beat Your Best](beat-your-best.json) measures personal progress over a session. [Every Minute](every-minute.json) starts a new set every `seconds`, even if a player missed the previous set. Use Work and Rest for fixed work periods without a finish tap.
+
 ## Coaching and demonstration conventions
 
 The base URL opens the library. Use **Pod diagnostics** for classic examples. Teach a play with its starting point, decisions, goal and recovery. Skip boilerplate precautions and explanations of routine hit flashes, dark inputs and finish lights. Keep cues like the blue reset or a yellow return when they change the next action.
@@ -80,7 +88,7 @@ Outdoor games demonstrate two ways to score real plays. [Rollout Pass](rollout-p
 
 ## Indoor soccer examples
 
-[Dribble to Green](diamond-dribble-no-taps.json) offers 2–12 active pods. Its single shared state draws from `"=all"` with `noRepeat: true`, so two pods alternate and larger sets never repeat a target immediately. Up to 11 variants can supplement a base layout. Use fractional feet for even spacing around a circle. The Pods selector offers Auto and manual sizes that fit the connected kit. Simulation offers every supported size. An independent `moveMs` slider appears with the pod count on both screens when practice is enabled. Pace-managed timings stay in setup. The countdown follows the adjustable interval. No input handler is needed. A counter of cues shown gives players a reference without inferring success. In turn-taking drills with a practice metric and no input handlers, that counter is unranked.
+[Follow Green](diamond-dribble-no-taps.json) offers 2–12 active pods. Its single shared state draws from `"=all"` with `noRepeat: true`, so two pods alternate and larger sets never repeat a target immediately. Up to 11 variants can supplement a base layout. Use fractional feet for even spacing around a circle. The Pods selector offers Auto and manual sizes that fit the connected kit. Simulation offers every supported size. An independent `moveMs` slider appears with the pod count on both screens when practice is enabled. Pace-managed timings stay in setup. The countdown follows the adjustable interval. No input handler is needed. A counter of cues shown gives players a reference without inferring success. In turn-taking drills with a practice metric and no input handlers, that counter is unranked.
 
 [Diamond Dribble](diamond-dribble.json) uses three lane states to give every third consecutive hit a bonus. [V-Pull and Return](v-pull-and-return.json) awards the point on the return and uses a yellow reset after a missed deadline. [Shoulder Check](shoulder-check.json) draws a hidden side, then shows the matching color behind the player. [Press and Cut](press-and-cut.json) uses a weighted feint and [Save the Rebound](save-the-rebound.json) adds a possible second save.
 

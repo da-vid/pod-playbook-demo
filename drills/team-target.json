@@ -1,0 +1,179 @@
+{
+  "version": 4,
+  "name": "Team Target",
+  "scope": "lane",
+  "training": {
+    "type": "pool"
+  },
+  "instructions": "Begin on green. Complete one rep and tap any green pod. Keep adding reps until the team reaches its target or time runs out.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Group training"
+    ],
+    "format": "Group",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Work together to bring one shared countdown to zero.",
+    "players": "One group",
+    "objective": "Work together to bring one shared countdown to zero.",
+    "setup": "Place pods at the ends of the tasks. Several players can share each pod. Agree which action earns a tap.",
+    "briefing": "Begin on green. Complete one rep and tap any green pod. Keep adding reps until the team reaches its target or time runs out.",
+    "overview": "Begin on green. Complete one rep and tap any green pod. Keep adding reps until the team reaches its target or time runs out. Every tap on a ready pod brings the team one closer. Reach zero before time runs out to win.",
+    "scoring": "Every tap on a ready pod brings the team one closer. Reach zero before time runs out to win.",
+    "example": "With a goal of 100, a tap at A leaves 99. A teammate taps B and now 98 remain.",
+    "coaching": "If several players share a pod, let it return to green between taps.",
+    "variation": "Give each station a different job. Choose a target the group can beat together.",
+    "equipment": "1–12 pods. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Put the lights where everyone can see them."
+  },
+  "practice": {
+    "maxPlayers": 1,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[4,8]}},"routes":[{"kind":"look","from":"p1start","to":[4,2]}]},"lanes":[{"id":"p1","pods":["A"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[4,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"A","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[4,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[4,2]}]},"lanes":[{"id":"p1","pods":["A","B"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[8,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[10,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[12,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":28,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[14,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":32,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[16,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":36,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[18,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":40,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[20,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I","J"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":44,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[22,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I","J","K"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":48,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2],"L":[46,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Group","at":[2,8]}},"routes":[{"kind":"look","from":"p1start","to":[24,2]}]},"lanes":[{"id":"p1","pods":["A","B","C","D","E","F","G","H","I","J","K","L"]}],"rows":{"p1":"Group"},"scenarios":[{"name":"Try Team Target","demo":true,"steps":[{"caption":"Everyone works toward the same target.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":1500,"caption":"One completed rep brings the team one closer.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"tap":"B","ms":1800,"caption":"The second rep counts toward the same team total.","move":{"p1start":[6,2.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]}
+    ]
+  },
+  "layout": {
+    "width": 12,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        2
+      ],
+      "B": [
+        6,
+        2
+      ],
+      "C": [
+        10,
+        2
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Group",
+        "at": [
+          2,
+          8
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "look",
+        "from": "p1start",
+        "to": [
+          6,
+          2
+        ]
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A",
+        "B",
+        "C"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Group"
+  },
+  "illustration": {
+    "background": "#15433B",
+    "court": "grid",
+    "lights": {
+      "A": "#4EF275",
+      "B": "#4EF275",
+      "C": "#4EF275"
+    },
+    "players": [
+      [
+        2,
+        8
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8
+        ],
+        "to": [
+          6,
+          2
+        ],
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Team Target",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Everyone works toward the same target.",
+          "ms": 0,
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 1500,
+          "caption": "One completed rep brings the team one closer.",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 1
+            }
+          },
+          "afterMs": 0
+        },
+        {
+          "tap": "B",
+          "ms": 1800,
+          "caption": "The second rep counts toward the same team total.",
+          "move": {
+            "p1start": [
+              6,
+              2.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 2
+            }
+          },
+          "afterMs": 0
+        }
+      ]
+    }
+  ]
+}

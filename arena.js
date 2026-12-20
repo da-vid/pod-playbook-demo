@@ -1,4 +1,4 @@
-import { resultText,viewTime } from "./engine/views.js?v=69";
+import { resultText,viewTime } from "./engine/views.js?v=79";
 
 const captions={lastRepMs:"Last",bestRepMs:"Fastest",points:"Points",attempts:"Attempts",bestMs:"Best time",misses:"Misses",bestStreak:"Best streak",hitStreak:"Streak"};
 const metric=(k,v)=>v==null ? "—" : k?.endsWith("RepMs") ? (v/1000).toFixed(2)+" s" : k==="bestMs" ? v+" ms" : v;
@@ -20,6 +20,7 @@ export function boardModel(v){
     other.averageMs!=null && other.averageMs!==r.averageMs && metricSeconds(other)===metricSeconds(r)));
   function metricSeconds(r,places=2){return (r.averageMs/1000).toFixed(places);}
   const rows=v.rows.map((r,index)=>{
+    if(r.tool)return {...r,index,...r.tool};
     if(r.heldMs!==undefined){
       const seconds=r.heldMs/1000;
       return {...r,index,points:r.heldMs,value:seconds.toFixed(closeFinish ? 3 : 1),caption:"Seconds held"};
@@ -43,9 +44,13 @@ export function boardModel(v){
   const winnerTone=final && rows.length>1 && winners.length===1 && v.goalMet==null ? winners[0].tone : "neutral";
   const ranks=rows.slice();
   // Incomplete turns show a running average but cannot earn a place.
-  const result=r=>!goal ? r.points : r.points===goal ? -r.averageMs : null;
+  const result=r=>r.tool ? r.order : !goal ? r.points : r.points===goal ? -r.averageMs : null;
   if(a.ranked)ranks.sort((x,y)=>(result(y)??-Infinity)-(result(x)??-Infinity));
   ranks.forEach((r,i)=>r.rank=result(r)===null ? null : i && result(r)===result(ranks[i-1]) ? ranks[i-1].rank : i+1);
+  if(rows[0]?.tool && ranks[0]?.order!=null)for(const r of ranks){
+    if(r.order!=null && r.order<ranks[0].order && r.caption.endsWith("(s)"))
+      r.details=[r.details,"+"+((ranks[0].order-r.order)/100).toFixed(2)+" s"].filter(Boolean).join(" · ");
+  }
   const medals=final && a.ranked && rows.length>2 ? ranks.filter(r=>r.rank && r.rank<=3) : [];
   const podium=medals.length<=3 ? medals : [];
   const focus=end && rows.length>2 ? podium : !end && a.active.length ? rows.filter(r=>a.active.includes(r.index)) : rows.slice(0,2);
@@ -54,7 +59,7 @@ export function boardModel(v){
     ? {label:"Reps",value:focus[0].points,total:goal}
     : k && !a.hiddenExtras?.includes(k) && focus.length===1 &&
       {value:focus[0][k] ?? extra[k],total:a.progress.total,label:labels[k] ?? k};
-  const margin=!goal && ranks.length>1 && a.ranked ? ranks[0].points-ranks[1].points : null;
+  const margin=!rows[0]?.tool && !goal && ranks.length>1 && a.ranked ? ranks[0].points-ranks[1].points : null;
   const delta=rows[0]?.heldMs===undefined ? margin : (margin/1000).toFixed(margin<10 ? 3 : 2)+" s";
   const gap=margin===null ? "" : margin===0 ? (final ? "Tie game" : "All square") :
     ranks[0].name+(final ? " won by " : " leads by ")+delta;
@@ -118,6 +123,36 @@ export function arenaDisplay(root){
     if(v.phase==="countdown")stage.classList.add("intro");
     clock=null;
     splits.clear();
+    if(v.rows[0]?.tool){
+      const lanes=el("lanes");
+      if(!m.end && (v.remaining!=null || ["countdown","paused"].includes(v.phase))){
+        clock=el("clock");stage.append(clock);
+      }
+      if(v.instruction && v.phase!=="paused")stage.append(el("hint",v.instruction));
+      for(const r of m.ranks){
+        const seat=el("seat");
+        seat.style.setProperty("--seat",r.tone);
+        const number=el("time",r.value);
+        if(r.repMs!=null && !m.end){
+          number.textContent=repTime(v,r,0);
+          splits.set(number,r);
+        }
+        const title=el("name",r.name);
+        if(r.rank)title.prepend(el("place","#"+r.rank));
+        seat.append(title,number,el("label",r.repMs!=null && !m.end ? "Running (s)" : r.caption));
+        if(r.details)seat.append(el("detail",r.details));
+        if(m.end && r.splits?.length){
+          const splits=el("detail",r.splits.map((t,i)=>(i+1)+" · "+(t/1000).toFixed(2)+" s").join("    "));
+          splits.classList.add("ar-history");
+          seat.append(splits);
+        }
+        lanes.append(seat);
+      }
+      stage.append(lanes);
+      root.replaceChildren(stage);
+      tick();
+      return;
+    }
     for(const [i,r] of m.focus.entries()){
       const col=el("player"),number=el("number",r.value);
       col.style.setProperty("--seat",r.tone);

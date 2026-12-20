@@ -1,6 +1,6 @@
 import { fadeLevel } from "./engine/light-patterns.js";
-import { pulsePeriod, rhythm, changesBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=62";
-import { sampleCue } from "./engine/visual-cues.js?v=35";
+import { pulsePeriod, rhythm, changesBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=79";
+import { sampleCue } from "./engine/visual-cues.js?v=79";
 
 // Sample effects against the engine's original cue deadline. A slow radio can
 // skip intermediate levels without extending play or replaying missed flashes.

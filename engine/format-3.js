@@ -1,13 +1,14 @@
-import {localPlan} from "./parallel.js";
+import {validateTraining} from "./training.js?v=79";
+import {localPlan} from "./parallel.js?v=79";
 import { validatePresentation } from "./presentation.js?v=66";
-import { validatePractice } from "./practice.js?v=74";
-import { validateScenarios } from "./scenario-schema.js";
+import { validatePractice } from "./practice.js?v=79";
+import { validateScenarios } from "./scenario-schema.js?v=79";
 import { point, validateMap, validateTags } from "./playbook.js";
-import { palette } from "./visual-cues.js?v=35";
+import { palette } from "./visual-cues.js?v=79";
 import { validateIllustration } from "./illustration.js";
 import { validateMix, validateRange } from "./random-draw.js";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
-import { validateShared } from "./shared-schema.js?v=56";
+import { validateShared } from "./shared-schema.js?v=79";
 
 export function repGoal(d,settings={}) {
   const set=d.match.repSet;
@@ -55,6 +56,11 @@ function validateMatch(d, settings) {
     if (spec?.unit==="s" || spec?.unit==="ms") keys.push("pace");
     fields(spec, path, spec?.unit==="ms" ? [...keys,"intervals","addedTo"] : keys);
     label(spec.label, path + ".label");
+    if (d.training && spec.type==="text"){
+      for(const value of [spec.default,...(Object.hasOwn(settings,key)?[settings[key]]:[])])
+        check(typeof value==="string" && value.length<=60,path,"use up to 60 characters");
+      continue;
+    }
     if (spec.type === "boolean") {
       fields(spec,path,["label","type","default"]);
       check(typeof spec.default === "boolean" && (!Object.hasOwn(settings,key) || typeof settings[key] === "boolean"),path,"expected boolean");
@@ -70,7 +76,7 @@ function validateMatch(d, settings) {
           path+".addedTo","choose a base ms setting with matching intervals");
       }
     }
-    integer(spec.min, path + ".min", 1, spec.unit==="ms" ? 120000 : 3600);
+    integer(spec.min, path + ".min", d.training ? 0 : 1, spec.unit==="ms" ? 120000 : 3600);
     integer(spec.max, path + ".max", spec.min, spec.unit==="ms" ? 120000 : 3600);
     integer(spec.default, path + ".default", spec.min, spec.max);
     if ("pace" in spec) {
@@ -93,7 +99,7 @@ function validateMatch(d, settings) {
     const initial=typeof ref==="string" ? specs[ref.slice(10)]?.max : ref;
     check(initial<=bank.capSeconds,"match.timeBank","starting time exceeds balance cap");
   }
-  if (d.scope === "match" && ref === undefined) return;
+  if ((d.training || d.scope === "match") && ref === undefined) return;
   if (typeof ref === "string") {
     check(Object.keys(specs).some(key => specs[key].type === "integer" && specs[key].unit!=="ms" && ref === "$settings." + key), "match.durationSeconds", "unknown setting");
   } else integer(ref, "match.durationSeconds", 1, 3600);
@@ -336,7 +342,7 @@ export function validateFormat3(d, settings = {}) {
   const shared = d.scope === "match";
   check(shared || d.scope === "lane", "scope", "choose lane or match");
   check(new TextEncoder().encode(JSON.stringify(d)).length <= 65536, "drill", "maximum size is 64 KiB");
-  fields(d, "drill", ["version","parallel", "practice", "presentation", "name", "instructions", "guide", "tags", "scenarios", "settings", "layout", "illustration", "lanes", "rows",
+  fields(d, "drill", ["version","training","parallel", "practice", "presentation", "name", "instructions", "guide", "tags", "scenarios", "settings", "layout", "illustration", "lanes", "rows",
     "scope", "match", "start", "states", "scoreboard", ...(shared ? ["zones","initialOwners","timers","controls", "memory", "derive", "constants"] : [])]);
   label(d.name, "name");
   label(d.instructions, "instructions");
@@ -354,6 +360,17 @@ export function validateFormat3(d, settings = {}) {
     for(const rules of [state?.on,state?.after])if(Array.isArray(rules))for(const rule of rules){
       if(rule?.rep!==undefined)check(permitted && ["finish","cancel"].includes(rule.rep),path,"use finish or cancel with tapFeedback false");
     }
+  }
+  if("training" in d){
+    validateTraining(d);
+    if(d.training.score==="series")check(d.settings.bestOf.default%2===1 && (settings.bestOf??1)%2===1,
+      "training.defaults.bestOf","use an odd number of races");
+    if(d.training.mode==="colors")check(["green","blue","yellow","purple","red"].some(k=>(settings[k]??d.settings[k].default)>0),
+      "training.defaults","set at least one color weight above zero");
+    validatePresentation(d);
+    validateScenarios(d);
+    validatePractice(d,validateFormat3);
+    return d;
   }
   if("parallel" in d){
     check(!shared && d.parallel===true && d.match.durationSeconds && d.lanes.every(l=>l.pods.length===d.lanes[0].pods.length)

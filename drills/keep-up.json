@@ -1,0 +1,200 @@
+{
+  "version": 4,
+  "name": "Keep Up",
+  "scope": "lane",
+  "training": {
+    "type": "pace"
+  },
+  "instructions": "Do one rep and tap green before it fades. Wait for the next green before starting again. A missed deadline costs a life.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Timing"
+    ],
+    "format": "Head to head",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Finish one rep per green light. The window gets shorter every round.",
+    "players": "1–12 players",
+    "objective": "Finish one rep per green light. The window gets shorter every round.",
+    "setup": "Everyone starts facing their own pod. Pick a repeatable task and choose enough time for a comfortable first rep.",
+    "briefing": "Do one rep and tap green before it fades. Wait for the next green before starting again. A missed deadline costs a life.",
+    "overview": "Do one rep and tap green before it fades. Wait for the next green before starting again. A missed deadline costs a life. Each successful round earns one point. Play ends when everyone runs out of lives or reaches the round limit. Most points wins.",
+    "scoring": "Each successful round earns one point. Play ends when everyone runs out of lives or reaches the round limit. Most points wins.",
+    "example": "Start with six seconds and take off a quarter second each round. The second rep allows 5.75 seconds. The window never drops below one second.",
+    "coaching": "A yellow then red flash marks a miss. The next rep starts after a 0.3-second reset. Only players still in the game get green.",
+    "variation": "Try three lives. For a fixed deadline, set the decrease to zero and keep playing after misses.",
+    "equipment": "One pod per player. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[4,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"}]},"lanes":[{"id":"p1","pods":["A"]}],"rows":{"p1":"Player 1"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[4,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"The light stays dark until the next rep.","ms":3000,"expect":{"lit":[]}},{"caption":"The next rep starts with a shorter window.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":12,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":28,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":32,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":36,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":40,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":44,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]},
+      {"layout":{"width":48,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2],"L":[46,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]},"p12start":{"kind":"player","face":"up","label":"Player 12","at":[46,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]},{"id":"p12","pods":["L"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11","p12":"Player 12"},"scenarios":[{"name":"Try Keep Up","demo":true,"steps":[{"caption":"Six seconds to do one rep.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":3000,"caption":"Player 1 finishes early.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0},{"caption":"Player 1 waits. The other pods flash yellow then red for a miss.","ms":3000,"expect":{"colors":{"B":"#FFBF00"}}},{"caption":"Player 1 now has 5.75 seconds.","ms":300,"expect":{"colors":{"A":"#00FF00"}}}]}]}
+    ]
+  },
+  "layout": {
+    "width": 8,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        2
+      ],
+      "B": [
+        6,
+        2
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          2,
+          8
+        ]
+      },
+      "p2start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 2",
+        "at": [
+          6,
+          8
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "A"
+      },
+      {
+        "kind": "move",
+        "from": "p2start",
+        "to": "B"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A"
+      ]
+    },
+    {
+      "id": "p2",
+      "pods": [
+        "B"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1",
+    "p2": "Player 2"
+  },
+  "illustration": {
+    "background": "#244437",
+    "court": "grid",
+    "lights": {
+      "A": "#4EF275",
+      "B": "#4EF275"
+    },
+    "players": [
+      [
+        2,
+        8
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8
+        ],
+        "to": "A",
+        "arrow": true
+      },
+      {
+        "from": [
+          6,
+          8
+        ],
+        "to": "B",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Keep Up",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Six seconds to do one rep.",
+          "ms": 0,
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 3000,
+          "caption": "Player 1 finishes early.",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 1
+            }
+          },
+          "afterMs": 0
+        },
+        {
+          "caption": "Player 1 waits. The other pods flash yellow then red for a miss.",
+          "ms": 3000,
+          "expect": {
+            "colors": {
+              "B": "#FFBF00"
+            }
+          }
+        },
+        {
+          "caption": "Player 1 now has 5.75 seconds.",
+          "ms": 300,
+          "expect": {
+            "colors": {
+              "A": "#00FF00"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

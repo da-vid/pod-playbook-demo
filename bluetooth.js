@@ -64,6 +64,7 @@ export async function readAdvertisement(device, status, signal) {
           heard = true;
           const data = event.manufacturerData?.get(COYOTTA);
           if (data?.byteLength >= 5) resolve({ data, rssi: event.rssi });
+          else status("Nearby · Waiting for a complete broadcast…","partial");
         }, { signal: watch.signal });
         timer = setTimeout(() => resolve(null), 6000);
         device.watchAdvertisements({ signal: watch.signal }).catch(reject);
@@ -74,9 +75,10 @@ export async function readAdvertisement(device, status, signal) {
       watch.abort();
     }
   }
-  throw new Error(heard
+  throw new DOMException(heard
     ? "Chrome detected the pod without usable connection data. Retry first. If this repeats, select it with Connect pod or Add pod to refresh access."
-    : "No Bluetooth broadcast received. Move closer, close other controllers and retry. If still missing, try the powered dock.");
+    : "No Bluetooth broadcast received. Move closer, close other controllers and retry. If still missing, try the powered dock.",
+    heard ? "PodPartialError" : "PodSilentError");
 }
 
 async function characteristic(server, [serviceId, characteristicId]) {
@@ -104,7 +106,7 @@ export async function connectPod({ status, onTap, onDisconnect, onBattery, diagn
   signal, acceptDevice = () => true, device: savedDevice }) {
   if (!navigator.bluetooth) throw new Error("Open this local page in Google Chrome for Bluetooth control.");
   if (typeof globalThis.BluetoothDevice?.prototype.watchAdvertisements !== "function") {
-    throw new Error("Enable Experimental Web Platform features in chrome://flags, then relaunch Chrome.");
+    throw new DOMException("Enable Experimental Web Platform features in chrome://flags, then relaunch Chrome.", "PodBrowserError");
   }
 
   const device = savedDevice ?? await choosePod(diagnostics);
@@ -132,7 +134,7 @@ async function setupPod(device, {status,onTap,onDisconnect,onBattery,diagnostics
   const { data, rssi } = await readAdvertisement(device, status, signal);
   signal?.throwIfAborted();
   const payload = handshakePayload(data);
-  status("Connecting to the pod…");
+  status("Connecting to the pod…","connecting");
 
   const onNotification = (event) => onTap(event.target.value);
   let taps, battery;

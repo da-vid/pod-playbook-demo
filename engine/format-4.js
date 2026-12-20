@@ -1,9 +1,10 @@
 // Source is portable data. Only the detached, checked execution plan reaches the runner.
+import {expandTraining} from "./training.js?v=79";
 import {formula,reserved} from './expression.js';
 import {check,fields,id} from './checks.js';
 
-const originals=new WeakMap();
-export const sourceFor=plan=>structuredClone(originals.get(plan) ?? plan);
+import {rememberSource} from "./plan-source.js";
+export {sourceFor} from "./plan-source.js";
 
 export function parseSource(text){
   check(new TextEncoder().encode(text).length<=65536,'source','maximum 64 KiB');
@@ -60,13 +61,14 @@ export function prepare(source){
   plan.version=3;
   check(plan.scope==='lane'||plan.scope==='match','scope','choose lane or match');
   if(plan.practice?.variants!==undefined)check(Array.isArray(plan.practice.variants),'practice.variants','expected a list');
+  if("training" in plan)expandTraining(plan);
   const sections=['match','memory','derive','states','scoreboard','timers','presentation','settings'];
   lowerSection(plan,plan,'');
   for(const [i,v] of (plan.practice?.variants??[]).entries()){
     fields(v,'practice.variants['+i+']');
     lowerSection(v,{...plan,...v},'practice.variants['+i+'].');
   }
-  originals.set(plan,structuredClone(source));
+  rememberSource(plan,source);
   return plan;
 
   function lowerSection(section,bindings,prefix){
@@ -96,6 +98,7 @@ export function prepare(source){
       }
       return v;
     }
+    if(plan.training)return;
     for(const key of sections){
       if(Object.hasOwn(section,key))lower(section[key],prefix+key);
     }

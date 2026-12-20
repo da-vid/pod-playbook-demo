@@ -20,6 +20,13 @@ export function mapPlan(layout) {
 // Live controls can zoom in on a tight cluster. The setup and story still use
 // the full field, including any empty space for movement or a ball in flight.
 export function liveMap({width,depth,positions}) {
+  // Fold long finish lines onto several rows of reachable simulator buttons.
+  const keys=Object.keys(positions);
+  const levels=new Set(Object.values(positions).map(p=>p[1])).size;
+  if((keys.length>=6 && levels===1) || (keys.length>8 && levels===2)){
+    const cols=keys.length===6 ? 3 : 4,rows=Math.ceil(keys.length/cols);
+    return {positions:Object.fromEntries(keys.map((k,i)=>[k,[(i%cols)/(cols-1),Math.floor(i/cols)/(rows-1)]])),minHeight:(rows-1)*56};
+  }
   // Stack wide paired courts on the live pad. Keep each row in its own
   // coordinate system so the two sets of controls retain usable separation.
   if(width>2*depth && Object.keys(positions).length===6){

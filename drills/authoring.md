@@ -116,7 +116,7 @@ For full trips disable match.tapFeedback. Mark first cue "rep":"start", completi
 
 Consider a shared court first. A tap identifies which pod, never who tapped it. Match lanes group pods. Credit by turn, color, team or coach. Split lanes for independent races or attribution. Explain movement, scoring and own-color taps. Test both players on one pod.
 
-- Require version 4, name, instructions, scope "lane" or "match", layout, lanes, rows, match, start, states and scoreboard. Max 64 KiB UTF-8. IDs start with a letter then letters or digits. No JS built-ins, device IDs, personal details, code, links or logs.
+- Require version 4, name, instructions, scope "lane" or "match", layout, lanes, rows and either training or match, start, states and scoreboard. Max 64 KiB UTF-8. IDs start with a letter then letters or digits. No JS built-ins, device IDs, personal details, code, links or logs.
 - Floor only. Use "ft", positive integer width and depth, distinct finite [x,y] positions (decimal feet allowed) within 0..width and 0..depth. Use short logical pod names A–L. List each of 1–12 pods in one lane only. Name score rows. Never depend on dark taps (5 of 10 detected).
 
 Optional presentation defaults to Arena. primary selects a shown metric. accent and rival use lime, gold, ice or violet. Single-row match goal {"metric":"Lives","min":1} tests a visible count at finish. min accepts a count setting too. streakEvery (2–100) shares streaks. Example progress {"metric":"attempts","total":"=setting.reps"} uses a shown metric or numeric extra and a count setting or 1–3600. Match sounds maps state IDs to release, reset, go, bonus, bank, bust or miss. Keep answers secret.
@@ -319,6 +319,23 @@ The coach advances after each pitch. The location favors A three to one. The col
   "scoreboard": {"show":[],"extra":{"Pitch":"=pitch"}}
 }
 ```
+
+## Training Tools
+
+For a timer, counter or group signal, use scope "lane" and e.g. "training":{"type":"race","defaults":{"rounds":2}} IN PLACE OF settings, match, start, states and scoreboard. Keep rows keyed by lane ID. One finish pod per racer, one common Go. Everyone gets a time. Leave movement to the coach. No per-player cutoff. Include layouts for supported counts. Use explicit rules instead for custom transitions.
+
+### Training settings
+
+Use training.defaults only for these values. Never fade an open finish or hint at a hidden clock. Keep Up adds a 300 ms reset after each window. In choices script enabled color names or wait milliseconds. All except colors take challenge text (60 chars). One pod per lane unless noted. Test repeats, ties and last finish. Scenario coach "next" between races (afterMs 3000) or to rearm manual starts.
+
+- race rounds 1–30, allTogether for team last finish. With training.score "pursuit" instead use rounds 2–10, showDelay, ≥2 lanes. With "closest" use target 1–300 s, hideTimes.
+- race training.score "series" uses bestOf (odd 1–15), "elimination" lives (1–5). Both need ≥2 lanes. Replay ties for first or last respectively. "personal" rounds 2–30, showPace fades to own best then yellow still accepts finishes.
+- interval seconds 5–600, cycles 1–60. Tap once per set, rest until next fixed start.
+- watch attempts 1–30, guardMs 200–2000. Tap blue then green. Separate ends use training.pair true without guardMs. Turns require training.turns true, one lane, practice.maxPlayers and practice.startPod naming first pod.
+- count requires training.unit laps/reps/legs/trips. Optional training.pair alternates ends. For teams set training.teams true and practice.kind "team". timed true with seconds 5–600 or false with count 1–100.
+- pace firstMs 1000–60000, dropMs 0–2000, lives 1–10, limit 1–100, stay to continue after misses.
+- pool one lane, goal 1–1000, seconds 5–600, guardMs 300–2000.
+- signals one lane, no taps. training.mode "intervals" cycles 1–60, workMs/restMs 2000–120000. "starts" calls 1–100, waitMs 1000–15000, manual, resetMs 1000–60000. "colors" calls 1–100, intervalMs 800–30000, weights green/blue/yellow/purple/red 0–100 (one positive minimum), labels like greenText up to 60 chars.
 
 ## Before returning JSON
 

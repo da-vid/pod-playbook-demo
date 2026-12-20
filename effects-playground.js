@@ -1,4 +1,4 @@
-import { palette, sampleCue } from "./engine/visual-cues.js?v=35";
+import { palette, sampleCue } from "./engine/visual-cues.js?v=79";
 import { arrangement, dim } from "./engine/light-patterns.js";
 import { compose, gallery } from "./engine/audition-cues.js?v=35";
 export { arrangement };

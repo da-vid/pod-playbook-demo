@@ -1,0 +1,206 @@
+{
+  "version": 4,
+  "name": "Start to Finish",
+  "scope": "lane",
+  "training": {
+    "type": "watch",
+    "pair": true
+  },
+  "instructions": "Tap blue when you’re ready. Complete the task and tap the green pod at the other end.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Timing"
+    ],
+    "format": "Head to head",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Start on one pod and finish on another. Each player gets an independent stopwatch.",
+    "players": "1–6 players",
+    "objective": "Start on one pod and finish on another. Each player gets an independent stopwatch.",
+    "setup": "Give each player a pair of pods. A and B go together, then C and D, and so on. Start beside the first pod of your pair.",
+    "briefing": "Tap blue when you’re ready. Complete the task and tap the green pod at the other end.",
+    "overview": "Tap blue when you’re ready. Complete the task and tap the green pod at the other end. Your time runs between the two taps. Your fastest complete attempt counts.",
+    "scoring": "Your time runs between the two taps. Your fastest complete attempt counts.",
+    "example": "Player 1 taps A and reaches B in 6.4 seconds. Player 2 starts later at C and takes 6.1 to reach D. Player 2 wins.",
+    "coaching": "Let everyone get set before their own start. Match the distance between each pair.",
+    "variation": "Set the finish after a balance task or use the two ends of a slalom.",
+    "equipment": "Two pods per player. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
+  },
+  "practice": {
+    "maxPlayers": 6,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,7],"B":[4,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[4,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"B"}]},"lanes":[{"id":"p1","pods":["A","B"]}],"rows":{"p1":"Player 1"},"scenarios":[{"name":"Try Start to Finish","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A. The clock starts now.","move":{"p1start":[4,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"tap":"B","ms":1600,"caption":"Tap green to stop the clock. Your time stays on the board.","move":{"p1start":[4,2.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":12,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[2,2],"C":[6,7],"D":[6,2],"E":[10,7],"F":[10,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3"},"scenarios":[{"name":"Try Start to Finish","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A. The clock starts now.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"tap":"B","ms":1600,"caption":"Tap green to stop the clock. Your time stays on the board.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[2,2],"C":[6,7],"D":[6,2],"E":[10,7],"F":[10,2],"G":[14,7],"H":[14,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]},{"id":"p4","pods":["G","H"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4"},"scenarios":[{"name":"Try Start to Finish","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A. The clock starts now.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"tap":"B","ms":1600,"caption":"Tap green to stop the clock. Your time stays on the board.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[2,2],"C":[6,7],"D":[6,2],"E":[10,7],"F":[10,2],"G":[14,7],"H":[14,2],"I":[18,7],"J":[18,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]},{"id":"p4","pods":["G","H"]},{"id":"p5","pods":["I","J"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5"},"scenarios":[{"name":"Try Start to Finish","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A. The clock starts now.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"tap":"B","ms":1600,"caption":"Tap green to stop the clock. Your time stays on the board.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[2,2],"C":[6,7],"D":[6,2],"E":[10,7],"F":[10,2],"G":[14,7],"H":[14,2],"I":[18,7],"J":[18,2],"K":[22,7],"L":[22,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]},{"id":"p4","pods":["G","H"]},{"id":"p5","pods":["I","J"]},{"id":"p6","pods":["K","L"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6"},"scenarios":[{"name":"Try Start to Finish","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A. The clock starts now.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"tap":"B","ms":1600,"caption":"Tap green to stop the clock. Your time stays on the board.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]}
+    ]
+  },
+  "layout": {
+    "width": 8,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        7
+      ],
+      "B": [
+        2,
+        2
+      ],
+      "C": [
+        6,
+        7
+      ],
+      "D": [
+        6,
+        2
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          2,
+          8.5
+        ]
+      },
+      "p2start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 2",
+        "at": [
+          6,
+          8.5
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "B"
+      },
+      {
+        "kind": "move",
+        "from": "p2start",
+        "to": "D"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "p2",
+      "pods": [
+        "C",
+        "D"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1",
+    "p2": "Player 2"
+  },
+  "illustration": {
+    "background": "#192F58",
+    "court": "grid",
+    "lights": {
+      "A": "#369BFF",
+      "B": "#FFE55A",
+      "C": "#369BFF",
+      "D": "#FFE55A"
+    },
+    "players": [
+      [
+        2,
+        8.5
+      ],
+      [
+        6,
+        8.5
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8.5
+        ],
+        "to": "B",
+        "arrow": true
+      },
+      {
+        "from": [
+          6,
+          8.5
+        ],
+        "to": "D",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Start to Finish",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Each clock waits for its own blue tap.",
+          "ms": 0,
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 650,
+          "caption": "Tap blue A. The clock starts now.",
+          "move": {
+            "p1start": [
+              2,
+              7.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 0
+            }
+          },
+          "afterMs": 0
+        },
+        {
+          "tap": "B",
+          "ms": 1600,
+          "caption": "Tap green to stop the clock. Your time stays on the board.",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 1
+            }
+          },
+          "afterMs": 0
+        }
+      ]
+    }
+  ]
+}

@@ -16,7 +16,10 @@ export function planAssignments(roles, connected, previous = {}) {
 }
 
 export function validSettings(specs, settings) {
-  return Object.entries(specs).every(([key,spec]) => spec.type === "boolean"
+  if(specs.bestOf?.label==="Best of" && settings.bestOf%2!==1)return false;
+  if(specs.purpleText?.type==="text" && !["green","blue","yellow","purple","red"].some(k=>settings[k]>0))return false;
+  return Object.entries(specs).every(([key,spec]) => spec.type==="text" ? typeof settings[key]==="string" && settings[key].length<=60 :
+    spec.type === "boolean"
     ? typeof settings[key] === "boolean"
     : Number.isInteger(settings[key]) && settings[key] >= spec.min && settings[key] <= spec.max);
 }

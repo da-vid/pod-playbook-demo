@@ -1,0 +1,250 @@
+{
+  "version": 4,
+  "name": "Last One Standing",
+  "scope": "lane",
+  "training": {
+    "type": "race",
+    "score": "elimination"
+  },
+  "instructions": "Go on green. Complete the task and tap your pod. Last to finish loses a life. If you’re out, leave your pod in place and sit out the rest of the game.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Timing"
+    ],
+    "format": "Head to head",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Stay out of last place. The last player with a life wins.",
+    "players": "2–12 players",
+    "objective": "Stay out of last place. The last player with a life wins.",
+    "setup": "Set up one finish pod per player. Pick a common start line and a short task everyone can repeat. Choose lives before you start.",
+    "briefing": "Go on green. Complete the task and tap your pod. Last to finish loses a life. If you’re out, leave your pod in place and sit out the rest of the game.",
+    "overview": "Go on green. Complete the task and tap your pod. Last to finish loses a life. If you’re out, leave your pod in place and sit out the rest of the game. Everyone still in finishes each race. Red marks the last finisher between races. Tied for last? Replay with no life lost. When just one player has lives left, they win.",
+    "scoring": "Everyone still in finishes each race. Red marks the last finisher between races. Tied for last? Replay with no life lost. When just one player has lives left, they win.",
+    "example": "Three players race. Player 2 finishes last and is out. Only Players 1 and 3 get lights for the final.",
+    "coaching": "Check the board for remaining lives. Let the remaining players reset before selecting Next race.",
+    "variation": "Give everyone two lives for a longer contest where one slow finish need not end the game.",
+    "equipment": "One pod per player. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]}],"rows":{"p1":"Player 1","p2":"Player 2"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}},{"ms":600,"caption":"Player 2 finishes last. Player 1 wins.","expect":{"phase":"finish"},"tap":"B","move":{"p2start":[6,2.7]}}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":28,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":32,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":36,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":40,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":44,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":48,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2],"L":[46,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]},"p12start":{"kind":"player","face":"up","label":"Player 12","at":[46,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]},{"id":"p12","pods":["L"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11","p12":"Player 12"},"scenarios":[{"name":"Try Last One Standing","demo":true,"steps":[{"ms":0,"caption":"One life each. Stay out of last place.","expect":{"phase":"play"}},{"ms":2500,"caption":"Player 1 finishes. The others must finish too.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]}
+    ]
+  },
+  "layout": {
+    "width": 12,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        2
+      ],
+      "B": [
+        6,
+        2
+      ],
+      "C": [
+        10,
+        2
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          2,
+          8
+        ]
+      },
+      "p2start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 2",
+        "at": [
+          6,
+          8
+        ]
+      },
+      "p3start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 3",
+        "at": [
+          10,
+          8
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "A"
+      },
+      {
+        "kind": "move",
+        "from": "p2start",
+        "to": "B"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A"
+      ]
+    },
+    {
+      "id": "p2",
+      "pods": [
+        "B"
+      ]
+    },
+    {
+      "id": "p3",
+      "pods": [
+        "C"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1",
+    "p2": "Player 2",
+    "p3": "Player 3"
+  },
+  "illustration": {
+    "background": "#60302E",
+    "court": "grid",
+    "lights": {
+      "A": "#4EF275",
+      "B": "#4EF275",
+      "C": "#FF4F49"
+    },
+    "players": [
+      [
+        2,
+        8
+      ],
+      [
+        6,
+        8
+      ],
+      [
+        10,
+        8
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8
+        ],
+        "to": "A",
+        "arrow": true
+      },
+      {
+        "from": [
+          6,
+          8
+        ],
+        "to": "B",
+        "arrow": true
+      },
+      {
+        "from": [
+          10,
+          8
+        ],
+        "to": "C",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Last One Standing",
+      "demo": true,
+      "steps": [
+        {
+          "ms": 0,
+          "caption": "One life each. Stay out of last place.",
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "ms": 2500,
+          "caption": "Player 1 finishes. The others must finish too.",
+          "expect": {
+            "phase": "play"
+          },
+          "tap": "A",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ],
+            "p3start": [
+              10,
+              3.8
+            ],
+            "p2start": [
+              6,
+              4.5
+            ]
+          }
+        },
+        {
+          "ms": 400,
+          "caption": "Player 3 finishes second.",
+          "expect": {
+            "phase": "play"
+          },
+          "tap": "C",
+          "move": {
+            "p3start": [
+              10,
+              2.7
+            ]
+          }
+        },
+        {
+          "ms": 500,
+          "caption": "Player 2 is out. A and C are the only pods in the next race.",
+          "expect": {
+            "colors": {
+              "B": "#FF0000"
+            }
+          },
+          "tap": "B",
+          "move": {
+            "p2start": [
+              6,
+              2.7
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

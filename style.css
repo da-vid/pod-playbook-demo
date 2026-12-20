@@ -489,4 +489,16 @@ main.harness { width: min(100%, 54rem); }
 #auto-options { margin: .8rem 0; font-size: .91rem; }
 #auto-options label { display: inline-flex; gap: .45rem; align-items: center; cursor: pointer; }
 #auto-options input { width: 1.12rem; height: 1.12rem; margin: 0; padding: 0; accent-color: #39cf85; }
-#auto-status { margin-inline-start: .65rem; opacity: .85; }
+#auto-status { opacity: .85; }
+
+/* Saved letters stay in the same panel as the connected pod buttons. */
+#kit-progress { display:flex; align-items:center; flex-wrap:wrap; gap:.3rem .7rem; font-size:.88rem; line-height:1.4 }
+#kit-progress:has(span:not(:empty)) { margin-top:.65rem }
+#kit-clock { font-weight:650; font-variant-numeric:tabular-nums }
+#kit-pending { display:grid; gap:.34rem; list-style:none; padding:0; margin:0 }
+#kit-pending:not(:empty) { margin-top:.7rem }
+#kit-pending li { display:flex; align-items:center; gap:.65rem; padding:.42rem .64rem; background:#ffffff0c;
+  border:1px solid #85958b40; border-radius:12px; font-size:.88rem; line-height:1.32; font-weight:600 }
+#kit-pending b { flex:none; width:1.8rem; height:1.8rem; border-radius:50%; display:grid; place-items:center; background:#879e9430 }
+#kit-pending small { display:block; margin-top:.12rem; font-weight:450; font-size:.8rem; color:var(--muted) }
+#kit-progress :empty { display:none }

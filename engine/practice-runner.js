@@ -1,5 +1,5 @@
-import { createDrillRunner } from "./runner.js?v=74";
-import { pulse } from "./feedback.js?v=56";
+import { createDrillRunner } from "./runner.js?v=79";
+import { pulse } from "./feedback.js?v=79";
 import { participantName } from "./roster.js";
 
 // One scheduler around the ordinary runner. A handoff has no game clock.
@@ -23,6 +23,7 @@ export function createPracticeRunner(render,clock) {
       delete d.illustration;
       delete d.scenarios;
     }
+    if(d.training?.type==="race")d.lanes.forEach((l,i)=>{d.rows[l.id]=names[i] ?? d.rows[l.id];});
     game.load(d,settings);
   }
   function handoff(phase="play") {
@@ -36,7 +37,7 @@ export function createPracticeRunner(render,clock) {
   function scoresFor(frame) {
     return frame.scores.map((score,i)=>{
       const seat=group()[i];
-      const name=plan.group ? score.name : plan.partners ? names.join(" & ") : names[seat] ?? score.name;
+      const name=plan.group || ["signals","pool"].includes(plan.definition.training?.type) ? score.name : plan.partners ? names.join(" & ") : names[seat] ?? score.name;
       if (!series()) return {...score,name};
       return {...score,id:"seat"+seat,laneId:score.id,name,
         points:plan.metric ? frame.extra[plan.metric] : score.points};
@@ -48,7 +49,10 @@ export function createPracticeRunner(render,clock) {
     if(cueOnly) leaders=[];
     else if(series()) {
       const eligible=frame.waiting ? completed : scores;
-      if(frame.repGoal){
+      if(frame.definition.training){
+        const best=Math.max(...eligible.map(r=>r.tool.order??-Infinity));
+        leaders=eligible.filter(r=>r.tool.order===best).map(r=>r.id);
+      }else if(frame.repGoal){
         const finished=eligible.filter(s=>s.points===frame.repGoal);
         const fastest=Math.min(...finished.map(s=>s.totalRepMs));
         leaders=finished.filter(s=>s.totalRepMs===fastest).map(s=>s.id);
@@ -67,7 +71,7 @@ export function createPracticeRunner(render,clock) {
     let instruction=frame.instruction;
     if (owner) instruction=owner.name+" · "+(action ?? "Tap blue to start.");
     else if(series() && frame.phase==="play" && !frame.waiting) {
-      instruction=players()+" · "+(action ?? round+" "+(index+1)+" of "+plan.groups.length);
+      instruction=players()+" · "+(action ?? frame.instruction ?? round+" "+(index+1)+" of "+plan.groups.length);
     }
     const intermission=frame.phase==="finish" && index+1<plan.groups.length ? round+" complete" : undefined;
     let turn;
@@ -100,6 +104,7 @@ export function createPracticeRunner(render,clock) {
   function begin() {
     waiting=false;
     game.advance();
+    if(series() && plan.definition.training?.turns)game.tap(plan.definition.lanes[0].pods[0]);
   }
   return {
     load(next,values={},roster) {

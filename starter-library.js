@@ -9,7 +9,7 @@ export const fundamentals = [
   "sprint-return","distance-ladder","l-sprint","zigzag-sprint","short-or-deep",
 ];
 export const indoorSoccer = [
-  "diamond-dribble","diamond-dribble-no-taps","v-pull-and-return","shoulder-check","press-and-cut","save-the-rebound",
+  "diamond-dribble","v-pull-and-return","shoulder-check","press-and-cut","save-the-rebound",
 ];
 export const indoorFlagFootball = [
   "pocket-escape","qb-progression","snap-count",
@@ -28,7 +28,27 @@ export const sharedCourtGames=[
   "steal-the-streak","defend-the-castle","build-a-route","hit-the-jackpot",
   "fire-department","the-floor-is-lava","beat-the-clock-together","musical-lights",
 ];
+export const trainingTools=[
+  "finish-line",
+  "start-to-finish",
+  "out-and-back",
+  "lap-counter",
+  "most-reps",
+  "relay-race",
+  "time-trial",
+  "back-and-forth",
+  "work-and-rest",
+  "random-start",
+  "color-call",
+  "keep-up",
+  "team-target",
+  "the-chase",
+  "closest-to-ten",
+  "best-of-five","beat-your-best","every-minute","last-one-standing"
+];
 export const starters = [
+  ...trainingTools,
+  "diamond-dribble-no-taps",
   ...sharedCourtGames,
   ...sharedGames,
   ...indoorSoftball,
@@ -39,4 +59,4 @@ export const starters = [
   ...indoorAgility,
   ...fundamentals,
   "green-chase","first-step-showdown","late-call","color-shuffle","bank-or-bust",
-].map(id=>({id,url:"drills/"+id+".json?v=75",...(fundamentals.includes(id) && {collection:"fundamentals"})}));
+].map(id=>({id,url:"drills/"+id+".json?v=78",...(fundamentals.includes(id) && {collection:"fundamentals"})}));

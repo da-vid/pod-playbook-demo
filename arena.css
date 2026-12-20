@@ -205,3 +205,42 @@
   .ar-split { font-size:min(22cqw,11dvh) }
   .ar-split::before { display:none }
 }
+
+.ar-lanes {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,max(7rem,29%)),1fr));gap:clamp(5px,1.1cqw,18px);margin-top:.5em}
+.ar-seat {container-type:inline-size;border-radius:14px;background:#ffffff0d;padding:.55em .35em;min-width:0}
+.ar-seat .ar-name {display:flex;gap:.35em;align-items:center;justify-content:center;font-size:clamp(.9rem,10cqw,4dvh)}
+.ar-seat .ar-place {color:var(--seat)}
+.ar-seat .ar-time {color:var(--seat);font-weight:820;font-size:min(24cqw,12dvh);letter-spacing:-.05em}
+.ar-seat .ar-detail {margin:.25em 0 0;font-size:clamp(.8rem,7cqw,3.5dvh)}
+.ar-seat:only-child .ar-time {font-size:min(20cqw,24dvh)}
+.ar-lanes:has(>:nth-child(7)){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,21%)),1fr))}
+.ar-seat .ar-history {white-space:pre-wrap;max-height:9em;overflow:auto;font-variant-numeric:tabular-nums}
+.ar-lanes:has(>:nth-child(5)) .ar-seat {padding:.35em .2em}
+.ar-lanes:has(>:nth-child(5)) .ar-time {font-size:min(22cqw,8vh)}
+.arena.small .ar-time {font-size:1.4rem}
+
+/* Keep the race list readable alongside the simulator on a short phone. */
+@media (max-height:420px) {
+  .ar-lanes { margin-top:.25em; gap:.25em }
+  .ar-lanes .ar-seat { padding:.14em .2em }
+  .ar-seat:only-child .ar-time { font-size:12dvh }
+  .ar-lanes:has(>:nth-child(4)) .ar-seat { display:grid;grid-template-columns:1fr auto;align-items:center }
+  .ar-lanes:has(>:nth-child(4)) .ar-time { font-size:min(18cqw,7dvh);grid-column:2;grid-row:1/3 }
+  .ar-lanes:has(>:nth-child(4)) .ar-name { font-size:.8rem }
+}
+@media (max-width:759px), (max-height:500px) {
+  #c-live .ar-lanes:has(>:nth-child(4)) {grid-template-columns:repeat(3,minmax(0,1fr));max-height:36dvh;overflow:auto}
+  #c-live .ar-lanes:has(>:nth-child(4)) .ar-seat {padding:.2rem .1rem}
+  #c-live .ar-lanes:has(>:nth-child(4)) .ar-name {font-size:.8rem}
+  #c-live .ar-lanes:has(>:nth-child(4)) .ar-time {font-size:min(22cqw,6dvh)}
+  #c-live .ar-lanes:has(>:nth-child(4)) .ar-label {font-size:.72rem}
+}
+@media (max-height:420px) {
+  #c-live .ar-lanes:has(>:nth-child(4)) {max-height:29dvh}
+  #c-live .ar-stage:has(.ar-seat:nth-child(4)) .ar-title {display:none}
+}
+@media (max-height:420px) and (orientation:landscape) {
+  /* A third finisher should share the row even with Resume above the board. */
+  #c-live .ar-lanes:has(>:nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #c-live .ar-lanes:has(>:nth-child(3):last-child) .ar-name { font-size:.8rem }
+}

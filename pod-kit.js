@@ -1,5 +1,5 @@
-import { changesBrightness } from "./engine/feedback.js?v=56";
-import { choosePod, connectPod, tapReading } from "./bluetooth.js?v=34";
+import { changesBrightness } from "./engine/feedback.js?v=79";
+import { choosePod, connectPod, tapReading } from "./bluetooth.js?v=79";
 import { createPodMemory, LETTERS } from "./pod-memory.js";
 
 // Only the installed app packages this module. Loading the library and playing

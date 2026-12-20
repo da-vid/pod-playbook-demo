@@ -1,6 +1,6 @@
-import { pulsePeriod, screenBrightness } from "./feedback.js?v=62";
-import { createDrillRunner } from "./runner.js?v=74";
-import { courtView, publicView } from "./views.js?v=69";
+import { pulsePeriod, screenBrightness } from "./feedback.js?v=79";
+import { createDrillRunner } from "./runner.js?v=79";
+import { courtView, publicView } from "./views.js?v=79";
 import { sampleChoice } from "./random-draw.js";
 import { check } from "./checks.js?v=23";
 

@@ -1,11 +1,12 @@
-import { finale } from "./visual-cues.js?v=35";
+import {createTrainingSession} from "./training-session.js?v=79";
+import { finale } from "./visual-cues.js?v=79";
 import { compose } from "./audition-cues.js?v=35";
-import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=56";
-import { createSharedSession } from "./shared-session.js?v=60";
-import { createLaneSession } from "./lane-session.js?v=72";
+import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=79";
+import { createSharedSession } from "./shared-session.js?v=79";
+import { createLaneSession } from "./lane-session.js?v=79";
 import { systemClock } from "./clock.js";
-import { createMatchSession } from "./match.js?v=56";
-import { validateDefinition } from "./definition.js?v=74";
+import { createMatchSession } from "./match.js?v=79";
+import { validateDefinition } from "./definition.js?v=79";
 
 function freezeTree(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return;
@@ -161,7 +162,7 @@ export function createDrillRunner(render, clock = systemClock, { choose, maxVers
       if (next.version > maxVersion) throw new Error("This preview does not support v" + next.version + " yet.");
       let prepared = null;
       if (next.version === 3) {
-        const create = next.scope === "match" ? createSharedSession : createLaneSession;
+        const create = next.training ? createTrainingSession : next.scope === "match" ? createSharedSession : createLaneSession;
         freezeTree(next);
         prepared = create(next, settings, render, clock, choose, () => ++runId);
       } else if (next.scope === "match") {

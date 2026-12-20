@@ -1,4 +1,4 @@
-import { arrangement, sequence } from "./effects-playground.js?v=35";
+import { arrangement, sequence } from "./effects-playground.js?v=79";
 import { gallery } from "./engine/audition-cues.js?v=35";
 
 const el=id=>document.getElementById("fx-"+id);

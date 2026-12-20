@@ -56,7 +56,8 @@ export function validateScenarios(d) {
       }
       check(elapsed<=120000,key,"maximum two minutes per scenario");
       if ("tap" in step) check(typeof step.tap==="string" && Object.hasOwn(d.layout.positions,step.tap) && !("coach" in step),key,"use one known tap or coach action");
-      if ("coach" in step) check(typeof step.coach==="string" && Object.hasOwn(d.controls ?? {},step.coach),key,"unknown coach action");
+      if ("coach" in step) check(typeof step.coach==="string" && (Object.hasOwn(d.controls ?? {},step.coach) ||
+        (step.coach==="next" && (d.training?.type==="race" || d.training?.mode==="starts"))),key,"unknown coach action");
       if ("move" in step) {
         fields(step.move,key+".move",Object.keys(d.layout.markers ?? {}));
         for (const [name,xy] of Object.entries(step.move)) point(d.layout,xy,key+".move."+name);

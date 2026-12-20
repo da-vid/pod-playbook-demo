@@ -1,4 +1,4 @@
-import { iconButton } from "./coach-ui.js";
+import { iconButton } from "./coach-ui.js?v=79";
 import { createAudio, preferences, sounds } from "./audio/sound.js";
 
 // Fixed production mix. Playground stars and audition settings are independent.
@@ -13,6 +13,7 @@ export function soundEvent(prev,s) {
   }
   if (s.phase==="countdown") return prev?.phase!=="countdown" ? "countdown" : undefined;
   if (s.phase!=="play" || prev?.phase==="paused") return;
+  if(s.trainingSound)return s.trainingSound;
   if (s.waiting) return prev?.phase==="play" && !prev.waiting ? "reset" : undefined;
   const p=s.definition.presentation;
   const cue=p?.sounds?.[s.state];

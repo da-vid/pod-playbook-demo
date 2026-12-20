@@ -1,4 +1,4 @@
-import { pulse, resultLights } from "./feedback.js?v=56";
+import { pulse, resultLights } from "./feedback.js?v=79";
 import { systemClock } from "./clock.js";
 
 function canApply(rule, context, event) {

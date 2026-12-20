@@ -1,0 +1,252 @@
+{
+  "version": 4,
+  "name": "Beat Your Best",
+  "scope": "lane",
+  "training": {
+    "type": "race",
+    "score": "personal"
+  },
+  "instructions": "Start together on green. Complete the task and tap your pod. The first run sets your time. Next time try to tap before your green fades. Still finish on yellow.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Timing"
+    ],
+    "format": "Head to head",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Set a time, then beat your own fading green. Everyone races their own best.",
+    "players": "1–12 players",
+    "objective": "Set a time, then beat your own fading green. Everyone races their own best.",
+    "setup": "Face your own finish pod. Choose a repeatable task and keep the start and finish in the same place.",
+    "briefing": "Start together on green. Complete the task and tap your pod. The first run sets your time. Next time try to tap before your green fades. Still finish on yellow.",
+    "overview": "Start together on green. Complete the task and tap your pod. The first run sets your time. Next time try to tap before your green fades. Still finish on yellow. Your fastest run sets your next target. Purple between runs means a new best. The board shows how much you improved from your first run. There is no overall winner.",
+    "scoring": "Your fastest run sets your next target. Purple between runs means a new best. The board shows how much you improved from your first run. There is no overall winner.",
+    "example": "You finish in 5 seconds, then 4.6. On the next run your light changes at 4.6 seconds. A slower run leaves that target in place.",
+    "coaching": "Keep the task identical from one run to the next. Choose Next race when everyone has reset.",
+    "variation": "Hide the pace lights and judge the effort by feel.",
+    "equipment": "One pod per player. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[4,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"}]},"lanes":[{"id":"p1","pods":["A"]}],"rows":{"p1":"Player 1"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[4,2.7]}},{"ms":3200,"caption":"Try to beat four seconds.","expect":{"phase":"play"},"coach":"next","afterMs":3000,"move":{"p1start":[4,8]}},{"ms":3500,"caption":"A new best by half a second.","expect":{"colors":{"A":"#A000A0"}},"tap":"A","move":{"p1start":[4,2.7]}}]}]},
+      {"layout":{"width":12,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":28,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":32,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":36,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":40,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":44,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]},
+      {"layout":{"width":48,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2],"L":[46,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]},"p12start":{"kind":"player","face":"up","label":"Player 12","at":[46,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]},{"id":"p12","pods":["L"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11","p12":"Player 12"},"scenarios":[{"name":"Try Beat Your Best","demo":true,"steps":[{"ms":0,"caption":"Set your first time.","expect":{"phase":"play"}},{"ms":4000,"caption":"Player 1 sets a four-second target.","expect":{"phase":"play"},"tap":"A","move":{"p1start":[2,2.7]}}]}]}
+    ]
+  },
+  "layout": {
+    "width": 8,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        2
+      ],
+      "B": [
+        6,
+        2
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          2,
+          8
+        ]
+      },
+      "p2start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 2",
+        "at": [
+          6,
+          8
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "A"
+      },
+      {
+        "kind": "move",
+        "from": "p2start",
+        "to": "B"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A"
+      ]
+    },
+    {
+      "id": "p2",
+      "pods": [
+        "B"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1",
+    "p2": "Player 2"
+  },
+  "illustration": {
+    "background": "#502F65",
+    "court": "grid",
+    "lights": {
+      "A": "#4EF275",
+      "B": "#4EF275"
+    },
+    "players": [
+      [
+        2,
+        8
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8
+        ],
+        "to": "A",
+        "arrow": true
+      },
+      {
+        "from": [
+          6,
+          8
+        ],
+        "to": "B",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Beat Your Best",
+      "demo": true,
+      "steps": [
+        {
+          "ms": 0,
+          "caption": "Set your first time.",
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "ms": 4000,
+          "caption": "Player 1 sets a four-second target.",
+          "expect": {
+            "phase": "play"
+          },
+          "tap": "A",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ]
+          }
+        },
+        {
+          "ms": 1500,
+          "caption": "Player 2 gets a separate 5.50-second target.",
+          "expect": {
+            "phase": "play"
+          },
+          "tap": "B",
+          "move": {
+            "p2start": [
+              6,
+              2.7
+            ]
+          }
+        },
+        {
+          "ms": 3200,
+          "caption": "Start together. Each green fades at its own pace.",
+          "expect": {
+            "phase": "play"
+          },
+          "coach": "next",
+          "afterMs": 3000,
+          "move": {
+            "p1start": [
+              2,
+              8
+            ],
+            "p2start": [
+              6,
+              8
+            ]
+          }
+        },
+        {
+          "ms": 3800,
+          "caption": "Player 2 beats 5.50 and sets a new best.",
+          "expect": {
+            "phase": "play"
+          },
+          "tap": "B",
+          "move": {
+            "p2start": [
+              6,
+              2.7
+            ]
+          }
+        },
+        {
+          "ms": 300,
+          "caption": "Player 1’s target has passed. Yellow still counts.",
+          "expect": {
+            "colors": {
+              "A": "#FFBF00"
+            }
+          }
+        },
+        {
+          "ms": 500,
+          "caption": "Player 1 keeps four seconds. Purple marks Player 2’s new best.",
+          "expect": {
+            "colors": {
+              "B": "#A000A0"
+            }
+          },
+          "tap": "A",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

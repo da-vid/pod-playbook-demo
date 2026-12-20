@@ -1,0 +1,200 @@
+{
+  "version": 4,
+  "name": "Most Reps",
+  "scope": "lane",
+  "training": {
+    "type": "count",
+    "unit": "reps",
+    "defaults": {
+      "timed": true,
+      "count": 10
+    }
+  },
+  "instructions": "Start on green. Tap your pod once after each completed rep. Keep going until time runs out.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Repetitions"
+    ],
+    "format": "Head to head",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "How many complete reps can you fit into one round?",
+    "players": "1–12 players",
+    "objective": "How many complete reps can you fit into one round?",
+    "setup": "Choose a movement. Give each player a pod within reach at the end of each rep.",
+    "briefing": "Start on green. Tap your pod once after each completed rep. Keep going until time runs out.",
+    "overview": "Start on green. Tap your pod once after each completed rep. Keep going until time runs out. Most reps wins. Turn off timed play to race to a target count instead.",
+    "scoring": "Most reps wins. Turn off timed play to race to a target count instead.",
+    "example": "Complete a set of five quick steps, tap once and repeat. Six sets score six.",
+    "coaching": "Count a sample rep together so everyone uses the same standard.",
+    "variation": "Race to ten, or make each tap represent a set.",
+    "equipment": "One pod per player. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[4,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"}]},"lanes":[{"id":"p1","pods":["A"]}],"rows":{"p1":"Player 1"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[4,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[4,8]}}]}]},
+      {"layout":{"width":12,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":28,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":32,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":36,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":40,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":44,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]},
+      {"layout":{"width":48,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[6,2],"C":[10,2],"D":[14,2],"E":[18,2],"F":[22,2],"G":[26,2],"H":[30,2],"I":[34,2],"J":[38,2],"K":[42,2],"L":[46,2]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8]},"p12start":{"kind":"player","face":"up","label":"Player 12","at":[46,8]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]},{"id":"p12","pods":["L"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11","p12":"Player 12"},"scenarios":[{"name":"Try Most Reps","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first rep.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"caption":"The next rep adds to the same total.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,8]}}]}]}
+    ]
+  },
+  "layout": {
+    "width": 8,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        2
+      ],
+      "B": [
+        6,
+        2
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          2,
+          8
+        ]
+      },
+      "p2start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 2",
+        "at": [
+          6,
+          8
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "A"
+      },
+      {
+        "kind": "move",
+        "from": "p2start",
+        "to": "B"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A"
+      ]
+    },
+    {
+      "id": "p2",
+      "pods": [
+        "B"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1",
+    "p2": "Player 2"
+  },
+  "illustration": {
+    "background": "#563227",
+    "court": "grid",
+    "lights": {
+      "A": "#4EF275",
+      "B": "#4EF275"
+    },
+    "players": [
+      [
+        2,
+        8
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8
+        ],
+        "to": "A",
+        "arrow": true
+      },
+      {
+        "from": [
+          6,
+          8
+        ],
+        "to": "B",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Most Reps",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Start on green. Everyone has a separate count.",
+          "ms": 0,
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 2000,
+          "caption": "Tap A to record the first rep.",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 1
+            }
+          },
+          "afterMs": 350
+        },
+        {
+          "caption": "The next rep adds to the same total.",
+          "ms": 900,
+          "expect": {
+            "phase": "play"
+          },
+          "move": {
+            "p1start": [
+              2,
+              8
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

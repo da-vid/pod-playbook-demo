@@ -1,0 +1,166 @@
+{
+  "version": 4,
+  "name": "Time Trial",
+  "scope": "lane",
+  "training": {
+    "type": "watch",
+    "turns": true,
+    "defaults": {
+      "attempts": 2
+    }
+  },
+  "instructions": "Tap blue to start. Do the task and return to tap green. Finish all your attempts before passing the station to the next player.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Timing"
+    ],
+    "format": "Turn taking",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "One station, one pod. Take turns chasing the fastest time of the session.",
+    "players": "1–12 players, taking turns",
+    "objective": "One station, one pod. Take turns chasing the fastest time of the session.",
+    "setup": "Choose the number of players and attempts. Stand beside the pod. Agree what to complete between taps and who goes first.",
+    "briefing": "Tap blue to start. Do the task and return to tap green. Finish all your attempts before passing the station to the next player.",
+    "overview": "Tap blue to start. Do the task and return to tap green. Finish all your attempts before passing the station to the next player. Each player keeps their best time. The fastest player tops the board after everyone has gone.",
+    "scoring": "Each player keeps their best time. The fastest player tops the board after everyone has gone.",
+    "example": "Your first try takes 8 seconds and the second takes 7.5. The next player has to beat 7.5.",
+    "coaching": "Use the name on the scoreboard to check the handoff.",
+    "variation": "Run a single attempt each for a quick line of players.",
+    "equipment": "One shared pod. Use a light foot tap for floor targets.",
+    "adaptation": "Move the turnaround to suit the space. Use the same task and distance for each player."
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "startPod": "A"
+  },
+  "layout": {
+    "width": 8,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        4,
+        7
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          4,
+          8.5
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "A"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1"
+  },
+  "illustration": {
+    "background": "#15433B",
+    "court": "grid",
+    "lights": {
+      "A": "#369BFF"
+    },
+    "players": [
+      [
+        4,
+        8.5
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          4,
+          8.5
+        ],
+        "to": "A",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Time Trial",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Take turns at one pod. Blue means the next player can start.",
+          "ms": 0,
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 650,
+          "caption": "Tap blue A. The clock starts now.",
+          "move": {
+            "p1start": [
+              4,
+              7.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 0
+            }
+          },
+          "afterMs": 0
+        },
+        {
+          "caption": "Do the whole task before returning to the same pod.",
+          "ms": 900,
+          "expect": {
+            "phase": "play"
+          },
+          "move": {
+            "p1start": [
+              4,
+              2
+            ]
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 1600,
+          "caption": "Tap green to stop the clock. Your time stays on the board.",
+          "move": {
+            "p1start": [
+              4,
+              7.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 1
+            }
+          },
+          "afterMs": 0
+        }
+      ]
+    }
+  ]
+}

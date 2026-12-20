@@ -66,14 +66,22 @@ export function finale(pods,{positions,colors,winners,tie}={}) {
 export function matchCue({phase,definition,lanes,leaders=[],state,notice,intermission,series,goalMet}) {
   const cue=phase==="play" && definition.scope==="match" && definition.states[state]?.cue;
   if (!cue && !(phase==="play" && notice) && phase!=="countdown" && phase!=="finish") return null;
-  const pods=lanes.flatMap(l=>l.pods);
+  const pods=lanes.flatMap(l=>l.retired?[]:l.pods);
   const options={positions:definition.layout.positions,colors:definition.match.palette};
   if (cue) {
     const budget=definition.states[state].after[0].ms;
     return fit(compose(defaults[cue] ?? cue,pods,options),budget);
   }
   if (phase==="play") return compose(notice,pods,options);
-  if (phase==="countdown") return compose("gridStart",pods,options);
+  if (phase==="countdown") {
+    const frames=compose("gridStart",pods,options);
+    // A staggered start only launches the first group. A delayed lane
+    // stays on its dim wait signal through the entire common countdown.
+    for(const lane of lanes)if(lane.delayed){
+      for(const frame of frames)for(const pod of lane.pods)frame.colors.set(pod,dim(palette.instruction,.02));
+    }
+    return frames;
+  }
   if(typeof goalMet==="boolean" && !series)return fit(compose(goalMet ? "rainbow" : "powerDown",pods,options),FINISH_MS);
   const ranked=!intermission && definition.match.after==="podium" && leaders.length>0;
   const winners=ranked ? !series && definition.scope==="lane" ? lanes.find(l=>l.id===leaders[0])?.pods : pods : null;

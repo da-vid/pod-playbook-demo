@@ -1,28 +1,30 @@
 {
   "version": 4,
-  "name": "Dribble to Green",
+  "name": "Follow Green",
   "scope": "match",
-  "instructions": "Start in the middle with the ball. Dribble toward green and stop the ball just short of the pod. A different pod lights up on the timer. Turn toward it even if you’re still on the way.",
+  "instructions": "Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.",
   "tags": {
-    "designedFor": ["Soccer"],
-    "skills": ["Dribbling","Ball control","Scanning"],
+    "general": true,
+    "skills": [
+      "Change of direction",
+      "Scanning"
+    ],
     "format": "Solo",
     "intensity": "Moderate",
-    "supervision": "Independent",
-    "equipment": ["Soccer ball"]
+    "supervision": "Independent"
   },
   "guide": {
-    "summary": "Chase the moving green with the ball. Turn when it switches. No taps needed.",
+    "summary": "Follow a moving green light. Change direction every few seconds without tapping.",
     "players": "1 at a time, up to 12 taking turns",
-    "objective": "Look up between touches and change direction without losing control of the ball.",
-    "setup": "Space the pods evenly around you, about 3 ft from the middle. Start in the center with the ball at your feet, facing A. The letters run clockwise.",
-    "equipment": "2–12 floor pods and 1 soccer ball.",
-    "overview": "Take small touches toward the green light. Stop the ball just short of the pod, turn toward the middle and scan for the next light. Leave the pods untouched.\n\nIf the light changes before you get there, turn toward the new green right away. You can cut across the middle. With several players, the coach starts each turn once the next player is in position.",
-    "briefing": "Dribble to green. Stop the ball just short of the pod and look up. When green moves, go with it.",
-    "example": "Dribble forward to A. When a pod on your right lights up, turn with the ball. If green switches again before you get there, change direction right away.",
-    "scoring": "The clock runs for 45 seconds by default. The Cues counter shows how many targets appeared. There are no points or penalties. Try to stop the ball under control at each light.",
-    "coaching": "Watch for a glance up between touches. If the ball keeps rolling past the pod, shorten the last two touches.",
-    "variation": "Try a round with just your weaker foot. Give yourself more time per light while you learn the turns.",
+    "objective": "Look up and change direction as soon as the target moves.",
+    "setup": "Make an evenly spaced ring of pods about 3 ft from the center. Start in the middle facing A. Choose how you’ll move, such as shuffling or running.",
+    "equipment": "2–12 floor pods.",
+    "overview": "Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps. If you get there early, hold your position until the next light. You can cross the middle. With several players, the coach starts each turn once the next player is in place.",
+    "briefing": "Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.",
+    "example": "Move forward toward A. B lights up to your right. Turn toward it. If D lights before you reach B, go straight to D.",
+    "scoring": "The turn lasts 45 seconds by default. Cues counts how many targets appeared. There are no points or penalties.",
+    "coaching": "Look for a controlled stop and a quick first step toward the next target.",
+    "variation": "Try lateral shuffles, carry a ball, or dribble a soccer ball. With a ball, stop it just short of each light.",
     "adaptation": "Set Time between lights to 3 seconds to start. In a bigger space, spread the pods farther apart and try 5 seconds."
   },
   "layout": {
@@ -31,204 +33,314 @@
     "depth": 10,
     "mount": "floor",
     "spacing": "recommended",
-    "positions": {"A":[6,2],"B":[9,5],"C":[6,8],"D":[3,5]},
-    "markers": {"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}},
+    "positions": {
+      "A": [
+        6,
+        2
+      ],
+      "B": [
+        9,
+        5
+      ],
+      "C": [
+        6,
+        8
+      ],
+      "D": [
+        3,
+        5
+      ]
+    },
+    "markers": {
+      "player": {
+        "kind": "player",
+        "label": "Player 1",
+        "at": [
+          6,
+          5
+        ],
+        "face": "up"
+      }
+    },
     "routes": [
-      {"kind":"move","from":"player","to":[6,3.2]},
-      {"kind":"ball","from":"ball","to":[4.9,3.1]},
-      {"kind":"move","from":[6,3.2],"to":[7.8,5]}
+      {
+        "kind": "move",
+        "from": "player",
+        "to": [
+          6,
+          3.2
+        ]
+      },
+      {
+        "kind": "move",
+        "from": [
+          6,
+          3.2
+        ],
+        "to": [
+          7.8,
+          5
+        ]
+      }
     ]
   },
   "illustration": {
-    "court":"soccer","background":"#144D36","ink":"#DEF6DF",
-    "lights":{"D":"#00FF00"},
-    "paths":[{"from":"A","to":"B"},{"from":"B","to":"D"}]
-  },
-  "lanes": [{"id":"solo","pods":["A","B","C","D"]}],
-  "rows": {"solo":"Player 1"},
-  "settings": {
-    "moveMs": {"label":"Time between lights","type":"integer","unit":"ms","min":1000,"default":3000,"max":10000},
-    "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":45,"max":300}
-  },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
-  "memory": {"cues":{"type":"integer","min":0,"max":300,"initial":0,"public":true}},
-  "start": "dribble",
-  "states": {
-    "dribble": {
-      "instruction": "Dribble toward green. Turn when it moves.",
-      "draw": [{"from":"=all","as":["goal"],"noRepeat":true}],
-      "enter": [{"add":"cues","by":1}],
-      "lights": [{"pods":"=draw.goal","color":"target","effect":"countdown"}],
-      "after": [{"ms":"=setting.moveMs","go":"dribble"}]
-    }
-  },
-  "scoreboard": {"show":[],"extra":{"Cues":"=cues"}},
-  "scenarios": [
-    {
-      "name":"Follow the moving green",
-      "demo":true,
-      "choices":["A","B","D"],
-      "steps":[
-        {"caption":"Start in the middle. Find green at A.","expect":{"lit":["A"],"extra":{"Cues":1}}},
-        {"ms":2200,"caption":"Take small touches forward. Stop just inside A without touching the pod.","move":{"player":[6,3.2],"ball":[4.9,3.1]},"expect":{"lit":["A"]}},
-        {"ms":800,"caption":"Green moves to B on your right. Turn with the ball.","expect":{"lit":["B"],"extra":{"Cues":2}}},
-        {"ms":2300,"caption":"You’re partway to B. Look up between touches.","move":{"player":[7,4.3],"ball":[8,4.6]},"expect":{"lit":["B"]}},
-        {"ms":700,"caption":"D is green now. Change direction even though you didn’t reach B.","expect":{"lit":["D"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Cut across the middle and stop the ball just short of D.","move":{"player":[4.8,5.6],"ball":[3.8,5]},"expect":{"lit":["D"],"points":{"solo":0}}}
-      ]
+    "court": "grid",
+    "background": "#144D36",
+    "ink": "#DEF6DF",
+    "lights": {
+      "D": "#00FF00"
     },
+    "paths": [
+      {
+        "from": "A",
+        "to": "B"
+      },
+      {
+        "from": "B",
+        "to": "D"
+      }
+    ]
+  },
+  "lanes": [
     {
-      "name":"A stray tap does not move the light",
-      "settings":{"moveMs":5000},
-      "choices":["C","A"],
-      "steps":[
-        {"ms":1200,"tap":"C","expect":{"lit":["C"],"points":{"solo":0}}},
-        {"ms":3799,"expect":{"lit":["C"]}},
-        {"ms":1,"expect":{"lit":["A"],"extra":{"Cues":2}}}
+      "id": "solo",
+      "pods": [
+        "A",
+        "B",
+        "C",
+        "D"
       ]
     }
   ],
-  "practice": {"maxPlayers":12,"metric":"Cues","variants":[
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "guide": {"setup":"Place A and B 6 ft apart. Start halfway between them facing A with the ball at your feet.","example":"Dribble to A. When B lights behind you, turn with the ball. Keep shuttling between them."},
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,2.0],"B":[6.0,8.0]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","B","A"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward B as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.0,5.45],"ball":[6.0,6.55]}},
-        {"ms":700,"caption":"Green switches. Turn toward A now.","expect":{"lit":["A"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of A.","move":{"player":[6.55,3.85],"ball":[6.0,2.75]},"expect":{"lit":["A"]}}
-      ]}]
+  "rows": {
+    "solo": "Player 1"
+  },
+  "settings": {
+    "moveMs": {
+      "label": "Time between lights",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1000,
+      "default": 3000,
+      "max": 10000
     },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,2.0],"B":[8.6,6.5],"C":[3.4,6.5]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","B","C"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward B as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.39,5.22],"ball":[7.34,5.77]}},
-        {"ms":700,"caption":"Green switches. Turn toward C now.","expect":{"lit":["C"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of C.","move":{"player":[4.73,5.1],"ball":[4.05,6.13]},"expect":{"lit":["C"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[9.33,3.92],"C":[8.06,7.83],"D":[3.94,7.83],"E":[2.67,3.92]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","B","E"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward B as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.43,4.86],"ball":[7.47,4.52]}},
-        {"ms":700,"caption":"Green switches. Turn toward E now.","expect":{"lit":["E"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of E.","move":{"player":[4.6,3.97],"ball":[3.38,4.15]},"expect":{"lit":["E"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[9.03,3.25],"C":[9.03,6.75],"D":[6.0,8.5],"E":[2.97,6.75],"F":[2.97,3.25]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E","F"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","C","E"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward C as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.39,5.22],"ball":[7.34,5.77]}},
-        {"ms":700,"caption":"Green switches. Turn toward E now.","expect":{"lit":["E"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of E.","move":{"player":[4.3,5.35],"ball":[3.62,6.38]},"expect":{"lit":["E"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[8.74,2.82],"C":[9.41,5.78],"D":[7.52,8.15],"E":[4.48,8.15],"F":[2.59,5.78],"G":[3.26,2.82]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E","F","G"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","C","F"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward C as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.44,5.1],"ball":[7.51,5.34]}},
-        {"ms":700,"caption":"Green switches. Turn toward F now.","expect":{"lit":["F"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of F.","move":{"player":[4.27,4.83],"ball":[3.32,5.61]},"expect":{"lit":["F"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[8.47,2.53],"C":[9.5,5.0],"D":[8.47,7.47],"E":[6.0,8.5],"F":[3.53,7.47],"G":[2.5,5.0],"H":[3.53,2.53]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E","F","G","H"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","C","G"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward C as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.45,5.0],"ball":[7.55,5.0]}},
-        {"ms":700,"caption":"Green switches. Turn toward G now.","expect":{"lit":["G"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of G.","move":{"player":[4.35,4.45],"ball":[3.25,5.0]},"expect":{"lit":["G"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[8.25,2.32],"C":[9.45,4.39],"D":[9.03,6.75],"E":[7.2,8.29],"F":[4.8,8.29],"G":[2.97,6.75],"H":[2.55,4.39],"I":[3.75,2.32]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E","F","G","H","I"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","C","H"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward C as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.44,4.92],"ball":[7.53,4.73]}},
-        {"ms":700,"caption":"Green switches. Turn toward H now.","expect":{"lit":["H"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of H.","move":{"player":[4.47,4.17],"ball":[3.29,4.52]},"expect":{"lit":["H"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[8.06,2.17],"C":[9.33,3.92],"D":[9.33,6.08],"E":[8.06,7.83],"F":[6.0,8.5],"G":[3.94,7.83],"H":[2.67,6.08],"I":[2.67,3.92],"J":[3.94,2.17]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E","F","G","H","I","J"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","C","I"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward C as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.43,4.86],"ball":[7.47,4.52]}},
-        {"ms":700,"caption":"Green switches. Turn toward I now.","expect":{"lit":["I"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of I.","move":{"player":[4.6,3.97],"ball":[3.38,4.15]},"expect":{"lit":["I"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[7.89,2.06],"C":[9.18,3.55],"D":[9.46,5.5],"E":[8.65,7.29],"F":[6.99,8.36],"G":[5.01,8.36],"H":[3.35,7.29],"I":[2.54,5.5],"J":[2.82,3.55],"K":[4.11,2.06]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E","F","G","H","I","J","K"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","D","I"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward D as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.45,5.06],"ball":[7.53,5.22]}},
-        {"ms":700,"caption":"Green switches. Turn toward I now.","expect":{"lit":["I"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of I.","move":{"player":[4.29,4.69],"ball":[3.28,5.39]},"expect":{"lit":["I"]}}
-      ]}]
-    },
-    {
-      "instructions": "Dribble to green. Stop short of the pod and turn when the light moves.",
-      "layout": {"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6.0,1.5],"B":[7.75,1.97],"C":[9.03,3.25],"D":[9.5,5.0],"E":[9.03,6.75],"F":[7.75,8.03],"G":[6.0,8.5],"H":[4.25,8.03],"I":[2.97,6.75],"J":[2.5,5.0],"K":[2.97,3.25],"L":[4.25,1.97]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5.6],"face":"up"},"ball":{"kind":"ball","label":"Ball","at":[6,4.6]}}},
-      "lanes": [{"id":"solo","pods":["A","B","C","D","E","F","G","H","I","J","K","L"]}],
-      "rows": {"solo":"Player 1"},
-      "scenarios": [{"name":"Follow green","demo":true,"choices":["A","D","J"],"steps":[
-        {"caption":"Start in the middle facing A."},
-        {"ms":2200,"caption":"Stop the ball just short of A.","move":{"player":[6,3.2],"ball":[4.9,3.1]}},
-        {"ms":800,"caption":"Turn toward D as it lights up."},
-        {"ms":2300,"caption":"Look up between touches.","move":{"player":[6.45,5.0],"ball":[7.55,5.0]}},
-        {"ms":700,"caption":"Green switches. Turn toward J now.","expect":{"lit":["J"],"extra":{"Cues":3}}},
-        {"ms":2500,"caption":"Stop just short of J.","move":{"player":[4.35,4.45],"ball":[3.25,5.0]},"expect":{"lit":["J"]}}
-      ]}]
+    "seconds": {
+      "label": "Turn length",
+      "type": "integer",
+      "unit": "s",
+      "min": 15,
+      "default": 45,
+      "max": 300
     }
-  ]}
+  },
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish"
+  },
+  "memory": {
+    "cues": {
+      "type": "integer",
+      "min": 0,
+      "max": 300,
+      "initial": 0,
+      "public": true
+    }
+  },
+  "start": "move",
+  "states": {
+    "move": {
+      "instruction": "Move toward green. Turn when it moves.",
+      "draw": [
+        {
+          "from": "=all",
+          "as": [
+            "goal"
+          ],
+          "noRepeat": true
+        }
+      ],
+      "enter": [
+        {
+          "add": "cues",
+          "by": 1
+        }
+      ],
+      "lights": [
+        {
+          "pods": "=draw.goal",
+          "color": "target",
+          "effect": "countdown"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "go": "move"
+        }
+      ]
+    }
+  },
+  "scoreboard": {
+    "show": [],
+    "extra": {
+      "Cues": "=cues"
+    }
+  },
+  "scenarios": [
+    {
+      "name": "Follow the moving green",
+      "demo": true,
+      "choices": [
+        "A",
+        "B",
+        "D"
+      ],
+      "steps": [
+        {
+          "caption": "Start in the middle. Find green at A.",
+          "expect": {
+            "lit": [
+              "A"
+            ],
+            "extra": {
+              "Cues": 1
+            }
+          }
+        },
+        {
+          "ms": 2200,
+          "caption": "Move forward. Stop just inside A without touching the pod.",
+          "move": {
+            "player": [
+              6,
+              3.2
+            ]
+          },
+          "expect": {
+            "lit": [
+              "A"
+            ]
+          }
+        },
+        {
+          "ms": 800,
+          "caption": "Green moves to B on your right. Turn toward B.",
+          "expect": {
+            "lit": [
+              "B"
+            ],
+            "extra": {
+              "Cues": 2
+            }
+          }
+        },
+        {
+          "ms": 2300,
+          "caption": "You’re partway to B. Keep scanning.",
+          "move": {
+            "player": [
+              7,
+              4.3
+            ]
+          },
+          "expect": {
+            "lit": [
+              "B"
+            ]
+          }
+        },
+        {
+          "ms": 700,
+          "caption": "D is green now. Change direction even though you didn’t reach B.",
+          "expect": {
+            "lit": [
+              "D"
+            ],
+            "extra": {
+              "Cues": 3
+            }
+          }
+        },
+        {
+          "ms": 2500,
+          "caption": "Cut across the middle and stop just short of D.",
+          "move": {
+            "player": [
+              4.8,
+              5.6
+            ]
+          },
+          "expect": {
+            "lit": [
+              "D"
+            ],
+            "points": {
+              "solo": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "A stray tap does not move the light",
+      "settings": {
+        "moveMs": 5000
+      },
+      "choices": [
+        "C",
+        "A"
+      ],
+      "steps": [
+        {
+          "ms": 1200,
+          "tap": "C",
+          "expect": {
+            "lit": [
+              "C"
+            ],
+            "points": {
+              "solo": 0
+            }
+          }
+        },
+        {
+          "ms": 3799,
+          "expect": {
+            "lit": [
+              "C"
+            ]
+          }
+        },
+        {
+          "ms": 1,
+          "expect": {
+            "lit": [
+              "A"
+            ],
+            "extra": {
+              "Cues": 2
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "practice": {
+    "maxPlayers": 12,
+    "metric": "Cues",
+    "variants": [
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","guide":{"setup":"Place A and B 6 ft apart. Start halfway between them facing A.","example":"Move toward A. When B lights behind you, turn and head back."},"layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,2],"B":[6,8]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","B","A"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward B as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6,5.45]}},{"ms":700,"caption":"Green switches. Turn toward A now.","expect":{"lit":["A"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of A.","move":{"player":[6.55,3.85]},"expect":{"lit":["A"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,2],"B":[8.6,6.5],"C":[3.4,6.5]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","B","C"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward B as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.39,5.22]}},{"ms":700,"caption":"Green switches. Turn toward C now.","expect":{"lit":["C"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of C.","move":{"player":[4.73,5.1]},"expect":{"lit":["C"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[9.33,3.92],"C":[8.06,7.83],"D":[3.94,7.83],"E":[2.67,3.92]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","B","E"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward B as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.43,4.86]}},{"ms":700,"caption":"Green switches. Turn toward E now.","expect":{"lit":["E"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of E.","move":{"player":[4.6,3.97]},"expect":{"lit":["E"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[9.03,3.25],"C":[9.03,6.75],"D":[6,8.5],"E":[2.97,6.75],"F":[2.97,3.25]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E","F"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","C","E"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward C as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.39,5.22]}},{"ms":700,"caption":"Green switches. Turn toward E now.","expect":{"lit":["E"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of E.","move":{"player":[4.3,5.35]},"expect":{"lit":["E"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[8.74,2.82],"C":[9.41,5.78],"D":[7.52,8.15],"E":[4.48,8.15],"F":[2.59,5.78],"G":[3.26,2.82]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E","F","G"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","C","F"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward C as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.44,5.1]}},{"ms":700,"caption":"Green switches. Turn toward F now.","expect":{"lit":["F"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of F.","move":{"player":[4.27,4.83]},"expect":{"lit":["F"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[8.47,2.53],"C":[9.5,5],"D":[8.47,7.47],"E":[6,8.5],"F":[3.53,7.47],"G":[2.5,5],"H":[3.53,2.53]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E","F","G","H"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","C","G"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward C as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.45,5]}},{"ms":700,"caption":"Green switches. Turn toward G now.","expect":{"lit":["G"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of G.","move":{"player":[4.35,4.45]},"expect":{"lit":["G"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[8.25,2.32],"C":[9.45,4.39],"D":[9.03,6.75],"E":[7.2,8.29],"F":[4.8,8.29],"G":[2.97,6.75],"H":[2.55,4.39],"I":[3.75,2.32]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E","F","G","H","I"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","C","H"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward C as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.44,4.92]}},{"ms":700,"caption":"Green switches. Turn toward H now.","expect":{"lit":["H"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of H.","move":{"player":[4.47,4.17]},"expect":{"lit":["H"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[8.06,2.17],"C":[9.33,3.92],"D":[9.33,6.08],"E":[8.06,7.83],"F":[6,8.5],"G":[3.94,7.83],"H":[2.67,6.08],"I":[2.67,3.92],"J":[3.94,2.17]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E","F","G","H","I","J"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","C","I"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward C as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.43,4.86]}},{"ms":700,"caption":"Green switches. Turn toward I now.","expect":{"lit":["I"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of I.","move":{"player":[4.6,3.97]},"expect":{"lit":["I"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[7.89,2.06],"C":[9.18,3.55],"D":[9.46,5.5],"E":[8.65,7.29],"F":[6.99,8.36],"G":[5.01,8.36],"H":[3.35,7.29],"I":[2.54,5.5],"J":[2.82,3.55],"K":[4.11,2.06]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E","F","G","H","I","J","K"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","D","I"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward D as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.45,5.06]}},{"ms":700,"caption":"Green switches. Turn toward I now.","expect":{"lit":["I"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of I.","move":{"player":[4.29,4.69]},"expect":{"lit":["I"]}}]}]},
+      {"instructions":"Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.","layout":{"unit":"ft","width":12,"depth":10,"mount":"floor","spacing":"recommended","positions":{"A":[6,1.5],"B":[7.75,1.97],"C":[9.03,3.25],"D":[9.5,5],"E":[9.03,6.75],"F":[7.75,8.03],"G":[6,8.5],"H":[4.25,8.03],"I":[2.97,6.75],"J":[2.5,5],"K":[2.97,3.25],"L":[4.25,1.97]},"markers":{"player":{"kind":"player","label":"Player 1","at":[6,5],"face":"up"}}},"lanes":[{"id":"solo","pods":["A","B","C","D","E","F","G","H","I","J","K","L"]}],"rows":{"solo":"Player 1"},"scenarios":[{"name":"Follow green","demo":true,"choices":["A","D","J"],"steps":[{"caption":"Start in the middle facing A."},{"ms":2200,"caption":"Stop just short of A.","move":{"player":[6,3.2]}},{"ms":800,"caption":"Turn toward D as it lights up."},{"ms":2300,"caption":"Keep scanning.","move":{"player":[6.45,5]}},{"ms":700,"caption":"Green switches. Turn toward J now.","expect":{"lit":["J"],"extra":{"Cues":3}}},{"ms":2500,"caption":"Stop just short of J.","move":{"player":[4.35,4.45]},"expect":{"lit":["J"]}}]}]}
+    ]
+  }
 }

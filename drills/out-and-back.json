@@ -1,0 +1,212 @@
+{
+  "version": 4,
+  "name": "Out and Back",
+  "scope": "lane",
+  "training": {
+    "type": "watch"
+  },
+  "instructions": "Tap blue to start your clock. Complete the challenge. Tap the same pod on green to stop your clock.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Timing"
+    ],
+    "format": "Head to head",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Tap to start, do the challenge, then return to the same pod to finish.",
+    "players": "1–12 players",
+    "objective": "Tap to start, do the challenge, then return to the same pod to finish.",
+    "setup": "Each player stands beside a separate pod. Agree on a turnaround or a task to complete before coming back.",
+    "briefing": "Tap blue to start your clock. Complete the challenge. Tap the same pod on green to stop your clock.",
+    "overview": "Tap blue to start your clock. Complete the challenge. Tap the same pod on green to stop your clock. Everyone starts independently. The shortest complete time wins. With multiple attempts, keep your best.",
+    "scoring": "Everyone starts independently. The shortest complete time wins. With multiple attempts, keep your best.",
+    "example": "Tap A, collect a ball and bring it back. Tap A again at 7.2 seconds to finish.",
+    "coaching": "Agree where the task ends so nobody finishes before returning the equipment.",
+    "variation": "Put a cone at the far end or stay beside the pod and finish a set of exercises.",
+    "equipment": "One pod per player. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[4,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"}]},"lanes":[{"id":"p1","pods":["A"]}],"rows":{"p1":"Player 1"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[4,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[4,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[4,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":12,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7],"F":[22,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":28,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7],"F":[22,7],"G":[26,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":32,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7],"F":[22,7],"G":[26,7],"H":[30,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8.5]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":36,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7],"F":[22,7],"G":[26,7],"H":[30,7],"I":[34,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8.5]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8.5]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":40,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7],"F":[22,7],"G":[26,7],"H":[30,7],"I":[34,7],"J":[38,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8.5]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8.5]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8.5]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":44,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7],"F":[22,7],"G":[26,7],"H":[30,7],"I":[34,7],"J":[38,7],"K":[42,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8.5]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8.5]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8.5]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8.5]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]},
+      {"layout":{"width":48,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,7],"B":[6,7],"C":[10,7],"D":[14,7],"E":[18,7],"F":[22,7],"G":[26,7],"H":[30,7],"I":[34,7],"J":[38,7],"K":[42,7],"L":[46,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8.5]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8.5]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8.5]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8.5]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8.5]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8.5]},"p7start":{"kind":"player","face":"up","label":"Player 7","at":[26,8.5]},"p8start":{"kind":"player","face":"up","label":"Player 8","at":[30,8.5]},"p9start":{"kind":"player","face":"up","label":"Player 9","at":[34,8.5]},"p10start":{"kind":"player","face":"up","label":"Player 10","at":[38,8.5]},"p11start":{"kind":"player","face":"up","label":"Player 11","at":[42,8.5]},"p12start":{"kind":"player","face":"up","label":"Player 12","at":[46,8.5]}},"routes":[{"kind":"move","from":"p1start","to":"A"},{"kind":"move","from":"p2start","to":"B"}]},"lanes":[{"id":"p1","pods":["A"]},{"id":"p2","pods":["B"]},{"id":"p3","pods":["C"]},{"id":"p4","pods":["D"]},{"id":"p5","pods":["E"]},{"id":"p6","pods":["F"]},{"id":"p7","pods":["G"]},{"id":"p8","pods":["H"]},{"id":"p9","pods":["I"]},{"id":"p10","pods":["J"]},{"id":"p11","pods":["K"]},{"id":"p12","pods":["L"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6","p7":"Player 7","p8":"Player 8","p9":"Player 9","p10":"Player 10","p11":"Player 11","p12":"Player 12"},"scenarios":[{"name":"Try Out and Back","demo":true,"steps":[{"caption":"Each clock waits for its own blue tap.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":650,"caption":"Tap blue A to start.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":0}},"afterMs":0},{"caption":"Finish the task. Return to A.","ms":900,"expect":{"phase":"play"},"move":{"p1start":[2,2]}},{"tap":"A","ms":1600,"caption":"Tap green A to stop your clock.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":1}},"afterMs":0}]}]}
+    ]
+  },
+  "layout": {
+    "width": 8,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        7
+      ],
+      "B": [
+        6,
+        7
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          2,
+          8.5
+        ]
+      },
+      "p2start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 2",
+        "at": [
+          6,
+          8.5
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "A"
+      },
+      {
+        "kind": "move",
+        "from": "p2start",
+        "to": "B"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A"
+      ]
+    },
+    {
+      "id": "p2",
+      "pods": [
+        "B"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1",
+    "p2": "Player 2"
+  },
+  "illustration": {
+    "background": "#543263",
+    "court": "grid",
+    "lights": {
+      "A": "#369BFF",
+      "B": "#369BFF"
+    },
+    "players": [
+      [
+        2,
+        8.5
+      ],
+      [
+        6,
+        8.5
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8.5
+        ],
+        "to": "A",
+        "arrow": true
+      },
+      {
+        "from": [
+          6,
+          8.5
+        ],
+        "to": "B",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Out and Back",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Each clock waits for its own blue tap.",
+          "ms": 0,
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 650,
+          "caption": "Tap blue A to start.",
+          "move": {
+            "p1start": [
+              2,
+              7.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 0
+            }
+          },
+          "afterMs": 0
+        },
+        {
+          "caption": "Finish the task. Return to A.",
+          "ms": 900,
+          "expect": {
+            "phase": "play"
+          },
+          "move": {
+            "p1start": [
+              2,
+              2
+            ]
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 1600,
+          "caption": "Tap green A to stop your clock.",
+          "move": {
+            "p1start": [
+              2,
+              7.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 1
+            }
+          },
+          "afterMs": 0
+        }
+      ]
+    }
+  ]
+}

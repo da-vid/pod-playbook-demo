@@ -1,9 +1,9 @@
-import { layouts } from "./engine/practice.js?v=74";
-import { runScenarios } from "./engine/scenarios.js?v=74";
-import { lightColor } from "./engine/visual-cues.js?v=35";
-import { validateDefinition } from "./engine/definition.js?v=74";
+import { layouts } from "./engine/practice.js?v=79";
+import { runScenarios } from "./engine/scenarios.js?v=79";
+import { lightColor } from "./engine/visual-cues.js?v=79";
+import { validateDefinition } from "./engine/definition.js?v=79";
 
-import {prepare,sourceFor,parseSource} from "./engine/format-4.js";
+import {prepare,sourceFor,parseSource} from "./engine/format-4.js?v=79";
 const prefix = "pod-playbook.revision.v3.";
 
 function validated(d) {

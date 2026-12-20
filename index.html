@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>BlazePod · Tests and drills</title>
-  <link rel="stylesheet" href="style.css?v=66">
+  <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="scoreboard.css?v=43">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=75">
-  <script type="module" src="app.js?v=75"></script>
-  <link rel="stylesheet" href="arena.css?v=66">
+  <link rel="stylesheet" href="coach.css?v=79">
+  <script type="module" src="app.js?v=79"></script>
+  <link rel="stylesheet" href="arena.css?v=79">
 </head>
 <body>
   <main hidden>
@@ -25,10 +25,12 @@
         <button type="button" class="primary" id="reconnect" hidden>Reconnect saved pods</button>
         <button type="button" id="connect" class="primary">Connect pod</button>
       </div>
+      <div id="kit-progress"><span id="auto-status" role="status"></span><span id="kit-clock" aria-hidden="true"></span></div>
       <p id="kit-status" role="status"></p>
       <button id="find-kit" type="button" hidden>Choose a pod and retry</button>
       <p id="kit-flash-help" hidden>Tap a letter to flash that pod.</p>
       <div id="kit-letters" aria-label="Flash a pod"></div>
+      <ul id="kit-pending" aria-label="Saved pods not connected"></ul>
       <p id="battery-warning" role="status"></p>
       <div id="battery-help" hidden>
         <button type="button" id="enable-battery" hidden>Enable battery</button>
@@ -37,12 +39,11 @@
       <div id="auto-options" hidden>
         <label>Auto-connect saved pods<input type="checkbox" id="auto-connect"></label>
         <span id="auto-hint">Look for saved pods while the app is open.</span>
-        <span id="auto-status" role="status"></span>
       </div>
       <button type="button" id="disconnect" hidden>Disconnect</button>
       <details id="pod-access">
         <summary>Connection help</summary>
-        <p>Wake the pods and close any other app using them. If one is missing, select it again with Connect pod or Add pod.</p>
+        <p>Reconnect tries missing pods for up to 45 seconds. You can close this panel while it searches. A quiet pod may be asleep, out of range or in use elsewhere. Disconnect other controllers and try the powered dock.</p>
         <div id="browser-access">
           <h3>Bluetooth permissions</h3>
           <p id="access-report" role="status"></p>
@@ -321,7 +322,7 @@
     <div class="c-bar">
       <div class="c-wrap c-line">
         <div class="c-brand"><svg aria-hidden="true" viewBox="0 0 40 40" width="36" height="36"><rect width="40" height="40" rx="12" fill="#153e35"/><circle cx="20" cy="20" r="12" fill="none" stroke="#c7f681" stroke-width="3"/><path d="M17 14v12l10-6z" fill="#c7f681"/></svg>Pod Playbook</div>
-        <button class="c-kit" id="c-kit" aria-haspopup="dialog"><i></i><span>0 pods</span></button>
+        <button class="c-kit" id="c-kit" aria-haspopup="dialog"><i aria-hidden="true"></i><span>0 pods</span><small></small></button>
       </div>
     </div>
     <div class="c-wrap c-content">
@@ -330,6 +331,7 @@
         <div class="c-tools">
           <div id="c-filters" role="group" aria-label="Filter drills">
             <button data-filter="browse" aria-pressed="true">Explore</button>
+            <button data-filter="training" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v4m6 2 2-2m-8 8 3-4"/></svg>Training Tools</button>
             <button data-filter="all" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All drills</button>
             <button data-filter="saved" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My drills</button>
             <button data-filter="ready" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>Fits my kit</button>
@@ -352,7 +354,7 @@
         <div class="c-line c-library-footer">
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build 36468a3b</small>
+          <small id="c-version">Build aa8319a5</small>
         </div>
       </section>
       <section id="c-author" hidden>
@@ -379,7 +381,7 @@
             <textarea id="c-brief" rows="5" aria-describedby="c-guidance"></textarea>
             <div class="c-line"><button class="c-primary" id="c-copy-prompt">Copy AI prompt</button>
               <a id="c-download-prompt" hidden href="#" download="pod-playbook-prompt.md">Download prompt (.md)</a>
-              <a href="drills/authoring.md?v=75" target="_blank" rel="noopener">Authoring guide ↗</a></div>
+              <a href="drills/authoring.md?v=78" target="_blank" rel="noopener">Authoring guide ↗</a></div>
             <p id="c-copy-status" role="status"></p>
           </div>
           <div class="c-paper">

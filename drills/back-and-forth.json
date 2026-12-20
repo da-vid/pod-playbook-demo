@@ -1,0 +1,210 @@
+{
+  "version": 4,
+  "name": "Back and Forth",
+  "scope": "lane",
+  "training": {
+    "type": "count",
+    "pair": true,
+    "unit": "trips",
+    "defaults": {
+      "count": 6
+    }
+  },
+  "instructions": "Go to green and tap it. Turn back to the other end when it lights. Keep switching ends.",
+  "tags": {
+    "general": true,
+    "skills": [
+      "Repetitions"
+    ],
+    "format": "Head to head",
+    "supervision": "Independent",
+    "intensity": "Moderate"
+  },
+  "guide": {
+    "summary": "Alternate between two ends. Each crossing counts as one trip.",
+    "players": "1–6 players",
+    "objective": "Alternate between two ends. Each crossing counts as one trip.",
+    "setup": "Set up a pair per player. Start by the second pod of your pair, facing the first. For A and B, start at B.",
+    "briefing": "Go to green and tap it. Turn back to the other end when it lights. Keep switching ends.",
+    "overview": "Go to green and tap it. Turn back to the other end when it lights. Keep switching ends. Complete the target number of trips in the shortest time or switch to timed play for the highest count.",
+    "scoring": "Complete the target number of trips in the shortest time or switch to timed play for the highest count.",
+    "example": "B to A is one trip. A back to B makes two. Your total time includes both trips.",
+    "coaching": "Match distances for side-by-side races.",
+    "variation": "For a two-way relay, station teammates at opposite ends. The runner taps green and hands off to the teammate waiting there. Use one lane per team.",
+    "equipment": "Two pods per player. Use a light foot tap for floor targets.",
+    "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
+  },
+  "practice": {
+    "maxPlayers": 6,
+    "variants": [
+      {"layout":{"width":8,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[4,2],"B":[4,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[4,8]}},"routes":[{"kind":"move","from":"p1start","to":"B"}]},"lanes":[{"id":"p1","pods":["A","B"]}],"rows":{"p1":"Player 1"},"scenarios":[{"name":"Try Back and Forth","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first trip.","move":{"p1start":[4,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"tap":"B","ms":1700,"caption":"Now reach B. That makes two trips.","move":{"p1start":[4,7.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":12,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[2,7],"C":[6,2],"D":[6,7],"E":[10,2],"F":[10,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3"},"scenarios":[{"name":"Try Back and Forth","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first trip.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"tap":"B","ms":1700,"caption":"Now reach B. That makes two trips.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":16,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[2,7],"C":[6,2],"D":[6,7],"E":[10,2],"F":[10,7],"G":[14,2],"H":[14,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]},{"id":"p4","pods":["G","H"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4"},"scenarios":[{"name":"Try Back and Forth","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first trip.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"tap":"B","ms":1700,"caption":"Now reach B. That makes two trips.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":20,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[2,7],"C":[6,2],"D":[6,7],"E":[10,2],"F":[10,7],"G":[14,2],"H":[14,7],"I":[18,2],"J":[18,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]},{"id":"p4","pods":["G","H"]},{"id":"p5","pods":["I","J"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5"},"scenarios":[{"name":"Try Back and Forth","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first trip.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"tap":"B","ms":1700,"caption":"Now reach B. That makes two trips.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]},
+      {"layout":{"width":24,"depth":10,"unit":"ft","mount":"floor","positions":{"A":[2,2],"B":[2,7],"C":[6,2],"D":[6,7],"E":[10,2],"F":[10,7],"G":[14,2],"H":[14,7],"I":[18,2],"J":[18,7],"K":[22,2],"L":[22,7]},"markers":{"p1start":{"kind":"player","face":"up","label":"Player 1","at":[2,8]},"p2start":{"kind":"player","face":"up","label":"Player 2","at":[6,8]},"p3start":{"kind":"player","face":"up","label":"Player 3","at":[10,8]},"p4start":{"kind":"player","face":"up","label":"Player 4","at":[14,8]},"p5start":{"kind":"player","face":"up","label":"Player 5","at":[18,8]},"p6start":{"kind":"player","face":"up","label":"Player 6","at":[22,8]}},"routes":[{"kind":"move","from":"p1start","to":"B"},{"kind":"move","from":"p2start","to":"D"}]},"lanes":[{"id":"p1","pods":["A","B"]},{"id":"p2","pods":["C","D"]},{"id":"p3","pods":["E","F"]},{"id":"p4","pods":["G","H"]},{"id":"p5","pods":["I","J"]},{"id":"p6","pods":["K","L"]}],"rows":{"p1":"Player 1","p2":"Player 2","p3":"Player 3","p4":"Player 4","p5":"Player 5","p6":"Player 6"},"scenarios":[{"name":"Try Back and Forth","demo":true,"steps":[{"caption":"Start on green. Everyone has a separate count.","ms":0,"expect":{"phase":"play"}},{"tap":"A","ms":2000,"caption":"Tap A to record the first trip.","move":{"p1start":[2,2.7]},"expect":{"points":{"p1":1}},"afterMs":350},{"tap":"B","ms":1700,"caption":"Now reach B. That makes two trips.","move":{"p1start":[2,7.7]},"expect":{"points":{"p1":2}},"afterMs":0}]}]}
+    ]
+  },
+  "layout": {
+    "width": 8,
+    "depth": 10,
+    "unit": "ft",
+    "mount": "floor",
+    "positions": {
+      "A": [
+        2,
+        2
+      ],
+      "B": [
+        2,
+        7
+      ],
+      "C": [
+        6,
+        2
+      ],
+      "D": [
+        6,
+        7
+      ]
+    },
+    "markers": {
+      "p1start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 1",
+        "at": [
+          2,
+          8
+        ]
+      },
+      "p2start": {
+        "kind": "player",
+        "face": "up",
+        "label": "Player 2",
+        "at": [
+          6,
+          8
+        ]
+      }
+    },
+    "routes": [
+      {
+        "kind": "move",
+        "from": "p1start",
+        "to": "B"
+      },
+      {
+        "kind": "move",
+        "from": "p2start",
+        "to": "D"
+      }
+    ]
+  },
+  "lanes": [
+    {
+      "id": "p1",
+      "pods": [
+        "A",
+        "B"
+      ]
+    },
+    {
+      "id": "p2",
+      "pods": [
+        "C",
+        "D"
+      ]
+    }
+  ],
+  "rows": {
+    "p1": "Player 1",
+    "p2": "Player 2"
+  },
+  "illustration": {
+    "background": "#192F58",
+    "court": "grid",
+    "lights": {
+      "A": "#4EF275",
+      "B": "#FFE55A",
+      "C": "#4EF275",
+      "D": "#FFE55A"
+    },
+    "players": [
+      [
+        2,
+        8
+      ],
+      [
+        6,
+        8
+      ]
+    ],
+    "paths": [
+      {
+        "from": [
+          2,
+          8
+        ],
+        "to": "B",
+        "arrow": true
+      },
+      {
+        "from": [
+          6,
+          8
+        ],
+        "to": "D",
+        "arrow": true
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Try Back and Forth",
+      "demo": true,
+      "steps": [
+        {
+          "caption": "Start on green. Everyone has a separate count.",
+          "ms": 0,
+          "expect": {
+            "phase": "play"
+          }
+        },
+        {
+          "tap": "A",
+          "ms": 2000,
+          "caption": "Tap A to record the first trip.",
+          "move": {
+            "p1start": [
+              2,
+              2.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 1
+            }
+          },
+          "afterMs": 350
+        },
+        {
+          "tap": "B",
+          "ms": 1700,
+          "caption": "Now reach B. That makes two trips.",
+          "move": {
+            "p1start": [
+              2,
+              7.7
+            ]
+          },
+          "expect": {
+            "points": {
+              "p1": 2
+            }
+          },
+          "afterMs": 0
+        }
+      ]
+    }
+  ]
+}

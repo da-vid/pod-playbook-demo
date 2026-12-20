@@ -1,24 +1,25 @@
-import { iconButton, paceControl, restartGesture, libraryActivity, collections, dragShelf } from "./coach-ui.js?v=68";
-import { arenaDisplay } from "./arena.js?v=69";
-import { coachAudio } from "./live-sound.js";
+import { showConnectionBadge } from "./connection-status.js?v=79";
+import { iconButton, paceControl, restartGesture, libraryActivity, isTrainingTool, collections, dragShelf } from "./coach-ui.js?v=79";
+import { arenaDisplay } from "./arena.js?v=79";
+import { coachAudio } from "./live-sound.js?v=79";
 import { kitColors } from "./placement-palette.js";
 import { coachHistory } from "./coach-navigation.js";
-import { walkthrough } from "./walkthrough.js?v=74";
-import { libraryControls, showTags } from "./library-filters.js?v=69";
-import { annotate, guideSections, liveMap } from "./playbook-map.js?v=67";
-import { durationSeconds, repGoal } from "./engine/format-3.js?v=74";
-import { showResponse } from "./pod-effects.js?v=62";
-import { matchCue, sampleCue } from "./engine/visual-cues.js?v=35";
-import { createPracticeRunner } from "./engine/practice-runner.js?v=74";
-import { practiceControls } from "./coach-practice.js?v=75";
-import { layouts } from "./engine/practice.js?v=74";
-import { courtView, resultText } from "./engine/views.js?v=69";
-import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=74";
-import { animateLight } from "./rehearsal.js?v=75";
-import { bindCoachAuthor } from "./coach-author.js?v=75";
-import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=62";
-import { spectatorLink, timestamp } from "./score-display.js?v=73";
-import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=61";
+import { walkthrough } from "./walkthrough.js?v=79";
+import { libraryControls, showTags } from "./library-filters.js?v=79";
+import { annotate, guideSections, liveMap } from "./playbook-map.js?v=79";
+import { durationSeconds, repGoal } from "./engine/format-3.js?v=79";
+import { showResponse } from "./pod-effects.js?v=79";
+import { matchCue, sampleCue } from "./engine/visual-cues.js?v=79";
+import { createPracticeRunner } from "./engine/practice-runner.js?v=79";
+import { practiceControls } from "./coach-practice.js?v=79";
+import { layouts } from "./engine/practice.js?v=79";
+import { courtView, resultText } from "./engine/views.js?v=79";
+import { readRevisions, setRemoved, parseDraft } from "./drill-drafts.js?v=79";
+import { animateLight } from "./rehearsal.js?v=79";
+import { bindCoachAuthor } from "./coach-author.js?v=79";
+import { createPodRun, hardwareBlocker, placementColors, guardPodClock } from "./pod-run.js?v=79";
+import { spectatorLink, timestamp } from "./score-display.js?v=79";
+import { clockControl, timingControl, planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=79";
 import { cover } from "./coach-art.js?v=46";
 
 const categories = {
@@ -80,7 +81,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
   const assignmentKey=()=>item.id+(practice.plan.layout ? "-court-"+practice.plan.layout : "");
   const specs = () => current().settings ?? {};
   const roles = () => rolesOf(current());
-  const acceptsTaps = () => Object.values(current().states).some(s=>s.on?.some(r=>r.event==="tap"));
+  const acceptsTaps = () => current().training ? current().training.type!=="signals" : Object.values(current().states).some(s=>s.on?.some(r=>r.event==="tap"));
   const remembered = () => demo ? demoAssignments.get(assignmentKey()) ?? {} : prefs.restore(assignmentKey(),roles(),kit.savedIds);
   const missing = () => usingKit ? roles().filter(role=>!labels().includes(assigned[role])) : [];
   const clock = guardPodClock(()=>run.active && snapshot.phase!=="finish",()=>pause("The coach clock was interrupted."));
@@ -145,18 +146,20 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     window.scrollTo(0,0);
   }
 
+  let connection;
   function status() {
     $("kit").classList.toggle("online",labels().length>0);
-    $("kit").classList.toggle("warning",!demo && !!low.length);
-    $("kit").querySelector("span").textContent=(demo ? "Demo · " : "")+countText(labels().length)+(!demo && low.length ? " · Low" : "");
+    showConnectionBadge($("kit"),demo || !connection ? {
+      count:(demo ? "Demo · " : "")+countText(labels().length),badge:"",phase:"idle",spinning:false
+    } : connection,!demo && !!low.length);
   }
   const activity=libraryActivity();
   const controls=libraryControls($,list);
   function list() {
     $("create").textContent=editor.pending ? "Continue draft" : "Create with AI";
     $("create").classList.toggle("c-new",!editor.pending);
-    const visible=controls.apply(rows.filter(({definition:d,saved})=>
-      filter==="browse" || filter==="all" || (filter==="saved" ? saved : layouts(d).some(court=>rolesOf(court).length<=labels().length) && !hardwareBlocker(d))),filter==="ready" ? labels().length : undefined);
+    const visible=controls.apply(rows.filter(({definition:d,saved,id})=>
+      filter==="browse" || filter==="all" || (filter==="training" ? isTrainingTool({definition:d,id}) : filter==="saved" ? saved : layouts(d).some(court=>rolesOf(court).length<=labels().length) && !hardwareBlocker(d))),filter==="ready" ? labels().length : undefined);
     $("show-matches").textContent="Show "+visible.length+(visible.length===1 ? " drill" : " drills");
     const query=!$("clear").hidden;
     function tile(entry,quick=false){
@@ -219,7 +222,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       dragShelf(scroller);
       section.append(head,scroller);
       return section;
-    }) : visible.map(entry=>tile(entry));
+    }) : visible.map(entry=>tile(entry,filter==="training"));
     if (!cards.length) {
       const empty=make("div",undefined,"c-empty");
       const hint = query ? "No drills match this search." : filter==="ready" ? "Connect more pods or try the demo kit." :
@@ -288,7 +291,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     }));
     if(native && raw.every(r=>r.status==="fulfilled")){
       try{
-        const {officialLibrary}=await import("./library-updates.js?v=74");
+        const {officialLibrary}=await import("./library-updates.js?v=79");
         const library=officialLibrary({idle});
         await library.open(await (await fetch("library.json")).json(),raw.map(r=>r.value));
         official=library;
@@ -483,9 +486,17 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       const save=button("Save for next run",()=>{
         save.textContent=prefs.save(item.id,specs(),settings) ? "Settings saved" : "Saved for this visit";
       },"c-link");
-      const timings=[], paced=new Map();
+      const timings=[], paced=new Map(), conditional=new Map();
+      function showRelevant(){
+        for(const [key,{group,input}] of conditional){
+          group.hidden=key==="count" ? settings.timed : key==="seconds" ? !settings.timed :
+            key==="lives" ? settings.stay : settings.manual;
+          if(group.hidden && !input.validity.valid)input.value=settings[key]=specs()[key].default;
+        }
+      }
       function updateSetting(key,value) {
         settings[key]=value;
+        showRelevant();
         for (const timing of timings) timing.refresh(settings);
         save.disabled=!validSettings(specs(),settings);
         save.textContent="Save for next run";
@@ -516,19 +527,31 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       }
       for (const [key,spec] of Object.entries(specs())) {
         if(key===practice.plan.group?.setting || key===modeKey)continue;
+        if(current().training?.score==="series" && key==="bestOf"){
+          const row=make("label",undefined,"c-setting"),select=make("select");
+          for(let n=spec.min;n<=spec.max;n+=2)select.add(new Option(n+" · "+((n+1)/2)+" to clinch",n));
+          select.value=settings[key];
+          select.onchange=()=>updateSetting(key,Number(select.value));
+          row.append(make("span",spec.label),select);
+          $("settings").append(row);
+          continue;
+        }
         if (spec.unit==="ms") {
           const direct=key==="moveMs" && intervalControl();
           const timing=direct || timingControl(spec,settings[key]);
           timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
           timing.refresh(settings);
           timings.push(timing);
+          if(current().training && key==="resetMs")conditional.set(key,timing);
           if(spec.pace)paced.set(key,timing);
           else if(!direct) $("settings").append(timing.group);
           continue;
         }
         const row=make("label",undefined,"c-setting");
         const input=make("input");
-        if (spec.type==="boolean") {
+        if(spec.type==="text"){
+          input.type="text";input.maxLength=60;input.value=settings[key];
+        }else if (spec.type==="boolean") {
           input.type="checkbox";
           input.checked=settings[key];
         } else {
@@ -536,9 +559,12 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
           input.inputMode="numeric";
         }
         row.append(make("span",spec.label+(spec.type==="integer" ? " ("+spec.min+"–"+spec.max+(spec.unit ? " "+spec.unit : "")+")" : "")),input);
-        input.oninput=()=>updateSetting(key,input.type==="checkbox" ? input.checked : input.valueAsNumber);
-        const clock=current().match?.durationSeconds==="$settings."+key;
+        input.oninput=()=>updateSetting(key,input.type==="checkbox" ? input.checked : input.type==="text" ? input.value : input.valueAsNumber);
+        const tool=current().training;
+        const clock=current().match?.durationSeconds==="$settings."+key || (tool && key==="seconds");
         const group=clock || spec.unit==="s" ? clockControl(row,input,spec,clock) : row;
+        if((tool?.type==="count" && ["count","seconds"].includes(key)) || (tool?.type==="pace" && key==="lives"))
+          conditional.set(key,{group,input});
         if(course && (clock || course.count==="$settings."+key)){
           group.hidden=clock===settings[modeKey];
           limits.set(key,{input,group});
@@ -546,6 +572,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
         if(spec.pace)paced.set(key,{input,group});
         else $("settings").append(group);
       }
+      showRelevant();
       $("settings").append(...paceControl(specs(),settings,paced));
       if (!item.draft) $("settings").append(save);
     }
@@ -567,7 +594,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     $("start").disabled=busy || !ready || !valid;
     $("place").disabled=busy || !ready;
     $("place").textContent=placement ? "Lights off" : "Light placement colors";
-    $("ready").textContent=!valid ? "Choose settings within the allowed range." :
+    $("ready").textContent=!valid ? current().training?.mode==="colors" ? "Give at least one color a positive weight and check the ranges." : "Choose settings within the allowed range." :
       !ready ? "Waiting for "+countText(plan.missing.length)+". Connect or confirm replacements." :
       placement ? "Match the colors to the diagram, then tap Start." : "Ready when you are.";
     if (usingKit) {
@@ -991,6 +1018,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
       if (screen==="setup") setupStatus();
       recovery();
     },
+    connection(summary) { connection=summary; status(); },
     batteries(values) { low=values; status(); },
     lost(label) { if (!demo) loss(label); },
     event(packet) { if (packet.type!=="packet" || !clock.interrupted()) run.event(packet); },

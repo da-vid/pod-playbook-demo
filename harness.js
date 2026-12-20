@@ -1,10 +1,10 @@
-import { audition, playlist } from "./effects-playground.js?v=35";
-import { bindPlayground } from "./playground-panel.js?v=35";
+import { audition, playlist } from "./effects-playground.js?v=79";
+import { bindPlayground } from "./playground-panel.js?v=79";
 import { createPodMemory, LETTERS, reconnectPods } from "./pod-memory.js";
 import { savedSlots } from "./field-checks.js?v=36";
 import { placementPalette } from "./placement-palette.js";
-import { simulatedPod, tapReading } from "./bluetooth.js?v=34";
-import { podRadio } from "./pod-kit.js?v=57";
+import { simulatedPod, tapReading } from "./bluetooth.js?v=79";
+import { podRadio } from "./pod-kit.js?v=79";
 import { lowBattery } from "./pod-health.js";
 import { CHECKS, runCheck } from "./harness-checks.js?v=5";
 

@@ -56,6 +56,9 @@ export function libraryActivity(storage){
   };
 }
 
+// Follow Green uses the original shared-match runtime but belongs with
+// the movement-neutral tools. Keep its ID for links and saved settings.
+export const isTrainingTool=e=>!!e.definition.training || e.id==="diamond-dribble-no-taps";
 export function collections(entries,activity){
   const sections=[], lookup=new Map(entries.map(e=>[e.id,e]));
   function add(title,items,quick=false){
@@ -64,8 +67,9 @@ export function collections(entries,activity){
   const find=ids=>ids.map(id=>lookup.get(id)).filter(Boolean);
   add("Favorites",find(activity.favorites()),true);
   add("Recently played",find(activity.recent()),true);
-  const select=fn=>entries.filter(e=>fn(e.definition.tags??{}));
+  const select=fn=>entries.filter(e=>!isTrainingTool(e) && fn(e.definition.tags??{}));
   add("What’s New",entries.filter(e=>e.fresh));
+  add("Training Tools",entries.filter(isTrainingTool),true);
   add("Agility fundamentals",entries.filter(e=>e.collection==="fundamentals"));
   add("Competitive games",select(t=>["Head to head","Teams","Turn taking"].includes(t.format)));
   const sports=new Set(entries.flatMap(e=>e.definition.tags?.designedFor??[]));
@@ -76,7 +80,7 @@ export function collections(entries,activity){
     add(title,select(t=>t.skills?.some(s=>pattern.test(s))));
   }
   const shown=new Set(sections.filter(s=>!s.quick && s.title!=="What’s New").flatMap(s=>s.items));
-  add("More to try",entries.filter(e=>!shown.has(e)));
+  add("More to try",entries.filter(e=>!isTrainingTool(e) && !shown.has(e)));
   return sections;
 }
 

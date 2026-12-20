@@ -1,6 +1,6 @@
-import {sourceFor} from "./engine/format-4.js";
-import { revisionHistory } from "./drill-drafts.js?v=61";
-import { guideLimits } from "./engine/format-3.js?v=61";
+import {sourceFor} from "./engine/format-4.js?v=79";
+import { revisionHistory } from "./drill-drafts.js?v=79";
+import { guideLimits } from "./engine/format-3.js?v=79";
 
 // Work against a detached draft. All edits still pass the same JSON preview gate.
 export function bindCopy($,edit,change,apply,reset) {
@@ -33,7 +33,7 @@ export function bindCopy($,edit,change,apply,reset) {
       title.textContent=(i ? "Alternative "+i : "Main layout")+" · "+Object.keys(v.layout.positions).length+" pods";
       group.append(title);
       group.open=!i;
-      field(group,v,"instructions","Short instructions",true);
+      if(!i || !d.training || v.instructions)field(group,v,"instructions","Short instructions",true);
       v.guide ??= {};
       for(const key of Object.keys(guideLimits)) field(group,v.guide,key,key[0].toUpperCase()+key.slice(1),false,guideLimits[key]);
       for(const s of v.scenarios ?? []) if(s.demo) {

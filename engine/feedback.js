@@ -1,5 +1,5 @@
 import { COUNTDOWN_HOLD } from "./light-patterns.js";
-import { lightColor } from "./visual-cues.js?v=35";
+import { lightColor } from "./visual-cues.js?v=79";
 import { compose } from "./audition-cues.js?v=35";
 // A result owns its lane (or the shared court) briefly. It never consumes
 // the next target's response window or lets its lights score another tap.

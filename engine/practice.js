@@ -123,6 +123,7 @@ export function practiceOptions(d,players=defaultPlayers(d)) {
   const options=[];
   for(const [layout,game] of layouts(d).entries()) {
     const width=d.practice?.partners ? 2 : game.scope==="lane" ? game.lanes.length : d.practice?.rotation ? 1 : Object.keys(game.rows).length;
+    if (d.training && !d.practice?.startPod && width!==players)continue;
     if (width>players || (!d.practice && players!==defaultPlayers(d))) continue;
     const mode=players===1 ? "solo" : d.practice?.rotation ? "turns" :
       width===players ? "simultaneous" : width===1 ? "turns" : "heats";
@@ -184,7 +185,7 @@ export function resolvePractice(d,{players=defaultPlayers(d),layout,coach=false}
   const width=p && !p.rotation ? option.width : players;
   for(let i=0;i<players;i+=width) groups.push(Array.from({length:Math.min(width,players-i)},(_,j)=>i+j));
   if(p?.rotation) rotate(game,p,players,coach);
-  if(p && !p.partners && !p.group) {
+  if(p && !p.partners && !p.group && !["signals","pool"].includes(d.training?.type)) {
     game.tags={...game.tags,format:option.format};
     const hasCoach=Object.values(game.layout.markers ?? {}).some(m=>m.kind==="coach");
     game.guide={...game.guide,players:players+" "+(p.kind ?? "player")+(players===1 ? "" : "s")+(hasCoach ? " + coach" : "")};

@@ -1,6 +1,6 @@
-import {pulsePeriod} from "./feedback.js?v=56";
+import {pulsePeriod} from "./feedback.js?v=79";
 import { eventSchema,eventAction } from "./shared-events.js?v=56";
-import { palette, breakCues, breakMinimum } from "./visual-cues.js?v=35";
+import { palette, breakCues, breakMinimum } from "./visual-cues.js?v=79";
 import { validateMix, validateRange } from "./random-draw.js";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
 

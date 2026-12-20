@@ -1,6 +1,6 @@
-import {sourceFor} from "./engine/format-4.js";
-import { parseDraft, describeState } from "./drill-drafts.js?v=74";
-import { designGuidance } from "./authoring-guidance.js?v=70";
+import {sourceFor} from "./engine/format-4.js?v=79";
+import { parseDraft, describeState } from "./drill-drafts.js?v=79";
+import { designGuidance } from "./authoring-guidance.js?v=79";
 
 const crossScopeBudget=36000;
 
@@ -17,6 +17,8 @@ export function authorPrompt(guide, brief, starter, {intent = "discover", connec
   const remix = intent === "remix";
   if (remix && !starter) throw new Error("Choose a drill to remix.");
   const sections=referenceSections(guide,!remix && starter?.scope==="match");
+  // Keep the preset reference with tools and fresh timing/counting requests.
+  const training=starter?.training || /\b(training tools?|race\w*|tim(?:e\w*|ing)|stopwatch|finish\w*|laps?|count\w*|reps?|relay\w*|interval\w*|signals?|pace|colors?|pursuit|work and rest|keep up|team target|chase|best of|beat your best|personal best|every minute|emom|last one standing|elimination|series)\b/i.test(brief);
   const parts = [sections.shift(), "## Work with the coach", designGuidance(intent)];
   if (Number.isInteger(connected) && connected > 0) {
     parts.push(connected + " connected pods right now. The brief determines available equipment.");
@@ -36,6 +38,8 @@ export function authorPrompt(guide, brief, starter, {intent = "discover", connec
   let review;
   for(const section of sections){
     if(section.startsWith("## Work with the coach"))continue;
+    if(!training && (section.startsWith("### Training settings") ||
+        (remix && section.startsWith("## Training Tools"))))continue;
     if(section.startsWith("## Before returning JSON")){
       review=section.trim();
       continue;
