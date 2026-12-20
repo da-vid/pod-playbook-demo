@@ -1,3 +1,5 @@
+import {restartGesture} from "./coach-ui.js?v=86";
+
 // Keep only screen names and catalog IDs in browser history. Never replay a Start.
 export function coachHistory(history,base) {
   let current;
@@ -18,4 +20,100 @@ export function coachHistory(history,base) {
     return true;
   }
   return {visit,back,replace:(screen,id,pods)=>visit(screen,id,pods,true),restore:state=>{current=state;}};
+}
+
+// History entries for overlays must never restart or replace a session.
+export function coachOverlays($,openKit){
+  const panels={more:"filter-panel",names:"name-panel",guide:"guide-panel"};
+  const dialogs=["devices","preset-panel",...Object.values(panels)];
+  for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
+  let closingDialog=false;
+  function showDialog(id,remember=true) {
+    if (remember) history.pushState({...history.state,overlay:id},"",location.href);
+    $(id).showModal();
+    $(id).scrollTop=0;
+  }
+  for (const id of dialogs) $(id).addEventListener("close",()=>{
+    if (history.state?.overlay===id) {
+      closingDialog=true;
+      history.back();
+    }
+  });
+  return {
+    show:showDialog,
+    restore(route,afterClose){
+      if(closingDialog){
+        closingDialog=false;
+        afterClose();
+      }else{
+        const opened=dialogs.find(id=>$(id).open);
+        if(opened)$(opened).close();
+        else if(Object.values(panels).includes(route.overlay))showDialog(route.overlay,false);
+        else if(route.overlay==="devices")openKit(false);
+        else return false;
+      }
+      return true;
+    }
+  };
+}
+
+// A dialog may undo only its own temporary pause. Switching apps while
+// it is open invalidates that permission, even after returning.
+export function playNavigation({$,session,home,launch,screen,paused,pauseForExit,resumeAfterExit}){
+  $("brand").onclick=event=>{
+    if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
+    event.preventDefault();
+    if(screen()!=="live" && screen()!=="gameplay")return home();
+    const dialog=$("leave"),from=screen(),stamp=session.generation;
+    const resume=pauseForExit();
+    if(screen()!==from)return;
+    $("leave-note").textContent=(paused() || from==="live" ? "" : "The round is still running. ")+
+      "Returning to the drill library ends this game. You won’t be able to resume it.";
+    dialog.returnValue="stay";
+    dialog.onclose=()=>{
+      if(screen()!==from)return;
+      if(dialog.returnValue==="leave")return home();
+      if(resume && stamp===session.generation && !session.blocked){
+        resumeAfterExit();
+      }
+    };
+    dialog.showModal();
+  };
+  const restart=$("restart"), confirm=$("confirm");
+  let wasPlaying=false,confirmationStamp;
+  const gesture=restartGesture(()=>{
+    restart.classList.remove("holding");
+    if(screen()==="live" && !session.blocked && !restart.disabled && !restart.hidden)launch();
+  },()=>{
+    if(screen()!=="live" || confirm.open)return;
+    confirmationStamp=session.generation;
+    wasPlaying=pauseForExit();
+    confirm.returnValue="cancel";
+    confirm.showModal();
+  });
+  const cancelHold=()=>{gesture.cancel();restart.classList.remove("holding");};
+  restart.title="Hold one second to restart, or tap to confirm";
+  restart.onpointerdown=e=>{
+    if(e.button || !e.isPrimary)return;
+    restart.classList.add("holding");
+    gesture.down();
+  };
+  restart.onpointermove=e=>{
+    if(!restart.classList.contains("holding"))return;
+    const rect=restart.getBoundingClientRect();
+    if(e.clientX<rect.left || e.clientX>rect.right || e.clientY<rect.top || e.clientY>rect.bottom)cancelHold();
+  };
+  // Touch sends pointerleave between a normal release and its synthesized click.
+  restart.onpointerleave=()=>{if(restart.classList.contains("holding"))cancelHold();};
+  restart.onpointercancel=cancelHold;
+  restart.onpointerup=()=>{gesture.release();restart.classList.remove("holding");};
+  restart.oncontextmenu=e=>e.preventDefault();
+  restart.onclick=e=>gesture.click(e.detail===0);
+  window.addEventListener("blur",cancelHold);
+  confirm.onclose=()=>{
+    if(screen()!=="live" || session.blocked || session.generation!==confirmationStamp)return;
+    if(confirm.returnValue==="restart")launch();
+    else if(wasPlaying)resumeAfterExit();
+  };
+  return {restart,confirm,cancelHold};
 }

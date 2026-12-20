@@ -6,19 +6,21 @@ export function buzzer(mode,c,start,random=Math.random){
   const ledger=scoreLedger(c.players);
   const quiz=mode==="quiz",fast=mode==="fastest";
   const totals=Array(c.players).fill(0);
-  const g={mode,round:1,serial:0,scores:ledger.scores,tick,send,
+  const g={mode,round:1,serial:0,window:0,scores:ledger.scores,tick,send,
     get canUndo(){return ledger.canUndo}
   };
   function phase(next,now,sound){
     Object.assign(g,{phase:next,at:now,sound,serial:g.serial+1});
   }
   function prepare(now){
+    g.window++;
     g.hits=[];g.claim=null;g.out=new Set();g.openAt=Infinity;
     phase("set",now);
     if(c.release==="instant")open(now);
     if(c.release==="random")g.openAt=now+1200+Math.floor(random()*2800);
   }
   function open(now){
+    g.window++;
     g.openAt=now;
     if(fast)g.deadline=c.limit==="timed"?now+c.window*1000:Infinity;
     phase("open",now,"go");
@@ -48,6 +50,7 @@ export function buzzer(mode,c,start,random=Math.random){
     phase("claim",now,"hit");
   }
   function tick(now){
+    if(g.pausedAt!=null)return;
     // A delayed wake starts the reaction clock when the cue is issued.
     if(g.phase==="set" && now>=g.openAt)open(now);
     if(fast && g.phase==="open" && now>=g.deadline)rankRound(now);
@@ -90,16 +93,37 @@ export function buzzer(mode,c,start,random=Math.random){
     if(!correct && c.reopen==="others")g.out.add(claim);
     phase(correct?"correct":"wrong",now,correct?"bonus":"error");
   }
+  function end(now){
+    // Only completed rounds count. Discard unranked contacts.
+    if(fast && g.phase!=="results")g.hits=[];
+    phase("ended",now);
+  }
   function send(type,index,now){
+    // Preserve the race and all adjudication. Shift both ends of its
+    // time base, leaving recorded response intervals unchanged.
+    if(type==="resume"){
+      if(g.pausedAt==null)return;
+      const away=Math.max(0,now-g.pausedAt);
+      for(const key of ["openAt","deadline","at"])if(Number.isFinite(g[key]))g[key]+=away;
+      g.pausedAt=null;
+      g.window++;
+      return;
+    }
+    if(g.pausedAt!=null){
+      if(type!=="end")return;
+      g.pausedAt=null;
+      return end(now);
+    }
     const awaiting=g.phase==="set";
     tick(now);
     if(awaiting && g.phase==="open" && type==="tap")return;
     if(g.phase==="ended")return;
+    if(type==="pause"){
+      g.pausedAt=now;
+      g.sound=null;
+      return;
+    }
     if(fast){
-      if(type==="end" && g.phase!=="results"){
-        // Only completed rounds count. Discard unranked contacts.
-        g.hits=[];
-      }
       if(type==="close")return rankRound(now);
       if(type==="total" && g.phase==="results")return phase("ended",now);
       if(type==="replay" && g.phase!=="excluded")return;
@@ -122,7 +146,7 @@ export function buzzer(mode,c,start,random=Math.random){
         return open(now);
       }
     }
-    if(type==="end")return phase("ended",now);
+    if(type==="end")return end(now);
     if(type==="tap")return tap(index,now);
     if(type==="open" && g.phase==="set" && c.release==="coach")return open(now);
     if(type==="replay")return prepare(now);

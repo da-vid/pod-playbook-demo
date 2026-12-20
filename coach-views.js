@@ -1,0 +1,236 @@
+import {make,button,rolesOf,countText,paceControl} from "./coach-ui.js?v=86";
+import {hardwareBlocker,placementColors} from "./pod-run.js?v=86";
+import {clockControl,timingControl} from "./coach-setup.js?v=79";
+import {practiceSummary} from "./coach-practice.js?v=84";
+import {showTags} from "./library-filters.js?v=85";
+import {annotate,guideSections,liveMap} from "./playbook-map.js?v=79";
+import {toolCover} from "./coach-art.js?v=83";
+
+export function drawCourt($,host,d,{story,usingKit,assigned,plan,simulatedFlash,live,tap}){
+  const {positions,width,depth}=d.layout;
+  const floor=make("div",undefined,"c-floor");
+  const controls=live ? liveMap(d.layout) : null;
+  if (controls?.minHeight) floor.style.setProperty("--control-height",controls.minHeight+"px");
+  const nodes=new Map();
+  const colors=usingKit && !live ? placementColors(d) : null;
+  for (const role of rolesOf(d)) {
+    const [x,y]=positions[role];
+    const physicalName=usingKit && assigned?.[role];
+    const preview = simulatedFlash && (physicalName===simulatedFlash || plan?.replacements[role]===simulatedFlash);
+    const caption=preview ? simulatedFlash : physicalName || role;
+    const pad = live ? button(caption,()=>tap?.(role),"c-puck")
+      : make("span",caption,"c-puck");
+    const [left,top]=live ? controls.positions[role] : [x/width,y/depth];
+    pad.style.left=left*100+"%";
+    pad.style.top=top*100+"%";
+    pad.title=role+" · "+x+", "+y+" ft";
+    pad.style.setProperty("--lit",colors?.get(role) ?? "#75938b");
+    if (preview) pad.classList.add("flash");
+    if (!live && simulatedFlash && !preview) pad.style.setProperty("--lit","#415953");
+    if (caption!==role) pad.append(make("small",role));
+    nodes.set(role,pad);
+    floor.append(pad);
+  }
+  const field=make("div",undefined,"c-field");
+  field.style.setProperty("--ratio",Math.max(1.35,Math.min(2,width/depth)));
+  field.append(floor);
+  const area=width+" × "+depth+" ft";
+  const fixed=d.layout.spacing==="fixed";
+  const detail=host===$("detail-map");
+  if(detail){
+    field.append(make("p",(fixed?"Required area · ":"Suggested area · ")+area,"c-diagram-note"));
+    host.replaceChildren(field,$("story"));
+  }else{
+    const caption=live ? (!tap ? "Live pod positions" : "Tap the pods on screen") :
+      [area,countText(nodes.size),fixed ? "Fixed spacing" : "Suggested spacing",usingKit && "Placement colors"].filter(Boolean).join(" · ");
+    host.replaceChildren(field,make("p",caption,"c-map-label"));
+  }
+  if (!live) {
+    const markers=annotate(host,floor,d.layout);
+    if (detail) story.bind(d,{nodes,markers});
+  }
+  return nodes;
+}
+function renderGuide($,d) {
+  const guide=d.guide ?? {};
+  $("instructions").textContent=d.instructions || guide.overview || guide.objective;
+  $("rules").textContent=!guide.scoring && guide.overview!==d.instructions ? guide.overview ?? "" : "";
+  $("starting").textContent=guide.setup ?? "";
+  $("placement").hidden=!guide.setup;
+  $("scoring").hidden=!guide.scoring;
+  $("scoring").querySelector("p").textContent=guide.scoring ?? "";
+  $("guide-title").textContent="Coach guide · "+d.name;
+  const notes=guideSections(d);
+  if (guide.overview) notes.unshift({title:"How to play",text:guide.overview});
+  $("notes").replaceChildren(...notes.flatMap(({title,text})=>[make("h3",title),make("p",text)]));
+  $("guide").hidden=!notes.length;
+}
+
+export function showDrillDetails($,base,d){
+  $("detail").classList.remove("c-tool-detail");
+  $("drill-visual").hidden=$("detail-options").hidden=false;
+  $("name").textContent=d.name;
+  showTags($("tags"),d.tags);
+  $("needs").textContent=practiceSummary(base).join(" · ");
+  renderGuide($,d);
+  $("blocker").textContent=hardwareBlocker(d) ?? "";
+}
+
+export function showToolDetails($,item){
+  $("detail").classList.add("c-tool-detail");
+  $("drill-visual").hidden=$("detail-options").hidden=true;
+  $("cover").innerHTML=toolCover(item.tool);
+  $("cover").dataset.kind=item.tool;
+  $("cover").className="c-custom-art";
+  $("cover").hidden=false;
+  $("name").textContent=item.definition.name;
+  $("needs").textContent="1–12 participants · Pods optional";
+  $("instructions").textContent=item.definition.instructions;
+  $("blocker").textContent="";
+  $("real").disabled=false;
+  $("discard-preview").hidden=true;
+  $("details").textContent="← Game details";
+}
+
+export function renderRoles($,d,plan,busy,flashPod,replace){
+  const titleCase = s => s[0].toUpperCase()+s.slice(1);
+  const colors=placementColors(d);
+  $("roles").replaceChildren(...rolesOf(d).map(role=>{
+    const row=make("div",undefined,"c-role");
+    const label=plan.assigned[role], spare=plan.replacements[role];
+    const offline=plan.missing.includes(role);
+    row.classList.toggle("offline",offline);
+    const dot=make("i");
+    dot.style.background=colors.get(role);
+    if (offline) {
+      row.append(dot,make("strong",titleCase(role)),make("span",label ? "Pod "+label+" offline" : "Unassigned"));
+    }
+    const flashId=spare ?? (!offline && label);
+    if (flashId) {
+      const flash=button("Flash "+flashId,()=>flashPod(flashId),"c-link");
+      if (!offline) {
+        // The map already labels each spot. Only show a second ID when it differs.
+        if (role!==label) flash.prepend(make("strong",titleCase(role)+" →"));
+        flash.prepend(dot);
+      }
+      flash.disabled=busy;
+      row.append(flash);
+    }
+    if (spare) {
+      const confirm=button("Use "+spare,()=>replace(role,spare));
+      confirm.disabled=busy;
+      row.append(confirm);
+    }
+    return row;
+  }));
+}
+
+// Inputs write through to this setup's settings. Selection, placement and
+// starting a session remain coach actions.
+export function renderSettings($,base,practice,settings,setupStatus){
+  const specs=()=>practice.plan.definition.settings ?? {};
+  // Keep the direct movement interval beside pod count during setup.
+  // Pace-managed and linked pitch settings stay with their other controls.
+  function intervalControl() {
+    const spec=specs().moveMs;
+    if(!base.practice || spec?.unit!=="ms" || spec.pace || spec.intervals || spec.addedTo) return;
+    const timing=timingControl(spec,settings.moveMs);
+    timing.refresh(settings);
+    $("interval").replaceChildren(timing.group);
+    return timing;
+  }
+  $("settings").replaceChildren();
+  $("interval").replaceChildren();
+  if (Object.keys(specs()).length) {
+    $("settings").append(make("h2","Drill settings"));
+    const more=make("details",undefined,"c-more-settings");
+    more.append(make("summary","More settings"));
+    const timings=[], paced=new Map(), conditional=new Map();
+    function showRelevant(){
+      for(const [key,{group,input}] of conditional){
+        group.hidden=key==="count" ? settings.timed : key==="seconds" ? !settings.timed :
+          key==="lives" ? settings.stay : settings.manual;
+        if(group.hidden && !input.validity.valid)input.value=settings[key]=specs()[key].default;
+      }
+    }
+    function updateSetting(key,value) {
+      settings[key]=value;
+      showRelevant();
+      for (const timing of timings) timing.refresh(settings);
+      setupStatus();
+    }
+    const course=practice.plan.definition.match.repSet;
+    const modeKey=course?.fixed.slice("$settings.".length);
+    const limits=new Map();
+    if(course){
+      const row=make("label",undefined,"c-setting");
+      const format=make("select");
+      format.append(new Option("Fixed reps · Lowest average wins","fixed"),
+        new Option("Timed · Most completed reps","timed"));
+      format.value=settings[modeKey] ? "fixed" : "timed";
+      row.append(make("span","Format"),format);
+      $("settings").append(row);
+      format.onchange=()=>{
+        for(const [key,{group,input}] of limits){
+          group.hidden=(course.count==="$settings."+key)!==(format.value==="fixed");
+          // Don't let a cleared field in the inactive format block Start.
+          if(group.hidden && !input.validity.valid){
+            input.value=specs()[key].default;
+            input.dispatchEvent(new Event("input"));
+          }
+        }
+        updateSetting(modeKey,format.value==="fixed");
+      };
+    }
+    for (const [key,spec] of Object.entries(specs())) {
+      if(key===practice.plan.group?.setting || key===modeKey)continue;
+      if(practice.plan.definition.training?.score==="series" && key==="bestOf"){
+        const row=make("label",undefined,"c-setting"),select=make("select");
+        for(let n=spec.min;n<=spec.max;n+=2)select.add(new Option(n+" · "+((n+1)/2)+" to clinch",n));
+        select.value=settings[key];
+        select.onchange=()=>updateSetting(key,Number(select.value));
+        row.append(make("span",spec.label),select);
+        $("settings").append(row);
+        continue;
+      }
+      if (spec.unit==="ms") {
+        const direct=key==="moveMs" && intervalControl();
+        const timing=direct || timingControl(spec,settings[key]);
+        timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
+        timing.refresh(settings);
+        timings.push(timing);
+        if(practice.plan.definition.training && key==="resetMs")conditional.set(key,timing);
+        if(spec.pace)paced.set(key,timing);
+        else if(!direct) (practice.plan.definition.training ? $("settings") : more).append(timing.group);
+        continue;
+      }
+      const row=make("label",undefined,"c-setting");
+      const input=make("input");
+      if(spec.type==="text"){
+        input.type="text";input.maxLength=60;input.value=settings[key];
+      }else if (spec.type==="boolean") {
+        input.type="checkbox";
+        input.checked=settings[key];
+      } else {
+        Object.assign(input,{type:"number",min:spec.min,max:spec.max,step:1,required:true,value:settings[key]});
+        input.inputMode="numeric";
+      }
+      row.append(make("span",spec.label+(spec.type==="integer" ? " ("+spec.min+"–"+spec.max+(spec.unit ? " "+spec.unit : "")+")" : "")),input);
+      input.oninput=()=>updateSetting(key,input.type==="checkbox" ? input.checked : input.type==="text" ? input.value : input.valueAsNumber);
+      const tool=practice.plan.definition.training;
+      const clock=practice.plan.definition.match?.durationSeconds==="$settings."+key || (tool && key==="seconds");
+      const group=clock || spec.unit==="s" ? clockControl(row,input,spec,clock) : row;
+      if((tool?.type==="count" && ["count","seconds"].includes(key)) || (tool?.type==="pace" && key==="lives"))
+        conditional.set(key,{group,input});
+      if(course && (clock || course.count==="$settings."+key)){
+        group.hidden=clock===settings[modeKey];
+        limits.set(key,{input,group});
+      }
+      if(spec.pace)paced.set(key,{input,group});
+      else $("settings").append(group);
+    }
+    showRelevant();
+    $("settings").append(...paceControl(specs(),settings,paced));
+    if(more.childElementCount>1)$("settings").append(more);
+  }
+}

@@ -1,4 +1,4 @@
-import {buzzer} from "./engine/buzzer.js?v=81";
+import {buzzer} from "./engine/buzzer.js?v=86";
 import {pickup,publicBoard} from "./engine/game-tools.js?v=83";
 import {action,gameBoard} from "./game-board.js?v=83";
 import {gameSettings} from "./game-settings.js?v=83";
@@ -54,13 +54,13 @@ function buzzerView(g,c,now){
       else if(state==="wrong" && winner)light=now-g.at<550?"#ff0000":null;
       else if(blocked)light=now-g.at<450?"#ff0000":dim(color.led,.06);
       else if(state==="set")light="#ffbf00";
-      else if(state==="open" && !hit)light=dim("#00ff00",.8+.2*Math.cos(Math.floor(now/150)*Math.PI/8));
+      else if((state==="open" || state==="settling") && !hit)light=dim("#00ff00",.8+.2*Math.cos(Math.floor(now/150)*Math.PI/8));
       else if(state==="tie" && hit)light="#ffbf00";
       else if(hit)light=now-g.at<180?"#ffffff":color.led;
       else light=dim(color.led,.06);
     }
     const enabled=!hit && !blocked && (["open","settling"].includes(state) || (waiting && c.early));
-    const instruction=blocked?"Locked":waiting?"Wait":enabled?"Buzz":"";
+    const instruction=blocked?"Locked":g.pausedAt!=null?"":waiting?"Wait":enabled?"Buzz":"";
     const score=quiz?g.scores[index]:winner?"1st":state==="tie" && hit?"Tie":blocked?"Out":instruction||"—";
     return {index,name,color:color.screen,light,highlight:winner,score,tap:"tap",tapLabel:"Buzz",disabled:!enabled,correct:quiz && state!=="ended",
       detail:[c.labels[index]?"Pod "+c.labels[index]:"",quiz && instruction].filter(Boolean).join(" · ")};
@@ -133,16 +133,51 @@ function buzzerActions(g,c){
 }
 
 export function projectGame(g,c,now){
-  return g.mode?buzzerView(g,c,now):pickupView(g,c,now);
+  if(!g.mode)return pickupView(g,c,now);
+  const view=buzzerView(g,c,g.pausedAt??now);
+  if(g.pausedAt!=null){
+    view.message=["set","open","settling"].includes(g.phase)?"Paused · Resume to continue":"Paused · "+view.message;
+    for(const row of view.rows)Object.assign(row,{light:null,disabled:true,correct:false});
+  }
+  return view;
 }
-export function routeGameTap(p,c,send){
-  if(p.type!=="packet" || p.kind!=="lit tap" || (p.pending && !p.brightnessOnly))return;
-  const seat=c.labels.indexOf(p.label);
-  if(seat>=0 && p.cue==="game-"+seat)send("tap",seat,p.at);
+// A seat can stay lit from "wait" through "go". Only reuse its token
+// within one response window, including pulse frames and the tie window.
+export function gameRadio(kit,c,send){
+  const cues=new Map();
+  return {
+    lost(label){cues.delete(label);},
+    paint(row,g){
+      const label=c.labels[row.index];
+      if(!label)return;
+      let cue=cues.get(label);
+      if(!row.light || !row.tap || row.disabled){
+        cues.delete(label);
+        cue=null;
+      }else if(!cue || cue.window!==g.window){
+        cue={seat:row.index,window:g.window};
+        cues.set(label,cue);
+      }
+      return kit.light(label,row.light,false,cue);
+    },
+    event(p){
+      const cue=cues.get(p.label);
+      if(!cue || cue!==p.cue)return;
+      if(p.type==="write"){
+        cue.firstWrite??=p.at;
+        return;
+      }
+      if(p.type!=="packet" || p.kind!=="lit tap" || (p.pending && !p.brightnessOnly))return;
+      // Held lights can be refreshed by a pulse. Bound the device interval
+      // by the first write of this cue, never the most recent pulse.
+      if(cue.firstWrite==null || p.at<cue.firstWrite || p.deviceMs>Math.ceil(p.at-cue.firstWrite))return;
+      send("tap",cue.seat,p.at);
+    }
+  };
 }
 
-export function gameController({$,kit,labels,virtual,activity,presets,change,link,audio,mode,prepare,changed,refresh,native}){
-  let entry,form,g,c,board,timer,seen,lastView,buttons,confirming=false;
+export function gameController({$,session,kit,labels,virtual,activity,presets,change,link,audio,mode,prepare,changed,refresh,native}){
+  let entry,form,g,c,radio,board,timer,seen,lastView,buttons,confirming=false;
   const live=$("gameplay"),actions=$("game-actions"),host=$("game-board");
   const pause=$("game-pause"),finish=$("game-finish"),undo=$("game-undo"),finalUndo=$("final-undo");
 
@@ -154,6 +189,7 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
   function stop(){
     clearInterval(timer);
     if(!g)return;
+    session.playing(false);
     if(c.mode==="pods" && !virtual() && c.labels.length)void kit.dark();
     audio.reset();
     link.hide();
@@ -167,6 +203,7 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
     stop();
     prepare();
     c=config;
+    radio=gameRadio(kit,c,send);
     audio.reset();audio.unlock();
     const {names,...preferences}=options.settings;
     activity.launch(presets.id??entry.id,{...options,settings:preferences},entry.id);
@@ -186,18 +223,21 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
     timer=setInterval(render,50);
   }
   function send(type,value,now=performance.now()){
-    if(!g)return;
+    if(!g || (session.blocked && type!=="pause"))return;
     if(type!=="tap")confirming=false;
     g.send(type,value,now);
+    if(type==="pause")audio.reset();
     render();
   }
   function render(){
     if(!g)return;
     const now=performance.now();
     g.tick(now);
+    const paused=g.phase==="paused" || g.pausedAt!=null;
+    session.playing(!paused && !["ended","expired"].includes(g.phase));
     if(g.serial!==seen){
       seen=g.serial;
-      if(g.sound)audio.cue(g.sound,g.streak?.[g.seat]);
+      if(g.sound && !session.blocked)audio.cue(g.sound,g.streak?.[g.seat]);
     }
     const view=projectGame(g,c,now);
     view.title=entry.definition.name;
@@ -206,6 +246,7 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
       row.pod=c.labels[row.index];
       row.detail=row.detail.replace(/^Pod [A-L](?: · )?/,"");
     }
+    if(session.blocked)for(const row of view.rows)row.light=null;
     const data=publicBoard(view);
     const online=labels();
     for(const row of view.rows){
@@ -216,12 +257,12 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
         continue;
       }
       if(!online.includes(label))row.detail="Pod "+label+" offline · use screen";
-      else if(!virtual())kit.light(label,row.light,false,row.light?"game-"+row.index:null)?.catch(()=>{});
+      else if(!virtual())radio.paint(row,g)?.catch(()=>{});
     }
     board(view);
     const key=JSON.stringify(data);
     if(key!==lastView){link.tool(data);lastView=key;}
-    undo.disabled=finalUndo.disabled=!g.canUndo || (entry.tool==="quiz" && g.phase==="ended");
+    undo.disabled=finalUndo.disabled=g.pausedAt!=null || !g.canUndo || (entry.tool==="quiz" && g.phase==="ended");
     if(g.phase==="ended"){
       if(host.parentElement!==$("final")){
         clearInterval(timer);
@@ -234,11 +275,10 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
       }
       return;
     }
-    const paused=g.phase==="paused";
     const pauseLabel=paused?"Resume":"Pause";
     if(pause.getAttribute("aria-label")!==pauseLabel)iconButton(pause,paused?"play":"pause",pauseLabel);
-    pause.hidden=entry.tool!=="pickup" || g.phase==="expired";
-    const options=entry.tool==="pickup"?pickupActions(g,c):buzzerActions(g,c);
+    pause.hidden=(!paused && entry.tool!=="pickup") || g.phase==="expired";
+    const options=entry.tool==="pickup"?pickupActions(g,c):paused?[]:buzzerActions(g,c);
     const signature=JSON.stringify([options,confirming]);
     if(signature===buttons)return;
     buttons=signature;
@@ -253,13 +293,21 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
   iconButton(undo,"undo","Undo");
   iconButton(finalUndo,"undo","Undo");
   iconButton($("game-project"),"screen","Spectator");
-  pause.onclick=()=>send(g.phase==="paused"?"resume":"pause");
+  pause.onclick=()=>send(g.phase==="paused" || g.pausedAt!=null?"resume":"pause");
   finish.onclick=()=>{confirming=!confirming;render();};
   undo.onclick=finalUndo.onclick=()=>send("undo");
   $("game-project").hidden=native;
   $("game-project").onclick=()=>{$("message").textContent=link.open()?"":"Allow pop-ups to open the spectator window.";};
   return {
     setup,stop,start,get active(){return !!g},
+    get paused(){return g?.phase==="paused" || g?.pausedAt!=null;},
+    interrupt(){
+      if(!g || g.phase==="ended")return;
+      confirming=false;
+      send("pause");
+      if(c.mode==="pods" && !virtual())void kit.dark();
+    },
+    lost(label){radio?.lost(label);},
     pauseForExit(){
       if(entry.tool!=="pickup" || g?.phase!=="running")return false;
       send("pause");
@@ -270,6 +318,6 @@ export function gameController({$,kit,labels,virtual,activity,presets,change,lin
     preview(){return form.config(form.read(false));},
     read(){return form.read();},
     sync(){form?.update();},
-    event(p){if(g && c.mode==="pods" && !virtual())routeGameTap(p,c,send);}
+    event(p){if(g && c.mode==="pods" && !virtual())radio.event(p);}
   };
 }

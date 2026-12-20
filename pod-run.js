@@ -168,6 +168,11 @@ export function createPodRun(kit, game, clock = systemClock) {
 
   return {
     event, apply, cancelPlacement,
+    silence(){
+      if(!active)return;
+      clock.clearTimeout(setTimer);
+      return kit.dark();
+    },
     get active() { return active; },
     get placing() { return placing; },
     get labelsByRole() { return new Map([...bindings].map(([label, role]) => [role, label])); },

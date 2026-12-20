@@ -234,3 +234,18 @@ export function confirmDiscard(dialog=document.getElementById("discard-dialog"))
     dialog.showModal();
   });
 }
+
+export const rolesOf = d => d.lanes.flatMap(l=>l.pods);
+export const countText = n => n+" pod"+(n===1 ? "" : "s");
+export const make = (tag,text,cls) => {
+  const el = document.createElement(tag);
+  if (text !== undefined) el.textContent = text;
+  if (cls) el.className = cls;
+  return el;
+};
+export function button(text,action,cls) {
+  const el = make("button",text,cls);
+  el.type = "button";
+  el.onclick = action;
+  return el;
+}
