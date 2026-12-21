@@ -61,6 +61,7 @@ export function presetControls($,activity,open){
       }));
     },
     get id(){return active?.id},
+    get active(){return active;},
     reset(preset,useLast=false){active=preset;last=!preset && useLast;},
     mount(host,id,get,load){
       source=id;read=get;apply=load;

@@ -1,14 +1,14 @@
-import {resolveEntry} from "./playlist-store.js";
+import {resolveEntry} from "./playlist-store.js?v=88";
 import {entrySetup} from "./playlist-setup.js";
-import {playlistPanel} from "./playlist-panel.js?v=87";
+import {playlistPanel} from "./playlist-panel.js?v=88";
 import {drawCourt,showDrillDetails,showToolDetails,renderRoles,renderSettings} from "./coach-views.js?v=86";
 import {bindLibrary} from "./coach-library.js?v=87";
 import {sessionLifecycle} from "./coach-session.js?v=86";
 import {catalog,gameMode} from "./game-settings.js?v=83";
 import {gameController} from "./game-controller.js?v=87";
-import {presetControls} from "./preset-controls.js?v=84";
+import {presetControls} from "./preset-controls.js?v=88";
 import { showConnectionBadge } from "./connection-status.js?v=79";
-import { iconButton, libraryActivity, rolesOf, countText, make, button } from "./coach-ui.js?v=87";
+import { iconButton, libraryActivity, rolesOf, countText, make, button } from "./coach-ui.js?v=88";
 import { arenaDisplay } from "./arena.js?v=79";
 import { coachAudio } from "./live-sound.js?v=81";
 import { kitColors } from "./placement-palette.js";
@@ -38,7 +38,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     ["restart","restart","Restart"],["adjust","controls","Settings"],["home","back","Library"],
     ["stop","stop","Stop"],["pause","pause","Pause"],["resume","play","Resume"],
     ["project","screen","Spectator"],["final-project","screen","Spectator"],
-    ["sound","controls","Sound settings"],["again","restart","Run again"],
+    ["sound","equalizer","Sound settings"],["again","restart","Run again"],
     ["real","play","Play with pods"],["start","play","Start game"]
   ]) iconButton($(id),icon,name);
   const prefs = coachPreferences();
@@ -100,6 +100,7 @@ export function bindCoach({kit,refresh,identify,panel,starters,leave,native=fals
     root.classList.toggle("in-playlist",!!playlistId);
     $("pl-edit").hidden=!playlistId;
     $("back").textContent=playlistId?"← Back to setup":"← Drill library";
+    if(next==="detail")lists.detail(item,playlistId,presets.active);
     if(playlistId)$("pl-edit").textContent="Playlist · "+(lists.queue.index+1)+" of "+lists.queue.list.items.length;
     if(next==="results")lists.results(playlistId);
     const writing=next==="author" || (item?.draft && next!=="library");

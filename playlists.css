@@ -5,6 +5,10 @@
   background:#f2f7ef; border:1px solid #cfdecd; border-radius:50%;
 }
 #coach .c-tile .c-add:hover {background:#dff1d5}
+#coach #c-detail :is(#c-back,#c-pl-append) {min-height:44px}
+#coach #c-pl-append {background:#edf5e8;border-color:#bad3b5}
+#coach #c-pl-append:is(:hover,.pl-done) {background:#d8f2ce;border-color:#78a875}
+#c-pl-added:not(.ar-sr) {flex-basis:100%;color:#973d2c}
 #coach #c-list .c-tile .c-copy {padding-right:3.8rem}
 #coach #c-queue {
   position:fixed; bottom:calc(.8rem + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
@@ -35,9 +39,13 @@
 .pl-head {justify-content:space-between;gap:1rem}
 #c-pl-position {font-size:.82rem;font-weight:670;color:var(--accent);margin-bottom:.22rem}
 #coach #c-pl-go {flex:none}
+#coach #c-pl-empty {margin-top:.8rem}
 .pl-actions {flex-wrap:wrap;margin-top:1rem}
 #coach .pl-actions button {font-size:.89rem;padding:.55rem .75rem}
-#coach #c-pl-clear {border-color:transparent;color:var(--muted)}
+#coach #c-playlists>.c-line {margin-bottom:1rem;gap:.4rem;flex-wrap:wrap}
+#coach #c-playlists>.c-line button {margin:0;min-height:44px;padding-inline:.63rem}
+#coach #c-playlists>.c-line button,#coach #c-pl-players {font-size:.88rem}
+#coach .pl-template .pl-action {font-size:.84rem;color:#993d30;padding-inline:.25rem;width:auto;min-width:44px}
 #c-pl-rows {list-style:none;padding:0;margin:1rem 0 0}
 .pl-row,.pl-template {border-top:1px solid var(--edge);padding:.5rem 0;gap:.22rem}
 #c-pl-saved {margin-top:.9rem}

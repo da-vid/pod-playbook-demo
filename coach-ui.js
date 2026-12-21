@@ -14,6 +14,7 @@ export const paths={
   undo:"M3 10h11a5 5 0 0 1 0 10h-3M8 5l-5 5 5 5",
   screen:"M3 4h18v13H3zM12 17v4M8 21h8",
   controls:"M3 6h4m4 0h10M3 18h10m4 0h4M7 3v6h4V3zM13 15v6h4v-6z",
+  equalizer:"M3 10v4m4-9v14m5-17v20m5-15v10m4-8v6",
   back:"M20 12H4m7-7-7 7 7 7"
 };
 export function iconButton(button,icon,name,only=false){

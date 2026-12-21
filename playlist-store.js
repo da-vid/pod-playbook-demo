@@ -1,4 +1,4 @@
-import {playlist} from "./playlists.js";
+import {playlist} from "./playlists.js?v=88";
 import {parseDraft} from "./drill-drafts.js?v=81";
 import {sourceFor} from "./engine/plan-source.js";
 import {catalog} from "./game-settings.js?v=83";
@@ -88,7 +88,7 @@ export function playlistStore(storage,onChange=()=>{}){
     save(title,id){
       const name=title.trim();
       if(!name || name.length>60)throw Error("Enter a name of up to 60 characters.");
-      if(!queue.list.items.length)throw Error("Add a drill first.");
+      if(!queue.list.items.length && (!id || id!==queue.list.origin))throw Error("Add a drill first.");
       if(saved.some(s=>s.id!==id && s.name.toLowerCase()===name.toLowerCase()))throw Error("Choose a different name or update the original.");
       const copy={id:id??crypto.randomUUID(),name,players:queue.list.players,items:structuredClone(queue.list.items)};
       if(id)Object.assign(template(id),copy);

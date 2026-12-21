@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="rehearsal.css?v=32">
   <link rel="stylesheet" href="coach.css?v=85">
   <link rel="stylesheet" href="game-tools.css?v=85">
-  <link rel="stylesheet" href="playlists.css?v=87">
-  <script type="module" src="app.js?v=87"></script>
+  <link rel="stylesheet" href="playlists.css?v=88">
+  <script type="module" src="app.js?v=88"></script>
   <link rel="stylesheet" href="arena.css?v=83">
   <link rel="stylesheet" href="selects.css?v=85">
 </head>
@@ -363,7 +363,7 @@
         <div class="c-line c-library-footer">
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build ba40a710</small>
+          <small id="c-version">Build 4ac82775</small>
         </div>
         <div id="c-queue" hidden>
           <button id="c-queue-view"><span aria-hidden="true">☷</span><strong id="c-queue-count" aria-live="polite"></strong></button>
@@ -371,7 +371,10 @@
         </div>
       </section>
       <section id="c-playlists" hidden>
-        <button class="c-back" id="c-pl-back">← Drill library</button>
+        <div class="c-line">
+          <button class="c-back" id="c-pl-back">← Drill library</button>
+          <button class="c-link" id="c-pl-clear" hidden>New playlist</button>
+        </div>
         <h1>Playlists</h1>
         <p id="c-pl-warning" role="alert"></p>
         <div class="pl-columns">
@@ -380,12 +383,13 @@
               <div><p id="c-pl-position"></p><h2 id="c-pl-name"></h2></div>
               <button class="c-primary" id="c-pl-go">Start →</button>
             </div>
+            <p id="c-pl-empty" class="pl-hint" role="status"></p>
             <div class="pl-actions">
               <button id="c-pl-add">+ Add activities</button>
+              <button id="c-pl-restore" hidden>Restore saved</button>
               <button id="c-pl-save">Save playlist</button>
-              <button id="c-pl-clear">Clear</button>
             </div>
-            <label class="pl-players">Players <select id="c-pl-players"><option value="">Use activity defaults</option></select></label>
+            <label class="pl-players">Players <select id="c-pl-players"><option value="">Per activity</option></select></label>
             <p id="c-pl-hint">Drag the dots to reorder or tap for move buttons.</p>
             <span id="c-pl-speak" class="ar-sr" role="status"></span>
             <ol id="c-pl-rows"></ol>
@@ -436,6 +440,8 @@
       <section id="c-detail" hidden>
         <div class="c-line">
           <button class="c-back" id="c-back">← Drill library</button>
+          <button class="c-link" type="button" id="c-pl-append" hidden>＋ Add to playlist</button>
+          <span id="c-pl-added" class="ar-sr" role="status"></span>
           <button class="c-link" id="c-discard-preview" hidden><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M4 6h16M6 6l1 15h10l1-15M9 6V3h6v3m-5 4v7m4-7v7"/></svg>Discard draft</button>
         </div>
         <div class="c-columns">

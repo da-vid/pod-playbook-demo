@@ -13,9 +13,12 @@ export function playlist(list={items:[]},changed=()=>{}){
     get index(){return index();},
     get current(){return list.items[index()];},
     replace(next){list=next;changed();},
-    add(entry){
+    add(entry,{fresh=false}={}){
       const id=crypto.randomUUID();
-      list.items.push({...structuredClone(entry),id});
+      const row={...structuredClone(entry),id};
+      if(fresh)list={items:[]};
+      if(list.finished)list.cursor=id;
+      list.items.push(row);
       edit();
       return id;
     },

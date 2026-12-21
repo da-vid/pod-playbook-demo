@@ -3,7 +3,7 @@ import { starters } from "./starter-library.js?v=79";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=87";
+import { bindCoach } from "./coach.js?v=88";
 import { effectFrame } from "./pod-effects.js?v=79";
 import { bindRehearsal } from "./rehearsal.js?v=81";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=79";

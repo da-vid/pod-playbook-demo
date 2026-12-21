@@ -1,5 +1,5 @@
 import {dragRows} from "./playlist-drag.js";
-import {pinEntry,playlistStore} from "./playlist-store.js";
+import {pinEntry,playlistStore} from "./playlist-store.js?v=88";
 import {make,button} from "./coach-ui.js?v=86";
 
 export function playlistPanel({$,browse,show,play,showDialog}){
@@ -12,12 +12,49 @@ export function playlistPanel({$,browse,show,play,showDialog}){
     $("queue-go").textContent=q.list.cursor?"Continue →":"Start →";
     $("pl-warning").textContent=store.warning;
   }
+  function append(row,feedback){
+    function commit(fresh=false){
+      q.add(row,{fresh});
+      feedback();
+    }
+    if(!q.list.finished)return commit();
+    const warning=q.list.dirty?"Starting fresh discards unsaved changes.":"The saved version stays unchanged.";
+    ask("Where should "+row.name+" go?",
+      "Continue the finished playlist at this activity or start a new one. "+warning,
+      "Continue playlist",()=>commit(),undefined,()=>commit(true),"Start fresh");
+  }
   function add(entry,control){
-    q.add(pinEntry(entry));
+    append(pinEntry(entry),()=>{
+      clearTimeout(control.feedback);
+      control.textContent="✓";
+      control.feedback=setTimeout(()=>control.textContent="+",900);
+      if(store.warning)$("notice").textContent=store.warning;
+    });
+  }
+  function detail(item,playlistId,preset){
+    const control=$("pl-append"),status=$("pl-added");
+    const label=playlistId?"＋ Add again":"＋ Add to playlist";
+    function reset(){
+      control.textContent=label;
+      control.classList.remove("pl-done");
+    }
     clearTimeout(control.feedback);
-    control.textContent="✓";
-    control.feedback=setTimeout(()=>control.textContent="+",900);
-    if(store.warning)$("notice").textContent=store.warning;
+    reset();
+    status.textContent="";
+    control.hidden=!!item.draft;
+    control.onclick=()=>{
+      const row=playlistId?q.current:pinEntry({base:item,preset});
+      append(row,()=>added(row));
+    };
+    function added(row){
+      clearTimeout(control.feedback);
+      control.textContent="✓ Added · #"+q.list.items.length;
+      control.classList.add("pl-done");
+      control.feedback=setTimeout(reset,1800);
+      status.textContent=row.name+" added to playlist at position "+q.list.items.length+".";
+      status.classList.toggle("ar-sr",!store.warning);
+      if(store.warning)status.textContent+=" "+store.warning;
+    }
   }
   function open(){
     show();
@@ -25,19 +62,20 @@ export function playlistPanel({$,browse,show,play,showDialog}){
   }
   const dialog=$("pl-dialog"),input=$("pl-title");
   $("pl-cancel").onclick=()=>dialog.close();
-  function ask(title,help,action,commit,name,copy){
+  function ask(title,help,action,commit,name,copy,copyLabel="Save as new"){
     $("pl-question").textContent=title;
     $("pl-help").textContent=help;
     $("pl-confirm").textContent=action;
     $("pl-label").hidden=name===undefined;
     input.value=name??"";
     $("pl-copy").hidden=!copy;
+    $("pl-copy").textContent=copyLabel;
     $("pl-error").textContent="";
     function submit(fn){
       try{fn(input.value);}
       catch(error){$("pl-error").textContent=error.message;return;}
       dialog.close();
-      draw();
+      if(!$("playlists").hidden)draw();
     }
     $("pl-form").onsubmit=e=>{e.preventDefault();submit(commit);};
     $("pl-copy").onclick=()=>submit(copy);
@@ -103,18 +141,24 @@ export function playlistPanel({$,browse,show,play,showDialog}){
     line.append(grip,pick,remove,moves);
     return line;
   }
+  function load(saved){
+    const select=()=>{store.load(saved.id);draw();window.scrollTo(0,0);};
+    const {items,origin,dirty}=q.list;
+    if(!dirty || (!items.length && !origin))return select();
+    if(origin===saved.id)ask("Restore "+saved.name+"?",
+      "Discard your edits and go back to the last saved version.","Restore",select);
+    else ask("Replace current playlist?",
+      "Your unsaved changes will be lost. Saved playlists will stay as they are.","Replace",select);
+  }
   function savedRow(saved){
     const line=make("div",undefined,"pl-template");
-    function load(){
-      const select=()=>{store.load(saved.id);draw();window.scrollTo(0,0);};
-      if(q.list.items.length && q.list.dirty)ask("Replace current playlist?",
-        "Your unsaved changes will be lost. Saved playlists will stay as they are.","Replace",select);
-      else select();
-    }
-    const pick=button("",load,"pl-load");
-    pick.append(make("strong",saved.name),make("small",sizeLabel(saved.items.length)+" · Load →"));
-    const remove=button("×",()=>ask("Delete "+saved.name+"?",
-      "The current working copy will stay available.","Delete",()=>store.remove(saved.id)),"pl-action");
+    const active=q.list.origin===saved.id;
+    const current=active && !q.list.dirty;
+    const pick=button("",()=>current ? window.scrollTo(0,0) : load(saved),"pl-load");
+    const action=current?"Current ↑":active?"Restore saved":"Load →";
+    pick.append(make("strong",saved.name),make("small",sizeLabel(saved.items.length)+" · "+action));
+    const remove=button("Delete",()=>ask("Delete "+saved.name+"?",
+      "This removes the saved playlist. Your current activities will stay in place.","Delete",()=>store.remove(saved.id)),"pl-action");
     remove.setAttribute("aria-label","Delete saved playlist "+saved.name);
     line.append(pick,remove);
     return line;
@@ -131,20 +175,31 @@ export function playlistPanel({$,browse,show,play,showDialog}){
     const n=items.length;
     $("pl-name").textContent=saved?.name??(n?"Current playlist":"Build a playlist");
     $("pl-position").textContent=[finished?"Finished":cursor?"Activity "+(q.index+1)+" of "+n:sizeLabel(n),
-      saved && dirty && "Edited"].filter(Boolean).join(" · ");
+      saved && (dirty?"Unsaved changes":"Saved")].filter(Boolean).join(" · ");
     $("pl-hint").hidden=n<2;
-    $("pl-go").hidden=$("pl-save").hidden=$("pl-clear").hidden=!n;
+    $("pl-go").hidden=!n;
+    $("pl-clear").hidden=!n && !saved && !q.list.players;
+    $("pl-save").hidden=!n && !(saved && dirty);
+    $("pl-restore").hidden=!!n || !saved || !dirty;
+    $("pl-restore").onclick=()=>load(saved);
+    $("pl-empty").textContent=n ? "" : !saved ? "Tap + on a card or Add to playlist on a drill page." :
+      dirty && saved.items.length ? "You removed every activity. The saved version still has "+sizeLabel(saved.items.length)+"." :
+      "This playlist is empty. Add an activity to get started.";
     $("pl-go").textContent=(cursor?"Continue":finished?"Restart":"Start")+" →";
-    $("pl-save").textContent=saved?"Save changes":"Save playlist";
-    $("pl-save").onclick=()=>ask(saved?"Save changes":"Save playlist",
-      saved?"Update the saved playlist or choose a new name for a copy.":"Reuse these activities and settings on this device.",
-      saved?"Update":"Save",name=>store.save(name,origin),saved?.name??"",saved && (name=>store.save(name)));
+    const emptying=!n && saved?.items.length>0;
+    $("pl-save").textContent=emptying?"Save empty":!saved?"Save playlist":dirty?"Save changes":"Save options";
+    $("pl-save").onclick=()=>emptying ? ask("Save "+saved.name+" empty?",
+      "Remove all saved activities and keep the playlist name and player settings.","Save empty",()=>store.save(saved.name,origin))
+      : ask($("pl-save").textContent,
+      !saved?"Reuse these activities and settings on this device.":n?"Update the saved playlist or choose a new name for a copy.":"Keep the playlist empty with these player settings.",
+      saved?"Update":"Save",name=>store.save(name,origin),saved?.name??"",saved && n && (name=>store.save(name)));
     $("pl-rows").replaceChildren(...items.map(entry));
-    if(!n)$("pl-rows").append(make("li","Tap + on library cards to queue drills, tools or presets.","pl-hint"));
     $("pl-saved").replaceChildren(...store.saved.map(savedRow));
     if(!store.saved.length)$("pl-saved").append(make("p","Save a playlist to use it again. Changes during play stay in your working copy.","pl-hint"));
   }
-  $("pl-clear").onclick=()=>ask("Clear this playlist?","Saved playlists will stay available.","Clear",()=>store.clear());
+  $("pl-clear").onclick=()=>ask("Start a new playlist?",
+    "Clear the current activities and player count. Unsaved changes will be lost. Saved playlists will stay available.",
+    "Start fresh",()=>store.clear());
   $("playlists-tab").onclick=$("queue-view").onclick=open;
   $("pl-back").onclick=$("pl-add").onclick=browse;
   $("queue-go").onclick=$("pl-go").onclick=()=>play(q.current.id);
@@ -157,5 +212,5 @@ export function playlistPanel({$,browse,show,play,showDialog}){
   $("pl-next").onclick=()=>play((q.list.items[q.index+1]??q.list.items[0]).id);
   $("pl-finish").onclick=()=>{q.finish();browse();};
   bar();
-  return {open,add,results,cancelDrag,queue:q};
+  return {open,add,detail,results,cancelDrag,queue:q};
 }
