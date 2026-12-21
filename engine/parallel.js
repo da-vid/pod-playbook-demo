@@ -1,4 +1,4 @@
-import {sharedRules} from "./shared-rules.js?v=95";
+import {sharedRules} from "./shared-rules.js?v=97";
 
 // One rule set bound to the first lane's logical pod IDs. Map inputs and
 // outputs at the boundary so a quoted state, label or color is never rewritten.

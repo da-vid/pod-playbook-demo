@@ -1,4 +1,4 @@
-import { validateIllustration } from "./engine/illustration.js";
+import { validateIllustration } from "./engine/illustration.js?v=97";
 
 // All geometry is local. The only user-supplied strings rendered are checked RGB colors.
 const markings = {

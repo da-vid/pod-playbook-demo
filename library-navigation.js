@@ -1,4 +1,4 @@
-import {iconButton,make} from "./coach-ui.js?v=93";
+import {iconButton,make} from "./coach-ui.js?v=97";
 
 export function libraryChrome(screen,draft=false){
   return {nav:["library","author","playlists"].includes(screen),
@@ -7,7 +7,7 @@ export function libraryChrome(screen,draft=false){
 
 export function libraryNavigation(root,$){
   const links=[["library-tab","library","grid","Browse"],["playlists-tab","playlists","list","Playlists"],
-    ["saved-tab","directory","books","Saved"],["create","author","plus","Create"]];
+    ["saved-tab","directory","star","Saved"],["create","author","plus","Create"]];
   for(const [id,,icon,name] of links)iconButton($(id),icon,name);
   for(const id of ["playlists-tab","create"])$(id).addEventListener("click",event=>{
     if($(id).hasAttribute("aria-current"))event.stopImmediatePropagation();

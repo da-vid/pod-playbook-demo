@@ -1,4 +1,4 @@
-import {trainingOptions,trainingVariant,trainingPractice,turnsPractice} from "./source-schema.js";
+import {trainingOptions,trainingVariant,trainingPractice,turnsPractice} from "./source-schema.js?v=97";
 import {check,fields,integer} from "./checks.js";
 
 // A portable preset generates the controller settings. The public source

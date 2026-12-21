@@ -20,7 +20,7 @@
     "overview": "Start behind D. Between turns, the incoming player taps blue D to start the countdown. Use light foot taps.\n\nAfter the countdown, one, two or three yellow lights give the call. Remember how many you saw. When the row goes dark and D turns white, hold your stance.\n\nCount each green flash of the whole row as one beat. Tap white D on the called beat. You have the full beat, including the short gap after the flash. An early tap or a missed beat ends that play.\n\nStep back and settle. The next call comes automatically. See how many clean snaps you can string together.",
     "briefing": "Count yellow. Hold when white comes on. Count green flashes as one, two, three. Tap white on your number. One light foot tap. Back to your stance, then get set for the next call.",
     "example": "Two yellow lights mean snap on two. Hold on the first green flash and tap D on the second for one point. Jump on the first flash and the play ends for zero.",
-    "scoring": "One point for a tap on the called beat. An early tap or a timeout scores zero. Only the tap is measured. Default is 10 snaps with 1.3 seconds per beat. Compare equal sets.",
+    "scoring": "One point for a tap on the called beat. An early tap or a timeout scores zero. Only the tap is measured. Try 10 snaps with 1.3 seconds per beat. Compare equal sets.",
     "coaching": "If the player leans early, cue “quiet feet, count out loud.” Check for a balanced stance after the tap.",
     "variation": "Say each beat aloud for one set. Repeat silently. Shorten the beat once you can hold through the early flashes.",
     "adaptation": "In a larger space, move the whole signal row 2 ft farther upfield so the quarterback looks higher. Keep D within easy reach. Leave the signal row untouched."
@@ -50,7 +50,11 @@
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1600,"pace":[2650,1300]},
     "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"ready":"reset","count":"snaps","wait":"waitReady"}
+  },
   "presentation": {"progress":{"metric":"Snap","total":"=setting.snaps"}},
   "scoreboard": {"show":["points"],"extra":{"Snap":"=snap"}},
   "memory": {

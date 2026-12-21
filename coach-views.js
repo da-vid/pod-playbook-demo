@@ -1,10 +1,10 @@
-import {make,button,rolesOf,countText,paceControl} from "./coach-ui.js?v=93";
+import {make,button,rolesOf,countText,paceControl} from "./coach-ui.js?v=97";
 import {hardwareBlocker,placementColors} from "./pod-run.js?v=86";
 import {clockControl,timingControl} from "./coach-setup.js?v=79";
-import {practiceSummary} from "./coach-practice.js?v=95";
-import {showTags} from "./library-filters.js?v=95";
-import {annotate,guideSections,liveMap} from "./playbook-map.js?v=79";
-import {toolCover} from "./coach-art.js?v=83";
+import {practiceSummary} from "./coach-practice.js?v=97";
+import {showTags} from "./library-filters.js?v=97";
+import {annotate,guideSections,liveMap} from "./playbook-map.js?v=97";
+import {toolCover} from "./coach-art.js?v=97";
 
 export function drawCourt($,host,d,{story,usingKit,assigned,plan,simulatedFlash,live,tap}){
   const {positions,width,depth}=d.layout;
@@ -12,11 +12,12 @@ export function drawCourt($,host,d,{story,usingKit,assigned,plan,simulatedFlash,
   const controls=live ? liveMap(d.layout) : null;
   if (controls?.minHeight) floor.style.setProperty("--control-height",controls.minHeight+"px");
   const nodes=new Map();
-  const colors=usingKit && !live ? placementColors(d) : null;
+  const detail=host===$("detail-map");
+  const colors=usingKit && !live && !detail ? placementColors(d) : null;
   for (const role of rolesOf(d)) {
     const [x,y]=positions[role];
-    const physicalName=usingKit && assigned?.[role];
-    const preview = simulatedFlash && (physicalName===simulatedFlash || plan?.replacements[role]===simulatedFlash);
+    const physicalName=!detail && usingKit && assigned?.[role];
+    const preview = !detail && simulatedFlash && (physicalName===simulatedFlash || plan?.replacements[role]===simulatedFlash);
     const caption=preview ? simulatedFlash : physicalName || role;
     const pad = live ? button(caption,()=>tap?.(role),"c-puck")
       : make("span",caption,"c-puck");
@@ -26,7 +27,7 @@ export function drawCourt($,host,d,{story,usingKit,assigned,plan,simulatedFlash,
     pad.title=role+" · "+x+", "+y+" ft";
     pad.style.setProperty("--lit",colors?.get(role) ?? "#75938b");
     if (preview) pad.classList.add("flash");
-    if (!live && simulatedFlash && !preview) pad.style.setProperty("--lit","#415953");
+    if (!live && !detail && simulatedFlash && !preview) pad.style.setProperty("--lit","#415953");
     if (caption!==role) pad.append(make("small",role));
     nodes.set(role,pad);
     floor.append(pad);
@@ -36,7 +37,6 @@ export function drawCourt($,host,d,{story,usingKit,assigned,plan,simulatedFlash,
   field.append(floor);
   const area=width+" × "+depth+" ft";
   const fixed=d.layout.spacing==="fixed";
-  const detail=host===$("detail-map");
   if(detail){
     field.append(make("p",(fixed?"Required area · ":"Suggested area · ")+area,"c-diagram-note"));
     host.replaceChildren(field,$("story"));
@@ -141,10 +141,8 @@ export function renderSettings($,base,practice,settings,setupStatus){
   }
   $("settings").replaceChildren();
   $("interval").replaceChildren();
-  if (Object.keys(specs()).length) {
+  if (practice.plan.session || Object.keys(specs()).length) {
     $("settings").append(make("h2","Drill settings"));
-    const more=make("details",undefined,"c-more-settings");
-    more.append(make("summary","More settings"));
     const timings=[], paced=new Map(), conditional=new Map();
     const byMode=new Map(), grading=practice.plan.definition.match.grading;
     function showRelevant(){
@@ -165,6 +163,7 @@ export function renderSettings($,base,practice,settings,setupStatus){
     }
     function updateSetting(key,value) {
       settings[key]=value;
+      syncLimits();
       showRelevant();
       for (const timing of timings) timing.refresh(settings);
       setupStatus();
@@ -172,7 +171,46 @@ export function renderSettings($,base,practice,settings,setupStatus){
     const course=practice.plan.definition.match.repSet;
     const modeKey=course?.fixed.slice("$settings.".length);
     const limits=new Map();
-    if(course){
+    const {session,definition}=practice.plan;
+    const countKey=course?.count.slice(10) ?? definition.match.station?.count;
+    const clockKey=typeof definition.match.durationSeconds==="string" && definition.match.durationSeconds.slice(10);
+    let customClock;
+    function syncLimits(){
+      if(!session)return;
+      if(modeKey)settings[modeKey]=session.mode==="reps";
+      for(const [key,{group,input}] of limits){
+        group.hidden=session.mode!==(key===countKey?"reps":"time");
+        if(group.hidden && !input.validity.valid)input.value=settings[key]=specs()[key].default;
+      }
+      if(customClock)customClock.hidden=session.mode!=="time";
+      if(clockKey)session.seconds=settings[clockKey];
+    }
+    if(session){
+      const row=make("label",undefined,"c-setting"),select=make("select");
+      if(!session.tracked)select.add(new Option("Continuous","continuous"));
+      if(countKey)select.add(new Option(course?.accuracy?"Attempts":"Reps","reps"));
+      select.add(new Option("Time","time"));
+      select.value=session.mode;
+      row.append(make("span","Session length"),select);
+      $("settings").append(row);
+      if(practice.plan.startPod && !definition.match.station.ready && !session.tracked){
+        const row=make("label",undefined,"c-setting"), arm=make("input");
+        arm.type="checkbox";arm.checked=session.arm;
+        arm.onchange=()=>{session.arm=arm.checked;setupStatus();};
+        row.append(make("span","Tap blue "+practice.plan.startPod+" to start"),arm);
+        $("settings").append(row);
+      }
+      if(!clockKey){
+        const field=make("label",undefined,"c-setting"),input=make("input");
+        const spec={label:"Time",min:1,max:3600};
+        Object.assign(input,{type:"number",min:1,max:3600,required:true,value:session.seconds});
+        input.oninput=()=>{session.seconds=input.valueAsNumber;setupStatus();};
+        field.append(make("span","Time (seconds)"),input);
+        customClock=clockControl(field,input,spec);
+        $("settings").append(customClock);
+      }
+      select.onchange=()=>{session.mode=select.value;syncLimits();setupStatus();};
+    }else if(course){
       const row=make("label",undefined,"c-setting");
       const format=make("select");
       format.append(new Option(course.accuracy?"Fixed attempts · Accuracy first":"Fixed reps · Lowest average wins","fixed"),
@@ -212,7 +250,7 @@ export function renderSettings($,base,practice,settings,setupStatus){
         byMode.set(key,timing.group);
         if(practice.plan.definition.training && key==="resetMs")conditional.set(key,timing);
         if(spec.pace)paced.set(key,timing);
-        else if(!direct) (practice.plan.definition.training ? $("settings") : more).append(timing.group);
+        else if(!direct) $("settings").append(timing.group);
         continue;
       }
       const row=make("label",undefined,"c-setting");
@@ -234,7 +272,7 @@ export function renderSettings($,base,practice,settings,setupStatus){
       byMode.set(key,group);
       if((tool?.type==="count" && ["count","seconds"].includes(key)) || (tool?.type==="pace" && key==="lives"))
         conditional.set(key,{group,input});
-      if(course && (clock || course.count==="$settings."+key)){
+      if((course || session) && (clock || key===countKey)){
         group.hidden=clock===settings[modeKey];
         limits.set(key,{input,group});
       }
@@ -243,7 +281,8 @@ export function renderSettings($,base,practice,settings,setupStatus){
     }
     const paceNodes=paceControl(specs(),settings,paced);
     $("settings").append(...paceNodes);
+    syncLimits();
     showRelevant();
-    if(more.childElementCount>1)$("settings").append(more);
+
   }
 }

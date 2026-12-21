@@ -22,7 +22,7 @@
     "example": "White starts your stem. C turns green as you approach B. Break left to C for one.",
     "scoring": "Each green finish earns 1. A red finish or a timeout earns zero.",
     "coaching": "Make both routes look alike until the break.",
-    "variation": "Mirror the drawing for the other sideline. Run the straight stem once to set the reveal delay just before your break. For a sideline catch, mark a boundary just outside the finish. Gather the imaginary ball and hold your plant in bounds for a beat. A partner can check the hold.",
+    "variation": "For back-to-back routes, turn off Wait until ready. Allow enough reset time to walk back to A.",
     "adaptation": "Lengthen the stem outdoors and delay the reveal."
   },
   "layout": {
@@ -47,18 +47,47 @@
   "rows": {"route":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Turn length","unit":"s","min":15,"default":30,"max":300},
-    "moveMs": {"label":"Time to finish the cut","type":"integer","unit":"ms","min":1800,"default":2600,"max":6500,"pace":[4700,1800]},
-    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"},
-    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1800,"pace":[2950,1450]}
+    "moveMs": {
+      "label": "Time to finish the cut",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1800,
+      "default": 2600,
+      "max": 6500,
+      "pace": [4700,1800]
+    },
+    "revealMs": {
+      "label": "Reveal after white",
+      "type": "integer",
+      "min": 400,
+      "max": 2000,
+      "default": 900,
+      "unit": "ms"
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Reset time",
+      "unit": "ms",
+      "min": 1000,
+      "max": 9000,
+      "default": 1800,
+      "pace": [2950,1450]
+    },
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":true}
   },
-  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "match": {
+    "durationSeconds": "=setting.seconds",
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"ready":"ready","wait":"waitReady","repeat":"recover"}
+  },
   "scoreboard": {"show":["points"],"rankBy":"points"},
   "start": "ready",
   "states": {
     "ready": {
       "instruction": "Tap blue at the line.",
       "lights": [{"pods":"A","color":"instruction"}],
-      "on": [{"event":"tap","go":"set","when":"=pod == 'A'"}]
+      "on": [{"event":"tap","go":"set","when":"=pod == 'A'","feedback":"none"}]
     },
     "set": {"instruction":"Get set.","after":[{"ms":{"range":[500,900],"step":100},"go":"stem"}]},
     "stem": {
@@ -68,7 +97,10 @@
     },
     "cut": {
       "instruction": "Break to green. Tap once balanced.",
-      "lights": [{"pods":"=draw.open","color":"target","effect":"countdown"},{"pods":"=draw.closed","color":"avoid"}],
+      "lights": [
+        {"pods":"=draw.open","color":"target","effect":"countdown"},
+        {"pods":"=draw.closed","color":"avoid"}
+      ],
       "on": [
         {"event":"tap","go":"recover","when":"=pod == draw.open","points":1,"record":"correct"},
         {"event":"tap","go":"recover","when":"=pod == draw.closed","record":"wrong"}
@@ -76,7 +108,10 @@
       "draw": [{"from":["C","D"],"as":["open","closed"]}],
       "after": [{"ms":"=setting.moveMs","go":"recover","record":"miss"}]
     },
-    "recover": {"instruction":"Show hands and walk back to the line.","after":[{"ms":"=setting.resetMs","go":"ready"}]}
+    "recover": {
+      "instruction": "Show hands and walk back to the line.",
+      "after": [{"ms":"=setting.resetMs","go":"=setting.waitReady ? 'ready' : 'set'"}]
+    }
   },
   "scenarios": [
     {

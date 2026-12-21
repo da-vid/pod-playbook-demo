@@ -1,5 +1,5 @@
-import {sourceFor} from "./engine/format-4.js?v=95";
-import { parseDraft, describeState } from "./drill-drafts.js?v=95";
+import {sourceFor} from "./engine/format-4.js?v=97";
+import { parseDraft, describeState } from "./drill-drafts.js?v=97";
 import { designGuidance } from "./authoring-guidance.js?v=93";
 
 const crossScopeBudget=47000;
@@ -84,6 +84,7 @@ export function repairHint(message) {
   if (/^zones|initialOwners|claim the tapped|\.owner:|\$event\.otherOwner/.test(message)) return "Group each pod into one zone. For flips use two score rows and initialOwners covering every zone. Use =event.otherOwner to swap colors, a row ID for fixed credit or =event.lane only if each lane has a matching row.";
   if (/^timers|timer pool/.test(message)) return "Use a declared pool with keys =all, limit at most the pod count, and expire.<pool> for its deadline.";
   if (/lights.pods: use 1/.test(message)) return "Use a when condition on the light to hide it. An empty pod list is invalid.";
+  if (message.startsWith("match.station")) return "Use count for an integer rep setting or supply durationSeconds. Point ready to an untimed blue tap state, wait to a boolean setting and repeat to a fresh start state. Omit unused keys.";
   if (message.startsWith("practice")) return "Check each alternative court, start pod and supported player count. Replay its own examples using the shared rules.";
   if (message.startsWith("scenarios")) return "Check the scenario against the rules. Verify draw order, settings, action timing and expected lights and scores. Allow 300 ms if tap feedback is active.";
   if (/^layout[.](markers|routes|spacing)/.test(message)) return "Check marker IDs, facing directions, clear starting positions and route endpoints against the floor plan.";

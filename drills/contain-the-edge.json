@@ -54,7 +54,7 @@
     "moveMs": {"label":"Time to force outside","type":"integer","unit":"ms","min":2000,"default":2800,"max":6500,"pace":[5050,2000]},
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3000,"pace":[4950,2400]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","station":{}},
   "scoreboard": {"show":["points"]},
   "memory": {"previous":{"type":"integer","min":0,"max":1,"initial":0}},
   "start": "force",

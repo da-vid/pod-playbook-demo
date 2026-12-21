@@ -98,7 +98,8 @@
     "durationSeconds": "=setting.seconds",
     "after": "finish",
     "tapFeedback": false,
-    "repSet": {"fixed":"=setting.fixedReps","count":"=setting.reps","routes":[["A"],["B"]]}
+    "repSet": {"fixed":"=setting.fixedReps","count":"=setting.reps","routes":[["A"],["B"]]},
+    "station": {}
   },
   "start": "wait",
   "states": {

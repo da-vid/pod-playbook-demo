@@ -1,6 +1,6 @@
 import {dragRows} from "./playlist-drag.js?v=92";
-import {pinEntry,playlistStore} from "./playlist-store.js?v=95";
-import {make,button,iconButton} from "./coach-ui.js?v=93";
+import {pinEntry,playlistStore} from "./playlist-store.js?v=97";
+import {make,button,iconButton} from "./coach-ui.js?v=97";
 
 export function upwardSwipe(dx,dy){return dy<=-32 && Math.abs(dx)<-dy;}
 
@@ -9,7 +9,7 @@ export function playlistPanel({personal,$,activity,browse,addActivities,show,pla
   const q=store.queue;
   function bar(){
     const size=q.list.items.length;
-    $("queue").hidden=!size || !!q.list.finished;
+    $("queue").hidden=!size || !!q.list.finished || !!q.list.closed;
     $("queue-count").textContent="Playlist · "+(q.list.cursor ? (q.index+1)+" of "+size : size+" "+(size===1?"activity":"activities"));
     $("queue-title").textContent=q.current?.preset ?? q.current?.name ?? "";
     $("queue-go").textContent=q.list.cursor?"Continue →":"Start →";
@@ -211,7 +211,7 @@ export function playlistPanel({personal,$,activity,browse,addActivities,show,pla
     $("pl-empty").textContent=n ? "" : !saved ? "Tap + on a card or Add to playlist on a drill page." :
       dirty && saved.items.length ? "You removed every activity. The saved version still has "+sizeLabel(saved.items.length)+"." :
       "This playlist is empty. Add an activity to get started.";
-    $("pl-go").textContent=(cursor?"Continue":finished?"Restart":"Start")+" →";
+    $("pl-go").textContent=(q.list.closed?"Resume playlist":cursor?"Continue":finished?"Restart":"Start")+" →";
     const emptying=!n && saved?.items.length>0;
     $("pl-save").textContent=emptying?"Save empty":!saved?"Save playlist":dirty?"Save changes":"Save options";
     $("pl-save").onclick=()=>emptying ? ask("Save "+saved.name+" empty?",
@@ -252,6 +252,19 @@ export function playlistPanel({personal,$,activity,browse,addActivities,show,pla
     anchor.after(...parts);
   });
   $("drawer-close").onclick=()=>drawer.close();
+  $("drawer-away").onclick=()=>dismiss("drawer",()=>q.close());
+  const header=$("drawer-title").parentElement;
+  let drag;
+  header.onpointerdown=e=>{
+    if(!e.isPrimary || e.button || e.target.closest("button"))return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY};
+    header.setPointerCapture(e.pointerId);
+  };
+  header.onpointercancel=()=>{drag=null;};
+  header.onpointerup=e=>{
+    if(drag?.id===e.pointerId && upwardSwipe(e.clientX-drag.x,drag.y-e.clientY))drawer.close();
+    drag=null;
+  };
   $("drawer-manage").onclick=()=>dismiss("drawer",open);
   let touch;
   view.onpointerdown=e=>{

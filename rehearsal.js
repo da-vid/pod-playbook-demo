@@ -1,15 +1,15 @@
-import { confirmDiscard } from "./coach-ui.js?v=93";
-import {sourceFor} from "./engine/format-4.js?v=95";
+import { confirmDiscard } from "./coach-ui.js?v=97";
+import {sourceFor} from "./engine/format-4.js?v=97";
 import { pulsePeriod, screenBrightness, COUNTDOWN_HOLD } from "./engine/feedback.js?v=79";
 import { showResponse } from "./pod-effects.js?v=79";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=79";
-import { cover } from "./coach-art.js?v=46";
-import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=95";
-import { createDrillRunner } from "./engine/runner.js?v=95";
-import { durationSeconds } from "./engine/format-3.js?v=95";
-import { courtView, viewTime } from "./engine/views.js?v=95";
-import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=95";
-import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=95";
+import { cover } from "./coach-art.js?v=97";
+import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } from "./authoring.js?v=97";
+import { createDrillRunner } from "./engine/runner.js?v=97";
+import { durationSeconds } from "./engine/format-3.js?v=97";
+import { courtView, viewTime } from "./engine/views.js?v=97";
+import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=97";
+import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=97";
 import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=79";
 
 // Light effects are presentation only. Repainting the same activation must not restart its clock.
@@ -359,7 +359,7 @@ export function bindRehearsal(panel, kit, refresh, personal) {
 
   async function readGuide() {
     if (!guideText) {
-      const response = await fetch("drills/authoring.md?v=95");
+      const response = await fetch("drills/authoring.md?v=97");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guideText = await response.text();
     }

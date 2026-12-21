@@ -20,7 +20,7 @@
     "overview": "After the countdown, the green light in the near pair shows which way the runner cuts. Slide that way and give it a light foot tap. Keep your chest facing the front row.\n\nTwo hips light up just ahead. Close on green with short steps. Brake before the pod, tap and settle into a wide base. Mime a quick pull at hip height on that side. Leave red alone in both rows.\n\nAfter a finish, mistake or timeout, all pods go dark. Step back through the middle to your start. Watch the near pair for the next cut. Try to beat your last total.\n\nTaking turns? Each incoming player taps blue A before the countdown, then moves to center.",
     "briefing": "Green shows the cut. Slide and tap. Find the green hip ahead, shorten your steps, tap and show me the pull. Leave red alone. When dark, come back to center.",
     "example": "The runner cuts left. Tap green A for one. D lights green but you tap red C. Keep the one point, reset in the middle and read the next cut.",
-    "scoring": "Each cut earns 1 point and unlocks a 2-point finish. A red tap or a late read ends that play. Keep any points earned. Only taps score. The pull is for practice. Score as many as you can in 45 seconds by default, including 3.2 seconds to reset between plays. Judge the mimed pull separately.",
+    "scoring": "Each cut earns 1 point and unlocks a 2-point finish. A red tap or a late read ends that play. Keep any points earned. Only taps score. The pull is for practice. Try a timed turn of 45 seconds, including 3.2 seconds to reset between plays. Judge the mimed pull separately.",
     "coaching": "If you reach across your body, take one more short step. Finish with knees bent and hips between your feet. Hold that position for a beat. Use a light touch in stride. The next cue appears immediately.",
     "variation": "Lengthen the cut for wider spacing. The hip tap gets a little more time than the cut.",
     "adaptation": "On a wider floor, move each group of three one foot farther from center. Keep each pair of hips lined up over its cut pod. Keep the side and end buffers. Use the slower setting and check you can get home during the dark reset."
@@ -54,7 +54,7 @@
     "moveMs": {"label":"Time to mirror the cut","type":"integer","unit":"ms","min":1800,"default":2500,"max":6000,"pace":[4500,1800]},
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3200,"pace":[5300,2550]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","station":{}},
   "scoreboard": {"show":["points"]},
   "start": "cut",
   "states": {

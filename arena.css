@@ -125,7 +125,7 @@
 @media(max-width:359px) {
   #coach .ar-tools button,#coach .ar-tools #c-audio button { font-size:.78rem; padding-inline:.28rem }
 }
-@media(max-height:600px) {
+@media(max-height:600px), (max-width:420px) and (max-height:650px) {
   #coach:has(:is(#c-live,#c-results):not([hidden])) .c-bar { display:none }
   #coach .ar-stage { font-size:1rem; padding:.55rem }
   #coach .ar-stage .ar-result { font-size:min(5cqw,6dvh) }
@@ -243,4 +243,66 @@
   /* A third finisher should share the row even with Resume above the board. */
   #c-live .ar-lanes:has(>:nth-child(3):last-child) { grid-template-columns:repeat(3,minmax(0,1fr)) }
   #c-live .ar-lanes:has(>:nth-child(3):last-child) .ar-name { font-size:.8rem }
+}
+
+/* Keep reading and keyboard order controls-first. The flex layout puts
+   controls under the game, with scoring actions immediately above. */
+#coach :is(#c-live,#c-results)>.ar-tools,
+#coach #c-gameplay .gt-live-controls {
+  order:3; position:sticky; bottom:0; z-index:4; padding:6px 0 max(2px,env(safe-area-inset-bottom));
+}
+#coach #c-gameplay .gt-live-controls {
+  top:auto; display:flex; flex-direction:column-reverse; gap:.4rem;
+}
+#coach #c-live .ar-play {margin-top:0}
+#coach #c-live #c-calls {order:2;margin:var(--gutter) 0 0; justify-content:center}
+#coach #c-live #c-calls button {max-width:22rem}
+#coach #c-final {margin-top:0}
+#coach #c-live .ar-tools {
+  align-self:center; width:min(100%,35rem); flex:none; margin-top:var(--gutter);
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:2px;
+  border:1px solid #34564d; background:#123e35; border-radius:34px;
+  padding:5px; box-shadow:var(--island-shadow);bottom:env(safe-area-inset-bottom);
+}
+#coach #c-live .ar-tools button.c-icon {
+  display:flex; flex-direction:column; gap:3px; width:100%; min-width:44px;
+  padding:4px 0; min-height:52px; border:0; border-radius:27px;
+  font-size:.77rem; line-height:1.1; color:white; background:transparent
+}
+#coach #c-live .ar-tools button.c-icon span {display:inline}
+#coach #c-live .ar-tools #c-pause {background:#cbf58c;color:#123b30}
+#coach #c-live .ar-tools #c-stop {color:#ffbcaa}
+#coach #c-live .ar-tools button:hover:enabled {box-shadow:inset 0 0 0 2px #ffffff70}
+#coach #c-live .ar-tools button:focus-visible {outline-color:#59baed;outline-offset:-1px}
+#coach .c-display-options {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
+#coach #c-live-audio:has(#c-audio-options:not([hidden])) {flex-basis:100%}
+#coach #c-live-audio #c-audio-options {display:flex;gap:.7rem;align-items:flex-start}
+#coach #c-live-audio #c-audio-options label {flex-wrap:wrap}
+#coach #c-live-audio #c-audio-options input[type=range] {max-width:100%}
+#coach :is(#c-results,#c-gameplay) .ar-tools {
+  width:fit-content; max-width:100%; align-self:center;
+  margin-inline:auto; padding:4px; background:white; box-shadow:var(--island-shadow);
+  justify-content:center; border-radius:24px; gap:3px
+}
+#coach #c-gameplay .ar-tools {position:relative}
+#coach :is(#c-results,#c-gameplay) .ar-tools #c-audio {margin:0;gap:3px}
+#coach :is(#c-results,#c-gameplay) .ar-tools #c-audio-options {
+  position:absolute;inset:auto 0 calc(100% + 8px) auto; width:min(24rem,94vw);
+  max-height:65dvh; overflow:auto; z-index:5; box-shadow:var(--island-shadow)
+}
+#coach :is(#c-results,#c-gameplay) .ar-tools button.c-icon {border-radius:20px}
+@media(max-width:739px),(max-height:550px){
+  #coach :is(#c-results,#c-gameplay) .ar-tools button.c-icon {width:44px;min-height:44px;padding:0}
+  #coach :is(#c-results,#c-gameplay) .ar-tools button.c-icon span {display:none}
+  #coach #c-live .ar-tools button.c-icon {font-size:clamp(.68rem,3vw,.78rem)}
+  #coach #c-results .ar-tools {margin-top:5px}
+}
+@media(max-height:550px){
+  #coach #c-live .ar-tools {padding:2px}
+  #coach #c-live .ar-tools button.c-icon {min-height:44px;flex-direction:row;gap:6px}
+  #coach #c-live .ar-tools button.c-icon svg {width:17px;height:17px}
+  #coach #c-gameplay .gt-live-controls {gap:.15rem;padding-block:0}
+}
+@media(max-height:550px) and (max-width:520px){
+  #coach #c-live .ar-tools button.c-icon {flex-direction:column}
 }

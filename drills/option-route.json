@@ -21,7 +21,7 @@
     "overview": "The quarterback and receiver face the two far lights. Keep the quarterback offset so the receiver never screens a light. The lights are signals only.\n\nThe QB calls hut. The receiver runs a straight stem. Coach taps Show read one stride before the cut. Both players read the same light without calling a side. Green shows open grass. In Read coverage, red marks a defender, so both choose the other side.\n\nThe receiver cuts square across the field and looks back. The QB leads the break. With Score reps on, coach taps Complete for a completed pass on the correct route, Wrong route for a bad read by either player, or Incomplete for a drop, miss or no throw on the correct read.\n\nGet the ball back, line up and wait for the next hut. The coach can wait as long as needed before showing the next read.",
     "briefing": "QB, call hut. Receiver, sell the straight stem. Read the far light together. Break toward green or away from red. Cut across, look back and catch in stride. Bring the ball back and reset.",
     "example": "In Read coverage, A on the left turns red. The receiver breaks left and catches it. Both players needed to go right.",
-    "scoring": "Practice counts plays. With Score reps on, one point for a completed pass on the correct route. Wrong route and Incomplete score zero. Each result uses one play. Aim for a perfect set. The default is 6 plays with green showing the open side.",
+    "scoring": "Practice counts plays. With Score reps on, one point for a completed pass on the correct route. Wrong route and Incomplete score zero. Each result uses one play. Aim for a perfect set. Try six plays with green showing the open side.",
     "coaching": "If the throw trails the receiver, cue the QB to lead the first step out of the cut. If either guesses, hold the straight stem until the light appears.",
     "variation": "Turn on Read coverage. One red light marks the defender. Find the open side opposite that light.",
     "adaptation": "Shorten the stem and move the QB closer for newer passers. Keep the pods well beyond the crossing route. Check both sightlines again before the next snap."
@@ -61,7 +61,11 @@
     "coverage": {"type":"boolean","label":"Read coverage","default":false},
     "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
+  "match": {
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"plays"}
+  },
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
   "controls": {"show":"Show read","catchPass":"Complete","wrong":"Wrong route","miss":"Incomplete"},

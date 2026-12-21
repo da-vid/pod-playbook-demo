@@ -1,0 +1,358 @@
+{
+  "version": 4,
+  "name": "Color Call Setter",
+  "instructions": "Tap blue to start. Play the ball off the wall above the lit pod: green is a bump, yellow is a set, purple is an attack. Return home and tap blue.",
+  "scope": "match",
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 12,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[6,8],"B":[1.5,1],"C":[3.75,1],"D":[6,1],"E":[8.25,1],"F":[10.5,1]},
+    "markers": {
+      "player": {"kind":"player","label":"Player","at":[6,9],"face":"up"},
+      "ball": {"kind":"ball","label":"Volleyball","at":[7.6,9]}
+    },
+    "routes": [{"kind":"ball","from":"player","to":"D"},{"kind":"return","from":"D","to":"A"}]
+  },
+  "lanes": [{"id":"wall","pods":["A","B","C","D","E","F"]}],
+  "rows": {"player":"Player 1"},
+  "tags": {
+    "designedFor": ["Volleyball"],
+    "skills": ["Passing","Setting","Decision making","Footwork"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent",
+    "equipment": ["Volleyball"],
+    "audience": ["Youth","Adult"]
+  },
+  "guide": {
+    "summary": "Read a color call, play the ball off the wall to the lit zone, then return home and tap. Random calls build quick skill switches.",
+    "players": "One player at a time, with an optional coach to score.",
+    "objective": "Switch smoothly between bumping, setting and attacking as the color calls change. Read the light, play to the right zone, then get home ready for the next call.",
+    "overview": "This is a solo wall drill that trains quick decisions. You stand at home, the blue pod on the floor about 8 ft back from the wall. Tap it with a light foot tap to start. After a short get-set pause, one pod at the base of the wall lights up. The color tells you the skill and the position tells you where to aim. Green means bump, yellow means set, and purple means attack. Play the ball off the wall just above the lit pod. A bump is a forearm pass, a set is an overhead set, and an attack is a hit or hard toss at the wall.\n\nControl the rebound, return home and tap blue. That tap ends the rep. Another call appears after the get-set pause, so you never have to rush the retrieval. Keep going until the coach ends the station or you reach a chosen limit.\n\nA missed ball costs nothing in practice: retrieve it and carry on. If you turn on Score reps, the controller also asks you to report each rep as clean or missed, and only clean reps earn points.\n\nGet-set time is how long you wait after tapping before the next call. Shorter is harder. Turn off Include attack calls for a bump-and-set session.",
+    "setup": "Place the home pod on the floor in the middle of the space about 8 ft from the wall. Stand just behind it, facing the wall. Line the other pods flat along the base of the wall, evenly spaced from left to right: three with a 4-pod kit, five with a 6-pod kit. Keep 3 ft clear behind home. Keep the controller close if you score reps. Never kick or stand on a pod.",
+    "equipment": "A volleyball, a smooth wall you can play against, 4 or 6 pods and the controller.",
+    "briefing": "Green is a bump, yellow is a set, purple is an attack. Play the ball to the wall above the lit pod, control the rebound, get home and tap blue. Take your time retrieving. The next call only comes after your tap.",
+    "example": "Home pulses blue and you tap it with a foot. After the pause, the center pod turns yellow, so you set to the wall above it. You control the rebound, step home and tap. Next the far-left pod lights purple. You attack, the ball skips wide and rolls off. Retrieve it, return and tap. In practice that rep still counts. With Score reps on, you would report it as missed.",
+    "scoring": "Practice is the default: reps count up and nothing is scored, so a missed ball only costs the walk to retrieve it. Turn on Score reps to grade yourself. After each rep, the screen asks for a report: choose Clean rep or Missed rep on the controller. Only a clean rep earns a point. Pods only show where you were, not how well you played the ball, so you are the judge. Get-set time is the pause between your tap and the next call, and shorter is harder. Include attack calls off removes the purple calls.",
+    "coaching": "Watch for rushed taps: tap home only once the ball is under control. Common mistake: staring at the pod instead of tracking the ball. Cue: read the color once, find the zone, then eyes on the ball.",
+    "variation": "Turn off Include attack calls for an easier bump-and-set session. Shorten Get-set time for a faster, harder one.",
+    "adaptation": "On a smaller floor, move home closer to the wall but keep at least 6 ft, and use the 4-pod layout. With a short or rough wall, aim lower and use softer contacts. If you have limited room behind home, play to control rather than high. Increase Get-set time for beginners or when retrieval takes longer."
+  },
+  "illustration": {
+    "background": "#0B1F3A",
+    "ink": "#FFFFFF",
+    "court": "grid",
+    "lights": {"A":"#0000FF","D":"#FFBF00"},
+    "players": [[6,9]],
+    "paths": [{"from":[6,9],"to":"D","arrow":true}]
+  },
+  "practice": {
+    "maxPlayers": 12,
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 12,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[6,8],"B":[2,1],"C":[6,1],"D":[10,1]},
+          "markers": {
+            "player": {"kind":"player","label":"Player","at":[6,9],"face":"up"},
+            "ball": {"kind":"ball","label":"Volleyball","at":[7.6,9]}
+          },
+          "routes": [{"kind":"ball","from":"player","to":"C"},{"kind":"return","from":"C","to":"A"}]
+        },
+        "lanes": [{"id":"wall","pods":["A","B","C","D"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Tap blue to start. Play the ball off the wall above the lit pod: green is a bump, yellow is a set, purple is an attack. Return home and tap blue.",
+        "illustration": {
+          "background": "#0B1F3A",
+          "ink": "#FFFFFF",
+          "court": "grid",
+          "lights": {"A":"#0000FF","C":"#FFBF00"},
+          "players": [[6,9]],
+          "paths": [{"from":[6,9],"to":"C","arrow":true}]
+        },
+        "scenarios": [
+          {
+            "name": "Practice demo",
+            "demo": true,
+            "settings": {"reps":2},
+            "choices": ["set","bump","C","attack","bump","B"],
+            "steps": [
+              {
+                "caption": "Stand just behind the blue home pod, facing the wall. It pulses until you tap it with a foot.",
+                "expect": {"lit":["A"],"colors":{"A":"#0000FF"},"phase":"play","extra":{"Reps":0}}
+              },
+              {
+                "tap": "A",
+                "afterMs": 1600,
+                "move": {"player":[6,9],"ball":[7.6,9]},
+                "caption": "After the get-set pause, the center pod turns yellow. Yellow is a set, so set the ball to the wall above it.",
+                "expect": {"lit":["A","C"],"colors":{"C":"#FFBF00"},"extra":{"Reps":1}}
+              },
+              {
+                "tap": "A",
+                "afterMs": 1600,
+                "move": {"player":[6,9],"ball":[7.6,9]},
+                "caption": "You set, control the rebound, step home and tap blue. Next the far-left pod lights purple, which is an attack to the left of the wall.",
+                "expect": {"lit":["A","B"],"colors":{"B":"#A000A0"},"extra":{"Reps":2}}
+              },
+              {
+                "tap": "A",
+                "afterMs": 100,
+                "move": {"player":[6,9],"ball":[7.6,9]},
+                "caption": "The attack skips wide and you chase it down. Nothing is penalized in practice. You tap home, and with 2 reps done the drill ends.",
+                "expect": {"phase":"finish","extra":{"Reps":2}}
+              }
+            ]
+          },
+          {
+            "name": "Scored demo",
+            "demo": true,
+            "settings": {"reps":2,"scoreReps":true},
+            "choices": ["bump","bump","C","set","bump","D"],
+            "steps": [
+              {
+                "caption": "Score reps is on, so you grade each rep after you play it. Home pulses blue. Tap it to start.",
+                "expect": {"lit":["A"],"colors":{"A":"#0000FF"},"phase":"play"}
+              },
+              {
+                "tap": "A",
+                "afterMs": 1600,
+                "move": {"player":[6,9],"ball":[7.6,9]},
+                "caption": "Green on the center pod is a bump. Bump to the wall above it.",
+                "expect": {"lit":["A","C"],"colors":{"C":"#00FF00"},"extra":{"Reps":1}}
+              },
+              {
+                "tap": "A",
+                "move": {"player":[6,9],"ball":[7.6,9]},
+                "caption": "You bumped cleanly and tapped home. Now the controller asks for your report.",
+                "expect": {"state":"report"}
+              },
+              {
+                "coach": "hit",
+                "afterMs": 1600,
+                "caption": "You report Clean rep and earn a point. The next call comes after the get-set pause: yellow on the right pod.",
+                "expect": {"lit":["A","D"],"colors":{"D":"#FFBF00"},"points":{"player":1},"extra":{"Reps":2}}
+              },
+              {
+                "tap": "A",
+                "move": {"player":[6,9],"ball":[7.6,9]},
+                "caption": "The set clipped the edge of the wall and dropped. You tap home, then report honestly.",
+                "expect": {"state":"report"}
+              },
+              {
+                "coach": "miss",
+                "afterMs": 100,
+                "caption": "You report Missed rep. No point. With 2 reps done the drill ends.",
+                "expect": {"phase":"finish","points":{"player":1}}
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "startPod": "A"
+  },
+  "settings": {
+    "reps": {"type":"integer","label":"Reps","min":2,"max":30,"default":10},
+    "setMs": {
+      "type": "integer",
+      "label": "Get-set time",
+      "min": 500,
+      "max": 5000,
+      "default": 1500,
+      "unit": "ms",
+      "pace": [3000,700]
+    },
+    "includeAttack": {"type":"boolean","label":"Include attack calls","default":true},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false}
+  },
+  "controls": {"hit":"Clean rep","miss":"Missed rep"},
+  "memory": {"play":{"type":"integer","initial":0,"min":0,"max":30,"public":true}},
+  "match": {
+    "after": "finish",
+    "tapFeedback": false,
+    "pulseChoices": false,
+    "litOnly": true,
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"reps","ready":"ready","repeat":"getSet"}
+  },
+  "start": "ready",
+  "states": {
+    "ready": {
+      "instruction": "Stand at home and face the wall. Tap the pulsing blue pod to start.",
+      "lights": [{"pods":"A","color":"instruction","effect":"slowPulse"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","feedback":"none","go":"getSet"}]
+    },
+    "getSet": {
+      "instruction": "Get set. A call is coming.",
+      "draw": [{"from":["bump","set","attack"],"as":["skill"]},{"from":["bump","set"],"as":["alt"]}],
+      "lights": [{"pods":"A","color":"instruction","effect":"dim"}],
+      "after": [
+        {
+          "ms": "=setting.setMs",
+          "go": "=(draw.skill == 'attack' && !setting.includeAttack) ? (draw.alt == 'bump' ? 'callBump' : 'callSet') : (draw.skill == 'bump' ? 'callBump' : (draw.skill == 'set' ? 'callSet' : 'callAttack'))"
+        }
+      ]
+    },
+    "callBump": {
+      "instruction": "Bump to the wall above the lit pod. Then return home and tap blue.",
+      "draw": [{"from":"=all","exclude":["A"],"as":["zone"]}],
+      "enter": [{"add":"play","by":1}],
+      "lights": [
+        {"pods":"=draw.zone","color":"target","effect":"steady"},
+        {"pods":"A","color":"instruction","effect":"slowPulse"}
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A'",
+          "feedback": "none",
+          "go": "=setting.scoreReps ? 'report' : (play >= setting.reps ? end : 'getSet')"
+        }
+      ]
+    },
+    "callSet": {
+      "instruction": "Set to the wall above the lit pod. Then return home and tap blue.",
+      "draw": [{"from":"=all","exclude":["A"],"as":["zone"]}],
+      "enter": [{"add":"play","by":1}],
+      "lights": [
+        {"pods":"=draw.zone","color":"attention","effect":"steady"},
+        {"pods":"A","color":"instruction","effect":"slowPulse"}
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A'",
+          "feedback": "none",
+          "go": "=setting.scoreReps ? 'report' : (play >= setting.reps ? end : 'getSet')"
+        }
+      ]
+    },
+    "callAttack": {
+      "instruction": "Attack to the wall above the lit pod. Then return home and tap blue.",
+      "draw": [{"from":"=all","exclude":["A"],"as":["zone"]}],
+      "enter": [{"add":"play","by":1}],
+      "lights": [
+        {"pods":"=draw.zone","color":"special","effect":"steady"},
+        {"pods":"A","color":"instruction","effect":"slowPulse"}
+      ],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A'",
+          "feedback": "none",
+          "go": "=setting.scoreReps ? 'report' : (play >= setting.reps ? end : 'getSet')"
+        }
+      ]
+    },
+    "report": {
+      "instruction": "Report the rep: choose Clean rep or Missed rep on the controller.",
+      "on": [
+        {
+          "event": "coach.hit",
+          "when": "=setting.scoreReps",
+          "record": "correct",
+          "points": 1,
+          "go": "=play >= setting.reps ? end : 'getSet'"
+        },
+        {
+          "event": "coach.miss",
+          "when": "=setting.scoreReps",
+          "record": "miss",
+          "go": "=play >= setting.reps ? end : 'getSet'"
+        }
+      ]
+    }
+  },
+  "scoreboard": {"show":["points"],"extra":{"Reps":"=play"}},
+  "presentation": {
+    "accent": "lime",
+    "progress": {"metric":"Reps","total":"=setting.reps"},
+    "sounds": {"getSet":"go","report":"reset"}
+  },
+  "scenarios": [
+    {
+      "name": "Practice demo",
+      "demo": true,
+      "settings": {"reps":2},
+      "choices": ["set","bump","D","attack","bump","B"],
+      "steps": [
+        {
+          "caption": "Stand just behind the blue home pod, facing the wall. It pulses until you tap it with a foot.",
+          "expect": {"lit":["A"],"colors":{"A":"#0000FF"},"phase":"play","extra":{"Reps":0}}
+        },
+        {
+          "tap": "A",
+          "afterMs": 1600,
+          "move": {"player":[6,9],"ball":[7.6,9]},
+          "caption": "After the get-set pause, the center pod turns yellow. Yellow is a set, so set the ball to the wall above it.",
+          "expect": {"lit":["A","D"],"colors":{"D":"#FFBF00"},"extra":{"Reps":1}}
+        },
+        {
+          "tap": "A",
+          "afterMs": 1600,
+          "move": {"player":[6,9],"ball":[7.6,9]},
+          "caption": "You set, control the rebound, step home and tap blue. Next the far-left pod lights purple, which is an attack to the left of the wall.",
+          "expect": {"lit":["A","B"],"colors":{"B":"#A000A0"},"extra":{"Reps":2}}
+        },
+        {
+          "tap": "A",
+          "afterMs": 100,
+          "move": {"player":[6,9],"ball":[7.6,9]},
+          "caption": "The attack skips wide and you chase it down. Nothing is penalized in practice. You tap home, and with 2 reps done the drill ends.",
+          "expect": {"phase":"finish","extra":{"Reps":2}}
+        }
+      ]
+    },
+    {
+      "name": "Scored demo",
+      "demo": true,
+      "settings": {"reps":2,"scoreReps":true},
+      "choices": ["bump","bump","D","set","bump","F"],
+      "steps": [
+        {
+          "caption": "Score reps is on, so you grade each rep after you play it. Home pulses blue. Tap it to start.",
+          "expect": {"lit":["A"],"colors":{"A":"#0000FF"},"phase":"play"}
+        },
+        {
+          "tap": "A",
+          "afterMs": 1600,
+          "move": {"player":[6,9],"ball":[7.6,9]},
+          "caption": "Green on the center pod is a bump. Bump to the wall above it.",
+          "expect": {"lit":["A","D"],"colors":{"D":"#00FF00"},"extra":{"Reps":1}}
+        },
+        {
+          "tap": "A",
+          "move": {"player":[6,9],"ball":[7.6,9]},
+          "caption": "You bumped cleanly and tapped home. Now the controller asks for your report.",
+          "expect": {"state":"report"}
+        },
+        {
+          "coach": "hit",
+          "afterMs": 1600,
+          "caption": "You report Clean rep and earn a point. The next call comes after the get-set pause: yellow on the far-right pod.",
+          "expect": {"lit":["A","F"],"colors":{"F":"#FFBF00"},"points":{"player":1},"extra":{"Reps":2}}
+        },
+        {
+          "tap": "A",
+          "move": {"player":[6,9],"ball":[7.6,9]},
+          "caption": "The set clipped the edge of the wall and dropped. You tap home, then report honestly.",
+          "expect": {"state":"report"}
+        },
+        {
+          "coach": "miss",
+          "afterMs": 100,
+          "caption": "You report Missed rep. No point. With 2 reps done the drill ends.",
+          "expect": {"phase":"finish","points":{"player":1}}
+        }
+      ]
+    }
+  ]
+}

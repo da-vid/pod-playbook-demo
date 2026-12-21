@@ -1,8 +1,8 @@
-import {savedRow} from "./library-navigation.js?v=94";
-import {bundle,inspectFile,restoreFile,byteLimit} from "./library-files.js";
-import {updatePlan,applyUpdates,undoUpdates,groupUpdates} from "./library-refresh.js?v=95";
-import {button,make} from "./coach-ui.js?v=93";
-import {expand,saveCollection} from "./library-collections.js";
+import {savedRow} from "./library-navigation.js?v=97";
+import {bundle,inspectFile,restoreFile,byteLimit} from "./library-files.js?v=97";
+import {updatePlan,applyUpdates,undoUpdates,groupUpdates} from "./library-refresh.js?v=97";
+import {button,make} from "./coach-ui.js?v=97";
+import {expand,saveCollection} from "./library-collections.js?v=97";
 
 const title=e=>e.preset?.name??e.definition.name;
 const kind=e=>e.playlist?"Playlist":e.preset?"Preset":e.tool?"Game Tool":"Drill";

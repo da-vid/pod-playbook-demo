@@ -61,7 +61,11 @@
     "choice": {"type":"boolean","label":"Runner chooses","default":false},
     "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"completed"}},
+  "match": {
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"completed"},
+    "station": {"count":"plays","repeat":"gap"}
+  },
   "presentation": {"progress":{"metric":"Plays","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"labels":{"points":"Stops"},"extra":{"Plays":"=completed"}},
   "controls": {
@@ -120,7 +124,7 @@
       ],
       "enter": [{"add":"completed","by":1,"when":"=!setting.scoreReps"}]
     },
-    "gap": {"after":[{"ms":400,"go":"live"}]}
+    "gap": {"after":[{"ms":400,"go":"=setting.scoreReps ? 'ready' : 'live'"}]}
   },
   "scenarios": [
     {

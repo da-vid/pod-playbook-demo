@@ -70,7 +70,8 @@
       "counter": "play",
       "scoredOnly": ["challenge"],
       "practiceOnly": ["intervalMs"]
-    }
+    },
+    "station": {"count":"plays","repeat":"gap"}
   },
   "presentation": {"progress":{"metric":"Return","total":"=setting.plays"}},
   "scoreboard": {"show":["points","hitStreak","bestStreak"],"extra":{"Return":"=play"}},

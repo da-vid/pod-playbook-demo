@@ -1,32 +1,54 @@
-/* The navigation and queue share a single safe area on compact screens. */
-#coach{--n-nav:0px;--n-rail:0px}
-#coach.with-nav{--n-nav:64px}
-#coach.with-nav .c-content{padding-bottom:calc(var(--n-nav) + env(safe-area-inset-bottom) + 2rem)}
-#coach #c-primary{position:fixed;z-index:8;background:white;display:flex;inset:auto 0 0;justify-content:center;gap:.35rem;
-  border-top:1px solid var(--edge);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
-#coach #c-primary button{display:flex;flex:1;max-width:12rem;min-height:51px;padding:.2rem .45rem;border:0;flex-direction:column;gap:3px;align-items:center;color:#50645b;font-size:.78rem}
-#coach #c-primary button[aria-current]{background:#e6f1e4;color:#14523b}
-#coach #c-primary button:hover{background:#edf4eb}
-#coach #c-queue{bottom:calc(var(--n-nav) + .6rem + env(safe-area-inset-bottom));left:calc(50% + var(--n-rail)/2)}
-#coach:has(#c-queue-slot:not([hidden]) #c-queue:not([hidden])) .c-content{padding-bottom:calc(var(--n-nav) + env(safe-area-inset-bottom) + 6rem)}
-@media(min-width:1000px){
-  #coach.with-nav{--n-nav:0px;--n-rail:clamp(11rem,15vw,14rem);padding-left:var(--n-rail)}
-  #coach #c-primary{inset:0 auto 0 0;flex-direction:column;justify-content:flex-start;
-    width:var(--n-rail);border:0;border-right:1px solid var(--edge);padding:calc(1.25rem + env(safe-area-inset-top)) .85rem 1rem}
-  #coach #c-primary button{flex:none;max-width:none;align-items:center;justify-content:flex-start;gap:.8rem;padding:.8rem;font-size:1rem;flex-direction:row}
+/* The bar stays in the header's tab order on desktop. Touch windows
+   keep the same four destinations on rotation, including a wide iPad. */
+#coach { --dock-height:0px }
+#coach.with-nav { --dock-height:calc(82px + var(--island-inset)) }
+#coach .c-bar .c-line { min-height:clamp(60px,7vh,72px) }
+#coach .c-dock { position:fixed; left:50%; bottom:var(--island-inset); transform:translateX(-50%);
+  display:flex; align-items:center; gap:6px; width:max-content; max-width:calc(100% - 20px);
+  padding:6px; border-radius:32px; border:1px solid var(--edge); background:white;
+  box-shadow:var(--island-shadow); z-index:8 }
+#coach .c-dock:not(:has(#c-primary:not([hidden]),#c-queue-slot:not([hidden]) #c-queue:not([hidden]))) {display:none}
+#coach #c-primary {display:flex; gap:2px; min-width:0; width:min(24rem,calc(100vw - 36px))}
+#coach #c-primary button {flex:1; min-height:56px; min-width:0; border:0; border-radius:26px;
+  flex-direction:column; align-items:center; gap:3px; padding:4px; font-size:.77rem; color:#50645b}
+#coach #c-primary button:hover {background:#edf4eb}
+#coach #c-primary button[aria-current] {background:#123f34;color:#cbf58c}
+#coach #c-primary svg {width:1.35rem;height:1.35rem}
+#coach #c-queue-slot {width:22rem;min-width:0;max-width:100%}
+#coach:has(#c-queue-slot:not([hidden]) #c-queue:not([hidden])) {--dock-height:calc(84px + var(--island-inset))}
+#coach:is(.with-nav,[data-view=detail]) .c-content {padding-bottom:calc(var(--dock-height) + 2rem)}
+html:has(#coach:not([hidden])) {scroll-padding-bottom:var(--island-inset,1rem)}
+#coach:is(.with-nav,[data-view=detail]) .c-content :focus {scroll-margin-bottom:var(--dock-height)}
+@media(max-width:739px) and (min-height:470px), (max-width:599px) {
+  #coach .c-dock {flex-direction:column-reverse}
+  #coach #c-queue-slot {width:min(24rem,calc(100vw - 36px))}
+  #coach.with-nav:has(#c-queue-slot:not([hidden]) #c-queue:not([hidden])) {--dock-height:calc(148px + var(--island-inset))}
+}
+@media(max-height:469px) and (min-width:600px) {
+  #coach #c-primary {width:min(47vw,24rem)}
+  #coach #c-queue-slot {width:min(45vw,22rem)}
+}
+@media(min-width:1000px) and (hover:hover) and (pointer:fine) {
+  #coach.with-nav {--dock-height:0px}
+  #coach .c-dock {display:contents}
+  #coach #c-queue-slot:has(#c-queue:not([hidden])) {position:fixed;z-index:8;bottom:var(--island-inset);
+    left:50%;transform:translateX(-50%);border-radius:30px;box-shadow:var(--island-shadow)}
+  #coach #c-primary {width:auto;gap:.35rem}
+  #coach #c-primary button {min-height:44px; flex-direction:row; flex:auto;
+    padding:.6rem .85rem; gap:.5rem; font-size:.94rem}
 }
 
 #coach[data-view=library] .c-content{padding-top:1.2rem}
 #coach .c-tools{margin:0 0 .6rem}
 #c-explore{margin-bottom:.7rem}
 .n-rail{display:flex;align-items:stretch;gap:.5rem;overflow:auto;scrollbar-width:thin;padding:.22rem .15rem}
-#coach .n-category{flex:1 0 auto;max-width:14rem;position:relative;min-height:61px;padding:.5rem .6rem;
-  justify-content:space-between;border:0;color:white;background:linear-gradient(116deg,#0001,transparent),var(--tone);
-  text-align:left;font-size:.9rem;font-weight:730;line-height:1.12;letter-spacing:-.02em;overflow:hidden}
-#coach .n-category span{order:-1;overflow-wrap:normal;max-width:7.5rem}
-#coach .n-category svg{width:48px;color:var(--tint);margin-right:-.35rem}
-#coach .n-category:hover{filter:brightness(1.12)}
-#coach .n-rail button:focus-visible{outline-offset:-3px;outline-color:#96df67}
+#coach .n-category {flex:none; min-height:44px; padding:.48rem .75rem; border-radius:14px;
+  gap:.35rem; font-size:.88rem; font-weight:680; white-space:nowrap; letter-spacing:-.015em}
+#coach .n-category svg {width:29px;color:var(--tone)}
+#coach .n-category[data-filter=all] {background:#143e35;color:white;border-color:transparent}
+#coach .n-category[data-filter=all] svg {color:var(--tint)}
+#coach .n-category:hover {background:#e6efe5}
+#coach .n-rail button:focus-visible{outline-offset:-3px;outline-color:#319c70}
 #coach #c-browse{min-height:41px;font-size:.87rem;padding:.4rem .7rem;white-space:nowrap}
 /* Saved keeps a single card shelf above four full-width directory actions. */
 #coach .n-directory .c-search{display:none}
@@ -49,20 +71,12 @@
 .n-total{font-variant-numeric:tabular-nums;color:#385a50;background:#eef3ee;text-align:center;border-radius:2rem;padding:.25rem .5rem;min-width:1.85rem}
 @media(min-width:850px){#c-personal{grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}}
 @media(max-width:440px){
-  #coach #c-primary{gap:.12rem;padding-inline:4px}
   #coach #c-primary button{padding-inline:.14rem}
   #coach #c-personal button{gap:.58rem;padding:.78rem .85rem .78rem .65rem}
   #c-personal small{font-size:.8rem}
 }
 #coach #c-location{margin-bottom:1rem;justify-content:flex-start}
 #coach #c-category{margin:0}
-@media(max-width:600px){
-  #coach .n-category:not(.n-sport){min-height:60px;flex:1 0 max(5.45rem,28%);padding:.2rem;
-    flex-direction:column;justify-content:center;gap:.1rem;font-size:.79rem;text-align:center}
-  #coach .n-category:not(.n-sport) span{order:0}
-  #coach .n-category:not(.n-sport) svg{width:35px;margin:0}
-}
-
 #coach .c-card{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #coach .c-tile .n-menu{position:absolute;top:.4rem;right:.4rem;border:0;border-radius:50%;padding:0;background:#fffffff5;box-shadow:0 1px 5px #122c2850}
 #coach .c-tile .n-menu:hover{background:#daf1c3}
@@ -79,7 +93,7 @@
 #coach #c-favorite[aria-pressed=true]{background:#fff5cd;border-color:#e9cc6c}
 #coach #c-favorite[aria-pressed=true] svg{fill:#ffca30;stroke:#874c19}
 
-#coach #c-queue{max-width:calc(100vw - var(--n-rail) - 1.25rem)}
+
 #coach #c-queue-view{min-width:0;touch-action:pan-x;user-select:none;-webkit-user-select:none}
 #coach #c-queue-view .n-current{display:grid;min-width:0;text-align:left;color:white;font-size:.93rem}
 .n-current strong,.n-current small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -133,8 +147,62 @@ html:has(#c-drawer[open]){overflow:hidden}
   #coach .n-category.n-sport{font-size:.8rem;padding:.3rem .65rem}
   #coach #c-query{font-size:1rem}
 }
-@media(min-width:1240px){
-  #coach .n-rail .n-category:not(.n-sport){flex:1 0 auto;padding-inline:.48rem;flex-direction:column;justify-content:center;gap:.1rem;font-size:.83rem}
-  #coach .n-category:not(.n-sport) span{order:0}
-  #coach .n-category:not(.n-sport) svg{width:42px;margin:0}
+#coach .n-rail {padding-block:.15rem; scrollbar-width:none}
+#coach .n-rail.n-dragging {user-select:none}
+#coach #c-list:not(.explore),#coach .c-shelf.expanded {
+  grid-template-columns:repeat(auto-fill,minmax(min(100%,16rem),1fr)); gap:1rem
+}
+#coach .c-shelf:not(.expanded) {scrollbar-width:none}
+#coach .c-shelf-section h2 {display:flex;align-items:center;gap:.45rem}
+#coach .c-shelf-section h2 svg {width:1.18rem;height:1.18rem;fill:#ffce4f;stroke:#965b07;stroke-linejoin:round}
+#coach .c-shelf-section h2 svg.n-recent {fill:none;stroke:#386458;stroke-width:2}
+#coach .c-tile .c-copy strong {font-size:1.16rem;letter-spacing:-.032em}
+#coach .c-tile .c-copy .c-summary {font-size:.9rem;line-height:1.42}
+#coach #c-list .c-tile .c-art {height:clamp(7.6rem,14vw,9rem)}
+#coach .c-show-all {min-height:44px}
+@media(max-width:600px){
+  #coach .n-category {font-size:.82rem; padding:.4rem .55rem;gap:.2rem}
+  #coach .n-category svg {width:24px}
+  #coach .n-rail {gap:.35rem}
+  #coach .n-category.n-sport {min-height:44px}
+  #coach .c-shelf:not(.expanded) {grid-auto-columns:min(76%,18rem)}
+}
+#coach #c-saved-tab[aria-current] svg { fill:#ffce4f; stroke:#775400 }
+#coach #c-drawer .c-line { touch-action:pan-x }
+#coach .c-drawer-foot { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:.6rem; padding-top:.75rem; border-top:1px solid var(--edge) }
+#coach #c-drawer-away { min-height:44px }
+
+/* One modal surface per task. Confirmation prompts keep their compact form. */
+#coach dialog[open] {box-shadow:0 18px 55px #062e2730}
+#coach dialog[open]::backdrop {background:#061f1b70}
+@media(min-width:740px) {
+  #coach dialog:is(#c-filter-panel,#c-devices) {
+    /* Clamp immediately during rotation, before the resize event reanchors. */
+    --width:min(30rem,calc(100vw - 32px));
+    --top:clamp(16px,var(--panel-top,16px),100dvh - 320px);
+    position:fixed; inset:var(--top) auto auto min(var(--panel-left,16px),100vw - var(--width) - 16px);
+    margin:0; width:var(--width); max-height:calc(100dvh - var(--top) - 16px)
+  }
+  #coach dialog#c-drawer {border-radius:24px;margin:auto auto max(18px,env(safe-area-inset-bottom))}
+  #coach dialog#c-guide-panel {width:min(46rem,90vw);padding-inline:2rem}
+}
+@media(max-width:739px){
+  #coach dialog:is(#c-vault,#c-filter-panel,#c-name-panel,#c-guide-panel,#c-devices,#c-preset-panel,#c-drawer,#c-edit-live,#c-end) {
+    position:fixed; inset:auto 0 0; margin:0 auto; width:100%; max-width:100%;
+    max-height:94dvh; padding-bottom:calc(1rem + env(safe-area-inset-bottom));
+    border-radius:24px 24px 0 0
+  }
+  #coach dialog:is(#c-guide-panel,#c-devices) {height:93dvh}
+  #coach dialog:is(#c-filter-panel,#c-name-panel,#c-guide-panel,#c-devices,#c-drawer) {
+    padding-top:10px;background-image:linear-gradient(#bacbc3,#bacbc3);
+    background-size:38px 4px;background-position:center 8px;background-repeat:no-repeat
+  }
+}
+
+#coach #c-queue-slot:has(#c-queue[hidden]) {display:none}
+#coach :is(#c-filter-panel,#c-guide-panel,#c-devices,#c-name-panel) > .c-line:first-child {touch-action:pan-x}
+@media(prefers-reduced-motion:no-preference) {
+  #coach :is(.c-panel,#c-devices,#c-vault)[open] {animation:n-appear .15s ease-out}
+  #coach #c-primary button {transition:color .12s,background-color .12s}
+  @keyframes n-appear {from {opacity:0} to {opacity:1}}
 }

@@ -1,34 +1,59 @@
-import { possession } from "./shared-events.js?v=95";
+import { possession } from "./shared-events.js?v=97";
 import { FINISH_MS } from "./visual-cues.js?v=79";
-import { sampleChoice } from "./random-draw.js";
-import { sharedRules } from "./shared-rules.js?v=95";
-import { durationSeconds } from "./format-3.js?v=95";
+import { sampleChoice } from "./random-draw.js?v=97";
+import { sharedRules } from "./shared-rules.js?v=97";
+import { durationSeconds } from "./format-3.js?v=97";
 
-export function createSharedSession(definition, settings, render, clock, choose, nextRunId) {
+export function createSharedSession(definition, settings, render, clock, choose, nextRunId, session={}) {
   const rules = sharedRules(definition,settings,choose ?? (request => sampleChoice(request,clock.random())));
-  const initialDuration = (durationSeconds(definition,settings) ?? Infinity) * 1000;
+  const station=definition.match.station;
+  const loop=station && ["continuous","time"].includes(session.mode);
+  const initialDuration = loop ? (session.mode==="time" ? session.seconds*1000 : Infinity) : (durationSeconds(definition,settings) ?? Infinity) * 1000;
   const grading=definition.match.grading, gradeKey=grading?.enabled.slice(10);
   const cueOnly=!!grading && !(settings[gradeKey] ?? definition.settings[gradeKey].default);
   const bank=definition.match.timeBank;
   let duration=initialDuration;
+  // A drill can have finite bags, counters and formulas. Start a fresh block
+  // at its terminal edge, keeping the public totals and the same active clock.
+  let totals,arming;
+  const optionValue=k=>settings[k] ?? definition.settings[k].default;
+  function restartBlock(){
+    const row=s.scores[0];
+    for(const k of ["points","attempts","misses"])totals[k]+=row[k];
+    totals.bestStreak=Math.max(totals.bestStreak,row.bestStreak);
+    if(grading)totals.reps+=s.memory[grading.counter];
+    for(const [key,ref] of Object.entries(definition.scoreboard.extra??{})){
+      if(typeof ref==="string" && ref.startsWith("$memory.") && definition.memory[ref.slice(8)]?.initial===0 && typeof s.extra[key]==="number")
+        totals.extra[key]=(totals.extra[key]??0)+s.extra[key];
+    }
+    // A switchable start needs the gate again only when waiting is on.
+    // Otherwise use the authored recovery, then the ordinary start.
+    let state=station.repeat;
+    if(station.wait && optionValue(station.wait))state=station.ready;
+    else if(!station.wait && !state)state=station.ready;
+    const seed={...rules.fresh(),entry:s.entry,serial:s.serial};
+    s=rules.step(seed,elapsedMs,{type:"start",state});
+    s.replacedAt=elapsedMs;
+  }
   function apply(input){
     const next=rules.step(s,elapsedMs,input);
     if(s===next)return;
     s=next;
+    if(loop && (s.state==="$end" || station.boundary && s.state===station.boundary))restartBlock();
     if(bank && s.awardMs){
       duration=Math.min(bank.limitSeconds*1000,elapsedMs+bank.capSeconds*1000,duration+s.awardMs);
     }
   }
   const candidate=definition.presentation?.goal;
   const option=candidate?.unless?.slice(10);
-  const goal=cueOnly || option && (settings[option]??definition.settings[option].default) ? null : candidate;
+  const goal=loop || cueOnly || option && (settings[option]??definition.settings[option].default) ? null : candidate;
   const target=typeof goal?.min==="string" ? settings[goal.min.slice(10)] ?? definition.settings[goal.min.slice(10)].default : goal?.min;
   const idle = () => rules.step(rules.fresh(),0,{type:"preview"});
   let s = idle(), phase = "idle", runId = 0, goAt, elapsedMs = 0, timer, generation = 0, error;
   const token = () => runId + ":" + s.entry;
   let previousPhase;
   const active = () => ["countdown","play","finish","paused"].includes(phase);
-  const elapsed = () => Math.min(duration,Math.max(0,Math.floor(clock.now()-goAt)));
+  const elapsed = () => arming ? 0 : Math.min(duration,Math.max(0,Math.floor(clock.now()-goAt)));
 
   function cue(pod) {
     const protectedLight=s.lights.find(l=>l.pod===pod && l.effect==="protect");
@@ -47,19 +72,28 @@ export function createSharedSession(definition, settings, render, clock, choose,
     const rank = !cueOnly && definition.scoreboard.rankBy;
     const measured = possession(s,elapsedMs);
     const scores = cueOnly ? measured.map(row=>({...row,
-      tool:{value:String(s.memory[grading.counter]),caption:"Reps",order:null}})) : measured;
+      tool:{value:String(s.memory[grading.counter]+(totals?.reps??0)),caption:"Reps",order:null}})) : measured;
+    const extra={...s.extra};
+    if(loop && totals){
+      const row=scores[0]={...scores[0]};
+      for(const k of ["points","attempts","misses"])row[k]+=totals[k];
+      row.bestStreak=Math.max(row.bestStreak,totals.bestStreak);
+      for(const key of Object.keys(extra))extra[key]+=totals.extra[key]??0;
+    }
     const best = rank && Math.max(...scores.map(row => row[rank]));
     const leaders = rank ? scores.filter(row => row[rank] === best).map(row => row.id) : [];
     const lanes = definition.lanes.map(({id,pods}) => ({id,pods:[...pods],
       lights:phase === "paused" ? [] : s.lights.filter(l => pods.includes(l.pod)).map(l => ({...l,cueId:cue(l.pod)}))}));
     const complete=goal && (phase==="finish" || phase==="done");
     const amount=complete && (definition.scoreboard.show.includes(goal.metric) ? scores[0][goal.metric] : s.extra[goal.metric]);
-    render({ ...(cueOnly && {cueOnly:true}), ...(complete && {goalMet:amount>=target}), definition, runId, phase, elapsedMs, remaining:Number.isFinite(duration) ? duration-elapsedMs :
+    const controls=phase==="paused" ? {} : {...s.controls};
+    if(loop && controls.finish==="Finish")controls.finish="Next";
+    render({ ...(arming && phase==="play" && {waiting:true}), ...(cueOnly && {cueOnly:true}), ...(complete && {goalMet:amount>=target}), definition, runId, phase, elapsedMs, remaining:arming ? null : Number.isFinite(duration) ? duration-elapsedMs :
         definition.states[s.state]?.showTimer && s.deadlines.length ? Math.max(0,s.deadlines[0].at-elapsedMs) : null,
       ...(phase==="play" && !s.feedback && (s.notice || definition.states[s.state]?.cue) &&
         {cueAge:elapsedMs-s.enteredMs,notice:s.notice}),
       ...(definition.memory?.turn?.public && {turnNumber:s.memory.turn}),
-      token:token(), controls:phase === "paused" ? {} : {...s.controls}, extra:{...s.extra}, state:s.feedback ? null : s.state, feedback:s.feedback?.result, scores, leaders, lanes,
+      token:token(), controls, extra, state:s.feedback ? null : s.state, feedback:s.feedback?.result, scores, leaders, lanes,
       choices:structuredClone(s.choices), error });
   }
   function cancel() {
@@ -83,7 +117,7 @@ export function createSharedSession(definition, settings, render, clock, choose,
   }
   function update(input) {
     if (phase !== "play") return;
-    const now=Math.max(0,Math.floor(clock.now()-goAt));
+    const now=arming ? 0 : Math.max(0,Math.floor(clock.now()-goAt));
     const entry=s.entry;
     const beforeCue=input?.type==="tap" && cue(input.pod);
     const active=input?.type==="tap" && s.pending?.find(t=>t.pod===input.pod);
@@ -120,18 +154,24 @@ export function createSharedSession(definition, settings, render, clock, choose,
         // A trim can bring a deadline forward to the current tap.
         if (s.state === "$end" || drain()) return close(false);
       }
-      schedule(Math.min(duration,deadline().at,definition.zones ? at+500 : Infinity),update);
+      if(arming && s.state!==session.opening){
+        arming=false;
+        goAt=clock.now();
+      }
+      if(!arming)schedule(Math.min(duration,deadline().at,definition.zones ? at+500 : Infinity),update);
     } catch (cause) {
       error = "states." + (s.state ?? definition.start) + ": " + cause.message;
       return close(true);
     }
     publish();
   }
-  function begin() { phase = "play"; update({type:"start"}); }
+  function begin() { phase = "play"; update({type:"start",state:session.opening??session.automatic}); }
   return {
     publish,
     advance() {
       if (active()) return;
+      arming=!!session.opening && !definition.states[session.opening].after;
+      totals={extra:{},attempts:0,misses:0,points:0,reps:0,bestStreak:0};
       duration=initialDuration;
       s = idle();
       error = undefined;

@@ -151,7 +151,8 @@
       "count": "=setting.reps",
       "home": "A",
       "routes": [["B","C","A"],["D","B","A"],["C","D","A"],["C","B","A"],["D","C","A"],["B","D","A"]]
-    }
+    },
+    "station": {}
   },
   "start": "leg1",
   "states": {

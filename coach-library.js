@@ -1,13 +1,13 @@
-import {librarySelection} from "./starter-library.js?v=93";
-import {bindCardHold,savedDirectory} from "./library-navigation.js?v=94";
-import {catalogGroups,catalogShelves,directoryCounts,showCatalog,collectionMatches} from "./library-catalog.js?v=94";
-import {playlistCards} from "./playlist-store.js?v=95";
-import {catalog as tools,gameMode} from "./game-settings.js?v=83";
-import {iconButton,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=93";
-import {libraryControls} from "./library-filters.js?v=95";
-import {layouts} from "./engine/practice.js?v=95";
-import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=95";
-import {cover,toolCover} from "./coach-art.js?v=83";
+import {librarySelection} from "./starter-library.js?v=97";
+import {bindCardHold,savedDirectory} from "./library-navigation.js?v=97";
+import {catalogGroups,catalogShelves,directoryCounts,showCatalog,collectionMatches} from "./library-catalog.js?v=97";
+import {playlistCards} from "./playlist-store.js?v=97";
+import {catalog as tools,gameMode} from "./game-settings.js?v=97";
+import {iconButton,lineIcon,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=97";
+import {libraryControls} from "./library-filters.js?v=97";
+import {layouts} from "./engine/practice.js?v=97";
+import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=97";
+import {cover,toolCover} from "./coach-art.js?v=97";
 import {hardwareBlocker} from "./pod-run.js?v=86";
 
 const categories = {
@@ -164,9 +164,18 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
         scroller.classList.toggle("expanded",!open);
       },"c-show-all");
       more.setAttribute("aria-expanded","false");
-      if(expanded.has(scroller.dataset.key))more.click();
-      more.hidden=items.length<2;
-      head.append(make("h2",title),more);
+      const category=filter!=="browse" && !directory;
+      if(category || expanded.has(scroller.dataset.key))more.click();
+      more.hidden=category || items.length<2;
+      const heading=make("h2",title);
+      section.className="c-shelf-section";
+      if(["Favorites","Recently played"].includes(title)){
+        const recent=title==="Recently played";
+        const icon=lineIcon(recent?"restart":"star");
+        if(recent)icon.classList.add("n-recent");
+        heading.prepend(icon);
+      }
+      head.append(heading,more);
       scroller.append(...items.map(tile));
       dragShelf(scroller);
       section.append(head,scroller);
@@ -242,7 +251,7 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
     }));
     if(native && raw.every(r=>r.status==="fulfilled")){
       try{
-        const {officialLibrary}=await import("./library-updates.js?v=95");
+        const {officialLibrary}=await import("./library-updates.js?v=97");
         const library=officialLibrary({idle});
         await library.open(await (await fetch("library.json")).json(),raw.map(r=>r.value));
         official=library;

@@ -1,0 +1,27 @@
+/* Fontsource 5.3.1 Latin subsets. See fonts/ for the two OFL notices. */
+@font-face {
+  font-family:"DM Sans"; font-style:normal; font-weight:100 1000; font-display:swap;
+  src:url("fonts/dm-sans.woff2") format("woff2");
+}
+@font-face {
+  font-family:"Barlow Condensed"; font-style:normal; font-weight:800; font-display:swap;
+  src:url("fonts/barlow-condensed.woff2") format("woff2");
+}
+#coach, body.spectator, .gt-board {
+  font-family:"DM Sans",system-ui,sans-serif;
+  --touch:44px;
+  --island-shadow:0 6px 22px #062f2521,0 2px 5px #092f2310;
+  --island-inset:max(10px,env(safe-area-inset-bottom));
+}
+#coach :is(button,input,select), .spectator button { font-family:inherit }
+#coach .gt-seat button.gt-value,
+:is(#coach,.spectator) :is(.ar-number,.ar-split,.ar-clock,.ar-time,.ar-points,.gt-clock,.gt-value,.match-time,.c-demo-score strong) {
+  font-family:"Barlow Condensed","DM Sans",system-ui,sans-serif;
+  font-weight:800; letter-spacing:-.02em; font-variant-numeric:tabular-nums;
+}
+#coach :is(button,select,input,summary):focus-visible {outline:3px solid #319c70;outline-offset:2px}
+#coach button:enabled:active {filter:brightness(.92)}
+@media (any-pointer:coarse) {
+  #coach :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {font-size:max(1rem,16px)}
+  #coach :is(button.c-icon,button.c-link,button.c-back,button.n-menu) {min-height:var(--touch);min-width:var(--touch)}
+}

@@ -1,0 +1,345 @@
+{
+  "version": 4,
+  "name": "Block & Peel",
+  "instructions": "Shuffle toward the green front pod and block without tapping it. Land, turn and foot-tap the green back pod before it fades. Return to the middle.",
+  "scope": "match",
+  "tags": {
+    "designedFor": ["Volleyball"],
+    "alsoFor": ["Beach Volleyball"],
+    "skills": ["Blocking","Footwork","Transition","Agility"],
+    "format": "Solo",
+    "intensity": "High",
+    "supervision": "Independent",
+    "audience": ["Youth","Adult"]
+  },
+  "guide": {
+    "summary": "Block left or right, then turn and beat the fading light to the back court.",
+    "players": "One blocker at a time.",
+    "objective": "Close to either pin and get off the net quickly enough to attack.",
+    "setup": "Face the front pair from the middle. Put A and B seven feet apart, then put C and D six feet behind them. Leave the landing area clear beside each front pod.",
+    "equipment": "Four floor pods in a 12 × 10 ft area. A fifth can mark the start.",
+    "overview": "Shuffle toward the green front pod and block without tapping it. Land, turn and foot-tap the green back pod before it fades. Return to the middle. With four pods the next rep starts after a pause. Choose five pods to start each rep yourself.",
+    "briefing": "Shuffle toward the green front pod and block without tapping it. Land, turn and foot-tap the green back pod before it fades. Return to the middle.",
+    "example": "A lights up. Close left and reach high. When D lights behind you, turn right and tap D with your foot.",
+    "scoring": "Only the back tap scores. Beat the fade for one point. A late arrival earns zero.",
+    "coaching": "Land balanced before opening your hips toward the back court.",
+    "variation": "Use a standing block with hands high when ceiling clearance is limited.",
+    "adaptation": "Move the back pair farther away outdoors and extend the peel window. Allow enough time to get back to center."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 10,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[2.5,2],"B":[9.5,2],"C":[2.5,8],"D":[9.5,8]},
+    "markers": {"player":{"kind":"player","label":"Blocker","at":[6,5],"face":"up"}},
+    "routes": [
+      {"kind":"move","from":"player","to":"A"},
+      {"kind":"move","from":"player","to":"B"},
+      {"kind":"return","from":"A","to":"D"},
+      {"kind":"return","from":"B","to":"C"}
+    ]
+  },
+  "lanes": [{"id":"court","pods":["A","B","C","D"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "reps": {"label":"Reps","type":"integer","min":2,"default":10,"max":30},
+    "blockMs": {
+      "label": "Time to block",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1500,
+      "default": 2500,
+      "max": 6000,
+      "pace": [4500,2000]
+    },
+    "peelMs": {
+      "label": "Peel window",
+      "type": "integer",
+      "unit": "ms",
+      "min": 2000,
+      "default": 4000,
+      "max": 7000,
+      "pace": [5500,2500]
+    },
+    "recoveryMs": {
+      "label": "Recovery pause",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1000,
+      "default": 3000,
+      "max": 6000,
+      "pace": [4500,1800]
+    }
+  },
+  "memory": {"rep":{"type":"integer","min":0,"max":30,"initial":0,"public":true}},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"count":"reps","repeat":"recover"},
+    "litOnly": true
+  },
+  "start": "block",
+  "states": {
+    "block": {
+      "instruction": "Close the block on the green side. No tap.",
+      "draw": [{"from":["A","B"],"as":["pin"]}],
+      "enter": [{"add":"rep","by":1}],
+      "lights": [{"pods":"=draw.pin","color":"target","effect":"countdown"}],
+      "after": [{"ms":"=setting.blockMs","go":"peel"}]
+    },
+    "peel": {
+      "instruction": "Turn and tap the green back pod.",
+      "draw": [{"from":["C","D"],"as":["spot"]}],
+      "lights": [{"pods":"=draw.spot","color":"target","effect":"countdown"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == draw.spot",
+          "feedback": "correct",
+          "record": "correct",
+          "points": 1,
+          "go": "=rep >= setting.reps ? end : 'recover'"
+        },
+        {
+          "event": "tap",
+          "when": "=pod != draw.spot",
+          "feedback": "wrong",
+          "record": "wrong",
+          "go": "=rep >= setting.reps ? end : 'recover'"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.peelMs",
+          "record": "miss",
+          "go": "=rep >= setting.reps ? 'timeoutEnd' : 'timeoutRecover'"
+        }
+      ]
+    },
+    "timeoutRecover": {
+      "cue": "timeout",
+      "instruction": "Time's up. Reset to the middle.",
+      "after": [{"ms":800,"go":"recover"}]
+    },
+    "timeoutEnd": {"cue":"timeout","instruction":"Time's up.","after":[{"ms":800,"go":"=end"}]},
+    "recover": {
+      "instruction": "Reset to the middle. Next block coming.",
+      "after": [{"ms":"=setting.recoveryMs","go":"block"}]
+    }
+  },
+  "scoreboard": {"show":["points","misses"],"extra":{"Reps":"=rep"}},
+  "presentation": {"progress":{"metric":"Reps","total":"=setting.reps"},"sounds":{"peel":"go"}},
+  "practice": {
+    "maxPlayers": 12,
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 10,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[2.5,2],"B":[9.5,2],"C":[2.5,8],"D":[9.5,8],"E":[6,5.8]},
+          "markers": {"player":{"kind":"player","label":"Blocker","at":[6,5],"face":"up"}},
+          "routes": [
+            {"kind":"move","from":"player","to":"A"},
+            {"kind":"move","from":"player","to":"B"},
+            {"kind":"return","from":"A","to":"D"},
+            {"kind":"return","from":"B","to":"C"}
+          ]
+        },
+        "lanes": [{"id":"court","pods":["A","B","C","D","E"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Tap blue E when set for each rep. Shuffle toward the green front pod and block without tapping it. Land, turn and foot-tap the green back pod before it fades. Return to the middle.",
+        "illustration": {
+          "background": "#173648",
+          "ink": "#FFFFFF",
+          "court": "grid",
+          "lights": {"E":"#0000FF"},
+          "players": [[6,5]]
+        },
+        "states": {
+          "block": {
+            "instruction": "Tap blue E to start.",
+            "lights": [{"pods":"E","color":"instruction","effect":"slowPulse"}],
+            "on": [{"event":"tap","when":"=pod == 'E'","feedback":"none","go":"jump"}]
+          },
+          "peel": {
+            "instruction": "Turn and tap the green back pod.",
+            "draw": [{"from":["C","D"],"as":["spot"]}],
+            "lights": [{"pods":"=draw.spot","color":"target","effect":"countdown"}],
+            "on": [
+              {
+                "event": "tap",
+                "when": "=pod == draw.spot",
+                "feedback": "correct",
+                "record": "correct",
+                "points": 1,
+                "go": "=rep >= setting.reps ? end : 'recover'"
+              },
+              {
+                "event": "tap",
+                "when": "=pod != draw.spot",
+                "feedback": "wrong",
+                "record": "wrong",
+                "go": "=rep >= setting.reps ? end : 'recover'"
+              }
+            ],
+            "after": [
+              {
+                "ms": "=setting.peelMs",
+                "record": "miss",
+                "go": "=rep >= setting.reps ? 'timeoutEnd' : 'timeoutRecover'"
+              }
+            ]
+          },
+          "timeoutRecover": {
+            "cue": "timeout",
+            "instruction": "Time's up. Reset to the middle.",
+            "after": [{"ms":800,"go":"recover"}]
+          },
+          "timeoutEnd": {"cue":"timeout","instruction":"Time's up.","after":[{"ms":800,"go":"=end"}]},
+          "recover": {
+            "instruction": "Reset to the middle. Next block coming.",
+            "after": [{"ms":"=setting.recoveryMs","go":"block"}]
+          },
+          "jump": {
+            "instruction": "Close the block on the green side. No tap.",
+            "draw": [{"from":["A","B"],"as":["pin"]}],
+            "enter": [{"add":"rep","by":1}],
+            "lights": [{"pods":"=draw.pin","color":"target","effect":"countdown"}],
+            "after": [{"ms":"=setting.blockMs","go":"peel"}]
+          }
+        },
+        "scenarios": [
+          {
+            "name": "Block and peel demo",
+            "demo": true,
+            "settings": {"reps":2},
+            "choices": ["A","D","B","C"],
+            "steps": [
+              {"caption":"At center, tap blue E when ready.","expect":{"state":"block","lit":["E"]}},
+              {
+                "caption": "Close left toward A. Reach high without touching the pod.",
+                "expect": {"lit":["A"],"colors":{"A":"#00FF00"},"extra":{"Reps":1},"state":"jump"},
+                "ms": 600,
+                "tap": "E",
+                "move": {"player":[6,5.8]}
+              },
+              {
+                "ms": 2500,
+                "move": {"player":[2.5,2.7]},
+                "caption": "Land beside the front pod. Turn toward the green light behind you.",
+                "expect": {"lit":["D"],"colors":{"D":"#00FF00"},"state":"peel"}
+              },
+              {
+                "ms": 2200,
+                "tap": "D",
+                "afterMs": 300,
+                "move": {"player":[9.5,8]},
+                "caption": "Tap D with your foot for one point. Return to the middle.",
+                "expect": {"points":{"player":1},"lit":[],"state":"recover"}
+              },
+              {
+                "caption": "At center, tap blue E when ready.",
+                "expect": {"state":"block","lit":["E"]},
+                "ms": 3000,
+                "move": {"player":[6,5]}
+              },
+              {
+                "ms": 600,
+                "move": {"player":[6,5.8]},
+                "caption": "The next block is on the right. Close toward B.",
+                "expect": {"lit":["B"],"extra":{"Reps":2},"state":"jump"},
+                "tap": "E"
+              },
+              {
+                "ms": 2500,
+                "move": {"player":[9.5,2.7]},
+                "caption": "Land beside the front pod. Turn toward the green light behind you.",
+                "expect": {"lit":["C"],"state":"peel"}
+              },
+              {
+                "ms": 4000,
+                "move": {"player":[5,7]},
+                "caption": "The player loses a step on the turn and misses the countdown. The timeout cue plays with no point scored.",
+                "expect": {"state":"timeoutEnd"}
+              },
+              {
+                "ms": 800,
+                "caption": "With 2 reps complete, the drill finishes at 1 point.",
+                "expect": {"phase":"finish","points":{"player":1},"extra":{"Reps":2}}
+              }
+            ]
+          }
+        ],
+        "ready": "block",
+        "guide": {
+          "setup": "Face the front pair from the middle. Put A and B seven feet apart, then put C and D six feet behind them. Leave the landing area clear beside each front pod. Place E just behind your feet in the middle.",
+          "overview": "Tap blue E when set for each rep. Shuffle toward the green front pod and block without tapping it. Land, turn and foot-tap the green back pod before it fades. Return to the middle.",
+          "briefing": "Tap blue E when set for each rep. Shuffle toward the green front pod and block without tapping it. Land, turn and foot-tap the green back pod before it fades. Return to the middle."
+        }
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Block and peel demo",
+      "demo": true,
+      "settings": {"reps":2},
+      "choices": ["A","D","B","C"],
+      "steps": [
+        {
+          "caption": "Close left toward A. Reach high without touching the pod.",
+          "expect": {"lit":["A"],"colors":{"A":"#00FF00"},"extra":{"Reps":1},"state":"block"}
+        },
+        {
+          "ms": 2500,
+          "move": {"player":[2.5,2.7]},
+          "caption": "Land beside the front pod. Turn toward the green light behind you.",
+          "expect": {"lit":["D"],"colors":{"D":"#00FF00"},"state":"peel"}
+        },
+        {
+          "ms": 2200,
+          "tap": "D",
+          "afterMs": 300,
+          "move": {"player":[9.5,8]},
+          "caption": "Tap D with your foot for one point. Return to the middle.",
+          "expect": {"points":{"player":1},"lit":[],"state":"recover"}
+        },
+        {
+          "ms": 3000,
+          "move": {"player":[6,5]},
+          "caption": "The next block is on the right. Close toward B.",
+          "expect": {"lit":["B"],"extra":{"Reps":2},"state":"block"}
+        },
+        {
+          "ms": 2500,
+          "move": {"player":[9.5,2.7]},
+          "caption": "Land beside the front pod. Turn toward the green light behind you.",
+          "expect": {"lit":["C"],"state":"peel"}
+        },
+        {
+          "ms": 4000,
+          "move": {"player":[5,7]},
+          "caption": "The player loses a step on the turn and misses the countdown. The timeout cue plays with no point scored.",
+          "expect": {"state":"timeoutEnd"}
+        },
+        {
+          "ms": 800,
+          "caption": "With 2 reps complete, the drill finishes at 1 point.",
+          "expect": {"phase":"finish","points":{"player":1},"extra":{"Reps":2}}
+        }
+      ]
+    }
+  ],
+  "illustration": {
+    "background": "#173648",
+    "ink": "#FFFFFF",
+    "court": "grid",
+    "lights": {"A":"#00FF00"},
+    "players": [[6,5]]
+  }
+}

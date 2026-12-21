@@ -1,7 +1,7 @@
 import {gameBoard} from "./game-board.js?v=83";
-import { arenaDisplay } from "./arena.js?v=95";
-import { scoreDisplay } from "./score-display.js?v=95";
-import { scoreboardFeed } from "./engine/views.js?v=95";
+import { arenaDisplay } from "./arena.js?v=97";
+import { scoreDisplay } from "./score-display.js?v=97";
+import { scoreboardFeed } from "./engine/views.js?v=97";
 
 const main = document.querySelector("main");
 const signal = document.querySelector("#signal");

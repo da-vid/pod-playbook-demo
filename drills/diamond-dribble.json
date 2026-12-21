@@ -21,7 +21,7 @@
     "overview": "On green, take small touches to the lit corner. Stop the ball on the inside of the diamond, close enough to tap the light gently with your free foot. Keep your weight off the pod. Check over your shoulder for the next green and turn straight toward it. You can cut across the middle.\n\nCount hits in threes. If time runs out on a light, regain control and follow the current green, even if it stayed in place. Taking turns? Tap blue A and get back to the middle during the countdown.",
     "briefing": "Carry to green. Park the ball inside, tap with your free foot and scan all four corners. Count one, two, triple! Miss one and start counting again.",
     "example": "Touch A and B for 2 points. Arrive late at C and the triple is gone. Find the new green and hit it for 1 more.",
-    "scoring": "Each set of three consecutive hits earns 1, 1 and 3 points. A timeout breaks the streak. You keep the points you’ve earned. Highest score wins. The default turn is 45 seconds with 4.5 seconds per corner.",
+    "scoring": "Each set of three consecutive hits earns 1, 1 and 3 points. A timeout breaks the streak. You keep the points you’ve earned. Highest score wins. Try a 45-second turn with 4.5 seconds per corner.",
     "coaching": "If the ball runs past a corner, shorten the last two touches and turn your hips toward the middle as you stop.",
     "variation": "Add time for a wider diamond. Once every stop is controlled, shorten the time per corner.",
     "adaptation": "In a bigger room stretch both diagonals to 8 ft, keep at least 3 ft clear around the pods and start with the longer windows."
@@ -53,7 +53,7 @@
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"max":300,"default":45},
     "moveMs": {"label":"Time per corner","type":"integer","unit":"ms","min":3200,"default":4500,"max":10000,"pace":[8100,3200]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","station":{}},
   "start": "first",
   "states": {
     "first": {

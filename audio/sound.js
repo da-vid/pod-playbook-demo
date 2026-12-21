@@ -38,8 +38,8 @@ export function pickList(picks){
 }
 
 export function preferences(saved){
-  const p={effects:true,cues:true,muted:false,volume:55};
-  for(const k of ["effects","cues","muted"])if(typeof saved?.[k]==="boolean")p[k]=saved[k];
+  const p={effects:true,cues:true,speech:true,muted:false,volume:55};
+  for(const k of ["effects","cues","speech","muted"])if(typeof saved?.[k]==="boolean")p[k]=saved[k];
   if(Number.isInteger(saved?.volume) && saved.volume>=0 && saved.volume<=100)p.volume=saved.volume;
   return p;
 }

@@ -8,14 +8,15 @@
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="scoreboard.css?v=85">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=95">
-  <link rel="stylesheet" href="game-tools.css?v=85">
-  <link rel="stylesheet" href="playlists.css?v=92">
+  <link rel="stylesheet" href="coach.css?v=97">
+  <link rel="stylesheet" href="game-tools.css?v=97">
+  <link rel="stylesheet" href="playlists.css?v=97">
   <link rel="stylesheet" href="personal.css?v=92">
-  <link rel="stylesheet" href="navigation.css?v=94">
-  <script type="module" src="app.js?v=95"></script>
-  <link rel="stylesheet" href="arena.css?v=83">
+  <link rel="stylesheet" href="navigation.css?v=97">
+  <script type="module" src="app.js?v=97"></script>
+  <link rel="stylesheet" href="arena.css?v=97">
   <link rel="stylesheet" href="selects.css?v=85">
+  <link rel="stylesheet" href="type.css?v=97">
 </head>
 <body>
   <main hidden>
@@ -216,7 +217,7 @@
           <button type="button" id="definition-restore">Restore original</button>
         </div>
         <p id="definition-status" role="status"></p>
-        <a href="drills/language.md" target="_blank" rel="noopener">Drill language guide</a>
+        <a href="drills/language.md?v=97" target="_blank" rel="noopener">Drill language guide</a>
       </details>
     </section>
 
@@ -328,20 +329,22 @@
     <div class="c-bar">
       <div class="c-wrap c-line">
         <a id="c-brand" href="./" aria-label="Pod Playbook home" class="c-brand"><img src="pod-playbook.svg" alt="" width="36" height="36">Pod Playbook</a>
+        <div class="c-dock">
+          <nav id="c-primary" aria-label="Main" hidden>
+            <button id="c-library-tab"></button>
+            <button id="c-playlists-tab"></button>
+            <button id="c-saved-tab"></button>
+            <button id="c-create"></button>
+          </nav>
+          <div id="c-queue-slot" hidden>
+              <div id="c-queue" hidden>
+                <button id="c-queue-view" aria-haspopup="dialog"><span aria-hidden="true">⌃</span><span class="n-current"><small id="c-queue-count" aria-live="polite"></small><strong id="c-queue-title"></strong></span></button>
+                <button id="c-queue-go">Start</button>
+              </div>
+          </div>
+        </div>
         <button class="c-kit" id="c-kit" aria-haspopup="dialog"><i aria-hidden="true"></i><span>0 pods</span><small></small></button>
       </div>
-    </div>
-    <nav id="c-primary" aria-label="Main" hidden>
-      <button id="c-library-tab"></button>
-      <button id="c-playlists-tab"></button>
-      <button id="c-saved-tab"></button>
-      <button id="c-create"></button>
-    </nav>
-    <div id="c-queue-slot" hidden>
-        <div id="c-queue" hidden>
-          <button id="c-queue-view" aria-haspopup="dialog"><span aria-hidden="true">⌃</span><span class="n-current"><small id="c-queue-count" aria-live="polite"></small><strong id="c-queue-title"></strong></span></button>
-          <button id="c-queue-go">Start</button>
-        </div>
     </div>
     <div class="c-wrap c-content">
       <p id="c-storage-warning" role="alert"></p>
@@ -425,7 +428,7 @@
             <textarea id="c-brief" rows="5" aria-describedby="c-guidance"></textarea>
             <div class="c-line"><button class="c-primary" id="c-copy-prompt">Copy AI prompt</button>
               <a id="c-download-prompt" hidden href="#" download="pod-playbook-prompt.md">Download prompt (.md)</a>
-              <a href="drills/authoring.md?v=95" target="_blank" rel="noopener">Authoring guide ↗</a></div>
+              <a href="drills/authoring.md?v=97" target="_blank" rel="noopener">Authoring guide ↗</a></div>
             <p id="c-copy-status" role="status"></p>
           </div>
           <div class="c-paper">
@@ -457,7 +460,6 @@
             <button id="c-source-presets" class="c-link" aria-haspopup="dialog" hidden></button>
             <p class="c-hint" id="c-blocker"></p>
             <p id="c-instructions"></p>
-            <div id="c-variations" class="c-line" role="group" aria-label="Ways to play" hidden></div>
           </div>
           <div class="c-visual" id="c-drill-visual">
             <div class="c-demo-tools" id="c-demo-tools">
@@ -482,6 +484,7 @@
           <div class="c-detail-options" id="c-detail-options">
             <p id="c-rules"></p>
             <div id="c-scoring" hidden><h2>Scoring</h2><p></p></div>
+            <div id="c-variations" class="c-line" role="group" aria-label="Ways to play" hidden></div>
             <div id="c-tags"></div>
             <div class="c-author-tools">
               <button id="c-save-draft" class="c-primary" hidden>Save to My drills</button>
@@ -575,12 +578,16 @@
           <div>
             <div id="c-setup-practice">
               <div id="c-practice" hidden>
+                <div id="c-station" class="c-line" hidden><strong id="c-station-title">Open station</strong>
+                  <button type="button" id="c-tracking" class="c-link">Track players</button>
+                </div>
                 <div class="practice-controls">
                   <label><span id="c-who">Players</span><select id="c-participants"></select></label>
                   <label><span id="c-format-title">Play style</span><select id="c-format"></select></label>
                 </div>
                 <div id="c-interval"></div>
                 <p id="c-rotation"></p>
+                <label class="practice-check" hidden><input type="checkbox" id="c-race-start"> Use a spare pod at the start line</label>
                 <label class="practice-check"><input type="checkbox" id="c-coach-start"> Coach starts each turn</label>
                 <div class="c-roster">
                   <button id="c-names" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2m3-14v6m-3-3h6"/></svg><span id="c-name-action">Add player names</span></button>
@@ -596,6 +603,8 @@
               <div id="c-audio-options" hidden>
                 <label><input type="checkbox" id="c-cues"> Gameplay cues</label>
                 <label><input type="checkbox" id="c-effects"> Arcade feedback</label>
+                <label><input type="checkbox" id="c-speech"> Spoken instructions</label>
+                <button id="c-test-voice">Test voice</button>
                 <label>Volume <input type="range" min="0" max="100" id="c-volume"> <span id="c-volume-label"></span></label>
                 <button id="c-listen">Test sound</button>
                 <span id="c-audio-status" role="status"></span>
@@ -617,13 +626,11 @@
       <section id="c-live" hidden>
         <h1 class="ar-sr" id="c-live-title"></h1>
         <div class="ar-tools">
-          <button id="c-pause">Pause</button><button id="c-restart" aria-haspopup="dialog">Restart</button><button id="c-stop">Stop</button>
-          <button id="c-compact" aria-pressed="false">Compact</button>
-          <button id="c-project">Spectator ↗</button>
+          <button id="c-pause">Pause</button><button id="c-restart" aria-haspopup="dialog">Restart</button><button id="c-live-settings" aria-haspopup="dialog">Settings</button><button id="c-stop" aria-haspopup="dialog">End</button>
         </div>
+        <div class="c-actions" id="c-calls"></div>
         <div class="ar-play">
           <div>
-            <div class="c-actions" id="c-calls"></div>
             <div id="c-recovery" hidden><p id="c-lost"></p><div class="c-actions"><button id="c-fix">Manage pods</button><button class="c-primary" id="c-resume">Resume</button></div></div>
             <div id="c-board-content"></div>
           </div>
@@ -649,8 +656,9 @@
     </div>
     <dialog id="c-drawer" aria-labelledby="c-drawer-title">
       <div class="c-line"><h2 id="c-drawer-title">Playlist</h2>
-        <button id="c-drawer-manage">Manage</button><button id="c-drawer-close" aria-label="Close playlist" autofocus>×</button></div>
+        <button id="c-drawer-manage">Manage</button><button id="c-drawer-close" aria-label="Collapse playlist" autofocus>×</button></div>
       <div id="c-drawer-scroll"></div>
+      <div class="c-drawer-foot"><button id="c-drawer-away">Close playlist</button><small>Resume anytime in Playlists.</small></div>
       <p id="c-drawer-empty" hidden>Playlist empty. Add an activity or manage the playlist.</p>
     </dialog>
     <dialog id="c-vault" aria-labelledby="c-vault-heading">
@@ -659,7 +667,7 @@
         <div class="c-line c-library-footer" id="c-about" hidden>
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build dffaac3f</small>
+          <small id="c-version">Build 8f4a752c</small>
         </div>
       <p role="status" id="c-vault-note"></p>
     </dialog>
@@ -674,6 +682,32 @@
           <button id="c-pl-confirm" class="c-primary" type="submit"></button>
         </div>
       </form>
+    </dialog>
+    <dialog id="c-end" class="c-panel" aria-labelledby="c-end-heading">
+      <h2 id="c-end-heading">End this drill?</h2>
+      <p id="c-end-status"></p>
+      <div class="c-end-options">
+        <button id="c-end-results" class="c-primary">Finish &amp; show results</button>
+        <button id="c-end-next">Next drill →</button>
+        <button id="c-end-library">Return to library</button>
+        <button id="c-end-stay" autofocus>Resume</button>
+      </div>
+    </dialog>
+    <dialog id="c-edit-live" class="c-panel" aria-labelledby="c-edit-heading">
+      <h2 id="c-edit-heading">Drill settings</h2>
+      <div class="c-display-options">
+          <button id="c-compact" aria-pressed="false">Compact</button>
+          <button id="c-project">Spectator ↗</button>
+        <div id="c-live-audio"></div>
+      </div>
+      <p>Restarting resets the score and clock.</p>
+      <div id="c-edit-interval"></div><div id="c-edit-fields"></div>
+      <button id="c-edit-setup" class="c-link">End run &amp; change players or pods</button>
+      <p id="c-edit-note" role="status"></p>
+      <div class="c-actions c-edit-actions">
+        <button id="c-edit-cancel" autofocus>Cancel</button>
+        <button id="c-edit-apply" class="c-primary">Restart with changes</button>
+      </div>
     </dialog>
     <dialog id="c-leave" aria-labelledby="c-leave-title" aria-describedby="c-leave-note">
       <form method="dialog">

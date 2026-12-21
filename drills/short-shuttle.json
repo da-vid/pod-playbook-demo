@@ -46,7 +46,7 @@
           "overview": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. One end turns green. Shuffle over and tap lightly with the nearer foot. Reverse direction and tap the opposite end. Come back to the blue middle for a point. Either side can light first on the next shuttle.\n\nIn the optional challenge, if you miss a deadline, tap yellow in the middle to start a new shuttle.",
           "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Make two rows side by side, A–B–C and D–E–F. Space the pods 3 ft apart in each row. Face your own row from just behind B or E.",
           "equipment": "Six floor pods.",
-          "scoring": "The player with the most complete shuttles wins. The default is 30 seconds. Lights wait for you. Turn on leg deadlines for 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+          "scoring": "The player with the most complete shuttles wins. Try a 30-second turn. Lights wait for you. Turn on leg deadlines for 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
           "adaptation": "Keep both ends equally far from center. Try 4 ft each way outdoors and add a second per leg."
         },
         "scenarios": [
@@ -99,7 +99,7 @@
     "equipment": "3 floor pods.",
     "briefing": "Go to green, cross to the far end and come home to blue. Turn on leg deadlines to play with yellow retries.",
     "example": "Left, right, blue middle earns one shuttle. If you need longer to cross, green waits. In the challenge a late crossing sends you back to yellow for a retry.",
-    "scoring": "Most completed shuttles wins. The default is 30 seconds. Lights wait for you. Turn on leg deadlines for 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+    "scoring": "Most completed shuttles wins. Try a 30-second turn. Lights wait for you. Turn on leg deadlines for 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
     "coaching": "Watch the last two steps into each turn. Can the player push back the other way without an extra hop?",
     "variation": "Set Match length to 15 seconds for a quick sprint or 45 seconds to challenge players to keep the same control late in the turn.",
     "adaptation": "Keep both ends equally far from center. Try 4 ft each way outdoors and add a second per leg. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
@@ -155,7 +155,8 @@
     "durationSeconds": "=setting.seconds",
     "after": "finish",
     "tapFeedback": false,
-    "deadlines": "=setting.deadlines"
+    "deadlines": "=setting.deadlines",
+    "station": {}
   },
   "start": "out",
   "states": {

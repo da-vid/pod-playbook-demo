@@ -1,5 +1,9 @@
 # Drill language
 
+## Run a station
+
+[Out or Slant](route-break.json) shows a timed source with an optional ready tap. [Double Move](double-move.json) uses a bounded set of plays and repeats it for open practice. Set `match.station` on repeatable single-score drills. Use its `ready` and optional `wait` fields to match first and later starts. Test the finite demo, pause before the first blue tap and cross the set boundary in simulation. [Block & Peel](block-and-peel.json) adds a blue gate only on the five-pod layout. A front light guides movement and never needs a tap. See the [field index](authoring.md#field-index).
+
 ## Create a Format 4 drill with AI
 
 Open **Create with AI** in the library or **Remix with AI** on an existing drill. Describe the players, space, available pods and a single play. Copy the prompt or attach the same request using **Download prompt (.md)** in the browser. Paste the complete JSON reply and preview. A rejected draft offers **Copy feedback for AI**. Check all reported paths against the [field index](authoring.md#field-index). Recheck every court and example, including setting limits. Preview again after repair to run checks that depended on those fixes. Simulate a success, a miss and a reset before saving. **Edit drill → Advanced · Drill JSON** lets you inspect a saved copy.

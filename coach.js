@@ -1,31 +1,31 @@
-import {variations} from "./starter-library.js?v=93";
-import {libraryNavigation,showFavorite} from "./library-navigation.js?v=94";
-import {libraryTools} from "./library-tools.js?v=95";
-import {resolveEntry} from "./playlist-store.js?v=95";
-import {entrySetup} from "./playlist-setup.js";
-import {playlistPanel} from "./playlist-panel.js?v=95";
-import {drawCourt,showDrillDetails,showToolDetails,renderRoles,renderSettings} from "./coach-views.js?v=95";
-import {bindLibrary} from "./coach-library.js?v=95";
+import {variations} from "./starter-library.js?v=97";
+import {libraryNavigation,showFavorite} from "./library-navigation.js?v=97";
+import {libraryTools} from "./library-tools.js?v=97";
+import {resolveEntry} from "./playlist-store.js?v=97";
+import {entrySetup} from "./playlist-setup.js?v=97";
+import {playlistPanel} from "./playlist-panel.js?v=97";
+import {drawCourt,showDrillDetails,showToolDetails,renderRoles,renderSettings} from "./coach-views.js?v=97";
+import {bindLibrary} from "./coach-library.js?v=97";
 import {sessionLifecycle} from "./coach-session.js?v=86";
-import {catalog,gameMode} from "./game-settings.js?v=83";
-import {gameController} from "./game-controller.js?v=93";
-import {presetControls} from "./preset-controls.js?v=95";
+import {catalog,gameMode} from "./game-settings.js?v=97";
+import {gameController} from "./game-controller.js?v=97";
+import {presetControls} from "./preset-controls.js?v=97";
 import { showConnectionBadge } from "./connection-status.js?v=79";
-import { iconButton, libraryActivity, rolesOf, countText, make, button } from "./coach-ui.js?v=93";
-import { arenaDisplay } from "./arena.js?v=95";
-import { coachAudio } from "./live-sound.js?v=93";
+import { iconButton, libraryActivity, rolesOf, countText, make, button } from "./coach-ui.js?v=97";
+import { arenaDisplay } from "./arena.js?v=97";
+import { coachAudio } from "./live-sound.js?v=97";
 import { kitColors } from "./placement-palette.js";
-import { coachHistory, coachOverlays, playNavigation } from "./coach-navigation.js?v=94";
-import { walkthrough } from "./walkthrough.js?v=95";
+import { coachGestures, coachHistory, coachOverlays, playNavigation } from "./coach-navigation.js?v=97";
+import { walkthrough } from "./walkthrough.js?v=97";
 import { showResponse } from "./pod-effects.js?v=79";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=79";
-import { createPracticeRunner } from "./engine/practice-runner.js?v=95";
-import { practiceControls } from "./coach-practice.js?v=95";
-import { courtView, resultText } from "./engine/views.js?v=95";
-import { animateLight } from "./rehearsal.js?v=95";
-import { bindCoachAuthor } from "./coach-author.js?v=95";
+import { createPracticeRunner } from "./engine/practice-runner.js?v=97";
+import { practiceControls } from "./coach-practice.js?v=97";
+import { courtView, resultText } from "./engine/views.js?v=97";
+import { animateLight } from "./rehearsal.js?v=97";
+import { bindCoachAuthor } from "./coach-author.js?v=97";
 import { createPodRun, hardwareBlocker, guardPodClock } from "./pod-run.js?v=86";
-import { spectatorLink, timestamp } from "./score-display.js?v=95";
+import { spectatorLink, timestamp } from "./score-display.js?v=97";
 import { planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=79";
 
 const demoKit = [..."ABCDEF"];
@@ -39,7 +39,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   }
   for (const [id,icon,name] of [
     ["restart","restart","Restart"],["adjust","controls","Settings"],["home","back","Browse"],
-    ["stop","stop","Stop"],["pause","pause","Pause"],["resume","play","Resume"],
+    ["live-settings","controls","Settings"],["stop","stop","End"],["pause","pause","Pause"],["resume","play","Resume"],
     ["project","screen","Spectator"],["final-project","screen","Spectator"],
     ["sound","equalizer","Sound settings"],["again","restart","Run again"],
     ["real","play","Play with pods"],["start","play","Start game"]
@@ -57,14 +57,29 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   let demoOnline=new Set(demoKit), low=[], pauseReason="", simulatedFlash, placement=false;
   const labels = () => demo ? [...demoOnline].sort() : kit.labels;
   const real = () => usingKit && !demo;
+  const combined=()=>root.classList.contains("combined");
+  const configuring=()=>screen==="setup" || combined();
+  // Sticky only when the whole panel fits. Taller settings use page scrolling.
+  const measureSetup=()=>{
+    const panel=$("setup");
+    const clearance=parseFloat(getComputedStyle(root).getPropertyValue("--island-inset")) || 12;
+    panel.classList.toggle("fits-window",combined() &&
+      panel.offsetHeight+($("queue").hidden?32:110)+clearance<=window.innerHeight);
+  };
+  const layoutObserver=new ResizeObserver(measureSetup);
+  layoutObserver.observe($("setup"));
+  layoutObserver.observe($("queue"));
+  window.addEventListener("resize",measureSetup);
   const practice=practiceControls($,()=>labels().length,()=>{
     stopPlacement();
-    if(screen==="setup") {
+    if(configuring()) {
+      if(combined())detailInfo(!usingKit);
+      renderSettings($,item.definition,practice,settings,setupStatus);
       assigned=item.draft ? {} : remembered();
       setupStatus();
     } else detailInfo();
   });
-  const current = () => practice.plan.definition;
+  const current = () => practice.plan.court ?? practice.plan.definition;
   const assignmentKey=()=>item.id+(practice.plan.layout ? "-court-"+practice.plan.layout : "");
   const specs = () => current().settings ?? {};
   const roles = () => rolesOf(current());
@@ -97,8 +112,14 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
 
   const story=walkthrough($);
   const chrome=libraryNavigation(root,$);
+  coachGestures(root,$,native);
   function change(next,navigating=false) {
     if(screen==="library" && next!=="library")shelf.leave();
+    const together=next==="detail" && !playlistId && !item.draft && !item.tool;
+    if(combined() && next!=="detail" && placement)stopPlacement();
+    root.classList.toggle("combined",together);
+    // Placement temporarily replaces the walkthrough without losing its step.
+    $(together?"detail-map":"assign").before($("setup-map"));
     chrome.show(next,item?.draft,shelf.personalView);
     if(screen==="playlists")lists.cancelDrag();
     if ($("leave").open) $("leave").close("stay");
@@ -128,12 +149,23 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     document.title=(writing ? "Create with AI" : "Drill library")+" · Pod Playbook";
     for (const section of root.querySelectorAll(".c-content > section")) section.hidden = section.id !== "c-"+next;
     screen=next;
+    if(together){
+      $("setup").hidden=false;
+      prepareSetup(usingKit);
+      setupStatus();
+    }
     if(next==="library")shelf.heading();
     if(next==="playlists")$("pl-back").textContent="← "+shelf.title;
     if(!["live","gameplay"].includes(next))session.playing(false);
     if(next!=="live" && next!=="results" && next!=="gameplay") audio.reset();
     const toolbar=$(next).querySelector(".ar-tools");
-    (toolbar ?? $("before")).append($("audio"));
+    if(next==="live"){
+      $("stop").before($("mute"));
+      $("live-audio").append($("audio"));
+    }else{
+      $("audio").prepend($("mute"));
+      (toolbar ?? $("before")).append($("audio"));
+    }
     $("audio-options").hidden=true;
     $("sound").setAttribute("aria-expanded","false");
     $("message").textContent="";
@@ -264,7 +296,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     if(item.tool)return setupTool(gameMode(options,labels().length),options);
     usingKit=options.pods??(labels().length>0 && !hardwareBlocker(item.definition));
     practice.select(item.definition,{players:options.players,pods:options.autoPods?undefined:options.count,
-      layout:options.autoPods?undefined:options.layout,coach:options.coach},!usingKit);
+      layout:options.autoPods?undefined:options.layout,coach:options.coach,session:options.session,raceStart:options.raceStart},!usingKit);
     settings=Object.fromEntries(Object.entries(specs()).map(([k,s])=>[k,s.default]));
     if(validSettings(specs(),options.settings))for(const k of Object.keys(settings))settings[k]=options.settings[k];
     setup(usingKit);
@@ -275,7 +307,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     const options=item.tool?games.read(false):captureDrill();
     if(!options)return;
     const target=event?.target;
-    const override=target===$("participants") || target===$("preset-choice") ||
+    const override=target===$("participants") || target===$("tracking") || target===$("preset-choice") ||
       (item.tool && target===$("game-fields").querySelector("input"));
     lists.queue.configure(playlistId,options,override);
   }
@@ -283,7 +315,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   $("setup").addEventListener("input",rememberActivity);
   $("setup").addEventListener("click",event=>{
     // Restore standard pace updates several inputs without bubbling their events.
-    if(event.target.closest("#c-pace-details button"))rememberActivity(event);
+    if(event.target.closest("#c-pace-details button, #c-tracking"))rememberActivity(event);
   });
 
   const shelf=bindLibrary({personal,$,lists,changed:()=>vault.badge(),starters,native,labels,activity,presets,openKit,add:lists.add,
@@ -335,11 +367,11 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
 
   function drawMap(host,live=false){
     return drawCourt($,host,current(),{story,usingKit,assigned,plan,simulatedFlash,live,
-      tap:real() || !live || !acceptsTaps() ? null : role=>{
+      tap:real() || !live ? null : role=>{
         if(!session.blocked && snapshot.phase==="play")game.tap(role);
       }});
   }
-  function select(entry,preset) {
+  function select(entry,preset,pods=labels().length>0) {
     stopPlacement();
     if (item?.id!==entry.id) assigned=undefined;
     item=entry;
@@ -347,14 +379,15 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     if(entry.saved && !preset)shelf.remember(entry);
     const last=!entry.draft && activity.last(entry.id);
     presets.reset(preset,!!last);
-    const filters=last ? {players:String(last.players),pods:last.autoPods ? "" : String(last.count),coach:last.coach} :
+    const filters=last ? {players:String(last.players),pods:last.autoPods ? "" : String(last.count),coach:last.coach,session:last.session,raceStart:last.raceStart} :
       entry.draft ? {} : shelf.selected;
     if(last && !last.autoPods)filters.layout=last.layout;
     practice.select(entry.definition,filters,last?.pods===false);
     settings=prefs.get(item.id,specs());
     if(last?.settings && validSettings(specs(),last.settings))Object.assign(settings,
       Object.fromEntries(Object.keys(specs()).map(key=>[key,last.settings[key]])));
-    detailInfo(last?.pods===false);
+    if(entry.draft)detailInfo(last?.pods===false);
+    else usingKit=pods && !hardwareBlocker(current());
     $("related").hidden=true;
     $("remove").hidden=!entry.saved;
     $("remove-status").textContent="";
@@ -378,12 +411,12 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   }
   $("sim").onclick=()=>item.tool ? setupTool("simulate") : setup(false);
   $("real").onclick=()=>item.tool ? setupTool("pods") : setup(true);
-  function returnToDetail() {
+  function returnToDetail(pods=usingKit) {
     if(item.tool)return toolDetail();
     stopPlacement();
-    usingKit=false;
+    usingKit=!item.draft && pods && !hardwareBlocker(current());
     link.hide();
-    detailInfo(playMode()==="simulate");
+    if(item.draft)detailInfo(playMode()==="simulate");
     change("detail");
     refresh();
   }
@@ -401,9 +434,9 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   };
 
   function captureDrill(){
-    if(!validSettings(specs(),settings))return null;
-    return {players:practice.plan.players,count:roles().length,autoPods:practice.autoPods,
-      layout:practice.plan.layout,pods:usingKit,coach:$("coach-start").checked,settings};
+    if(!validRun())return null;
+    return {players:practice.plan.players,count:practice.plan.pods,raceStart:!!practice.plan.raceStart,autoPods:practice.autoPods,
+      layout:practice.plan.layout,session:practice.plan.session,pods:usingKit,coach:$("coach-start").checked,settings};
   }
   function applyPreset(o){
     if(!playlistId){
@@ -413,12 +446,12 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     stopPlacement();
     const physical=o?.pods??usingKit;
     practice.select(item.definition,o ? {players:String(o.players),pods:o.autoPods?"":String(o.count),
-      layout:o.autoPods?undefined:o.layout,coach:o.coach} : {},!physical);
+      layout:o.autoPods?undefined:o.layout,coach:o.coach,session:o.session,raceStart:o.raceStart} : {},!physical);
     settings=Object.fromEntries(Object.entries(specs()).map(([k,s])=>[k,s.default]));
     const valid=o && validSettings(specs(),o.settings);
     if(valid)for(const key of Object.keys(settings))settings[key]=o.settings[key];
     setup(physical);
-    if(o && (!valid || practice.plan.players!==o.players || (!o.autoPods && roles().length!==o.count)))
+    if(o && (!valid || practice.plan.players!==o.players || (!o.autoPods && practice.plan.pods!==o.count)))
       $("preset-note").textContent="Setup adjusted for this kit or drill. Check before starting.";
   }
 
@@ -427,6 +460,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     modes.pods.disabled=!item.tool && !!hardwareBlocker(current());
     modes[mode].checked=true;
     $("mode").textContent=modeLabel()+" · Setup";
+    iconButton($("start"),"play",mode==="simulate" ? "Start simulation" : item.tool ? "Start game" : "Start drill");
     $("setup-practice").hidden=$("settings").hidden=!!item.tool;
     $("game-fields").hidden=!item.tool;
   }
@@ -449,14 +483,20 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   }
   sessionMode.onchange=({target})=>{
     stopPlacement();
-    if(item.tool)setupTool(playMode());
+    if(combined()){
+      prepareSetup(playMode()==="pods");
+      nav.replace("detail",item.id,usingKit);
+      setupStatus();
+      refresh();
+    }else if(item.tool)setupTool(playMode());
     else setup(playMode()==="pods");
     target.focus({preventScroll:true});
   };
 
-  function setup(pods,replay=false) {
+  function prepareSetup(pods,replay=false) {
     usingKit=pods;
-    practice.mount($("setup-practice"),!usingKit);
+    if(combined())detailInfo(!usingKit);
+    else practice.mount($("setup-practice"),!usingKit);
     if (!replay) assigned=item.draft ? {} : remembered();
     showSetupMode(usingKit?"pods":"simulate");
     $("setup-title").textContent=current().name;
@@ -466,6 +506,11 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     $("identify").setAttribute("aria-expanded","false");
     presets.mount($("setup-presets"),item.draft?null:item.id,captureDrill,applyPreset);
     renderSettings($,item.definition,practice,settings,setupStatus);
+  }
+  function setup(pods,replay=false) {
+    // A separate screen is still used for playlist entries, presets and replay.
+    root.classList.remove("combined");
+    prepareSetup(pods,replay);
     change("setup");
     setupStatus();
     refresh();
@@ -478,11 +523,16 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     $("identify").setAttribute("aria-expanded",String($("identify").getAttribute("aria-expanded")!=="true"));
     setupStatus();
   };
+  function validRun(){
+    const s=practice.plan.session;
+    return validSettings(specs(),settings) && (s?.mode!=="time" ||
+      Number.isInteger(s.seconds) && s.seconds>=1 && s.seconds<=3600);
+  }
   function setupStatus() {
-    if (screen!=="setup") return;
+    if (!configuring()) return;
     if (item.tool) return toolSetupStatus();
     if(item.id==="best-of-five")$("setup-title").textContent="Finish Line · Best of "+settings.bestOf;
-    const valid=validSettings(specs(),settings);
+    const valid=validRun();
     plan=planAssignments(roles(),labels(),assigned);
     if (usingKit) assigned=plan.assigned;
     const ready=!usingKit || plan.ready;
@@ -501,7 +551,8 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
         setupStatus();
       });
     }
-    drawMap($("setup-map"));
+    $("setup-map").hidden=!usingKit || (combined() && !placement && $("roles").hidden);
+    if(!$("setup-map").hidden)drawMap($("setup-map"));
   }
   function toolSetupStatus(){
     games.sync();
@@ -567,7 +618,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
       if(screen==="results" && !games.canReplay())return adjust();
       return games.start();
     }
-    if (busy || !validSettings(specs(),settings) || missing().length) {
+    if (busy || !validRun() || missing().length) {
       if(screen==="results")return adjust();
       if(screen==="live")return recovery();
       return setupStatus();
@@ -598,14 +649,14 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     }
   }
   const adjust=()=>{
-    if(!playlistId && nav.back("setup"))return;
+    if(!playlistId && (item.tool || item.draft ? nav.back("setup") : nav.back("setup","detail")))return;
     if(item.tool){games.stop();return setupTool(playMode());}
     setup(usingKit,true);
   };
   $("adjust").onclick=adjust;
   $("start").onclick=$("again").onclick=launch;
   const {restart,confirm,cancelHold}=playNavigation({
-    $,session,home,launch,screen:()=>screen,
+    $,session,home,launch,endDrill,screen:()=>screen,
     paused:()=>screen==="live" ? snapshot.phase==="paused" : games.paused,
     pauseForExit(){
       if(screen==="gameplay")return games.pauseForExit();
@@ -660,10 +711,15 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
       return;
     }
     const paused=next.phase==="paused";
-    restart.hidden=next.phase==="finish";
-    $("pause").hidden=paused || next.phase==="finish";
+    $("stop").disabled=next.phase==="finish";
+    $("pause").disabled=$("live-settings").disabled=next.phase==="finish";
+    iconButton($("pause"),paused?"play":"pause",paused?"Resume":"Pause");
+    $("resume").hidden=true;
     $("recovery").hidden=!paused;
-    $("game-map").querySelector(".c-map-label").hidden=paused;
+    const mapLabel=$("game-map").querySelector(".c-map-label");
+    mapLabel.hidden=paused;
+    mapLabel.textContent=next.waiting && next.promptBlue ? "Tap blue on the map" :
+      acceptsTaps() ? "Tap the pods on screen" : "Live pod positions";
     $("fix").hidden=!usingKit;
     const calls=Object.entries(next.controls ?? {});
     $("calls").replaceChildren(...calls.map(([id,label],i)=>button(label,()=>{
@@ -696,27 +752,92 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   }
   function recovery() {
     if(screen==="live"){
-      restart.disabled=busy || !!missing().length;
+      restart.disabled=snapshot.phase==="finish" || busy || !!missing().length;
       if(restart.disabled || restart.hidden)cancelHold();
     }
     if (screen!=="live" || snapshot.phase!=="paused") return;
     const absent=missing().map(role=>"Pod "+assigned[role]+" ("+role+")");
     $("lost").textContent=absent.length ? absent.join(", ")+" disconnected. Reconnect to restart this cue." :
       (pauseReason ? pauseReason+" " : "")+"Ready to restart the current cue. Your score is safe.";
-    $("resume").disabled=!!absent.length || busy;
+    $("pause").disabled=$("resume").disabled=!!absent.length || busy;
   }
   function pause(reason="") {
     if (screen!=="live") return;
     pauseReason=reason;
     game.pause();
   }
-  $("pause").onclick=()=>pause();
+  $("pause").onclick=()=>snapshot.phase==="paused" ? $("resume").click() : pause();
   $("resume").onclick=()=>{
     if (session.blocked || busy || missing().length) return;
     pauseReason="";
     game.resume();
   };
-  $("stop").onclick=()=>game.stop();
+  // Only undo a pause owned by this panel. A device interruption or missing
+  // pod must never allow automatic resumption.
+  function livePanel(id){
+    const dialog=$(id),pending=snapshot.phase!=="paused",stamp=session.generation;
+    if(pending)pause();
+    dialog.onclose=()=>{
+      dialog.onclose=null;
+      if(pending && screen==="live" && stamp===session.generation && !session.blocked)$("resume").click();
+    };
+    dialog.showModal();
+    dialog.scrollTop=0;
+    return action=>{
+      dialog.onclose=null;
+      dialog.close();
+      action();
+    };
+  }
+  function endDrill(){
+    if(screen!=="live" || snapshot.phase==="finish" || $("end").open)return;
+    const next=playlistId && lists.queue.list.items[lists.queue.index+1];
+    $("end-next").hidden=!next;
+    if(next)$("end-next").textContent="Next drill → "+next.name;
+    $("end-status").textContent=item.definition.name;
+    $("end-stay").textContent=snapshot.phase==="paused"?"Stay paused":"Resume";
+    const choose=livePanel("end");
+    $("end-stay").onclick=()=>$("end").close();
+    $("end-results").onclick=()=>choose(()=>game.stop());
+    $("end-library").onclick=()=>choose(()=>{game.stop();home();});
+    $("end-next").onclick=()=>choose(()=>{game.stop();openActivity(next.id);});
+  }
+  $("stop").onclick=endDrill;
+  $("live-settings").onclick=()=>{
+    const draft={...settings},plan={...practice.plan,session:structuredClone(practice.plan.session)};
+    $("audio-options").hidden=true;
+    $("sound").setAttribute("aria-expanded","false");
+    const choose=livePanel("edit-live");
+    const field=id=>$(id==="settings"?"edit-fields":"edit-interval");
+    const blocked=()=>session.blocked || busy || missing().length;
+    function check(){
+      const valid=validSettings(specs(),draft) && (plan.session?.mode!=="time" ||
+        Number.isInteger(plan.session.seconds) && plan.session.seconds>=1 && plan.session.seconds<=3600);
+      $("edit-apply").disabled=!valid;
+      $("edit-note").textContent=valid?"":"Check the highlighted values before restarting.";
+    }
+    renderSettings(field,item.definition,{plan},draft,check);
+    // Avoid duplicate Pace IDs with the background setup page.
+    const fields=$("edit-fields");
+    for(const node of fields.querySelectorAll("[id], [for], [aria-controls]")){
+      for(const key of ["id","for","aria-controls"])if(node.hasAttribute(key))node.setAttribute(key,"edit-"+node.getAttribute(key));
+    }
+    check();
+    $("edit-cancel").onclick=()=>$("edit-live").close();
+    $("edit-setup").onclick=()=>choose(()=>{game.stop();setup(usingKit,true);});
+    $("edit-apply").onclick=()=>{
+      if(blocked() || $("edit-apply").disabled){
+        $("edit-note").textContent="Reconnect missing pods before restarting.";
+        return;
+      }
+      choose(()=>{
+        settings=draft;
+        if(plan.session)Object.assign(practice.plan.session,plan.session);
+        if(playlistId)lists.queue.configure(playlistId,captureDrill(),false);
+        launch();
+      });
+    };
+  };
   $("compact").onclick=()=>compact(!board.classList.contains("small"));
   $("final-project").onclick=$("project").onclick=()=>{
     $("message").textContent=link.open() ? "" : "Allow pop-ups to open the spectator window.";
@@ -739,7 +860,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   }
   let lineup;
   const lineupColors=()=>{
-    if(screen!=="setup" || !usingKit)return kitColors(labels());
+    if(!configuring() || !usingKit)return kitColors(labels());
     if(!item.tool)return kitColors(labels(),assigned);
     const preview=games.preview();
     return new Map(preview.labels.map((label,i)=>[label,preview.colors[i]]));
@@ -763,7 +884,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     if (lineup && [...colors.keys()].join("")!==[...lineup.keys()].join("")) stopLineup();
     $("lineup").hidden=!colors.size || screen==="live" || games.active;
     $("colors").disabled=busy && !lineup;
-    $("colors").textContent=lineup ? "Turn off colors" : screen==="setup" && usingKit ? "Light assigned pods" : "Light by color";
+    $("colors").textContent=lineup ? "Turn off colors" : configuring() && usingKit ? "Light assigned pods" : "Light by color";
     $("colors").setAttribute("aria-pressed",String(!!lineup));
     $("swatches").hidden=!lineup;
     $("swatches").replaceChildren(...[...colors].map(([label,color])=>{
@@ -803,7 +924,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     stopLineup();
     demo=!demo;
     if (demo) demoOnline=new Set(demoKit);
-    if (screen==="setup") {
+    if (configuring()) {
       if(!item.tool)assigned=remembered();
       $("mode").textContent=modeLabel()+" · Setup";
     }
@@ -822,12 +943,21 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
       if(overlays.restore(route,()=>{
         if(screen==="results" && ["live","gameplay"].includes(route.screen))nav.replace("results",item.id,currentMode());
       }))return;
+      if(screen==="live"){
+        // Back has already popped our live entry. Restore it before asking
+        // so a cancellation leaves the same history and active session.
+        nav.restore(route);
+        nav.visit("live",item.id,currentMode());
+        const open=["end","edit-live","confirm"].map($).find(d=>d.open);
+        if(open)open.close("cancel");
+        else endDrill();
+        return;
+      }
       restoring=true;
       try {
         story.close();
         stopPlacement();
         games.stop();
-        if (screen==="live") game.stop();
         link.hide();
         nav.restore(route);
         const wasPlaylist=playlistId;
@@ -863,9 +993,9 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
             nav.replace("library");
             return void library();
           }
-          if (item!==entry && !(presets.active && item?.id===entry.id)) select(entry);
+          if (item!==entry && !(presets.active && item?.id===entry.id)) select(entry,undefined,route.pods);
           // Going straight back to simulator setup must keep its virtual court.
-          else if (route.screen==="detail") returnToDetail();
+          else if (route.screen==="detail") returnToDetail(route.pods);
         }
         if (["setup","live","results"].includes(route.screen)) {
           setup(route.pods,Boolean(assigned));
@@ -920,7 +1050,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
       if ($("devices").open) kitPanel();
       if (screen==="library") shelf.list();
       if (!busy && !item?.tool && (screen==="detail" || (screen==="setup" && usingKit && !placement))) practice.refit();
-      if (screen==="setup") setupStatus();
+      if (configuring()) setupStatus();
       recovery();
     },
     connection(summary) { connection=summary; status(); },

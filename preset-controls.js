@@ -1,5 +1,5 @@
-import {resolveEntry,pinEntry} from "./playlist-store.js?v=95";
-import {presetStore} from "./presets.js?v=95";
+import {resolveEntry,pinEntry} from "./playlist-store.js?v=97";
+import {presetStore} from "./presets.js?v=97";
 export function presetControls($,activity,open,personal,current){
   const store=presetStore(personal), bar=$("presets"), dialog=$("preset-panel");
   const pick=$("preset-choice"), title=$("preset-name"), error=$("preset-error");

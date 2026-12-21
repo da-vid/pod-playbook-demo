@@ -1,7 +1,7 @@
 import { pulsePeriod, screenBrightness } from "./feedback.js?v=79";
-import { createDrillRunner } from "./runner.js?v=95";
-import { courtView, publicView } from "./views.js?v=95";
-import { sampleChoice } from "./random-draw.js";
+import { createDrillRunner } from "./runner.js?v=97";
+import { courtView, publicView } from "./views.js?v=97";
+import { sampleChoice } from "./random-draw.js?v=97";
 import { check } from "./checks.js?v=23";
 
 // A private, bounded clock. No browser timers, radio writes or spectator messages.

@@ -63,7 +63,11 @@
     "tactics": {"type":"boolean","default":false,"label":"Read the play at home"},
     "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
+  "match": {
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"plays"}
+  },
   "presentation": {"liveOnly":["Play"],"progress":{"metric":"attempts","total":"=setting.plays"},"accent":"gold"},
   "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
   "controls": {"signal":"Show signs","clean":"Clean play +2","scramble":"Right read, bobble +1","mistake":"Wrong play","missed":"No play"},

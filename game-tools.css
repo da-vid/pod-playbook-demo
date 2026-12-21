@@ -35,13 +35,10 @@
 .gt-bonus { position:absolute; pointer-events:none; right:4%; top:12%; font-size:clamp(1.1rem,10cqw,5rem); color:#ddff8d; text-shadow:0 1px 4px #142f2b }
 #coach #c-gameplay .gt-actions button { flex:1 1 auto; max-width:19rem }
 #coach #c-gameplay button.gt-end { color:white; background:#983722 }
-#coach #c-gameplay .gt-live-controls,
-#coach #c-results:has(#c-game-board .gt-grid>:nth-child(5))>.ar-tools {
-  position:sticky; top:0; z-index:2; background:#f6f7f2; padding-block:.2rem;
-}
+#coach #c-gameplay .gt-live-controls {background:#f6f7f2}
 #coach #c-gameplay .gt-actions:not(:empty) { margin-top:.35rem }
 #coach #c-gameplay #c-game-pause { background:#163e35;color:white }
-#coach #c-gameplay.gt-many .gt-seat button { scroll-margin-top:9rem }
+#coach #c-gameplay.gt-many .gt-seat button { scroll-margin-bottom:9rem }
 #coach #c-game-board button.gt-virtual {
   align-self:center; min-width:46px; min-height:46px; border-radius:50%;
   color:#effcf5; background:color-mix(in srgb,var(--led,transparent) 28%,#335952);

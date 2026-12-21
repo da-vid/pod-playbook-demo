@@ -122,7 +122,12 @@
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"default":30,"max":300},
     "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "station": {"ready":"homeBase"}
+  },
   "start": "homeBase",
   "states": {
     "homeBase": {

@@ -140,7 +140,11 @@
   },
   "lanes": [{"id":"signals","pods":["first","third","hold"]}],
   "rows": {"field":"Fielder"},
-  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
+  "match": {
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"reps"}
+  },
   "practice": {"maxPlayers":12},
   "scope": "match",
   "controls": {"freeze":"Freeze","correct":"Correct","miss":"Miss","undo":"Undo","next":"Next","finish":"Finish"},

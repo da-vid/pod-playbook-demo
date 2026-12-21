@@ -1,16 +1,16 @@
-import {fieldNames} from "./source-schema.js";
+import {fieldNames} from "./source-schema.js?v=97";
 import {validateSet} from "./fair-sets.js";
-import {validateTraining} from "./training.js?v=95";
-import {localPlan} from "./parallel.js?v=95";
-import { validatePresentation } from "./presentation.js?v=95";
-import { validatePractice } from "./practice.js?v=95";
-import { validateScenarios } from "./scenario-schema.js?v=95";
-import { point, validateMap, validateTags } from "./playbook.js";
+import {validateTraining} from "./training.js?v=97";
+import {localPlan} from "./parallel.js?v=97";
+import { validatePresentation } from "./presentation.js?v=97";
+import { validatePractice } from "./practice.js?v=97";
+import { validateScenarios } from "./scenario-schema.js?v=97";
+import { point, validateMap, validateTags } from "./playbook.js?v=97";
 import { palette } from "./visual-cues.js?v=79";
-import { validateIllustration } from "./illustration.js";
-import { validateMix, validateRange } from "./random-draw.js";
+import { validateIllustration } from "./illustration.js?v=97";
+import { validateMix, validateRange } from "./random-draw.js?v=97";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
-import { validateShared } from "./shared-schema.js?v=95";
+import { validateShared } from "./shared-schema.js?v=97";
 
 export function repGoal(d,settings={}) {
   const set=d.match.repSet;
@@ -33,6 +33,35 @@ export function durationSeconds(d, settings) {
 
 function validateMatch(d, settings) {
   fields(d.match, "match", fieldNames("match"));
+  if ("station" in d.match) {
+    const spec=d.match.station;
+    fields(spec,"match.station",fieldNames("station"));
+    check(!d.training && !d.timers && !d.zones && !d.match.timeBank && !d.parallel &&
+      Object.keys(d.rows??{}).length===1,"match.station","use a single practice score");
+    if(spec.count!==undefined){
+      id(spec.count,"match.station.count");
+      const count=d.settings?.[spec.count];
+      check(d.scope==="match" && count?.type==="integer" && !count.unit && count.min>=1,
+        "match.station.count","choose a rep count setting");
+    }else check(d.match.durationSeconds,"match.station","declare a count or duration");
+    for(const key of ["ready","repeat","boundary"])if(key in spec){
+      id(spec[key],"match.station."+key);
+      check(d.scope==="match" && Object.hasOwn(d.states??{},spec[key]),"match.station."+key,"choose an existing state");
+    }
+    if(spec.boundary){
+      const state=d.states[spec.boundary];
+      check(spec.count && !state.enter && !state.after && state.on?.length===1 &&
+        state.on[0].event==="coach.finish" && state.on[0].go==="$end" && !state.on[0].do && !state.on[0].record && !("points" in state.on[0]),
+        "match.station.boundary","use a finish-only confirmation state");
+    }
+    if(spec.ready){
+      const gate=d.states[spec.ready];
+      check(!gate.after && Array.isArray(gate.on) && gate.on.some(rule=>rule.event==="tap"),
+        "match.station.ready","choose an untimed tap state");
+    }
+    if("wait" in spec)check(spec.ready && typeof spec.wait==="string" &&
+      d.settings?.[spec.wait]?.type==="boolean","match.station.wait","pair ready with a boolean setting");
+  }
   for (const key of ["tapFeedback","pulseChoices","litOnly"]) {
     if (key in d.match) check(typeof d.match[key] === "boolean", "match."+key, "expected boolean");
   }

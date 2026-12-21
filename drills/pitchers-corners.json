@@ -60,7 +60,11 @@
     "mix": {"label":"Mix in changeups","type":"boolean","default":false},
     "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"plays"}},
+  "match": {
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"plays"},
+    "station": {"count":"plays","boundary":"last"}
+  },
   "presentation": {"progress":{"metric":"Plays","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Plays":"=plays"}},
   "memory": {"plays":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},

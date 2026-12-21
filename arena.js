@@ -1,5 +1,5 @@
 import {setOrder} from "./engine/fair-sets.js";
-import { resultText,viewTime } from "./engine/views.js?v=95";
+import { resultText,viewTime } from "./engine/views.js?v=97";
 
 const captions={practiceReps:"Reps",lastRepMs:"Last",bestRepMs:"Fastest",points:"Points",attempts:"Attempts",bestMs:"Best time",misses:"Misses",bestStreak:"Best streak",hitStreak:"Streak"};
 const metric=(k,v)=>v==null ? "—" : k?.endsWith("RepMs") ? (v/1000).toFixed(2)+" s" : k==="bestMs" ? v+" ms" : v;
@@ -110,7 +110,7 @@ export function arenaDisplay(root){
     const {stage,clock:time}=viewTime(v,age);
     const text=stage==="Live" ? time : stage;
     if(clock.textContent!==text)clock.textContent=text;
-    clock.classList.toggle("urgent",stage==="Live" && !!time && v.remaining-age<=5000);
+    clock.classList.toggle("urgent",stage==="Live" && !!time && !v.continuous && v.remaining-age<=5000);
   }
   function show(next){
     frame=next;
@@ -133,7 +133,7 @@ export function arenaDisplay(root){
     splits.clear();
     if(v.rows[0]?.tool){
       const lanes=el("lanes");
-      if(!m.end && (v.remaining!=null || ["countdown","paused"].includes(v.phase))){
+      if(!m.end && (v.continuous || v.remaining!=null || ["countdown","paused"].includes(v.phase))){
         clock=el("clock");stage.append(clock);
       }
       if(v.instruction && v.phase!=="paused")stage.append(el("hint",v.instruction));
@@ -186,7 +186,7 @@ export function arenaDisplay(root){
       }
       if(r.instruction)col.append(el("hint",r.instruction));
       grid.append(col);
-      if(!i && !m.end && !v.intermission && (v.remaining!=null || ["paused","countdown"].includes(v.phase))){
+      if(!i && !m.end && !v.intermission && (v.continuous || v.remaining!=null || ["paused","countdown"].includes(v.phase))){
         clock=el("clock"); grid.append(clock);
       }
     }

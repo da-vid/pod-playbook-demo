@@ -67,7 +67,11 @@
     "waitReady": {"type":"boolean","label":"Wait until ready","default":false},
     "guided": {"label":"Show the open exit","type":"boolean","default":false}
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"count":"snaps","ready":"reset","wait":"waitReady"}
+  },
   "presentation": {"progress":{"metric":"Snap","total":"=setting.snaps"}},
   "scoreboard": {"show":["points"],"extra":{"Snap":"=snap"}},
   "memory": {

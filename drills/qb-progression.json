@@ -50,7 +50,11 @@
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1600,"pace":[2650,1300]},
     "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"count":"plays","ready":"reset","wait":"waitReady"}
+  },
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {
     "show": ["points"],

@@ -1,8 +1,8 @@
-import {pinEntry,resolveEntry} from "./playlist-store.js?v=95";
-import {supported} from "./coach-practice.js?v=95";
+import {pinEntry,resolveEntry} from "./playlist-store.js?v=97";
+import {supported} from "./coach-practice.js?v=97";
 import {validSettings} from "./coach-setup.js?v=79";
-import {defaultPlayers,layouts} from "./engine/practice.js?v=95";
-import {uuid} from "./personal-library.js";
+import {defaultPlayers,layouts} from "./engine/practice.js?v=97";
+import {uuid} from "./personal-library.js?v=97";
 
 function adapt(old,next,options){
   const o=structuredClone(options);

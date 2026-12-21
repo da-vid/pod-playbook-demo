@@ -1,11 +1,22 @@
 import {setOrder} from "./fair-sets.js";
-import { createDrillRunner } from "./runner.js?v=95";
+import { createDrillRunner } from "./runner.js?v=97";
 import { pulse } from "./feedback.js?v=79";
 import { participantName } from "./roster.js";
+
+// A race starter belongs on the placement diagram, never in the score rows.
+export function raceCourt(d,pod){
+  if(!pod)return d;
+  if(d.training?.type!=="race" || Object.hasOwn(d.layout.positions,pod))throw Error("Choose a spare race starter.");
+  const court=structuredClone(d), layout=court.layout;
+  layout.positions[pod]=[layout.width/2,layout.depth*.75];
+  court.lanes.push({id:"starter",pods:[pod]});
+  return court;
+}
 
 // One scheduler around the ordinary runner. A handoff has no game clock.
 export function createPracticeRunner(render,clock) {
   const game=createDrillRunner(receive,clock);
+  let opening, raceNext, court;
   let plan, names, settings, cueOnly, index, completed, idle, waiting, paused, started, generation=0;
   const group=()=>plan.groups[index];
   const series=()=>plan.groups.length>1;
@@ -25,26 +36,50 @@ export function createPracticeRunner(render,clock) {
       delete d.scenarios;
     }
     if(d.training?.type==="race")d.lanes.forEach((l,i)=>{d.rows[l.id]=names[i] ?? d.rows[l.id];});
-    game.load(d,settings);
+    const options=plan.session ?? {};
+    if(options.mode==="continuous" && (series() || options.tracked))throw Error("Use a finite turn for tracked players.");
+    if(options.mode==="time" && !(Number.isInteger(options.seconds) && options.seconds>=1 && options.seconds<=3600))
+      throw Error("Choose a time from 1 to 3600 seconds.");
+    const station=d.match.station;
+    const key=station?.wait;
+    opening=plan.session && station?.ready && (!key || (settings[key]??d.settings[key].default)) ? station.ready : null;
+    if(opening) delete d.match.before;
+    court=raceCourt(d,plan.raceStart);
+    const automatic=plan.session && key && !opening && station.ready===d.start ? station.repeat : undefined;
+    game.load(d,settings,{...options,opening,automatic});
   }
   function handoff(phase="play") {
-    const pod=plan.startPod;
+    const pod=plan.raceStart??plan.startPod;
     const lanes=idle.lanes.map(l=>({...l,lights:phase==="play" && l.pods.includes(pod)
       ? [{pod,mode:"held",color:"#0000FF",cueId:token(),...pulse(0)}] : []}));
-    const instruction=players()+" · "+(pod ? "Tap blue to start." : "Wait for the coach to start.");
+    const instruction=(plan.raceStart || plan.session && !plan.session.tracked ? "" : players()+" · ")+(pod ? "Tap blue to start." : "Wait for the coach to start.");
     publish({...idle,phase,lanes,waiting:true,remaining:null,elapsedMs:0,token:token(),
       controls:pod || phase!=="play" ? {} : {startTurn:"Start turn"},instruction});
   }
   function scoresFor(frame) {
     return frame.scores.map((score,i)=>{
       const seat=group()[i];
-      const name=plan.group || ["signals","pool"].includes(plan.definition.training?.type) ? score.name : plan.partners ? names.join(" & ") : names[seat] ?? score.name;
+      const name=plan.session && !plan.session.tracked ? "Open station" : plan.group || ["signals","pool"].includes(plan.definition.training?.type) ? score.name : plan.partners ? names.join(" & ") : names[seat] ?? score.name;
       if (!series()) return {...score,name};
       return {...score,id:"seat"+seat,laneId:score.id,name,
         points:plan.metric ? frame.extra[plan.metric] : score.points};
     });
   }
   function publish(frame) {
+    const gate=frame.waiting && plan.startPod || frame.state &&
+      (frame.state===frame.definition.match.station?.ready || plan.startPod && plan.starts?.includes(frame.state));
+    let promptBlue=frame.phase==="play" && !!gate &&
+      frame.lanes.some(lane=>lane.lights.some(light=>light.color==="#0000FF"));
+    if(plan.raceStart){
+      const pod=plan.raceStart;
+      raceNext=frame.phase==="play" && frame.controls?.next ? frame.token : null;
+      promptBlue=frame.phase==="play" && (frame.waiting || raceNext!=null);
+      const starter={id:"starter",pods:[pod],retired:!promptBlue,lights:promptBlue?
+        [{pod,mode:"held",color:"#0000FF",cueId:raceNext??token(),...pulse(frame.elapsedMs)}]:[]};
+      frame={...frame,definition:court,lanes:[...frame.lanes,starter],
+        ...(raceNext!=null && {waiting:true,instruction:"Tap blue for the next race."})};
+    }
+
     const scores=[...completed,...scoresFor(frame)];
     let leaders=frame.leaders;
     if(cueOnly) leaders=[];
@@ -84,7 +119,7 @@ export function createPracticeRunner(render,clock) {
       if (seat>=0) turn={active:[seat],owner:plan.ownerKey,opening:frame.state===plan.definition.start,
         next:scores.length>1 && frame.turnNumber+1<rounds*scores.length ? scores[(seat+1)%scores.length].name : undefined};
     }
-    render({...frame,scores,leaders,extra,turn,instruction,intermission,series:series(),metric:plan.metric,cueOnly});
+    render({...frame,promptBlue,...(plan.session?.mode==="continuous" && {continuous:true}),scores,leaders,extra,turn,instruction,intermission,series:series(),metric:plan.metric,cueOnly});
   }
   function receive(frame) {
     if(frame.phase==="idle") { idle=frame; return; }
@@ -92,7 +127,7 @@ export function createPracticeRunner(render,clock) {
       completed.push(...scoresFor(frame).map(({laneId,...score})=>score));
       index++;
       prepare();
-      wait();
+      if(opening)begin();else wait();
       return;
     }
     publish(frame);
@@ -126,10 +161,15 @@ export function createPracticeRunner(render,clock) {
     advance() {
       if(started) return;
       started=true;
-      if(series()) wait();
+      if(plan.raceStart || !opening && (series() || plan.session?.arm && plan.startPod))wait();
       else begin();
     },
     tap(pod,ms,cueId) {
+      if(plan.raceStart && pod===plan.raceStart){
+        if(waiting && !paused && (cueId===undefined || cueId===token()))begin();
+        else if(raceNext!=null && (cueId===undefined || cueId===raceNext))game.coach("next",raceNext);
+        return;
+      }
       if(!waiting) return game.tap(pod,ms,cueId);
       if(!paused && plan.startPod && pod===plan.startPod && (cueId===undefined || cueId===token())) begin();
     },

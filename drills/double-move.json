@@ -20,9 +20,9 @@
     "overview": "Tap blue A. Drive inside toward white B. If C turns green, settle left. If C turns red, sell the short cut and break upfield right to D. Show hands and finish with a light foot tap on green.",
     "briefing": "Tap blue A. Drive inside toward white B. If C turns green, settle left. If C turns red, sell the short cut and break upfield right to D. Show hands and finish with a light foot tap on green.",
     "example": "C turns red. Sell the short route without touching C, then angle up to D for one.",
-    "scoring": "Either correct route earns 1. Red or a timeout ends the rep for zero. Six routes by default, three of each in random order. Odd sets add a short route.",
+    "scoring": "One point for the correct finish. Red or a timeout ends the rep. Short and deep routes are shuffled in balanced sets.",
     "coaching": "Keep selling the first cut until you read coverage.",
-    "variation": "Try a later reveal or shorten the finish window.",
+    "variation": "For back-to-back routes, turn off Wait until ready. Allow enough reset time to walk back to A.",
     "adaptation": "Make the first cut longer outdoors. Adjust the reveal to match."
   },
   "layout": {
@@ -76,16 +76,21 @@
       "max": 9000,
       "default": 2300,
       "pace": [3800,1850]
-    }
+    },
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":true}
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"count":"plays","ready":"ready","wait":"waitReady","repeat":"recover"}
+  },
   "scoreboard": {"show":["points","attempts"],"rankBy":"points"},
   "start": "ready",
   "states": {
     "ready": {
       "instruction": "Tap blue at the line when ready.",
       "lights": [{"pods":"A","color":"instruction"}],
-      "on": [{"event":"tap","when":"=pod == 'A'","go":"inside"}]
+      "on": [{"event":"tap","when":"=pod == 'A'","go":"inside","feedback":"none"}]
     },
     "inside": {
       "instruction": "Sell the inside break. Read the next light in stride.",
@@ -153,11 +158,11 @@
     },
     "finishRoute": {
       "instruction": "Show hands, then walk back to the line.",
-      "after": [{"ms":"=setting.resetMs","go":"ready"}]
+      "after": [{"ms":"=setting.resetMs","go":"=setting.waitReady ? 'ready' : 'inside'"}]
     },
     "recover": {
       "instruction": "Reset at the line for the next read.",
-      "after": [{"ms":"=setting.resetMs","go":"ready"}]
+      "after": [{"ms":"=setting.resetMs","go":"=setting.waitReady ? 'ready' : 'inside'"}]
     }
   },
   "scenarios": [

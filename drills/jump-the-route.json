@@ -108,7 +108,7 @@
     "moveMs": {"label":"Time to reach the pass","type":"integer","unit":"ms","min":1900,"default":2600,"max":6000,"pace":[4700,1900]},
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3200,"pace":[5300,2550]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","station":{}},
   "scoreboard": {"show":["points"]},
   "start": "snap",
   "states": {

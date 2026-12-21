@@ -71,7 +71,8 @@
     "before": "readySetGo",
     "after": "finish",
     "tapFeedback": false,
-    "grading": {"enabled":"=setting.scoreReps","counter":"play"}
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"plays","ready":"hold","wait":"waitReady"}
   },
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},

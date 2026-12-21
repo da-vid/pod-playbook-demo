@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Dirt Ball Read",
   "scope": "match",
-  "instructions": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
+  "instructions": "Start beside the bag at A. Tap blue A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Baserunning"],
@@ -18,8 +18,8 @@
     "objective": "Separate the first shuffle from the decision to break. Arrive balanced enough to get back on a clean block.",
     "setup": "Line up A, B and C from left to right at 3 ft intervals. A is the bag, B the end of your lead and C your break toward the next base. Start beside A facing right. Move along the lower side of the row, leaving 3 ft at each end to stop.",
     "equipment": "Three floor pods only. The bag is a spot on the floor beside A.",
-    "overview": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
-    "briefing": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
+    "overview": "Start beside the bag at A. Tap blue A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
+    "briefing": "Start beside the bag at A. Tap blue A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
     "example": "Move beside B without touching it. A turns blue. Get back to A and tap for two.",
     "scoring": "Correct finish earns 2. A wrong finish or a tap on yellow costs 1. No finish earns zero. You judge your own lead.",
     "coaching": "Adjust the lead time so you can settle into a balanced stance before the second read.",
@@ -70,7 +70,7 @@
     },
     "both": {"type":"boolean","label":"Show the color on both ends","default":false}
   },
-  "match": {"after":"finish"},
+  "match": {"after":"finish","station":{"count":"plays","ready":"ready"}},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
   "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
@@ -83,9 +83,17 @@
     },
     "lastMiss": {"cue":"timeout","instruction":"Time’s up.","after":[{"ms":800,"go":"=end"}]},
     "ready": {
-      "instruction": "Set up beside the bag. Tap purple A to begin.",
-      "lights": [{"pods":"A","color":"special"}],
-      "on": [{"event":"tap","do":[{"add":"play","by":1}],"when":"=pod == 'A'","go":"pitch"}]
+      "instruction": "Set up beside the bag. Tap blue A to begin.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [
+        {
+          "event": "tap",
+          "do": [{"add":"play","by":1}],
+          "when": "=pod == 'A'",
+          "go": "pitch",
+          "feedback": "none"
+        }
+      ]
     },
     "pitch": {
       "instruction": "Stay on the bag until B turns green.",

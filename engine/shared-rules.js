@@ -1,10 +1,10 @@
 import {measure} from "./rep.js";
-import { freshEvents,applyEvent,eventEffect,zoneTap } from "./shared-events.js?v=95";
+import { freshEvents,applyEvent,eventEffect,zoneTap } from "./shared-events.js?v=97";
 import { lightColor } from "./visual-cues.js?v=79";
-import { drawValues, rangeValue } from "./random-draw.js";
+import { drawValues, rangeValue } from "./random-draw.js?v=97";
 import { FEEDBACK_MS, pulsePeriod, pulse, resultLights, tapResult } from "./feedback.js?v=79";
 import { check, integer } from "./checks.js";
-import { rgb } from "./shared-schema.js?v=95";
+import { rgb } from "./shared-schema.js?v=97";
 
 const whole = v => {
   check(Number.isSafeInteger(v),"number","expected safe integer");
@@ -243,7 +243,7 @@ export function sharedRules(d, settings, choose) {
         s.enteredMs += FEEDBACK_MS;
         s.entry++;
       } else enter(go);
-    } else if (input.type === "start") enter(d.start);
+    } else if (input.type === "start") enter(input.state ?? d.start);
     else if (s.state && input.type !== "preview") {
       const state = d.states[s.state];
       let rule;

@@ -12,7 +12,7 @@
     "equipment": "4 floor pods.",
     "briefing": "Up to the middle, out to green, all the way across, middle again, then home to blue.",
     "example": "Tap C. B lights first. Tap B and start across. You reach for C out of habit, but D is still green. Keep going to D, tap it, then come back to tap C. Turn toward A and tap blue to finish. You still earn the point.",
-    "scoring": "Each complete T earns 1 point. Most points wins. The clock defaults to 45 seconds. The first side is random unless you turn that option off. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+    "scoring": "Each complete T earns 1 point. Most points wins. Try a timed turn of 45 seconds. The first side is random unless you turn that option off. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
     "coaching": "Watch for an early turn at C on the way across. Cue “Far end first, middle on the way back.”",
     "variation": "Turn off Random first side to learn the route starting left. Turn it on to test the first step.",
     "adaptation": "Shorten the stem for a tighter space. Outdoors try 6 ft between neighbors and an 8 ft stem."
@@ -55,7 +55,13 @@
     "seconds": {"type":"integer","label":"Turn length","unit":"s","min":20,"max":300,"default":45},
     "randomSide": {"label":"Random first side","type":"boolean","default":true}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","tapFeedback":false},
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "station": {}
+  },
   "memory": {"across":{"type":"pod","initial":"D"}},
   "start": "forward",
   "states": {

@@ -70,7 +70,6 @@ export function gameSeatLabels(mode,count,connected) {
   return mode==="pods"?[...connected].sort().slice(0,count):[];
 }
 
-const essentials=new Set(["players","kind","timed","duration","elapsed","release","limit","window","places"]);
 export function gameSettings(host,tool,options,mode,connected,changed){
   const source=options?.settings??{};
   const fields={
@@ -80,8 +79,6 @@ export function gameSettings(host,tool,options,mode,connected,changed){
   };
   const c={},inputs={},names=[],tones=[];
   const form=element("div","gt-fields"), roster=element("div","gt-roster");
-  const advanced=element("details","c-more-settings"), extra=element("div","gt-fields");
-  advanced.append(element("summary","","More settings"),extra);
   function field(key,spec){
     const input=element(spec.values?"select":"input",""),label=element("label","gt-field",spec.label);
     inputs[key]=input;
@@ -102,7 +99,7 @@ export function gameSettings(host,tool,options,mode,connected,changed){
       changed();
     };
     label.append(input);
-    (essentials.has(key)?form:extra).append(label);
+    form.append(label);
   }
   for(const [key,spec] of Object.entries(fields))field(key,spec);
   for(let i=0;i<12;i++){
@@ -127,7 +124,7 @@ export function gameSettings(host,tool,options,mode,connected,changed){
   edit.setAttribute("aria-expanded","false");
   const header=element("div","gt-line");
   header.append(edit);
-  host.replaceChildren(form,header,roster,advanced);
+  host.replaceChildren(form,header,roster);
   function update(){
     if(tool==="fastest"){
       if(c.series==="average")inputs.limit.value=c.limit="timed";
@@ -149,7 +146,6 @@ export function gameSettings(host,tool,options,mode,connected,changed){
   function read(report=true){
     const invalid=Object.values(inputs).find(input=>!input.parentElement.hidden && !input.checkValidity());
     if(report && invalid){
-      if(advanced.contains(invalid))advanced.open=true;
       invalid.reportValidity();
       return null;
     }

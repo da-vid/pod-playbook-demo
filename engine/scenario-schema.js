@@ -1,6 +1,6 @@
-import {fieldNames} from "./source-schema.js";
+import {fieldNames} from "./source-schema.js?v=97";
 import { check, fields, integer, label, list } from "./checks.js?v=23";
-import { point } from "./playbook.js";
+import { point } from "./playbook.js?v=97";
 
 function text(value,path,max) {
   label(value,path);

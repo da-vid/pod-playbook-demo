@@ -47,7 +47,7 @@
           "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Place A and B 6 ft apart, 3 ft from the front edge. Center C behind them, 2 ft from the back edge. Repeat with D and E in front of F. Start 2 ft in front of C or F with the ball, facing your front pair.",
           "equipment": "Six floor pods. Two soccer balls.",
           "overview": "Take small touches. When both front lights appear, glance over your shoulder at your own rear pod (C or F). Take the ball left for green or right for purple. Stop just inside that light and tap with your free foot. After a choice or timeout, dribble back to your rear pod, stop the ball and tap blue. Face forward and keep the ball moving while you wait.",
-          "scoring": "Score 1 for matching the rear light within the limit, 6 seconds by default. A wrong choice or timeout sends you home without a point. Highest score wins. The default turn lasts 45 seconds.",
+          "scoring": "Score 1 for matching the rear light within the limit, 6 seconds by default. A wrong choice or timeout sends you home without a point. Highest score wins. Try 45 seconds for a timed turn.",
           "adaptation": "In a larger room, spread the front pair to 10 ft apart and move them 2 ft farther forward. Preserve at least 3 ft of clear space beyond them. Start with the six-second window."
         },
         "scenarios": [
@@ -69,7 +69,10 @@
               }
             ]
           },
-          {"name":"Independent timeouts","steps":[{"ms":8000,"expect":{"points":{"field":0,"second":0}}}]}
+          {
+            "name": "Independent timeouts",
+            "steps": [{"ms":8000,"expect":{"points":{"field":0,"second":0}}}]
+          }
         ],
         "parallel": true
       }
@@ -84,7 +87,7 @@
     "overview": "Start with little inside touches. When both front lights come on, glance over your shoulder at C. Turn back and take the ball left for green or right for purple. Stop the ball just inside the light and tap it lightly with your free foot.\n\nAfter a choice or a timeout, C turns blue. Turn and dribble back to C. Stop the ball, tap blue and face front again. Keep touching the ball through the two-second wait. Taking turns? Tap blue C to start your countdown.",
     "briefing": "Small touches. See two lights, peek behind you. Carry to the same color, stop the ball and tap with your free foot. Come back with the ball and touch blue to go again.",
     "example": "You see purple behind you but take the ball left and touch green. No point. Bring it back, touch blue and scan again.",
-    "scoring": "Score 1 for matching the rear light within the limit, 6 seconds by default. A wrong choice or timeout sends you home without a point. Highest score wins. The default turn lasts 45 seconds.",
+    "scoring": "Score 1 for matching the rear light within the limit, 6 seconds by default. A wrong choice or timeout sends you home without a point. Highest score wins. Try 45 seconds for a timed turn.",
     "coaching": "If the ball runs away while you look back, soften the touch before the glance.",
     "variation": "Extend the window if the player stops looking over their shoulder to hurry the dribble.",
     "adaptation": "In a larger room, spread the front pair to 10 ft apart and move them 2 ft farther forward. Preserve at least 3 ft of clear space beyond them. Start with the six-second window. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
@@ -117,7 +120,7 @@
     "moveMs": {"label":"Time to scan and dribble","type":"integer","unit":"ms","min":4000,"default":6000,"max":12000,"pace":[10800,4200]},
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":2000,"pace":[3300,1600]}
   },
-  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish","station":{}},
   "start": "scan",
   "states": {
     "scan": {

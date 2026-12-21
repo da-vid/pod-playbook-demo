@@ -1,0 +1,343 @@
+{
+  "version": 4,
+  "name": "Eyes-Up Wall Target",
+  "instructions": "Keep passing or setting against the wall and redirect the ball above whichever pod lights up green.",
+  "scope": "match",
+  "tags": {
+    "designedFor": ["Volleyball"],
+    "alsoFor": ["Beach Volleyball"],
+    "skills": ["Passing","Setting","Vision","Ball Control"],
+    "format": "Solo",
+    "intensity": "Low",
+    "supervision": "Independent",
+    "equipment": ["Volleyball"],
+    "audience": ["Youth","Adult"]
+  },
+  "guide": {
+    "summary": "Keep a live wall rally going while reading random green target pods along the wall to steer each pass or set.",
+    "players": "1 player (optional coach to score reps)",
+    "objective": "Train eyes-up peripheral vision and early platform or hand adjustments without breaking your passing rhythm.",
+    "overview": "Line three pods along the base of the wall to mark left, center, and right target zones. Stand back with a volleyball and start a steady wall rally.\n\nOne pod lights up steady green to call your target zone. Spot the light early without stopping the ball, angle your platform or hands, and send your next pass or set onto the wall above that pod.\n\nBetween reps, all pods glow steady blue for a brief reset pause so you can control the rebound and square back up before the next target lights up. By default, the drill runs as unscored practice so you never have to stop to tap a pod. When a coach is watching, turn on Score reps to grade each target as a Hit or Miss.",
+    "setup": "Place pods A (left), B (center), and C (right) 4 feet apart along the front wall, set 1.5 feet out so rebounds clear the pods. Stand 7.5 feet back in the middle facing the wall.",
+    "equipment": "1 volleyball and 3 pods (or 4 pods using the 4-pod layout).",
+    "briefing": "Keep the ball alive off the wall. When a pod lights green, steer your next pass or set above it without looking down. Use the blue pause between reps to steady your rally.",
+    "example": "Pod A lights green, so you angle your platform left and pass above A, then reset during the blue pause. Next, pod C lights green, but your pass drifts back to the middle. In practice mode, keep the rally going; in scored mode, the coach taps Miss before the reset pause.",
+    "scoring": "Keep the rally going. For a scored set, the coach marks each ball Hit for one point or Miss for zero.",
+    "coaching": "Players often stare at the ball and spot the light too late. Cue them to pick up the green glow in their peripheral vision while the ball is still on the wall.",
+    "variation": "Switch to overhead setting only, alternate pass-set combinations, shorten Reset pause for continuous chains, or use the 4-pod layout for tighter target zones.",
+    "adaptation": "Bring the player closer to the wall for younger athletes or slow down Cue pace and Reset pause. In wider spaces, spread the pods further apart to force bigger lateral adjustments."
+  },
+  "layout": {
+    "unit": "ft",
+    "width": 12,
+    "depth": 12,
+    "mount": "floor",
+    "spacing": "recommended",
+    "positions": {"A":[2,1.5],"B":[6,1.5],"C":[10,1.5]},
+    "markers": {
+      "player": {"kind":"player","label":"Player","at":[6,7.5],"face":"up"},
+      "ball": {"kind":"ball","label":"Volleyball","at":[6,6.5]},
+      "coach": {"kind":"coach","label":"Coach (optional)","at":[10.5,9],"face":"up"}
+    },
+    "routes": [
+      {"kind":"ball","from":"player","to":[2,0.5]},
+      {"kind":"ball","from":"player","to":[6,0.5]},
+      {"kind":"ball","from":"player","to":[10,0.5]}
+    ]
+  },
+  "lanes": [{"id":"wall","pods":["A","B","C"]}],
+  "rows": {"player":"Player 1"},
+  "settings": {
+    "reps": {"label":"Reps","type":"integer","min":2,"default":15,"max":40},
+    "cueMs": {
+      "label": "Cue pace",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1500,
+      "default": 3500,
+      "max": 7000,
+      "pace": [5000,2200]
+    },
+    "recoveryMs": {"label":"Reset pause","type":"integer","unit":"ms","min":500,"default":1000,"max":5000},
+    "scoreReps": {"label":"Score reps","type":"boolean","default":false}
+  },
+  "controls": {"hit":"Hit","miss":"Miss"},
+  "memory": {
+    "play": {"type":"integer","min":0,"max":40,"initial":0,"public":true},
+    "activePod": {"type":"pod","initial":"A"}
+  },
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "tapFeedback": false,
+    "litOnly": true,
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"reps","repeat":"recover"}
+  },
+  "start": "cue",
+  "states": {
+    "cue": {
+      "instruction": "Pass or set above the green pod.",
+      "draw": [{"from":"=all","as":["target"],"noRepeat":true}],
+      "enter": [{"add":"play","by":1},{"set":"activePod","value":"=draw.target"}],
+      "lights": [{"pods":"=draw.target","color":"target","effect":"steady"}],
+      "on": [
+        {
+          "event": "coach.hit",
+          "when": "=setting.scoreReps",
+          "record": "correct",
+          "points": 1,
+          "go": "=play >= setting.reps ? end : 'recover'"
+        },
+        {
+          "event": "coach.miss",
+          "when": "=setting.scoreReps",
+          "record": "miss",
+          "go": "=play >= setting.reps ? end : 'recover'"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.cueMs",
+          "when": "=!setting.scoreReps",
+          "go": "=play >= setting.reps ? end : 'recover'"
+        },
+        {"ms":"=setting.cueMs","when":"=setting.scoreReps","go":"grade"}
+      ]
+    },
+    "grade": {
+      "instruction": "Coach: tap Hit or Miss.",
+      "lights": [{"pods":"=activePod","color":"attention","effect":"steady"}],
+      "on": [
+        {
+          "event": "coach.hit",
+          "when": "=setting.scoreReps",
+          "record": "correct",
+          "points": 1,
+          "go": "=play >= setting.reps ? end : 'recover'"
+        },
+        {
+          "event": "coach.miss",
+          "when": "=setting.scoreReps",
+          "record": "miss",
+          "go": "=play >= setting.reps ? end : 'recover'"
+        }
+      ]
+    },
+    "recover": {
+      "instruction": "Reset your rhythm. Next target coming.",
+      "lights": [{"pods":"=all","color":"instruction","effect":"steady"}],
+      "after": [{"ms":"=setting.recoveryMs","go":"cue"}]
+    }
+  },
+  "scoreboard": {"show":["points"],"extra":{"Reps":"=play"}},
+  "presentation": {"progress":{"metric":"Reps","total":"=setting.reps"}},
+  "practice": {
+    "maxPlayers": 4,
+    "startPod": "B",
+    "variants": [
+      {
+        "layout": {
+          "unit": "ft",
+          "width": 12,
+          "depth": 12,
+          "mount": "floor",
+          "spacing": "recommended",
+          "positions": {"A":[1.5,1.5],"B":[4.5,1.5],"C":[7.5,1.5],"D":[10.5,1.5]},
+          "markers": {
+            "player": {"kind":"player","label":"Player","at":[6,7.5],"face":"up"},
+            "ball": {"kind":"ball","label":"Volleyball","at":[6,6.5]},
+            "coach": {"kind":"coach","label":"Coach (optional)","at":[10.5,9],"face":"up"}
+          },
+          "routes": [
+            {"kind":"ball","from":"player","to":[1.5,0.5]},
+            {"kind":"ball","from":"player","to":[4.5,0.5]},
+            {"kind":"ball","from":"player","to":[7.5,0.5]},
+            {"kind":"ball","from":"player","to":[10.5,0.5]}
+          ]
+        },
+        "lanes": [{"id":"wall","pods":["A","B","C","D"]}],
+        "rows": {"player":"Player 1"},
+        "instructions": "Keep passing or setting against the wall and redirect the ball above whichever of the four pods lights up green.",
+        "guide": {
+          "setup": "Place pods A, B, C, and D evenly across the front wall 3 feet apart, set 1.5 feet out so rebounds clear the pods. Stand 7.5 feet back in the middle facing the wall.",
+          "scoring": "Keep the rally going. For a scored set, the coach marks each ball Hit for one point or Miss for zero."
+        },
+        "scenarios": [
+          {
+            "name": "4-pod practice demo",
+            "demo": true,
+            "settings": {"reps":3,"cueMs":2000,"recoveryMs":1000,"scoreReps":false},
+            "choices": ["A","D","B"],
+            "steps": [
+              {
+                "caption": "Pod A lights green on the far left. Redirect your wall pass above A.",
+                "move": {"ball":[1.5,0.5]},
+                "expect": {"lit":["A"],"colors":{"A":"#00FF00"},"extra":{"Reps":1},"state":"cue"}
+              },
+              {
+                "ms": 2000,
+                "caption": "All four pods glow steady blue during the reset pause so you can control the rebound.",
+                "move": {"ball":[6,6.5]},
+                "expect": {"lit":["A","B","C","D"],"state":"recover"}
+              },
+              {
+                "ms": 1000,
+                "caption": "Pod D lights green on the far right. Angle your platform to send the ball across to D.",
+                "move": {"ball":[10.5,0.5]},
+                "expect": {"lit":["D"],"extra":{"Reps":2},"state":"cue"}
+              },
+              {
+                "ms": 2000,
+                "caption": "Steady blue signals the reset pause before the final rep.",
+                "move": {"ball":[6,6.5]},
+                "expect": {"lit":["A","B","C","D"],"state":"recover"}
+              },
+              {
+                "ms": 1000,
+                "caption": "Pod B lights green on the inside left for the final rep.",
+                "move": {"ball":[4.5,0.5]},
+                "expect": {"lit":["B"],"extra":{"Reps":3},"state":"cue"}
+              },
+              {
+                "ms": 2000,
+                "caption": "All 3 reps are complete and the drill finishes.",
+                "expect": {"phase":"finish","extra":{"Reps":3}}
+              }
+            ]
+          },
+          {
+            "name": "4-pod scored demo",
+            "demo": true,
+            "settings": {"reps":2,"cueMs":2000,"recoveryMs":1000,"scoreReps":true},
+            "choices": ["A","D"],
+            "steps": [
+              {
+                "caption": "Scored mode is on. Pod A lights green on the far left and the player passes above A.",
+                "move": {"ball":[1.5,0.5]},
+                "expect": {"lit":["A"],"extra":{"Reps":1},"state":"cue"}
+              },
+              {
+                "ms": 1500,
+                "coach": "hit",
+                "caption": "The coach taps Hit for 1 point. All four pods glow steady blue during the reset pause.",
+                "move": {"ball":[6,6.5]},
+                "expect": {"points":{"player":1},"lit":["A","B","C","D"],"state":"recover"}
+              },
+              {
+                "ms": 1000,
+                "caption": "Pod D lights green on the far right, but the player's pass drifts toward the middle.",
+                "move": {"ball":[6,0.5]},
+                "expect": {"lit":["D"],"extra":{"Reps":2},"state":"cue"}
+              },
+              {
+                "ms": 2000,
+                "caption": "The cue window ends and Pod D turns yellow while waiting for the coach's call.",
+                "expect": {"lit":["D"],"colors":{"D":"#FFBF00"},"state":"grade"}
+              },
+              {
+                "coach": "miss",
+                "caption": "The coach taps Miss. With 2 reps completed, the drill finishes at 1 point.",
+                "expect": {"points":{"player":1},"phase":"finish","extra":{"Reps":2}}
+              }
+            ]
+          }
+        ],
+        "illustration": {
+          "background": "#173648",
+          "ink": "#FFFFFF",
+          "court": "grid",
+          "lights": {"C":"#00FF00"},
+          "players": [[6,7.5]]
+        }
+      }
+    ]
+  },
+  "scenarios": [
+    {
+      "name": "Practice demo",
+      "demo": true,
+      "settings": {"reps":3,"cueMs":2000,"recoveryMs":1000,"scoreReps":false},
+      "choices": ["A","C","B"],
+      "steps": [
+        {
+          "caption": "Pod A lights steady green on the left. Keep passing and angle the ball above A.",
+          "move": {"ball":[2,0.5]},
+          "expect": {"lit":["A"],"colors":{"A":"#00FF00"},"extra":{"Reps":1},"state":"cue"}
+        },
+        {
+          "ms": 2000,
+          "caption": "All pods glow steady blue during the reset pause so you can steady the rebound.",
+          "move": {"ball":[6,6.5]},
+          "expect": {"lit":["A","B","C"],"state":"recover"}
+        },
+        {
+          "ms": 1000,
+          "caption": "Pod C lights green on the right. Adjust early without stopping the rally.",
+          "move": {"ball":[10,0.5]},
+          "expect": {"lit":["C"],"extra":{"Reps":2},"state":"cue"}
+        },
+        {
+          "ms": 2000,
+          "caption": "Steady blue gives you a brief reset pause before the final rep.",
+          "move": {"ball":[6,6.5]},
+          "expect": {"lit":["A","B","C"],"state":"recover"}
+        },
+        {
+          "ms": 1000,
+          "caption": "Pod B lights green in the center for the final rep.",
+          "move": {"ball":[6,0.5]},
+          "expect": {"lit":["B"],"extra":{"Reps":3},"state":"cue"}
+        },
+        {
+          "ms": 2000,
+          "caption": "The final cue ends and practice wraps up.",
+          "expect": {"phase":"finish","extra":{"Reps":3}}
+        }
+      ]
+    },
+    {
+      "name": "Scored demo",
+      "demo": true,
+      "settings": {"reps":2,"cueMs":2000,"recoveryMs":1000,"scoreReps":true},
+      "choices": ["A","C"],
+      "steps": [
+        {
+          "caption": "Scored mode is on. Pod A lights green and the player passes cleanly above A.",
+          "move": {"ball":[2,0.5]},
+          "expect": {"lit":["A"],"extra":{"Reps":1},"state":"cue"}
+        },
+        {
+          "ms": 1500,
+          "coach": "hit",
+          "caption": "The coach taps Hit for 1 point. All pods glow steady blue during the reset pause.",
+          "move": {"ball":[6,6.5]},
+          "expect": {"points":{"player":1},"lit":["A","B","C"],"state":"recover"}
+        },
+        {
+          "ms": 1000,
+          "caption": "Pod C lights green, but the player's pass drifts back toward the middle.",
+          "move": {"ball":[6,0.5]},
+          "expect": {"lit":["C"],"extra":{"Reps":2},"state":"cue"}
+        },
+        {
+          "ms": 2000,
+          "caption": "The cue window ends and Pod C turns yellow while waiting for the coach's call.",
+          "expect": {"lit":["C"],"colors":{"C":"#FFBF00"},"state":"grade"}
+        },
+        {
+          "coach": "miss",
+          "caption": "The coach taps Miss. With 2 reps completed, the drill finishes at 1 point.",
+          "expect": {"points":{"player":1},"phase":"finish","extra":{"Reps":2}}
+        }
+      ]
+    }
+  ],
+  "illustration": {
+    "background": "#173648",
+    "ink": "#FFFFFF",
+    "court": "grid",
+    "lights": {"C":"#00FF00"},
+    "players": [[6,7.5]]
+  }
+}

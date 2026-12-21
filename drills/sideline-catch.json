@@ -17,10 +17,10 @@
     "objective": "Brake early enough to gather a pretend pass and hold a stable plant just inside the sideline.",
     "setup": "Put B and C 6 ft apart on a horizontal row. Imagine the sideline 1 ft beyond them toward the top of the map. A sits 3 ft behind their midpoint. Face the line from 2 ft behind A. The space above the line stays empty.",
     "equipment": "3 floor pods. Imagine the line and ball.",
-    "overview": "Use light foot taps. In turns, the next receiver taps blue A for the handoff before the countdown. During play, tap blue when ready. Wait for the pretend pass.\n\nGreen means the pass is coming to that side. Shuffle toward it and gather the imaginary ball with both hands. Slow down before the pod. Plant beside it on the near side of the line. Keep your weight on the floor and brush green with your free toe.\n\nDraw the toe back and freeze as the pod turns yellow. Let yellow go dark before moving away. A second tap on yellow loses the play. After a hold, a red tap or a miss, walk back to blue and reset.",
+    "overview": "Use light foot taps. During play, tap blue when ready. Wait for the pretend pass.\n\nGreen means the pass is coming to that side. Shuffle toward it and gather the imaginary ball with both hands. Slow down before the pod. Plant beside it on the near side of the line. Keep your weight on the floor and brush green with your free toe.\n\nDraw the toe back and freeze as the pod turns yellow. Let yellow go dark before moving away. A second tap on yellow loses the play. After a hold, a red tap or a miss, walk back to blue and reset.",
     "briefing": "Tap blue. Read green, gather the pass and brake early. Plant beside the light, touch it with your free toe and bring that toe back. Freeze through yellow. Walk back for the next pass.",
     "example": "A pass goes left. You tap green B but wobble and tap yellow B again. No point. Next time, plant a little earlier and hold through yellow for one.",
-    "scoring": "Earn 1 for a green tap followed by a quiet yellow beat. Red, a missed pass or tapping yellow earns zero. The app checks taps. Judge your own catch, balance and boundary. Try for the most points in 30 seconds by default. Long hold extends yellow from 1.5 to 2.5 seconds. Plant first. Judge the catch and balance yourself. The lights measure the tap and the wait.",
+    "scoring": "Earn 1 for a green tap followed by a quiet yellow beat. Red, a missed pass or tapping yellow earns zero. The app checks taps. Judge your own catch, balance and boundary. For a timed race, try 30 seconds. Long hold extends yellow from 1.5 to 2.5 seconds. Plant first. Judge the catch and balance yourself. The lights measure the tap and the wait.",
     "coaching": "If momentum carries you over the line, shorten the last two steps. Keep the hips over the plant foot and the ball close to your chest.",
     "variation": "Allow more time for a wide pass. Choose Long hold to work on freezing after the catch.",
     "adaptation": "On a bigger floor, move the side pods out another foot or two each. Keep the sideline the same distance beyond them. Keep the approach short enough to stop beside each light."
@@ -51,7 +51,12 @@
     "longHold": {"type":"boolean","label":"Long hold","default":false},
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":2100,"pace":[3450,1700]}
   },
-  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "match": {
+    "durationSeconds": "=setting.seconds",
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"ready":"ready"}
+  },
   "scoreboard": {"show":["points"],"rankBy":"points"},
   "memory": {"side":{"type":"pod","initial":"B"}},
   "start": "ready",

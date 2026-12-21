@@ -1,4 +1,4 @@
-import {fieldNames} from "./source-schema.js";
+import {fieldNames} from "./source-schema.js?v=97";
 import { check, fields, id, label, list } from "./checks.js?v=23";
 
 const choices = {

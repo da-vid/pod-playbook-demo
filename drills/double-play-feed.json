@@ -21,7 +21,7 @@
     "overview": "Start with the ball at the coach. When both players are set, the coach selects Next grounder. The fielder calls the release out loud. Green A means an underhand feed. Gold B means a short overhand throw.\n\nWatch the ball from the roll onward. For green, angle the roll toward the base so the fielder closes to easy flipping range. For gold, roll away from the base so a compact throw covers the extra distance. Come through the ball and make the called play to the receiver covering the practice base. The receiver secures the ball in contact with the base and shows control. Stop at the first out.\n\nWith Score reps on, the coach scores the play. Roll the ball back by way of the fielder, reset both players and wait for Next grounder. Trade jobs halfway through. Chase two points per play as a pair.",
     "briefing": "Call green feed or gold throw. Eyes to the ball. Give your partner a clean catch on the base. Show the out, then roll it back through the fielder. Switch jobs halfway.",
     "example": "Gold B lights. You field cleanly and make a short overhand throw, but your partner must leave the base to catch it. With scoring on, that’s Incomplete for one point.",
-    "scoring": "Practice counts plays. With Score reps on, choose 3–40 plays, default 10. Clean out earns 2 for a clean pickup, the called release and a controlled catch on the base. Incomplete earns 1 if the pair secures the ball but misses the base, bobbles or uses the wrong release. Error earns 0 if the ball gets away or no feed is made. Each coach ruling counts one play. The pair shares the total.",
+    "scoring": "Practice counts plays. For a fixed set, choose 3–40 plays. Clean out earns 2 for a clean pickup, the called release and a controlled catch on the base. Incomplete earns 1 if the pair secures the ball but misses the base, bobbles or uses the wrong release. Error earns 0 if the ball gets away or no feed is made. Each coach ruling counts one play. The pair shares the total.",
     "coaching": "Keep the underhand hand visible through release. On the short throw, stay compact and find the receiver’s chest. A receiver pulled off the base should secure the ball first.",
     "variation": "Regular sets alternate underhand and overhand, starting underhand. Turn on Mixed calls to make the next release unpredictable. Either call can repeat.",
     "adaptation": "Bring the base closer for younger players. In a larger space, move the coach back for a longer grounder while keeping both releases comfortable. Move the signals out with any wider roll lane and keep the return inside the clear paths."
@@ -61,7 +61,11 @@
     "challenge": {"label":"Mixed calls","type":"boolean","default":false},
     "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
+  "match": {
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"plays"}
+  },
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
   "controls": {"next":"Next grounder","out":"Clean out","partial":"Incomplete","error":"Error"},

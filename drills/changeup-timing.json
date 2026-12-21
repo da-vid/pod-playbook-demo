@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Load and Tap",
   "scope": "match",
-  "instructions": "Tap white C to begin each pitch. Purple B starts a small load. Stay back on gold A, even if B turns blue for a changeup. Tap A only when green. Score one on either pitch. Lose one for jumping, zero for a late read. Reset at white C and beat your best score.",
+  "instructions": "Tap blue C to begin each pitch. Purple B starts a small load. Stay back on gold A, even if B turns blue for a changeup. Tap A only when green. Score one on either pitch. Lose one for jumping, zero for a late read. Reset at blue C and beat your best score.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Hitting","Timing","Pitch recognition"],
@@ -10,15 +10,15 @@
     "intensity": "Low",
     "supervision": "Independent"
   },
-  "practice": {"maxPlayers":12,"startPod":"A"},
+  "practice": {"maxPlayers":12,"startPod":"C"},
   "guide": {
     "summary": "Load as the pitcher starts. Wait for green at the plate and tap it, even when a changeup makes you wait longer.",
     "players": "One hitter at a time, up to 12",
     "objective": "Start on time, then keep your weight back until the pitch arrives. Beat your last score without jumping early.",
     "setup": "In a 12 × 10 ft space face B, the far pitcher cue. Place A 2 ft ahead and C 2 ft to your right. For optional tee work, use a separate clear lane to the right, facing the top wall. Place the tee just ahead of your lead hip. Keep pods and bystanders clear of the swing, ball flight and rebounds.",
     "equipment": "Three floor pods. Dry play needs nothing else. Optional separate station with a bat, tee, foam or plastic perforated ball and suitable practice wall or net.",
-    "overview": "For several hitters, tap blue A for the handoff before the countdown. Use light foot taps. Play the timing game empty-handed. Tap white C to call for a pitch.\n\nWhen B turns purple make a small load. A stays gold while you wait. At the first beat, a fastball turns A green. If B turns blue instead, it's a changeup. Stay balanced through one more beat. Commit by tapping A when it turns green. The pods score the timing of the tap. Check the load yourself.\n\nJump early and the pitch is over. Miss the window and reset the same way. Find your balance before you start another pitch with white C.\n\nOptional tee transfer between pitches only. While C waits, move to the separate station, take up the bat and repeat the same rhythm from memory with eyes on the ball. Hit into the practice wall or net. Put the bat down, retrieve and re-tee before returning. After the final pitch the score is set.",
-    "briefing": "White calls for a pitch. Purple means load. Gold means wait. If you see blue, stay back an extra beat. Go on green for one on either pitch.",
+    "overview": "Use light foot taps. Play the timing game empty-handed. Tap blue C to call for a pitch.\n\nWhen B turns purple make a small load. A stays gold while you wait. At the first beat, a fastball turns A green. If B turns blue instead, it's a changeup. Stay balanced through one more beat. Commit by tapping A when it turns green. The pods score the timing of the tap. Check the load yourself.\n\nJump early and the pitch is over. Miss the window and reset the same way. Find your balance before you start another pitch with blue C.\n\nOptional tee transfer between pitches only. While C waits, move to the separate station, take up the bat and repeat the same rhythm from memory with eyes on the ball. Hit into the practice wall or net. Put the bat down, retrieve and re-tee before returning. After the final pitch the score is set.",
+    "briefing": "Tap blue C for a pitch. Purple means load. Gold means wait. If you see blue, stay back an extra beat. Go on green for one on either pitch.",
     "example": "You load on purple. Blue comes up but you tap gold on the first beat and lose one. Next time stay back until A turns green and earn one.",
     "scoring": "Either pitch earns 1 on green. An early tap costs 1. Late or absent taps earn zero. Only tap timing counts.",
     "coaching": "If the front shoulder drifts early, make the load smaller. Hold the same balanced position as long as A is gold.",
@@ -40,7 +40,7 @@
     "pitches": {"label":"Pitches","type":"integer","min":3,"max":24,"default":10},
     "moveMs": {"label":"Time to tap green","type":"integer","unit":"ms","min":650,"default":1000,"max":2500,"pace":[1800,700]}
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {"before":"readySetGo","after":"finish","station":{"count":"pitches","ready":"ready"}},
   "presentation": {"progress":{"metric":"Pitch","total":"=setting.pitches"}},
   "scoreboard": {"show":["points"],"extra":{"Pitch":"=pitches"}},
   "memory": {"pitches":{"type":"integer","min":0,"max":24,"initial":0,"public":true}},
@@ -49,8 +49,8 @@
     "late": {"cue":"miss","instruction":"Too late.","after":[{"ms":300,"go":"ready"}]},
     "lastMiss": {"cue":"miss","instruction":"Time’s up.","after":[{"ms":300,"go":"=end"}]},
     "ready": {
-      "instruction": "Get balanced. Tap white C to start the pitch.",
-      "lights": [{"pods":"C","color":"emphasis"}],
+      "instruction": "Get balanced. Tap blue C to start the pitch.",
+      "lights": [{"pods":"C","color":"instruction"}],
       "on": [{"event":"tap","when":"=pod == 'C'","feedback":"none","go":"load"}]
     },
     "load": {
@@ -58,26 +58,70 @@
       "enter": [{"add":"pitches","by":1}],
       "draw": [{"from":["fast","change"],"weights":[3,2],"as":["pitch"]}],
       "lights": [{"pods":"B","color":"special"},{"pods":"A","color":"attention"}],
-      "on": [{"event":"tap","when":"=pod == 'A'","record":"wrong","points":-1,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A'",
+          "record": "wrong",
+          "points": -1,
+          "go": "=(pitches == setting.pitches) ? end : 'ready'"
+        }
+      ],
       "after": [{"ms":750,"go":"=(draw.pitch == 'fast') ? 'fastball' : 'delay'"}]
     },
     "delay": {
       "instruction": "Changeup. Stay back until green.",
       "lights": [{"pods":"B","color":"instruction"},{"pods":"A","color":"attention"}],
-      "on": [{"event":"tap","when":"=pod == 'A'","record":"wrong","points":-1,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A'",
+          "record": "wrong",
+          "points": -1,
+          "go": "=(pitches == setting.pitches) ? end : 'ready'"
+        }
+      ],
       "after": [{"ms":750,"go":"changeup"}]
     },
     "fastball": {
       "instruction": "Tap green A now.",
       "lights": [{"pods":"A","color":"target"}],
-      "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":1,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? 'lastMiss' : 'late'"}]
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A'",
+          "record": "correct",
+          "points": 1,
+          "go": "=(pitches == setting.pitches) ? end : 'ready'"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "record": "miss",
+          "go": "=(pitches == setting.pitches) ? 'lastMiss' : 'late'"
+        }
+      ]
     },
     "changeup": {
       "instruction": "Tap green A now.",
       "lights": [{"pods":"A","color":"target"}],
-      "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":1,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? 'lastMiss' : 'late'"}]
+      "on": [
+        {
+          "event": "tap",
+          "when": "=pod == 'A'",
+          "record": "correct",
+          "points": 1,
+          "go": "=(pitches == setting.pitches) ? end : 'ready'"
+        }
+      ],
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "record": "miss",
+          "go": "=(pitches == setting.pitches) ? 'lastMiss' : 'late'"
+        }
+      ]
     }
   },
   "scenarios": [
@@ -86,7 +130,7 @@
       "demo": true,
       "choices": ["change"],
       "steps": [
-        {"caption":"White C waits for you to get set.","expect":{"lit":["C"]}},
+        {"caption":"Blue C waits for you to get set.","expect":{"lit":["C"]}},
         {
           "caption": "Tap C. Start a small load on purple without reaching for gold.",
           "tap": "C",
@@ -100,9 +144,13 @@
           "move": {"hitter":[3,8]},
           "expect": {"colors":{"B":"#0000FF","A":"#FFBF00"}}
         },
-        {"caption":"Now A is green. Time to commit.","ms":750,"expect":{"lit":["A"],"colors":{"A":"#00FF00"}}},
         {
-          "caption": "Tap green for one. Balance first, then start again at white.",
+          "caption": "Now A is green. Time to commit.",
+          "ms": 750,
+          "expect": {"lit":["A"],"colors":{"A":"#00FF00"}}
+        },
+        {
+          "caption": "Tap green for one. Balance first, then start again at blue.",
           "ms": 400,
           "tap": "A",
           "move": {"hitter":[3,7.7]},
@@ -116,7 +164,12 @@
       "choices": ["change"],
       "steps": [
         {"tap":"C","move":{"hitter":[4,9.5]},"afterMs":950,"expect":{"state":"delay"}},
-        {"tap":"A","move":{"hitter":[3,8]},"afterMs":350,"expect":{"points":{"player":-1},"state":"ready"}}
+        {
+          "tap": "A",
+          "move": {"hitter":[3,8]},
+          "afterMs": 350,
+          "expect": {"points":{"player":-1},"state":"ready"}
+        }
       ]
     },
     {
@@ -134,11 +187,29 @@
       "choices": ["fast","fast","fast"],
       "steps": [
         {"tap":"C","move":{"hitter":[4,9.5]},"afterMs":850,"expect":{"state":"fastball"}},
-        {"tap":"A","move":{"hitter":[3,8]},"ms":450,"afterMs":1200,"expect":{"phase":"play","points":{"player":1}}},
+        {
+          "tap": "A",
+          "move": {"hitter":[3,8]},
+          "ms": 450,
+          "afterMs": 1200,
+          "expect": {"phase":"play","points":{"player":1}}
+        },
         {"tap":"C","move":{"hitter":[4,9.5]},"afterMs":850,"expect":{"state":"fastball"}},
-        {"tap":"A","move":{"hitter":[3,8]},"ms":450,"afterMs":1200,"expect":{"phase":"play","points":{"player":2}}},
+        {
+          "tap": "A",
+          "move": {"hitter":[3,8]},
+          "ms": 450,
+          "afterMs": 1200,
+          "expect": {"phase":"play","points":{"player":2}}
+        },
         {"tap":"C","move":{"hitter":[4,9.5]},"afterMs":850,"expect":{"state":"fastball"}},
-        {"tap":"A","move":{"hitter":[3,8]},"ms":450,"afterMs":1200,"expect":{"phase":"done","points":{"player":3}}}
+        {
+          "tap": "A",
+          "move": {"hitter":[3,8]},
+          "ms": 450,
+          "afterMs": 1200,
+          "expect": {"phase":"done","points":{"player":3}}
+        }
       ]
     }
   ]

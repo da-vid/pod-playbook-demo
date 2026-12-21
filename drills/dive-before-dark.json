@@ -1,7 +1,7 @@
 {
   "version": 4,
   "name": "Dive Before Dark",
-  "instructions": "Set behind blue. Yellow calls the side. Tap the green wing lightly with your glove before it goes dark. After the rep, tap either pulsing blue center pod to start the next one.",
+  "instructions": "Tap a pulsing blue center pod and get set. Yellow calls the side. Tap the green wing lightly with your glove before it goes dark. After the rep, tap either pulsing blue center pod to start the next one.",
   "scope": "match",
   "tags": {
     "designedFor": ["Softball"],
@@ -23,7 +23,7 @@
     "example": "Yellow left and green near left light together. You tap green in time for one point. Back at center, tap a pulsing blue pod to start the next rep. This time the rear right wing lights. You drop-step to open right, but green goes dark before your glove gets there. The timeout lights play, then you reset on pulsing blue with one point.",
     "scoring": "One point for a glove tap on the current green wing before it goes dark. A timeout plays the standard light sequence, uses one rep and earns zero. Tapping pulsing blue starts the next rep without scoring. Reps sets the length. Pace changes the opening time, the wait for the cue and timed recovery. The default opening window is 3.2 seconds. With faster reaches on, each rep removes another 6 percent of that opening window. Turn off Wait until ready for an automatic reset using Recovery time.",
     "coaching": "Watch the first step and glove reach. If the fielder reaches across their body or lunges only to beat the light, bring the wings in or give them more time. A tap counts arrival. The coach watches the movement. Compare rear hits with rear tries separately on the six-pod court.",
-    "variation": "Wait until ready is on by default. Turn it off to use a timed recovery between reps. For fewer pods choose the four-pod court.",
+    "variation": "Tap either pulsing blue pod before each rep, including the first. Turn off Wait until ready for timed recovery. With acceleration on, the opening reach time returns at the start of each new set.",
     "adaptation": "Treat the map as a starting point. Adjust the two level wings together and the two rear wings together. Keep the rear wings slightly behind the starting line. Rehearse both sides at a relaxed pace before using shorter windows."
   },
   "layout": {
@@ -69,7 +69,13 @@
     "waitReady": {"label":"Wait until ready","type":"boolean","default":true},
     "faster": {"type":"boolean","label":"Shorten each reach by 6% of the opening time","default":false}
   },
-  "match": {"before":"readySetGo","after":"finish","litOnly":true,"pulseChoices":false},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "litOnly": true,
+    "pulseChoices": false,
+    "station": {"ready":"confirm","count":"reps","wait":"waitReady"}
+  },
   "presentation": {
     "accent": "lime",
     "primary": "points",

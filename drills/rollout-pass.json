@@ -66,7 +66,11 @@
     },
     "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
+  "match": {
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"plays","ready":"ready"}
+  },
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
   "memory": {
@@ -79,7 +83,15 @@
     "ready": {
       "instruction": "QB taps blue E when both players are set.",
       "lights": [{"pods":"E","color":"instruction"}],
-      "on": [{"event":"tap","go":"roll","when":"=pod == 'E'","do":[{"add":"play","by":1}]}]
+      "on": [
+        {
+          "event": "tap",
+          "go": "roll",
+          "when": "=pod == 'E'",
+          "do": [{"add":"play","by":1}],
+          "feedback": "none"
+        }
+      ]
     },
     "roll": {
       "instruction": "Roll toward white. Receiver waits for the call.",

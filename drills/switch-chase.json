@@ -162,7 +162,12 @@
     "switchMs": {"label":"Possible switch after","type":"integer","min":200,"max":900,"default":400,"unit":"ms","pace":[700,300]},
     "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1200,"max":8000,"default":2000,"pace":[3600,1400]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "station": {"ready":"reset"}
+  },
   "memory": {"first":{"type":"pod","initial":"B"},"second":{"type":"pod","initial":"C"}},
   "start": "reset",
   "states": {

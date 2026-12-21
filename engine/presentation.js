@@ -1,4 +1,4 @@
-import {fieldNames} from "./source-schema.js";
+import {fieldNames} from "./source-schema.js?v=97";
 import { check, fields, integer } from "./checks.js?v=23";
 
 // Format 3 authors select public components. State-to-sound bindings stay local.
@@ -55,10 +55,11 @@ export function validatePresentation(d) {
 
 export function arenaView(snapshot,settings) {
   const {definition:d,turn}=snapshot,p=d.presentation ?? {};
+  const bounded=!snapshot.continuous && !(d.match.station?.count && snapshot.remaining!=null);
   const arena={rival:p.rival ?? "coral",accent:p.accent ?? "lime",ranked:!snapshot.cueOnly && !!(snapshot.series || d.scoreboard.rankBy),
     active:turn?.active ?? [],next:turn?.next,owner:turn?.owner,opening:turn?.opening};
   if(snapshot.cueOnly && d.match.grading){
-    if(p.progress){
+    if(bounded && p.progress){
       const total=p.progress.total;
       arena.progress={metric:"practiceReps",total:typeof total==="string" ? settings[total.slice(10)]??d.settings[total.slice(10)].default : total};
     }
@@ -77,7 +78,7 @@ export function arenaView(snapshot,settings) {
     arena.bank=true;
     arena.canBank=p.bankStates.includes(snapshot.state) && !snapshot.feedback && snapshot.cueAge==null;
   }
-  if (p.progress && !(snapshot.physical && p.progress.metric==="bestMs")) {
+  if (bounded && p.progress && !(snapshot.physical && p.progress.metric==="bestMs")) {
     const {metric,total}=p.progress;
     const k=typeof total==="string" && total.slice(10);
     arena.progress={metric,total:k ? settings[k] ?? d.settings[k].default : total};

@@ -1,12 +1,13 @@
-import {localTransition} from "./parallel.js?v=95";
+import {localTransition} from "./parallel.js?v=97";
 import { FINISH_MS } from "./visual-cues.js?v=79";
-import { sampleChoice } from "./random-draw.js";
-import { newLane, enter, tapLane, expire } from "./transitions.js?v=95";
-import { durationSeconds, repGoal } from "./format-3.js?v=95";
+import { sampleChoice } from "./random-draw.js?v=97";
+import { newLane, enter, tapLane, expire } from "./transitions.js?v=97";
+import { durationSeconds, repGoal } from "./format-3.js?v=97";
 
-export function createLaneSession(definition, settings, render, clock, choose, nextRunId) {
-  const goal=repGoal(definition,settings);
-  const duration=goal ? Infinity : durationSeconds(definition, settings)*1000;
+export function createLaneSession(definition, settings, render, clock, choose, nextRunId, session={}) {
+  const mode=definition.match.station && session.mode;
+  const goal=mode==="continuous" || mode==="time" ? null : repGoal(definition,settings);
+  const duration=goal || mode==="continuous" ? Infinity : mode==="time" ? session.seconds*1000 : durationSeconds(definition, settings)*1000;
   const fresh = () => definition.lanes.map(lane => newLane(lane, definition.rows[lane.id]));
   // Resolve pre-run options once. Never mutate the portable drill or change
   // a deadline halfway through a lane.
@@ -52,7 +53,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
     const leaders = definition.scoreboard.rankBy ? scores.filter(s => s.points === best).map(s => s.id) : [];
     const effect = phase === "finish" ? "finish" : phase === "countdown" ? "readySetGo" : null;
     const elapsedMs = pausedAt ?? elapsed();
-    render({ definition, phase, effect, runId: context.runId, elapsedMs, remaining: goal ? null : duration - elapsedMs,
+    render({ definition, phase, effect, runId: context.runId, elapsedMs, remaining: !Number.isFinite(duration) ? null : duration - elapsedMs,
       ...(goal && {repGoal:goal}),
       lanes: structuredClone(lanes.map(({resume, mixes, deal, local, ...lane}) => phase === "paused" ? {...lane,lights:[]} : lane)), scores, leaders });
   }
@@ -89,6 +90,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
 
   function stop() {
     if (!active()) return;
+    pausedAt ??= elapsed();
     clearCues();
     phase = "stopped";
     publish();

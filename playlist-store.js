@@ -1,7 +1,7 @@
-import {playlist} from "./playlists.js?v=88";
-import {parseDraft} from "./drill-drafts.js?v=95";
+import {playlist} from "./playlists.js?v=97";
+import {parseDraft} from "./drill-drafts.js?v=97";
 import {sourceFor} from "./engine/plan-source.js";
-import {catalog} from "./game-settings.js?v=83";
+import {catalog} from "./game-settings.js?v=97";
 
 export function playlistCards(saved){
   return saved.map(list=>({

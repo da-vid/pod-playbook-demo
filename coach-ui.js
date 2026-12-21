@@ -1,4 +1,4 @@
-import {librarySelection} from "./starter-library.js?v=93";
+import {librarySelection} from "./starter-library.js?v=97";
 // Shared line icons. All paths are local constants. Button names remain available
 // when the compact toolbar hides its text.
 export const paths={
@@ -26,13 +26,18 @@ export const paths={
   equalizer:"M3 10v4m4-9v14m5-17v20m5-15v10m4-8v6",
   back:"M20 12H4m7-7-7 7 7 7"
 };
-export function iconButton(button,icon,name,only=false){
+export function lineIcon(icon){
   const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
   svg.setAttribute("viewBox","0 0 24 24");
   svg.setAttribute("aria-hidden","true");
   const line=document.createElementNS(svg.namespaceURI,"path");
   line.setAttribute("d",paths[icon]);
   svg.append(line);
+  return svg;
+}
+
+export function iconButton(button,icon,name,only=false){
+  const svg=lineIcon(icon);
   const label=document.createElement("span");
   label.textContent=name;
   button.classList.add("c-icon");
@@ -183,7 +188,7 @@ export function paceControl(specs,settings,fields){
   }
   group.append(title,slider,bounds);
   toggle.className="c-link";
-  toggle.textContent="Advanced timing";
+  toggle.textContent="Fine-tune timing";
   panel.id="c-pace-details";
   toggle.setAttribute("aria-controls",panel.id);
   function expand(on){
@@ -217,6 +222,7 @@ export function paceControl(specs,settings,fields){
   standard.textContent="Restore standard pace";
   standard.onclick=()=>{slider.value=0;slider.oninput();};
   panel.append(standard);
+  if(fields.size===1){sync();return [group,panel];}
   expand(sync());
   return [group,toggle,panel];
 }

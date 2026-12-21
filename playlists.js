@@ -19,6 +19,7 @@ export function playlist(list={items:[]},changed=()=>{}){
       if(fresh)list={items:[]};
       if(list.finished)list.cursor=id;
       list.items.push(row);
+      delete list.closed;
       edit();
       return id;
     },
@@ -38,7 +39,13 @@ export function playlist(list={items:[]},changed=()=>{}){
     choose(id){
       if(find(id)<0)return;
       list.cursor=id;
+      delete list.closed;
       delete list.finished;
+      changed();
+    },
+    close(){
+      if(!list.items.length)return;
+      list.closed=true;
       changed();
     },
     finish(){

@@ -51,7 +51,7 @@
           "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Place A and C 6 ft apart, 2 ft from the front edge. Center home B 6 ft behind them. Repeat with D and F in front of E. Start just in front of your home pod with the ball a stride ahead.",
           "equipment": "Six floor pods. Two soccer balls.",
           "overview": "Roll the ball back with your sole, then push diagonally toward green. Stop the ball just inside the light and tap with your free foot. Dribble back and tap your blue home pod to score. If either light expires, bring the ball home and tap yellow to reset.",
-          "scoring": "Tap green to open the return. Tap blue in time to earn 1 point. Yellow gives you a fresh start with no point. Win by completing the most trips. The default turn is 45 seconds with 5 seconds each way. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+          "scoring": "Tap green to open the return. Tap blue in time to earn 1 point. Yellow gives you a fresh start with no point. Win by completing the most trips. Try a 45-second turn with 5 seconds each way. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
           "adaptation": "In a larger space widen the wings to 8 ft apart and move home 7 ft behind their midpoint. Leave at least 3 ft beyond each pod. Keep the longer windows."
         },
         "scenarios": [
@@ -80,7 +80,10 @@
               }
             ]
           },
-          {"name":"Independent timeouts","steps":[{"ms":8000,"expect":{"points":{"solo":0,"second":0}}}]}
+          {
+            "name": "Independent timeouts",
+            "steps": [{"ms":8000,"expect":{"points":{"solo":0,"second":0}}}]
+          }
         ]
       }
     ]
@@ -94,7 +97,7 @@
     "overview": "Start each V just inside home. Read green, roll the ball back toward your feet with your sole, then push it out on the diagonal to that wing. Stop the ball short of the light and tap lightly with your free foot.\n\nTurn and carry back to blue B. Stop just inside B, tap it for a point and face forward. Look for green again. If either light expires, bring the ball to yellow B and touch it for a fresh start. Keep your weight off the lights.\n\nTaking turns? Each player taps blue B before the countdown. Once the turn starts, blue means finish the trip.",
     "briefing": "Pull back, push to green. Stop short and tap with your free foot. Turn with the ball, come home and touch blue to score. Yellow means come home and reset.",
     "example": "A lights green. Pull back and push left, stop and tap A. If blue turns yellow before you return, finish at B anyway. Tap yellow for zero and read the next green.",
-    "scoring": "Tap green to open the return. Tap blue in time to earn 1 point. Yellow gives you a fresh start with no point. Win by completing the most trips. The default turn is 45 seconds with 5 seconds each way. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+    "scoring": "Tap green to open the return. Tap blue in time to earn 1 point. Yellow gives you a fresh start with no point. Win by completing the most trips. Try a 45-second turn with 5 seconds each way. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
     "coaching": "If the first touch goes straight sideways, cue “sole back to your laces, then out past your shoulder.”",
     "variation": "Add time for a wider V. Keep the pull distinct as you speed up.",
     "adaptation": "In a larger space widen the wings to 8 ft apart and move home 7 ft behind their midpoint. Leave at least 3 ft beyond each pod. Keep the longer windows. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
@@ -131,7 +134,13 @@
     "seconds": {"label":"Turn length","type":"integer","unit":"s","min":15,"max":300,"default":45},
     "moveMs": {"label":"Time each way","type":"integer","unit":"ms","min":3500,"default":5000,"max":10000,"pace":[9000,3500]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","tapFeedback":false},
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "station": {}
+  },
   "start": "pull",
   "states": {
     "pull": {

@@ -1,4 +1,4 @@
-import { endpoint, facing } from "./engine/playbook.js";
+import { endpoint, facing } from "./engine/playbook.js?v=97";
 
 const paths={
   move:["Movement","#c6fb91",""],return:["Return","#c6fb91","7 5"],

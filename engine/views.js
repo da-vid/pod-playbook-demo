@@ -1,4 +1,4 @@
-import { arenaView } from "./presentation.js?v=95";
+import { arenaView } from "./presentation.js?v=97";
 // Separate projections. The virtual court is private to the coach.
 export function courtView(snapshot) {
   return snapshot.lanes.flatMap(lane => lane.pods.map(pod => {
@@ -13,7 +13,7 @@ export function courtView(snapshot) {
   }));
 }
 
-export function publicView({ definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet, repGoal, teamBest, cueOnly }) {
+export function publicView({ continuous, definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet, repGoal, teamBest, cueOnly }) {
   const ungraded=cueOnly && definition.match.grading;
   const show = ungraded ? [] : definition.scoreboard.show;
   // Project just the active public message, never the source state or other choices.
@@ -23,6 +23,7 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
   }
   return {
     title: definition.name, phase, remaining,
+    ...(continuous && {continuous:true}),
     elapsedMs: definition.training?.score==="closest" && scores.every(s=>s.tool.order==null) ? 0 : elapsedMs, runId: runId ?? 0,
     ...(repGoal && {repGoal}),
     ...(repGoal && definition.match.repSet.accuracy && {accuracy:true}),
@@ -95,12 +96,13 @@ export function resultText(view) {
 
 // Only extrapolate presentation time. The runner owns every phase change.
 export function viewTime(view, age) {
-  const seconds = Math.ceil(Math.max(0, view.remaining - (view.phase === "play" ? age : 0)) / 1000);
+  const up=view.continuous && !view.waiting;
+  const seconds = up ? Math.floor((view.elapsedMs+(view.phase==="play" ? age : 0))/1000) : Math.ceil(Math.max(0, view.remaining - (view.phase === "play" ? age : 0)) / 1000);
   const clock = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   const stage = view.waiting && view.phase==="play" ? "Up next" : view.phase === "countdown" ? (age < 1000 ? "Ready" : "Set")
     : view.phase === "play" && view.showGo && view.elapsedMs + age < 650 ? "Go"
     : ({ idle: "Ready", play: "Live", paused: "Paused", stopped: "Stopped", finish: "Finish", done: "Final" })[view.phase];
-  return { clock: view.remaining === null ? "" : clock, stage };
+  return { clock: !up && view.remaining === null ? "" : clock, stage };
 }
 
 // Sequence spans all runs within one private channel. Refresh reuses the

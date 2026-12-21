@@ -1,5 +1,5 @@
-import {sportPath} from "./sport-picker.js?v=85";
-import {button,make,dragShelf,collections} from "./coach-ui.js?v=93";
+import {sportPath} from "./sport-picker.js?v=97";
+import {button,make,dragShelf,collections} from "./coach-ui.js?v=97";
 
 const shortcuts=[
   ["Training Tools","Training Tools","training","training"],["Agility","Agility & footwork","agility"],["Reaction","Reaction & decisions","reaction"],

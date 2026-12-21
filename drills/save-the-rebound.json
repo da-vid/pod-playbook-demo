@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Save the Rebound",
   "scope": "match",
-  "instructions": "Tap white B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle. Practice counts plays.",
+  "instructions": "Tap blue B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle. Practice counts plays.",
   "tags": {
     "designedFor": ["Soccer"],
     "skills": ["Goalkeeping","Footwork"],
@@ -17,8 +17,8 @@
     "objective": "Recover your balance in time for a second save.",
     "equipment": "3 floor pods. No ball.",
     "setup": "Face the row from behind B, between the left post A and right post C. Stay behind the row and make saves at a natural height.",
-    "overview": "Tap white B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle. Each pair includes a single and a double in random order. An extra play is a single. Turn on Wait until ready to start each play from white B.",
-    "briefing": "Tap white B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle.",
+    "overview": "Tap blue B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle. Each pair includes a single and a double in random order. An extra play is a single. Turn off Wait until ready for automatic starts.",
+    "briefing": "Tap blue B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle.",
     "example": "Green left, then gold right. Recover across goal and make the second save. Together they count as one play.",
     "scoring": "Practice counts plays. With Score reps on, take your time and give green A a light foot tap for saving the whole play (+1), or red C for a miss (0).",
     "coaching": "Recover your stance after the first save so you can go either way.",
@@ -64,14 +64,15 @@
       "default": 2500,
       "pace": [4100,2000]
     },
-    "waitReady": {"type":"boolean","label":"Wait until ready","default":false},
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":true},
     "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
   "match": {
     "before": "readySetGo",
     "after": "finish",
     "tapFeedback": false,
-    "grading": {"enabled":"=setting.scoreReps","counter":"play"}
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"},
+    "station": {"count":"plays","ready":"ready","wait":"waitReady","repeat":"reset"}
   },
   "start": "ready",
   "states": {
@@ -80,8 +81,8 @@
       "after": [{"ms":"=setting.resetMs","go":"shot"}]
     },
     "ready": {
-      "instruction": "Set in the middle and tap white.",
-      "lights": [{"pods":"B","color":"emphasis"}],
+      "instruction": "Set in the middle and tap blue.",
+      "lights": [{"pods":"B","color":"instruction"}],
       "on": [{"event":"tap","when":"=pod == 'B'","feedback":"none","go":"shot"}]
     },
     "shot": {
@@ -150,7 +151,8 @@
           "expect": {"state":"reset"}
         }
       ],
-      "choices": ["A","double","C"]
+      "choices": ["A","double","C"],
+      "settings": {"waitReady":false}
     },
     {
       "name": "Score reps",
@@ -181,17 +183,18 @@
         }
       ],
       "choices": ["A","double","C"],
-      "settings": {"scoreReps":true}
+      "settings": {"scoreReps":true,"waitReady":false}
     },
     {
       "name": "Miss",
       "steps": [{"tap":"B"},{"ms":5100,"tap":"C","expect":{"points":{"saves":0}}}],
-      "settings": {"scoreReps":true}
+      "settings": {"scoreReps":true,"waitReady":false}
     },
     {
       "name": "Practice without scoring",
       "steps": [{"tap":"B"},{"ms":4600,"expect":{"state":"reset"}},{"ms":4900,"expect":{"state":"reset"}}],
-      "choices": ["A","double","C","C","single"]
+      "choices": ["A","double","C","C","single"],
+      "settings": {"waitReady":false}
     }
   ],
   "memory": {"play":{"type":"integer","initial":0,"min":0,"max":100,"public":true}},

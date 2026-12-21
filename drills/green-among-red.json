@@ -101,7 +101,8 @@
     "durationSeconds": "=setting.seconds",
     "after": "finish",
     "tapFeedback": false,
-    "repSet": {"fixed":"=setting.fixedReps","count":"=setting.reps","accuracy":true}
+    "repSet": {"fixed":"=setting.fixedReps","count":"=setting.reps","accuracy":true},
+    "station": {}
   },
   "start": "wait",
   "states": {

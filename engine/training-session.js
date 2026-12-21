@@ -1,5 +1,5 @@
-import {sampleChoice} from "./random-draw.js";
-import {signalStep} from "./training-signals.js?v=79";
+import {sampleChoice} from "./random-draw.js?v=97";
+import {signalStep} from "./training-signals.js?v=97";
 import {FINISH_MS,palette} from "./visual-cues.js?v=79";
 import {resultLights,FEEDBACK_MS,pulse} from "./feedback.js?v=79";
 

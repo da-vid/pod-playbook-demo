@@ -1,11 +1,11 @@
-import {updatePlan} from "./library-refresh.js";
-import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=95";
-import { confirmDiscard } from "./coach-ui.js?v=93";
-import { bindCopy } from "./coach-copy.js?v=95";
-import { drafts } from "./library-drafts.js";
-import {button,make} from "./coach-ui.js?v=93";
-import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=95";
-import { cover } from "./coach-art.js?v=46";
+import {updatePlan} from "./library-refresh.js?v=97";
+import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=97";
+import { confirmDiscard } from "./coach-ui.js?v=97";
+import { bindCopy } from "./coach-copy.js?v=97";
+import { drafts } from "./library-drafts.js?v=97";
+import {button,make} from "./coach-ui.js?v=97";
+import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=97";
+import { cover } from "./coach-art.js?v=97";
 
 const hints = {
   discover: ["Describe your players, space and goal", "Share the pods, equipment and space you have. Your AI will suggest a few games and work through a round with you.", "Two softball players, six floor pods, 12 × 10 ft. I want a competition that trains a quick first step."],
@@ -21,7 +21,7 @@ export function bindCoachAuthor({personal,$,rows,connected,change,libraryTitle,l
   let guide, entry, generation=0;
   async function readGuide() {
     if (!guide) {
-      const response=await fetch("drills/authoring.md?v=95");
+      const response=await fetch("drills/authoring.md?v=97");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guide=await response.text();
     }

@@ -7,6 +7,8 @@ const paths=new Map([
   ["flag football","M3 21Q1 1 21 3Q23 23 3 21ZM4 13l7 7M13 4l7 7M9 15l6-6m-6 3 3 3m0-6 3 3"],
   ["soccer",ball+"M12 7l5 3-2 6H9l-2-6ZM12 7V3M7 10 3 9m6 7-2 4m8-4 2 4m0-10 4-1"],
   ["softball","M3 9V3h18v6L12 21ZM8 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0Z"],
+  ["volleyball",ball+"M12 12Q11 7 7 4M12 12Q17 11 21 9M12 12Q10 17 6 19M3 9Q7 7 11 8M17 4Q17 8 15 11M12 21Q16 17 16 11"],
+  ["beach volleyball",ball+"M12 12 7 4M12 12 21 9M12 12 6 19M3 10Q7 8 10 9M17 4 15 11"],
   ["tennis",ball+"M3 14Q15 15 14 3M10 21Q9 9 21 10"]
 ]);
 export const sportPath=value=>paths.get(value.toLowerCase())??trophy;

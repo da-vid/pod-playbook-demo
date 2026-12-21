@@ -11,14 +11,12 @@
 #c-pl-added:not(.ar-sr) {flex-basis:100%;color:#973d2c}
 #coach #c-list .c-tile .c-copy {padding-right:3.8rem}
 #coach #c-queue {
-  position:fixed; bottom:calc(.8rem + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%);
-  width:min(29rem,94vw); z-index:6; display:flex; align-items:center; gap:.3rem;
-  background:#143c32; border:1px solid #36594a; box-shadow:0 8px 24px #102d2940;
-  padding:.4rem; border-radius:18px;
+  display:flex; align-items:center; gap:.3rem; background:#143c32; color:white;
+  padding:.35rem; border-radius:26px; min-width:0;
 }
 #coach #c-queue-view {flex:1; display:flex; align-items:center; gap:.55rem; padding:.4rem .65rem; color:white; background:transparent; border:none; text-align:left}
 #c-queue-view>span {color:#cbf58c; font-size:1.4rem}
-#coach #c-queue-go {background:#cbf58c; color:#123b30; border:none; flex:none}
+#coach #c-queue-go {background:#cbf58c; color:#123b30; border:none; flex:none; border-radius:22px}
 @media(max-width:400px){
   #coach #c-queue button {font-size:.83rem; padding:.4rem .5rem}
 }

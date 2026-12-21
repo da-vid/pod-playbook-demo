@@ -12,7 +12,7 @@
     "equipment": "6 floor pods.",
     "briefing": "Watch two blues. On white, tap the first spot. On yellow, tap the second. Back to center for the next pair.",
     "example": "B flashes blue, then F. Wait for white and tap B. On yellow you tap E by mistake. E flashes red. No point. Return to center. Next you see A, then D. On white tap A, on yellow tap D. That's one point after two routes.",
-    "scoring": "Each correct pair earns 1 point. Highest score wins. The default is 10 routes with 3 seconds per tap. Relaxed pace gives you more time to reach each stop.",
+    "scoring": "Each correct pair earns 1 point. Highest score wins. Try 10 routes with 3 seconds per tap. Relaxed pace gives you more time to reach each stop.",
     "coaching": "Watch for a player leaning too soon. Cue “See both, wait for white.”",
     "variation": "Widen the U outdoors and choose Relaxed pace.",
     "adaptation": "Narrow the U if getting back to center takes more than three seconds."
@@ -170,7 +170,7 @@
     "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]},
     "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":3000,"pace":[4950,2400]}
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {"before":"readySetGo","after":"finish","station":{"count":"routes","repeat":"resetFeet"}},
   "memory": {
     "firstPod": {"type":"pod","initial":"A"},
     "secondPod": {"type":"pod","initial":"B"},

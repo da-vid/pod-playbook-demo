@@ -1,9 +1,9 @@
 // Advisory checks on validated execution plans. Keep this outside validation,
 // scoring and live play, and keep every finding traceable to one court.
-import {layouts} from "./engine/practice.js?v=95";
-import {runScenarios} from "./engine/scenarios.js?v=95";
+import {layouts} from "./engine/practice.js?v=97";
+import {runScenarios} from "./engine/scenarios.js?v=97";
 import {pulsePeriod} from "./engine/feedback.js?v=79";
-import {authorPrompt} from "./authoring.js?v=95";
+import {authorPrompt} from "./authoring.js?v=97";
 
 const taps=s=>(s.on??[]).filter(r=>r.event==="tap");
 const hit=r=>["correct","hit"].includes(r.record);
@@ -53,6 +53,13 @@ function signals(d,name,state,add){
       /\b(return to|walk back|get up|back to (the )?(start|center)|reset at)\b/i.test(state.instruction??""))
     note("recovery","Allow time to reset","The return instruction lasts only "+fmt(delay/1000)+" s before the next state.",
       "Check the total time before the next action. Consider adjustable recovery or a ready tap.");
+  const station=d.match.station;
+  if(station?.ready===name && !lamps.some(l=>["instruction","#0000FF"].includes(l.color)))
+    note("start-color","Match the spoken instruction","The app announces a blue start but the gate has no blue light.",
+      "Pulse the start pod in the instruction color and keep reference lights steady.","check");
+  if(station && d.settings?.waitReady && !station.wait && ready(name,state) && station.ready!==name)
+    note("start-consistency","Check the first rep","A later rep waits for a player but the first may launch automatically.",
+      "Set match.station.ready and wait so the same rule applies from rep one.");
   if(!rules.length || d.match.repSet)return;
   if(!state.after && !state.instruction && !d.timers && !d.zones)
     note("wait-instruction","Explain the wait","Play waits for a tap without a live instruction.",

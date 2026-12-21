@@ -1,5 +1,5 @@
-import {actions,forms,trainingOptions,trainingPractice,trainingVariant,turnsPractice} from "./source-schema.js";
-import {trainingPlan} from "./training.js?v=95";
+import {actions,forms,trainingOptions,trainingPractice,trainingVariant,turnsPractice} from "./source-schema.js?v=97";
+import {trainingPlan} from "./training.js?v=97";
 
 const object=v=>v!==null && typeof v==="object" && !Array.isArray(v);
 const text=v=>typeof v==="string" && !!v.trim();

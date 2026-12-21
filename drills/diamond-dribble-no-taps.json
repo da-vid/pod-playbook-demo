@@ -22,7 +22,7 @@
     "overview": "Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps. If you get there early, hold your position until the next light. You can cross the middle. With several players, the coach starts each turn once the next player is in place.",
     "briefing": "Start in the middle. Move toward green and stop short of the pod. Change direction as soon as another pod lights up, even if you’re still on the way. No taps.",
     "example": "Move forward toward A. B lights up to your right. Turn toward it. If D lights before you reach B, go straight to D.",
-    "scoring": "The turn lasts 45 seconds by default. Cues counts how many targets appeared. There are no points or penalties.",
+    "scoring": "Choose Time for a 45-second turn. Cues counts how many targets appeared. There are no points or penalties.",
     "coaching": "Look for a controlled stop and a quick first step toward the next target.",
     "variation": "Try lateral shuffles, carry a ball, or dribble a soccer ball. With a ball, stop it just short of each light.",
     "adaptation": "Set Time between lights to 3 seconds to start. In a bigger space, spread the pods farther apart and try 5 seconds."
@@ -134,11 +134,7 @@
       "max": 300
     }
   },
-  "match": {
-    "before": "readySetGo",
-    "durationSeconds": "=setting.seconds",
-    "after": "finish"
-  },
+  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","station":{}},
   "memory": {
     "cues": {
       "type": "integer",

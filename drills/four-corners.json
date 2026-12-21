@@ -121,7 +121,7 @@
     "overview": "Start behind A. Tap green, then tap blue at home for a point. If green expires, tap yellow at home to retry that target. Finish the set for two extra points. Use light foot taps. Each target comes up once per set in a shuffled order.",
     "briefing": "Chase green, then return to blue. Yellow means come home for another try at that same target.",
     "example": "You tap B and return to A for one. C times out. Tap yellow A and C comes back. Get C and return to A to score again.",
-    "scoring": "Each successful trip earns 1 on return. The last trip in each set earns 3 instead. The usual turn lasts 30 seconds with 3 seconds to reach green.",
+    "scoring": "Each successful trip earns 1 on return. The last trip in each set earns 3 instead. Try a 30-second turn with 3 seconds to reach green.",
     "coaching": "Turn your hips back toward home as you brake.",
     "variation": "Change the number of targets between rounds.",
     "adaptation": "Leave room behind home for turns. Spread the targets outdoors and allow 5 seconds."
@@ -150,7 +150,14 @@
     "seconds": {"label":"Turn length","type":"integer","min":15,"default":30,"max":300,"unit":"s"},
     "moveMs": {"type":"integer","label":"Time per target","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","litOnly":true,"tapFeedback":false},
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "litOnly": true,
+    "tapFeedback": false,
+    "station": {}
+  },
   "scenarios": [
     {
       "name": "Complete a set",

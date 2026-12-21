@@ -14,7 +14,7 @@
     "overview": "Step up and tap blue A lightly with your foot. Turn to see both lanes. Yellow hints at the pass for 1.2 seconds. Hold the middle. About one time in four the pass switches sides.\n\nWhen green and red appear, turn toward green, cut diagonally and tap it with the nearer foot. After a cut, early yellow tap, red tap or timeout, face blue and press again.\n\nTaking turns? Tap blue A to start your countdown. Get back to the middle before A lights again.",
     "briefing": "Press blue and turn. Hold the middle on yellow. The pass can switch. Cut to green and tap with your foot. Touch yellow or red and you lose that chance. Back to blue.",
     "example": "B lights yellow. Tap it now and you lose the chance. Wait and you might see B turn red. Cut to green C for a point instead.",
-    "scoring": "Green earns 1. Yellow, red or a timeout ends that chance for 0. Default is 30 seconds with 3 seconds per cut from green. The clock keeps running through blue and yellow. The player with the most interceptions wins.",
+    "scoring": "Green earns 1. Yellow, red or a timeout ends that chance for 0. Try 30 seconds with 3 seconds per cut from green. The clock keeps running through blue and yellow. The player with the most interceptions wins.",
     "coaching": "Watch the first step. If the defender leans on yellow, cue “stay square until green.”",
     "variation": "Allow more time to finish a longer diagonal. Keep the turn controlled.",
     "adaptation": "In a wider room, spread B and C another foot each way and keep at least 3 ft clear beyond them. Try the standard window first."
@@ -43,7 +43,12 @@
     "seconds": {"type":"integer","label":"Turn length","unit":"s","min":10,"max":300,"default":30},
     "moveMs": {"label":"Time to cut","type":"integer","unit":"ms","min":2300,"default":3000,"max":7000,"pace":[5400,2300]}
   },
-  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
+  "match": {
+    "durationSeconds": "=setting.seconds",
+    "before": "readySetGo",
+    "after": "finish",
+    "station": {"ready":"press"}
+  },
   "start": "press",
   "states": {
     "press": {

@@ -134,11 +134,8 @@
     "durationSeconds": "=setting.seconds",
     "after": "finish",
     "tapFeedback": false,
-    "repSet": {
-      "fixed": "=setting.fixedReps",
-      "count": "=setting.reps",
-      "home": "B"
-    }
+    "repSet": {"fixed":"=setting.fixedReps","count":"=setting.reps","home":"B"},
+    "station": {}
   },
   "start": "leg1",
   "states": {

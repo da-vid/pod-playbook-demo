@@ -1,5 +1,6 @@
-import { iconButton } from "./coach-ui.js?v=93";
-import { createAudio, preferences, sounds } from "./audio/sound.js?v=81";
+import {startVoice} from "./audio/blue-prompts.js?v=97";
+import { iconButton } from "./coach-ui.js?v=97";
+import { createAudio, preferences, sounds } from "./audio/sound.js?v=97";
 
 // Fixed production mix. Playground stars and audition settings are independent.
 export const arcade=Object.freeze({error:"B",countdown:"B",release:"B",bust:"D"});
@@ -13,6 +14,7 @@ export function soundEvent(prev,s) {
   }
   if (s.phase==="countdown") return prev?.phase!=="countdown" ? "countdown" : undefined;
   if (s.phase!=="play" || prev?.phase==="paused") return;
+  if(prev?.promptBlue && !s.promptBlue)return "go";
   if(s.trainingSound)return s.trainingSound;
   if (s.waiting) return prev?.phase==="play" && !prev.waiting ? "reset" : undefined;
   const p=s.definition.presentation;
@@ -83,22 +85,26 @@ export function coachAudio(root) {
   const failed=()=>{get("audio-status").textContent="Audio unavailable. You can keep playing.";};
   const native=globalThis.webkit?.messageHandlers?.podAudio;
   const audio=createAudio(p,failed,native),live=liveSound(audio,failed);
+  const voice=startVoice(p,native,()=>{get("audio-status").textContent="Spoken cues need an installed English voice.";});
   function sync(){
     iconButton(get("mute"),p.muted ? "mute":"sound",p.muted ? "Unmute":"Mute");
     get("mute").setAttribute("aria-pressed",String(p.muted));
-    for (const group of ["effects","cues"]) get(group).checked=p[group];
+    for (const group of ["effects","cues","speech"]) get(group).checked=p[group];
     get("volume").value=p.volume;
     get("volume-label").textContent=p.volume+"%";
     get("listen").disabled=p.muted || !p.volume || !(p.cues || p.effects);
+    get("test-voice").disabled=p.muted || !p.volume || !p.speech;
   }
   function update(){
+    if(!p.speech || p.muted || !p.volume)voice.cancel();
     sync();
     try { localStorage.setItem(key,JSON.stringify(p)); } catch {}
     try { audio.update(); audio.unlock(); } catch { failed(); }
   }
   get("mute").onclick=()=>{p.muted=!p.muted; update();};
-  for (const group of ["effects","cues"]) get(group).onchange=e=>{p[group]=e.target.checked; update();};
+  for (const group of ["effects","cues","speech"]) get(group).onchange=e=>{p[group]=e.target.checked; update();};
   get("volume").oninput=e=>{p.volume=Number(e.target.value); update();};
+  get("test-voice").onclick=()=>voice.say("start");
   get("listen").onclick=()=>{
     get("audio-status").textContent="";
     try {
@@ -116,7 +122,10 @@ export function coachAudio(root) {
     if (keys.length) window.requestIdleCallback(warm);
   }
   if (!native && window.requestIdleCallback) window.requestIdleCallback(warm);
-  return {...live,unlock:audio.unlock,cue(key,streak=1){
+  return {...live,
+    reset(){voice.reset();live.reset();},
+    show(frame){voice.show(frame);live.show(frame);},
+    unlock:audio.unlock,cue(key,streak=1){
     try {
       if(key==="horn")audio.play("pressure","A",1,true);
       else audio.play(key,arcade[key]??"A",key==="hit"?Math.min(1.75,1+.17*(streak-1)):1);

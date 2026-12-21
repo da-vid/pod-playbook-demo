@@ -1,17 +1,17 @@
-import {openPersonal} from "./library-db.js";
+import {openPersonal} from "./library-db.js?v=97";
 const personal=await openPersonal(message=>document.getElementById("c-storage-warning").textContent=message);
-import {prepare} from "./engine/format-4.js?v=95";
-import { starters } from "./starter-library.js?v=93";
+import {prepare} from "./engine/format-4.js?v=97";
+import { starters } from "./starter-library.js?v=97";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=95";
+import { bindCoach } from "./coach.js?v=97";
 import { effectFrame } from "./pod-effects.js?v=79";
-import { bindRehearsal } from "./rehearsal.js?v=95";
+import { bindRehearsal } from "./rehearsal.js?v=97";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=91";
 import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=91";
 import { lowBattery } from "./pod-health.js";
-import { bindSimulator } from "./drill-simulator.js?v=95";
+import { bindSimulator } from "./drill-simulator.js?v=97";
 import { bindSoftball } from "./softball.js?v=79";
 
 const connection = document.querySelector("#connection");

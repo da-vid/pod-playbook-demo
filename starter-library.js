@@ -8,6 +8,7 @@ export const fundamentals = [
   "double-cut","v-shuffle","box-circuit","crossing-eights","y-break",
   "sprint-return","distance-ladder","l-sprint","zigzag-sprint","short-or-deep",
 ];
+export const indoorVolleyball = ["eyes-up-wall-target","color-call-setter","block-and-peel"];
 export const indoorSoccer = [
   "diamond-dribble","v-pull-and-return","shoulder-check","press-and-cut","save-the-rebound",
 ];
@@ -56,10 +57,11 @@ export const starters = [
   ...indoorFlagFootball,
   ...outdoorFlagFootball,
   ...indoorSoccer,
+  ...indoorVolleyball,
   ...indoorAgility,
   ...fundamentals,
   "green-chase","first-step-showdown","late-call","color-shuffle","bank-or-bust",
-].map(id=>({id,url:"drills/"+id+".json?v=93",...(fundamentals.includes(id) && {collection:"fundamentals"})}));
+].map(id=>({id,url:"drills/"+id+".json?v=96",...(fundamentals.includes(id) && {collection:"fundamentals"})}));
 
 // Keep stable IDs for direct links, pins and saved practice. Group only the
 // discovery surface so each variation can keep its own equipment and rules.

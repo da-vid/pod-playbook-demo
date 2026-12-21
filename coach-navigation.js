@@ -1,4 +1,4 @@
-import {restartGesture} from "./coach-ui.js?v=93";
+import {restartGesture} from "./coach-ui.js?v=97";
 
 // Keep only route data and local occurrence IDs in browser history. Never replay a Start.
 export function coachHistory(history,base,activity=()=>undefined) {
@@ -14,8 +14,8 @@ export function coachHistory(history,base,activity=()=>undefined) {
     current={screen,id,pods,trail,entry,...(same && current.view ? {view:current.view} : {})};
     history[replace ? "replaceState" : "pushState"](current,"",base+query);
   }
-  function back(screen) {
-    const index=current?.trail.lastIndexOf(screen) ?? -1;
+  function back(...screens) {
+    const index=current?.trail.findLastIndex(screen=>screens.includes(screen)) ?? -1;
     if (index<0) return false;
     history.go(index-current.trail.length);
     return true;
@@ -34,16 +34,41 @@ export function coachHistory(history,base,activity=()=>undefined) {
   return {visit,back,browse,home,replace:(screen,id,pods)=>visit(screen,id,pods,true),restore:state=>{current=state;}};
 }
 
+// Leave room below the trigger for controls. On a shallow or scrolled
+// window use the top inset instead of pushing actions below the viewport.
+export function panelOrigin(trigger,width,w,h){
+  const top=trigger.bottom+8;
+  return {left:Math.max(16,Math.min(w-width-16,trigger.right-width)),
+    top:top>=16 && top<=h-320 ? top : 16};
+}
+
 // History entries for overlays must never restart or replace a session.
 export function coachOverlays($,openKit){
   const panels={more:"filter-panel",names:"name-panel",guide:"guide-panel"};
   const dialogs=["drawer","vault","devices","preset-panel","pl-dialog",...Object.values(panels)];
   for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
+  const anchors={"filter-panel":"more",devices:"kit"};
+  function positionPanel(id){
+    const dialog=$(id);
+    if(!anchors[id] || !dialog.open)return;
+    const rect=$(anchors[id]).getBoundingClientRect();
+    const {left,top}=panelOrigin(rect,dialog.offsetWidth,innerWidth,innerHeight);
+    dialog.style.setProperty("--panel-left",left+"px");
+    dialog.style.setProperty("--panel-top",top+"px");
+  }
+  window.addEventListener("resize",()=>Object.keys(anchors).forEach(positionPanel));
   let closingDialog=false,pending;
   function showDialog(id,remember=true) {
-    if (remember) history.pushState({...history.state,overlay:id},"",location.href);
+    const previous=dialogs.find(name=>$(name).open);
+    if(previous===id)return;
+    if(remember){
+      const method=previous?"replaceState":"pushState";
+      history[method]({...history.state,overlay:id},"",location.href);
+    }
+    if(previous)$(previous).close();
     $(id).showModal();
     $(id).scrollTop=0;
+    positionPanel(id);
   }
   for (const id of dialogs) $(id).addEventListener("close",()=>{
     if (history.state?.overlay===id) {
@@ -78,11 +103,12 @@ export function coachOverlays($,openKit){
 
 // A dialog may undo only its own temporary pause. Switching apps while
 // it is open invalidates that permission, even after returning.
-export function playNavigation({$,session,home,launch,screen,paused,pauseForExit,resumeAfterExit}){
+export function playNavigation({$,session,home,launch,screen,paused,pauseForExit,resumeAfterExit,endDrill}){
   $("brand").onclick=event=>{
     if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)return;
     event.preventDefault();
     if(screen()!=="live" && screen()!=="gameplay")return home();
+    if(screen()==="live" && endDrill)return endDrill();
     const dialog=$("leave"),from=screen(),stamp=session.generation;
     const resume=pauseForExit();
     if(screen()!==from)return;
@@ -135,4 +161,61 @@ export function playNavigation({$,session,home,launch,screen,paused,pauseForExit
     else if(wasPlaying)resumeAfterExit();
   };
   return {restart,confirm,cancelHold};
+}
+
+export function coachSwipe(source,x,dx,dy){
+  if(source==="edge" && x<=24 && dx>=64 && dx>2*Math.abs(dy))return "back";
+  if(source==="header" && dy>=64 && dy>2*Math.abs(dx))return "close";
+}
+
+// Limit dismissal to panels whose edits are already applied. Dialogs with
+// explicit Save, Restart or End choices must keep their own exit rules.
+export function coachGestures(root,$,native){
+  const panels=["filter-panel","guide-panel","devices","name-panel"].map($);
+  for(const panel of panels){
+    const outside=e=>{
+      const box=panel.getBoundingClientRect();
+      return e.target===panel && (e.clientX<box.left || e.clientX>box.right ||
+        e.clientY<box.top || e.clientY>box.bottom);
+    };
+    let backdrop=false;
+    panel.addEventListener("pointerdown",e=>{backdrop=e.button===0 && outside(e);});
+    panel.addEventListener("click",e=>{
+      if(backdrop && outside(e))panel.close();
+      backdrop=false;
+    });
+  }
+  const backButton=()=> {
+    if(!native || root.querySelector("dialog[open]"))return;
+    const id={library:"browse",detail:"back",setup:"details",playlists:"pl-back"}[root.dataset.view];
+    if(id && $(id).offsetHeight)return $(id);
+  };
+  let start;
+  root.addEventListener("touchstart",event=>{
+    start=undefined;
+    if(event.touches.length!==1 || event.target.closest("button,a,input,select,textarea,summary,[draggable=true],.n-rail,.c-shelf:not(.expanded),.pl-row"))return;
+    const {clientX:x,clientY:y}=event.touches[0];
+    const panel=event.target.closest("dialog[open]");
+    if(panels.includes(panel) && panel.firstElementChild.contains(event.target)){
+      start={x,y,panel};
+    }else if(x<=24){
+      const back=backButton();
+      if(back)start={x,y,back};
+    }
+  },{passive:true});
+  root.addEventListener("touchcancel",()=>{start=undefined;});
+  root.addEventListener("touchend",event=>{
+    if(!start)return;
+    const {x,y,panel,back}=start;
+    start=undefined;
+    if(event.touches.length)return;
+    const end=event.changedTouches[0];
+    const action=coachSwipe(panel?"header":"edge",x,end.clientX-x,end.clientY-y);
+    if(action==="close" && panel.open)panel.close();
+    if(action==="back" && back===backButton())back.click();
+  },{passive:true});
+  if(native)root.addEventListener("click",event=>{
+    if(!event.isTrusted || !event.target.closest("#c-primary button:not([aria-current]),#c-favorite"))return;
+    window.webkit?.messageHandlers?.podHaptic?.postMessage("selection")?.catch(()=>{});
+  },true);
 }

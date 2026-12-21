@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Round First",
   "scope": "match",
-  "instructions": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
+  "instructions": "Tap blue A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Baserunning"],
@@ -18,8 +18,8 @@
     "objective": "Read the play at first, then stay under control on the turn so you can get back if the coach puts up a stop sign.",
     "setup": "Stand beside A facing first at B. C is beyond first. D marks the curve toward E on the left. Run beside the markers.",
     "equipment": "Five floor pods.",
-    "overview": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
-    "briefing": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
+    "overview": "Tap blue A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
+    "briefing": "Tap blue A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
     "example": "You curve past B on blue. D turns red, so turn back and tap B for 3.",
     "scoring": "Every correct finish earns 1. A wrong finish or timeout earns zero.",
     "coaching": "Read ahead while running. Adjust the first sign to appear just before you reach B.",
@@ -58,18 +58,30 @@
     "quick": {"type":"boolean","default":false,"label":"Earlier sign on the turn"},
     "revealMs": {"label":"First sign after","type":"integer","min":400,"max":1600,"default":800,"unit":"ms"}
   },
-  "match": {"after":"finish"},
+  "match": {"after":"finish","station":{"count":"plays","ready":"ready"}},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
   "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
   "start": "ready",
   "states": {
-    "late": {"cue":"timeout","instruction":"Too late. Walk back to the start.","after":[{"ms":800,"go":"ready"}]},
+    "late": {
+      "cue": "timeout",
+      "instruction": "Too late. Walk back to the start.",
+      "after": [{"ms":800,"go":"ready"}]
+    },
     "lastMiss": {"cue":"timeout","instruction":"Time’s up.","after":[{"ms":800,"go":"=end"}]},
     "ready": {
-      "instruction": "Tap purple A when ready.",
-      "lights": [{"pods":"A","color":"special"}],
-      "on": [{"event":"tap","go":"charge","when":"=pod == 'A'","do":[{"add":"play","by":1}]}]
+      "instruction": "Tap blue A when ready.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [
+        {
+          "event": "tap",
+          "go": "charge",
+          "when": "=pod == 'A'",
+          "do": [{"add":"play","by":1}],
+          "feedback": "none"
+        }
+      ]
     },
     "charge": {
       "instruction": "Drive past B. Read the sign in stride.",
@@ -87,28 +99,52 @@
       "instruction": "Run through first to green C. Tap when balanced.",
       "lights": [{"pods":"C","color":"target","effect":"countdown"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":1},
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : 'ready'",
+          "when": "=pod == 'C'",
+          "record": "correct",
+          "points": 1
+        },
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
-      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
+      "after": [
+        {"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}
+      ]
     },
     "advance": {
       "instruction": "Keep going to green E. Tap when balanced.",
       "lights": [{"pods":"E","color":"target","effect":"countdown"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'E'","record":"correct","points":1},
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : 'ready'",
+          "when": "=pod == 'E'",
+          "record": "correct",
+          "points": 1
+        },
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
-      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
+      "after": [
+        {"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}
+      ]
     },
     "back": {
       "instruction": "Red sign! Return to green B. Tap when balanced.",
       "lights": [{"pods":"B","color":"target","effect":"countdown"},{"pods":"D","color":"avoid"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'B'","record":"correct","points":1},
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : 'ready'",
+          "when": "=pod == 'B'",
+          "record": "correct",
+          "points": 1
+        },
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
-      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
+      "after": [
+        {"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}
+      ]
     }
   },
   "scenarios": [

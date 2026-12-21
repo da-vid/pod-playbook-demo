@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Tag Up",
   "scope": "match",
-  "instructions": "Start with a foot on the bag beside A. Tap purple A. Stay through yellow. On green, drive straight to B and tap it. On blue, hold the bag and confirm with a tap at A. Walk back for the next fly ball.",
+  "instructions": "Start with a foot on the bag beside A. Tap blue A. Stay through yellow. On green, drive straight to B and tap it. On blue, hold the bag and confirm with a tap at A. Walk back for the next fly ball.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Baserunning"],
@@ -18,8 +18,8 @@
     "objective": "Stay connected to the bag until the catch. Make one decisive first move only when the ball is deep enough.",
     "setup": "Set A at the bag and B 3 ft to its right toward the next base. Stand just below A on the map facing B. Keep the floor beside A as your contact spot. Leave the right half of the space open to slow down.",
     "equipment": "Two floor pods only. The bag is a spot on the floor beside A.",
-    "overview": "Start with a foot on the bag beside A. Tap purple A. Stay through yellow. On green, drive straight to B and tap it. On blue, hold the bag and confirm with a tap at A. Walk back for the next fly ball.",
-    "briefing": "Start with a foot on the bag beside A. Tap purple A. Stay through yellow. On green, drive straight to B and tap it. On blue, hold the bag and confirm with a tap at A. Walk back for the next fly ball.",
+    "overview": "Start with a foot on the bag beside A. Tap blue A. Stay through yellow. On green, drive straight to B and tap it. On blue, hold the bag and confirm with a tap at A. Walk back for the next fly ball.",
+    "briefing": "Start with a foot on the bag beside A. Tap blue A. Stay through yellow. On green, drive straight to B and tap it. On blue, hold the bag and confirm with a tap at A. Walk back for the next fly ball.",
     "example": "Green after yellow means leave immediately for B. Blue means keep your foot on the bag and tap A with the other foot.",
     "scoring": "Correct destination earns 2. An early or wrong tap costs 1. A timeout earns zero. The player judges contact with the bag.",
     "coaching": "Load against the bag while the ball is in the air. Keep your eyes up.",
@@ -49,29 +49,46 @@
     "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
     "moveMs": {"label":"Time to tag or hold","type":"integer","unit":"ms","min":1400,"default":2200,"max":6000,"pace":[3950,1550]}
   },
-  "match": {"after":"finish"},
+  "match": {"after":"finish","station":{"count":"plays","ready":"ready"}},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
   "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
   "start": "ready",
   "states": {
-    "late": {"cue":"timeout","instruction":"Too late. Reset beside the bag.","after":[{"ms":800,"go":"ready"}]},
+    "late": {
+      "cue": "timeout",
+      "instruction": "Too late. Reset beside the bag.",
+      "after": [{"ms":800,"go":"ready"}]
+    },
     "lastMiss": {"cue":"timeout","instruction":"Time’s up.","after":[{"ms":800,"go":"=end"}]},
     "ready": {
-      "instruction": "Set up beside the bag. Tap purple A to begin.",
-      "lights": [{"pods":"A","color":"special"}],
-      "on": [{"event":"tap","do":[{"add":"play","by":1}],"when":"=pod == 'A'","go":"flight"}]
+      "instruction": "Set up beside the bag. Tap blue A to begin.",
+      "lights": [{"pods":"A","color":"instruction"}],
+      "on": [
+        {
+          "event": "tap",
+          "do": [{"add":"play","by":1}],
+          "when": "=pod == 'A'",
+          "go": "flight",
+          "feedback": "none"
+        }
+      ]
     },
     "flight": {
       "instruction": "Fly ball! Stay on the bag through yellow.",
       "lights": [{"pods":"A","color":"attention"},{"pods":"B","color":"attention"}],
-      "on": [{"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}],
+      "on": [
+        {"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}
+      ],
       "after": [{"ms":{"range":[1100,3100],"step":100},"go":"catchRead"}]
     },
     "catchRead": {
       "instruction": "Green drive to B. Blue hold at the bag, then confirm at A.",
       "draw": [{"as":["signal"],"from":["#00FF00","#0000FF"]}],
-      "lights": [{"pods":"A","color":"=draw.signal","effect":"countdown"},{"pods":"B","color":"=draw.signal","effect":"countdown"}],
+      "lights": [
+        {"pods":"A","color":"=draw.signal","effect":"countdown"},
+        {"pods":"B","color":"=draw.signal","effect":"countdown"}
+      ],
       "on": [
         {
           "event": "tap",
@@ -82,7 +99,9 @@
         },
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong","points":-1}
       ],
-      "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
+      "after": [
+        {"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}
+      ]
     }
   },
   "scenarios": [

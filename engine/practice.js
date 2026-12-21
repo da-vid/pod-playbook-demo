@@ -1,15 +1,20 @@
-import {fieldNames} from "./source-schema.js";
+import {fieldNames} from "./source-schema.js?v=97";
 import { check, fields, integer, list, id } from "./checks.js";
 import { participantName } from "./roster.js";
 
 // Alternatives inherit mechanics, never references to missing people or pods.
 export function layouts({practice,...base}) {
   const {illustration,guide,scenarios,...common}=base;
-  const variants=(practice?.variants??[]).map(v=>({
+  const variants=(practice?.variants??[]).map(({ready,...v})=>({
     ...common,...v,
+    ...(ready!==undefined && {match:{...base.match,station:{...base.match.station,ready}}}),
     ...(guide || v.guide ? {guide:{...guide,...v.guide}} : {}),
     ...(v.parallel && {scope:"lane",scoreboard:{show:["points"],rankBy:"points"}}),
   }));
+  for(const v of variants)if(v.match?.station && (v.parallel || Object.keys(v.rows).length>1)){
+    v.match={...v.match};
+    delete v.match.station;
+  }
   return [base,...variants];
 }
 
@@ -56,6 +61,7 @@ export function validatePractice(d,validate) {
     for(const [i,v] of p.variants.entries()) {
       const path="practice.variants["+i+"]";
       fields(v,path,fieldNames("variant"));
+      if("ready" in v)check(d.match.station && !v.parallel && Object.keys(v.rows??{}).length===1,path+".ready","use a single station");
       if("guide" in v) fields(v.guide,path+".guide");
       if("parallel" in v) check(v.parallel===true && d.scope==="match" && !p.rotation && !p.partners &&
         defaultPlayers(d)===1 && d.lanes.length===1 && v.lanes?.[0]?.pods?.join()===d.lanes[0].pods.join(),
