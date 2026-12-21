@@ -1,9 +1,9 @@
 import {sourceFor} from "./engine/format-4.js?v=81";
-import { revisionHistory } from "./drill-drafts.js?v=81";
+import { revisionHistory } from "./drill-drafts.js?v=90";
 import { guideLimits } from "./engine/format-3.js?v=81";
 
 // Work against a detached draft. All edits still pass the same JSON preview gate.
-export function bindCopy($,edit,change,apply,reset) {
+export function bindCopy($,edit,change,apply,reset,personal) {
   const form=$("copy-fields");
   function field(host,object,key,title,required=false,limit) {
     const label=document.createElement("label"), input=document.createElement("textarea");
@@ -48,7 +48,7 @@ export function bindCopy($,edit,change,apply,reset) {
     $("history").hidden=true;
     if(!entry.saved) return;
     try {
-      for(const r of revisionHistory(localStorage,entry.revisionId)) {
+      for(const r of revisionHistory(personal,entry.revisionId)) {
         const button=document.createElement("button");
         button.textContent="Preview "+r.definition.name+" · "+new Date(r.savedAt).toLocaleString();
         button.onclick=()=>edit(r.definition);

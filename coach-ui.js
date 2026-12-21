@@ -36,6 +36,28 @@ export function iconButton(button,icon,name,only=false){
 
 export function libraryActivity(storage){
   const key="pod-playbook.library.activity.v1";
+  if(storage?.put){
+    const local=storage.get("device","activity")?.value;
+    const played=new Map(local?.played),runs=new Map(local?.presetRuns);
+    const has=id=>!!storage.get("favorite",id)?.value && !storage.get("favorite",id).deleted;
+    const record=()=>storage.put("device","activity",{played:[...played],presetRuns:[...runs]});
+    return {
+      has, favorites:()=>storage.list("favorite").map(r=>r.id),
+      recent:()=>storage.list("recent").slice(0,10).map(r=>r.id),
+      last:id=>runs.get(id)??played.get(id),
+      toggle(id){if(has(id))storage.remove("favorite",id);else storage.put("favorite",id,true);},
+      forget(id){storage.batch(()=>{storage.remove("favorite",id);storage.remove("recent",id);played.delete(id);runs.delete(id);record();});},
+      launch(id,options,source=id){
+        storage.batch(()=>{
+          storage.put("recent",id,true);
+          if(!options)return;
+          played.set(id,structuredClone(options));
+          if(source===id)runs.delete(source);else runs.set(source,structuredClone(options));
+          record();
+        });
+      }
+    };
+  }
   let stars=new Set(),played=new Map(),presetRuns=new Map();
   try {
     storage??=globalThis.localStorage;
@@ -76,7 +98,7 @@ export function collections(entries,activity){
   const find=ids=>ids.map(id=>lookup.get(id)).filter(Boolean);
   add("Favorites",find(activity.favorites()),true);
   add("Recently played",find(activity.recent()),true);
-  entries=entries.filter(e=>!e.preset && !e.tool);
+  entries=entries.filter(e=>!e.preset && !e.tool && !e.playlist);
   const select=fn=>entries.filter(e=>!isTrainingTool(e) && fn(e.definition.tags??{}));
   add("What’s New",entries.filter(e=>e.fresh));
   add("Training Tools",entries.filter(isTrainingTool),true);

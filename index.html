@@ -11,7 +11,8 @@
   <link rel="stylesheet" href="coach.css?v=85">
   <link rel="stylesheet" href="game-tools.css?v=85">
   <link rel="stylesheet" href="playlists.css?v=88">
-  <script type="module" src="app.js?v=88"></script>
+  <link rel="stylesheet" href="personal.css?v=90">
+  <script type="module" src="app.js?v=91"></script>
   <link rel="stylesheet" href="arena.css?v=83">
   <link rel="stylesheet" href="selects.css?v=85">
 </head>
@@ -330,8 +331,9 @@
       </div>
     </div>
     <div class="c-wrap c-content">
+      <p id="c-storage-warning" role="alert"></p>
       <section id="c-library">
-        <div class="c-line c-title"><h1>Drill library</h1><button id="c-create" class="c-primary">Create with AI</button></div>
+        <div class="c-line c-title"><h1>Drill library</h1><button id="c-vault-open" aria-label="Library tools" title="Library tools" aria-haspopup="dialog">Library tools</button><button id="c-create" class="c-primary">Create with AI</button></div>
         <div class="c-tools">
           <div id="c-filters" role="group" aria-label="Library views">
             <button data-filter="browse" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/></svg>Explore</button>
@@ -363,7 +365,7 @@
         <div class="c-line c-library-footer">
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build 4ac82775</small>
+          <small id="c-version">Build 5483fcef</small>
         </div>
         <div id="c-queue" hidden>
           <button id="c-queue-view"><span aria-hidden="true">☷</span><strong id="c-queue-count" aria-live="polite"></strong></button>
@@ -404,6 +406,7 @@
         </div>
         <h1>Create with AI</h1>
         <p class="c-lede">Use your own AI chat to design a drill. Try it here before you save it.</p>
+        <div id="c-draft-shelf"></div>
         <div id="c-paths" role="group" aria-label="How would you like to start?">
           <button data-intent="discover" aria-pressed="true">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17c0-3-4-4-4-9a7 7 0 0 1 14 0c0 5-4 6-4 9ZM10 21h4M12 17v-6m-2-2 2 2 2-2"/></svg>
@@ -418,6 +421,7 @@
           <div class="c-paper">
             <h2><span>1</span> <label for="c-brief" id="c-brief-label">Describe your idea</label></h2>
             <p id="c-guidance"></p>
+            <details id="c-request" hidden><summary>Original request</summary><p></p></details>
             <textarea id="c-brief" rows="5" aria-describedby="c-guidance"></textarea>
             <div class="c-line"><button class="c-primary" id="c-copy-prompt">Copy AI prompt</button>
               <a id="c-download-prompt" hidden href="#" download="pod-playbook-prompt.md">Download prompt (.md)</a>
@@ -485,6 +489,7 @@
               <button id="c-remove" class="c-link" hidden>Remove from library</button>
             </div>
             <p id="c-review" role="status"></p>
+            <button id="c-related" hidden>Review related updates</button>
             <p id="c-remove-status" role="status"></p>
           </div>
         </div>
@@ -640,6 +645,10 @@
       <div id="c-manual" hidden><label for="c-copy-text">Clipboard unavailable. Copy the selected text.</label><textarea id="c-copy-text" rows="6" readonly></textarea></div>
       <p id="c-message" role="alert"></p>
     </div>
+    <dialog id="c-vault" aria-labelledby="c-vault-heading">
+      <div class="lib-head"><button id="c-vault-back" aria-label="Back">←</button><h2 tabindex="-1" id="c-vault-heading"></h2><button id="c-vault-close" aria-label="Close">×</button></div>
+      <div id="c-vault-body"></div><p role="status" id="c-vault-note"></p>
+    </dialog>
     <dialog id="c-pl-dialog" aria-labelledby="c-pl-question">
       <form id="c-pl-form">
         <h2 id="c-pl-question"></h2><p id="c-pl-help"></p>
@@ -669,6 +678,7 @@
     <dialog id="c-preset-panel" class="c-panel" aria-labelledby="c-preset-title">
       <form method="dialog" class="c-line"><h2 id="c-preset-title">Save preset</h2><button aria-label="Close">×</button></form>
       <label>Preset name<input id="c-preset-name" maxlength="48" autocomplete="off" placeholder="Tuesday warmup"></label>
+      <label id="c-remember-row" hidden><input type="checkbox" id="c-remember-names"> Remember names in this private preset</label>
       <p id="c-preset-error" role="alert"></p>
       <div class="c-actions"><button class="c-primary" id="c-preset-update">Update preset</button><button id="c-preset-copy">Save</button><button id="c-preset-delete">Delete</button></div>
     </dialog>

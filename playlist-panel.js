@@ -1,9 +1,9 @@
 import {dragRows} from "./playlist-drag.js";
-import {pinEntry,playlistStore} from "./playlist-store.js?v=88";
-import {make,button} from "./coach-ui.js?v=86";
+import {pinEntry,playlistStore} from "./playlist-store.js?v=90";
+import {make,button} from "./coach-ui.js?v=90";
 
-export function playlistPanel({$,browse,show,play,showDialog}){
-  const store=playlistStore(undefined,bar);
+export function playlistPanel({personal,$,activity,browse,show,play,showDialog}){
+  const store=playlistStore(personal,bar);
   const q=store.queue;
   function bar(){
     const size=q.list.items.length;
@@ -153,14 +153,26 @@ export function playlistPanel({$,browse,show,play,showDialog}){
   function savedRow(saved){
     const line=make("div",undefined,"pl-template");
     const active=q.list.origin===saved.id;
-    const current=active && !q.list.dirty;
+    const updated=store.newer(saved.id);
+    const current=active && !q.list.dirty && !updated;
     const pick=button("",()=>current ? window.scrollTo(0,0) : load(saved),"pl-load");
-    const action=current?"Current ↑":active?"Restore saved":"Load →";
+    const action=current?"Current ↑":updated?"Load updated":active?"Restore saved":"Load →";
     pick.append(make("strong",saved.name),make("small",sizeLabel(saved.items.length)+" · "+action));
     const remove=button("Delete",()=>ask("Delete "+saved.name+"?",
       "This removes the saved playlist. Your current activities will stay in place.","Delete",()=>store.remove(saved.id)),"pl-action");
     remove.setAttribute("aria-label","Delete saved playlist "+saved.name);
-    line.append(pick,remove);
+    const star=button("",()=>{
+      activity.toggle(key);
+      paintStar();
+    },"lib-star");
+    const key="playlist-"+saved.id;
+    function paintStar(){
+      star.textContent=activity.has(key)?"★":"☆";
+      star.setAttribute("aria-pressed",String(activity.has(key)));
+    }
+    star.setAttribute("aria-label","Favorite "+saved.name);
+    paintStar();
+    line.append(star,pick,remove);
     return line;
   }
   const sizeLabel=n=>n+" "+(n===1?"activity":"activities");
@@ -175,7 +187,7 @@ export function playlistPanel({$,browse,show,play,showDialog}){
     const n=items.length;
     $("pl-name").textContent=saved?.name??(n?"Current playlist":"Build a playlist");
     $("pl-position").textContent=[finished?"Finished":cursor?"Activity "+(q.index+1)+" of "+n:sizeLabel(n),
-      saved && (dirty?"Unsaved changes":"Saved")].filter(Boolean).join(" · ");
+      saved && (dirty?"Unsaved changes":store.newer(origin)?"Saved version changed":"Saved")].filter(Boolean).join(" · ");
     $("pl-hint").hidden=n<2;
     $("pl-go").hidden=!n;
     $("pl-clear").hidden=!n && !saved && !q.list.players;
@@ -191,7 +203,7 @@ export function playlistPanel({$,browse,show,play,showDialog}){
     $("pl-save").onclick=()=>emptying ? ask("Save "+saved.name+" empty?",
       "Remove all saved activities and keep the playlist name and player settings.","Save empty",()=>store.save(saved.name,origin))
       : ask($("pl-save").textContent,
-      !saved?"Reuse these activities and settings on this device.":n?"Update the saved playlist or choose a new name for a copy.":"Keep the playlist empty with these player settings.",
+      !saved?"Reuse these activities and settings on this device.":store.newer(origin)?"The saved version changed. Update replaces it with this practice.":n?"Update the saved playlist or choose a new name for a copy.":"Keep the playlist empty with these player settings.",
       saved?"Update":"Save",name=>store.save(name,origin),saved?.name??"",saved && n && (name=>store.save(name)));
     $("pl-rows").replaceChildren(...items.map(entry));
     $("pl-saved").replaceChildren(...store.saved.map(savedRow));
@@ -212,5 +224,9 @@ export function playlistPanel({$,browse,show,play,showDialog}){
   $("pl-next").onclick=()=>play((q.list.items[q.index+1]??q.list.items[0]).id);
   $("pl-finish").onclick=()=>{q.finish();browse();};
   bar();
-  return {open,add,detail,results,cancelDrag,queue:q};
+  function openSaved(saved){
+    open();
+    if(q.list.origin!==saved.id)load(saved);
+  }
+  return {open,openSaved,get saved(){return store.saved;},add,detail,results,cancelDrag,queue:q};
 }

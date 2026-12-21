@@ -8,7 +8,7 @@ import { exampleText, feedbackPrompt, portableJSON, repairHint, ruleSummaries } 
 import { createDrillRunner } from "./engine/runner.js?v=81";
 import { durationSeconds } from "./engine/format-3.js?v=81";
 import { courtView, viewTime } from "./engine/views.js?v=79";
-import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=81";
+import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=90";
 import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=81";
 import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=79";
 
@@ -40,7 +40,7 @@ export function animateLight(pad,effect,id,duration,age) {
   pad.lightAnimation = pad.animate(frames,{duration:duration/iterations,iterations,delay:-age,fill:effect==="protect" ? "none" : "forwards"});
 }
 
-export function bindRehearsal(panel, kit, refresh) {
+export function bindRehearsal(panel, kit, refresh, personal) {
   const find = selector => panel.querySelector(selector);
   const duration = find("#match-duration"), start = find("#match-start"), stop = find("#match-stop");
   const editor = find("#draft-json"), status = find("#draft-status"), library = find("#revision");
@@ -422,7 +422,7 @@ export function bindRehearsal(panel, kit, refresh) {
   save.onclick = () => {
     if (dirty || playing() || run.placing) return;
     try {
-      const saved = saveRevision(localStorage, draft, baseId || null);
+      const saved = saveRevision(personal, draft, baseId || null);
       revisions.unshift(saved);
       options(saved.id);
       unsaved = false;
@@ -561,7 +561,7 @@ export function bindRehearsal(panel, kit, refresh) {
     },
     show(definition, pasted, selected) {
       panel.hidden = false;
-      try { revisions = readRevisions(localStorage); } catch { revisions = []; }
+      try { revisions = readRevisions(personal); } catch { revisions = []; }
       if (!sample || mode !== selected || (baseId && !revisions.some(r => r.id === baseId) && !dirty && !unsaved)) {
         mode = selected;
         baseId = "";

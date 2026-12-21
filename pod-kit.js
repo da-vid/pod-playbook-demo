@@ -1,5 +1,5 @@
 import { changesBrightness } from "./engine/feedback.js?v=79";
-import { choosePod, connectPod, tapReading } from "./bluetooth.js?v=79";
+import { choosePod, connectPod, tapReading } from "./bluetooth.js?v=91";
 import { createPodMemory, LETTERS } from "./pod-memory.js";
 
 // Only the installed app packages this module. Loading the library and playing
@@ -37,13 +37,13 @@ export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => pe
         dropped = true;
         if (slot) lost(slot, "disconnected");
       },
-      onTap(packet) {
+      onTap(packet, decoded) {
         if (!slot || slots.get(slot.label) !== slot) return;
         const pending = slot.sent !== slot.request;
         // During a fade or pulse only RGB changes. After the first successful write the
         // same held cue remains tappable while later steps are in flight.
         const brightnessOnly = pending && !slot.autoOff && slot.cue != null && slot.cue === slot.sentCue;
-        const { kind, deviceMs } = tapReading(packet);
+        const { kind, deviceMs } = decoded ?? tapReading(packet);
         const raw = new Uint8Array(packet.buffer, packet.byteOffset, packet.byteLength);
         onEvent?.({ type: "packet", at: now(), label: slot.label, kind, deviceMs, pending, brightnessOnly,
           issued: slot.issued, cue: slot.cue, rearmed: slot.rearmed,

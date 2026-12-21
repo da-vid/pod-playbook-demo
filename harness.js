@@ -3,8 +3,8 @@ import { bindPlayground } from "./playground-panel.js?v=79";
 import { createPodMemory, LETTERS, reconnectPods } from "./pod-memory.js";
 import { savedSlots } from "./field-checks.js?v=36";
 import { placementPalette } from "./placement-palette.js";
-import { simulatedPod, tapReading } from "./bluetooth.js?v=79";
-import { podRadio } from "./pod-kit.js?v=79";
+import { simulatedPod, tapReading } from "./bluetooth.js?v=91";
+import { podRadio } from "./pod-kit.js?v=91";
 import { lowBattery } from "./pod-health.js";
 import { CHECKS, runCheck } from "./harness-checks.js?v=5";
 
@@ -279,7 +279,7 @@ async function openSlot(demo, device, status) {
   let pod;
   let disconnected = false;
   try {
-    const onTap = (packet) => { if (pod && slot?.pod === pod) receive(slot, packet); };
+    const onTap = (packet, decoded) => { if (pod && slot?.pod === pod) receive(slot, packet, decoded); };
     pod = demo ? simulatedPod(onTap) : await radio.open({
       status, onTap, device, diagnostics: true,
       onBattery(level) {
@@ -353,9 +353,9 @@ function write(slot, rgb, autoOff, context, swatch) {
   return task;
 }
 
-function receive(slot, packet) {
+function receive(slot, packet, decoded) {
   const at = stamp();
-  const reading = tapReading(packet);
+  const reading = decoded ?? tapReading(packet);
   const raw = [...new Uint8Array(packet.buffer, packet.byteOffset, packet.byteLength)]
     .map((b) => b.toString(16).padStart(2, "0")).join(" ");
   const detail = { pod: slot.key, packet: raw, ...reading };

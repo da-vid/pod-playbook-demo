@@ -1,4 +1,4 @@
-import { parseDraft, saveRevision } from "./drill-drafts.js?v=81";
+import { parseDraft, saveRevision } from "./drill-drafts.js?v=90";
 import { authorPrompt, portableJSON } from "./authoring.js?v=81";
 
 const key = "pod-playbook.author.v1";
@@ -33,7 +33,7 @@ export function authorSession(storage) {
   }
   function remixSource(rows) {
     if (state.intent!=="remix") return null;
-    return state.source==="draft" ? definition : rows.find(r=>r.id===state.source)?.definition ?? null;
+    return state.source==="draft" ? definition : state.original ? parseDraft(state.original) : rows.find(r=>r.id===state.source)?.definition ?? null;
   }
   function rules({name,guide,instructions,illustration,tags,scenarios,practice,...rest}) {
     return JSON.stringify({...rest,practice:practice && {...practice,variants:practice.variants?.map(rules)}});
@@ -61,10 +61,10 @@ export function authorSession(storage) {
     accept(text,rows=[]) {
       const next=parseDraft(text);
       const source=rows.find(r=>r.id===state.source);
-      const parent=state.intent!=="remix" ? null : state.source==="draft" ? state.parent : source?.revisionId ?? null;
+      const parent=state.intent!=="remix" ? null : state.source==="draft" ? state.parent : state.originRevision ?? source?.revisionId ?? null;
       const review=!!state.review || !!definition && rules(next)!==rules(definition);
       definition=next;
-      update({text:portableJSON(next),review,preview:true,edits:null,reply:"",parent,brief:"",source:"draft",intent:"remix"});
+      update({error:null,request:state.request||state.brief,text:portableJSON(next),review,preview:true,edits:null,reply:"",parent,brief:"",source:"draft",intent:"remix"});
     },
     revise() {
       if (definition) update({preview:false,intent:"remix",source:"draft"});

@@ -1,8 +1,9 @@
+import {playlistCards} from "./playlist-store.js?v=90";
 import {catalog as tools,gameMode} from "./game-settings.js?v=83";
-import {iconButton,isTrainingTool,collections,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=86";
+import {iconButton,isTrainingTool,collections,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=90";
 import {libraryControls} from "./library-filters.js?v=85";
 import {layouts} from "./engine/practice.js?v=79";
-import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=81";
+import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=90";
 import {cover,toolCover} from "./coach-art.js?v=83";
 import {hardwareBlocker} from "./pod-run.js?v=86";
 
@@ -16,19 +17,20 @@ const categories = {
 
 // Navigation stays with the coach. Browsing, filtering and activating a
 // verified catalog are local to the library, including its personal copies.
-export function bindLibrary({$,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen}){
+export function bindLibrary({personal,$,lists,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen}){
   let rows=[],filter="browse";
   const controls=libraryControls($,list);
+  const activities=()=>[...rows,...tools,...presets.entries([...rows,...tools]),...playlistCards(lists.saved)];
   function list() {
-    $("create").textContent=hasDraft() ? "Continue draft" : "Create with AI";
+    $("create").textContent=hasDraft() ? "Create · "+hasDraft()+(hasDraft()===1?" draft":" drafts") : "Create with AI";
     $("create").classList.toggle("c-new",!hasDraft());
     const extras=presets.entries([...rows,...tools]);
     const source=filter==="presets" ? extras : filter==="games" ? tools :
-      filter==="browse" ? [...rows,...tools,...extras] : rows;
+      filter==="browse" ? [...rows,...tools,...extras,...playlistCards(lists.saved)] : rows;
     const drills=filter!=="games" && filter!=="presets";
     const available=drills && controls.fits ? labels().length : undefined;
-    const candidates=source.filter(({definition:d,saved,id,tool,preset})=>{
-      if(available!=null && (tool || preset || hardwareBlocker(d) || !layouts(d).some(court=>rolesOf(court).length<=available)))return false;
+    const candidates=source.filter(({definition:d,saved,id,tool,preset,playlist})=>{
+      if(available!=null && (playlist || tool || preset || hardwareBlocker(d) || !layouts(d).some(court=>rolesOf(court).length<=available)))return false;
       if(filter==="training")return isTrainingTool({definition:d,id});
       if(filter==="saved")return saved;
       return true;
@@ -43,7 +45,14 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
       const name=entry.preset?.name??d.name;
       const card=button("",()=>open(entry),"c-card");
       const art=make("div",undefined,"c-art");
-      if(special){
+      if(entry.playlist){
+        art.classList.add("lib-stack");
+        const n=entry.playlist.items.length;
+        art.append(make("span","Playlist","c-count"));
+        const copy=make("span",undefined,"c-copy");
+        copy.append(make("strong",name),make("span",n+(n===1?" activity":" activities")),make("span",d.instructions,"c-summary"));
+        card.append(art,copy);
+      }else if(special){
         const tool=(entry.base??entry).tool;
         if(tool){
           art.classList.add("c-custom-art");
@@ -96,8 +105,9 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
       plus.dataset.id=entry.id;
       plus.title="Add to playlist";
       plus.setAttribute("aria-label","Add "+name+" to playlist");
-      box.append(card,star,plus);
-      if(quick)box.append(iconButton(button("",()=>{
+      box.append(card,star);
+      if(!entry.playlist)box.append(plus);
+      if(quick && !entry.playlist)box.append(iconButton(button("",()=>{
         open(entry,true);
       },"c-quick"),"play","Quick setup "+name,true));
       return box;
@@ -143,7 +153,7 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
     $("removed").hidden = filter !== "saved" || !$("restore").childElementCount;
   }
   async function changeRemoval(id, removed) {
-    try { setRemoved(localStorage, id, removed); }
+    try { setRemoved(personal, id, removed); }
     catch {
       $(removed ? "remove-status" : "notice").textContent = "Couldn’t update this saved drill. Check browser storage and retry.";
       return;
@@ -223,8 +233,9 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
     rows=official ? official.rows() : [...entries];
     $("notice").textContent=failed.length ? "Could not load "+failed.join(", ")+". Refresh to retry." : "";
     try {
-      const revisions=readRevisions(localStorage);
-      const removed=readRevisions(localStorage,{removed:true});
+      personal.prune();
+      const revisions=readRevisions(personal);
+      const removed=readRevisions(personal,{removed:true});
       $("restore").replaceChildren(...removed.map(r => {
         const line=make("div",undefined,"c-role");
         line.append(make("span",r.definition.name+" · "+new Date(r.savedAt).toLocaleString()),
@@ -234,6 +245,9 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
       for (const r of revisions) rows.push({id:"saved-"+(r.drillId ?? r.id),revisionId:r.id,savedAt:r.savedAt,saved:true,definition:r.definition,
         category:"My drill",style:new Date(r.savedAt).toLocaleDateString()});
     } catch { $("notice").textContent="Local drills unavailable in this browser."; }
+    presets.migrate([...rows,...tools,...readRevisions(personal,{removed:true}).map(r=>({
+      id:"saved-"+(r.drillId??r.id),revisionId:r.id,definition:r.definition
+    }))]);
     controls.options(rows);
     list();
     if(native && window.top===window)void checkUpdates();
@@ -246,7 +260,7 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
   for(const tab of $("filters").querySelectorAll("[data-filter]"))tab.onclick=()=>{chooseView(tab.dataset.filter);list();};
 
   return {
-    list,load,
+    list,load,activities,
     get rows(){return rows;},
     get selected(){return controls.selected;},
     remove(id){return changeRemoval(id,true);},

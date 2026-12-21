@@ -1,7 +1,9 @@
+import {updatePlan} from "./library-refresh.js";
 import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=81";
-import { confirmDiscard } from "./coach-ui.js?v=81";
-import { bindCopy } from "./coach-copy.js?v=81";
-import { authorSession } from "./author-session.js?v=81";
+import { confirmDiscard } from "./coach-ui.js?v=90";
+import { bindCopy } from "./coach-copy.js?v=90";
+import { drafts } from "./library-drafts.js";
+import {button,make} from "./coach-ui.js?v=90";
 import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=81";
 import { cover } from "./coach-art.js?v=46";
 
@@ -11,8 +13,9 @@ const hints = {
   remix: ["What would you change?", "The prompt includes the full drill. Your changes will be saved as a separate copy.", "Keep the layout and scoring. Give players another second to react."],
 };
 
-export function bindCoachAuthor({$,rows,connected,change,library,select,back,native=false}) {
-  const session=authorSession();
+export function bindCoachAuthor({personal,$,rows,connected,change,library,select,back,native=false}) {
+  const book=drafts(personal);
+  let session=book.newDraft();
   const download=$("download-prompt");
   const brief=$("brief"), reply=$("reply"), json=$("json");
   let guide, entry, generation=0;
@@ -58,8 +61,8 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
     $("copy-prompt").disabled=!brief.value.trim() || (state.intent==="remix" && !session.remixSource(rows()));
     download.hidden=native || !guide || $("copy-prompt").disabled;
     $("retention").textContent=session.backedUp
-      ? "Drafts stay in this tab until you save or discard them. Only paste information you want to share."
-      : "Tab storage is unavailable. Save or copy your draft before reloading.";
+      ? "Drafts autosave privately on this device. Only paste information you want to share."
+      : "Storage is unavailable. Save or copy your draft before reloading.";
   }
   function path() {
     const {intent}=session.state;
@@ -78,9 +81,39 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
     $("repair").hidden=true;
     reply.removeAttribute("aria-invalid");
   }
+  function draftShelf(){
+    const host=$("draft-shelf");
+    host.replaceChildren();
+    const other=book.list().filter(row=>row.id!==book.id);
+    if(!other.length)return;
+    const select=make("select");
+    select.setAttribute("aria-label","Resume draft");
+    select.add(new Option("Resume draft · "+other.length,""));
+    for(const r of other){
+      const v=r.value;
+      let title;
+      try{if(v.text)title=JSON.parse(v.text).name;}catch{ /* Keep other drafts usable. */ }
+      const name=String(title||v.brief||v.reply||"Untitled");
+      select.add(new Option(name.slice(0,46)+" · "+new Date(r.time).toLocaleString(),r.id));
+    }
+    function resume(copy){
+      if(!select.value)return;
+      session=copy?book.duplicate(select.value):book.resume(select.value);
+      if(session.state.preview)preview();else compose();
+    }
+    const go=button("Resume",()=>resume(false));
+    const dup=button("Duplicate",()=>resume(true));
+    go.disabled=dup.disabled=true;
+    select.onchange=()=>{go.disabled=dup.disabled=!select.value;};
+    host.append(select,go,dup);
+  }
   function compose() {
+    draftShelf();
     const remix=session.state.intent==="remix";
     const source=session.remixSource(rows());
+    $("request").hidden=!session.state.request;
+    $("request").querySelector("p").textContent=session.state.request??"";
+    $("request").open=false;
     brief.value=session.state.brief;
     reply.value=session.state.reply;
     $("author-back").textContent=session.definition ? "← Back to preview" : "← Drill library";
@@ -90,6 +123,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
     else if (!source) intro.textContent="This drill is unavailable. Open a drill in the library and choose Remix with AI.";
     else intro.textContent=session.definition ? "Revising your draft of "+source.name : "Starting from "+source.name;
     resetCheck();
+    if(session.state.error){$("check").textContent=session.state.error;$("repair").hidden=false;}
     path();
     change("author");
     // Resolve the local guide before the user clicks the browser download link.
@@ -100,10 +134,8 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
     select({id:"draft",draft:true,category:"Draft preview",style:"Unsaved",definition:session.definition});
   }
   function open() {
-    // Leaving an untouched remix must not change the next fresh Create action.
-    if (!session.pending) session.clear();
-    if (session.state.preview) preview();
-    else compose();
+    session=book.newDraft();
+    compose();
   }
   async function discard() {
     if (session.pending && !await confirmDiscard()) return false;
@@ -111,8 +143,8 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
     return true;
   }
   async function remix(row) {
-    if (!await discard()) return;
-    session.update({intent:"remix",source:row.id});
+    session=book.newDraft();
+    session.update({intent:"remix",source:row.id,original:portableJSON(row.definition),originRevision:row.revisionId});
     compose();
   }
   $("create").onclick=open;
@@ -130,7 +162,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
   brief.oninput=()=>{session.update({brief:brief.value});path();};
   reply.oninput=()=>{
     cancelCopy();
-    session.update({reply:reply.value});
+    session.update({reply:reply.value,error:null});
     resetCheck();
     controls();
   };
@@ -156,6 +188,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
     try { session.accept(reply.value,rows()); }
     catch (error) {
       reply.setAttribute("aria-invalid","true");
+      session.update({error:error.message});
       $("check").textContent=error.message.replace(/\.?$/, ". ")+repairHint(error.message);
       $("feedback-status").textContent="Includes the rejected reply. Remove private details before sharing.";
       $("repair").hidden=false;
@@ -175,7 +208,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
   };
 
   async function edit(definition) {
-    if(!await discard()) return;
+    session=book.newDraft();
     session.edit(definition,entry.revisionId);
     preview();
     $("copy-panel").open=true;
@@ -187,7 +220,7 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
     json.value=text;
     session.update({edits:text});
     pendingEdits();
-  },()=>applyChanges(),()=>resetChanges());
+  },()=>applyChanges(),()=>resetChanges(),personal);
 
   // Review only the last validated draft. Never block play, save or revision
   // when an advisory check cannot inspect a new language feature.
@@ -279,12 +312,13 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
   $("save-as").onclick=()=>save(true);
   function save(asNew) {
     let saved;
-    try { saved=session.save(localStorage,asNew); }
+    try { saved=personal.batch(()=>session.save(personal,asNew)); }
     catch(error) { $("remove-status").textContent=error.message.includes("changed") ? error.message : "Couldn’t save here. Your draft is still open. Copy the JSON before leaving."; return; }
     const row={id:"saved-"+(saved.drillId ?? saved.id),revisionId:saved.id,savedAt:saved.savedAt,saved:true,
       definition:saved.definition,category:"My drill",style:new Date(saved.savedAt).toLocaleDateString()};
     select(row);
-    $("remove-status").textContent="Saved to My drills in this browser.";
+    $("remove-status").textContent="Saved to My drills on this device.";
+    $("related").hidden=!saved.replaces || !updatePlan(personal,[row]).length;
   };
   function pendingEdits() {
     cancelCopy();
@@ -314,5 +348,5 @@ export function bindCoachAuthor({$,rows,connected,change,library,select,back,nat
   return {open,remix,detail,cancelCopy,compose,
     get hasPreview(){return Boolean(session.definition);},
     preview(){ session.back(); preview(); },
-    get pending(){return session.pending;}};
+    get pending(){return book.list().length;}};
 }

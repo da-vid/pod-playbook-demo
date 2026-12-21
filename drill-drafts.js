@@ -40,11 +40,22 @@ export function saveRevision(storage, definition, parent = null, replaces = null
     revision.replaces=replaces;
     revision.drillId=prior.drillId ?? prior.id;
   }
+  if(storage.put){
+    storage.put("drill","saved-"+(revision.drillId??revision.id),{...revision,definition:sourceFor(revision.definition)});
+    return revision;
+  }
   storage.setItem(prefix + revision.id, JSON.stringify({...revision,definition:sourceFor(revision.definition)}));
   return revision;
 }
 
 export function setRemoved(storage, id, removed) {
+  if(storage.put){
+    const row=storage.all().find(r=>r.kind==="drill" && r.value?.id===id);
+    if(!row)throw Error("Saved drill unavailable.");
+    if(removed)storage.remove("drill",row.id);
+    else if(row.deleted)storage.restore(row);
+    return;
+  }
   const key = prefix + id;
   const revision = JSON.parse(storage.getItem(key));
   if (!revision || typeof id !== "string" || revision.id !== id || !Number.isSafeInteger(revision.savedAt)) {
@@ -75,12 +86,19 @@ function allRevisions(storage) {
 
 // A remix has a parent. Only an explicit update supersedes its previous card.
 export function readRevisions(storage, { removed=false }={}) {
+  if(storage.list)return storage.all().filter(r=>r.kind==="drill" && !!r.deleted===removed && r.value)
+    .flatMap(r=>{try{return [{...r.value,definition:checked(structuredClone(r.value.definition))}];}catch{return [];}})
+    .sort((a,b)=>b.savedAt-a.savedAt);
   const all=allRevisions(storage);
   const replaced=new Set(all.map(r=>r.replaces));
   return all.filter(r=>!replaced.has(r.id) && (r.removed===true)===removed);
 }
 
 export function revisionHistory(storage,id) {
+  if(storage.list){
+    const row=storage.list("drill").find(r=>r.value.id===id);
+    return (row?.history??[]).filter(r=>!r.deleted).map(r=>({...r.value,definition:checked(structuredClone(r.value.definition))}));
+  }
   const records=new Map(allRevisions(storage).map(r=>[r.id,r]));
   const history=[];
   while(records.has(id)) {

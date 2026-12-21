@@ -1,6 +1,8 @@
 import { monitorBattery, readDeviceInfo } from "./pod-health.js";
+import { Controller, bytes } from "./pod-ble/controller.js";
+import { contact, initialize, light } from "./pod-ble/messages.js";
 
-// UUIDs and packet layout from the sasodoma BlazePod protocol notes.
+// Endpoint identifiers from sasodoma's BlazePod protocol notes.
 const COYOTTA = 0x09d7;
 const UART = ["6e400001-b5a3-f393-e0a9-e50e24dcca9e", "6e400002-b5a3-f393-e0a9-e50e24dcca9e"];
 const COLOR = ["50c97bfa-4cb8-4c84-b745-0e58a0280cd6", "50c912a2-4cb8-4c84-b745-0e58a0280cd6"];
@@ -10,38 +12,34 @@ const DARK = [0, 0, 0];
 export const POD_GATT = { company:COYOTTA, uart:UART, color:COLOR, tap:TAP };
 
 export function colorBytes([red, green, blue], offOnTap = false) {
-  return offOnTap ? Uint8Array.of(green, blue, red, 1) : Uint8Array.of(green, blue, red);
+  return light(red, green, blue, offOnTap);
+}
+
+function reading(event) {
+  if (event.kind === "lit") return { kind: event.off ? "tap to off" : "lit tap", deviceMs: event.ms };
+  return { kind: event.kind === "dark" ? "dark tap" : "unknown", deviceMs: null };
 }
 
 export function tapReading(packet) {
-  if (packet?.byteLength !== 8) return { kind: "unknown", deviceMs: null };
-  const kind = { 0x00: "dark tap", 0x21: "lit tap", 0x25: "tap to off" }[packet.getUint8(0)] ?? "unknown";
-  const timed = kind === "lit tap" || kind === "tap to off";
-  return { kind, deviceMs: timed ? packet.getUint32(1, true) : null };
+  return reading(contact(packet && bytes(packet)));
 }
 
 export function handshakePayload(advertisement) {
-  if (advertisement.byteLength < 5) throw new Error("The pod broadcast was too short.");
-
-  const offset = advertisement.byteLength - 5;
-  const polynomial = 0xedb88321 + advertisement.getUint8(offset) % 50;
-  let checksum = 0xffffffff;
-  for (let index = offset + 1; index < advertisement.byteLength; index += 1) {
-    checksum ^= advertisement.getUint8(index);
-    for (let bit = 0; bit < 8; bit += 1) {
-      const stepPolynomial = checksum & 1 ? polynomial : 0;
-      checksum = (checksum >>> 1) ^ stepPolynomial;
-    }
-  }
-
-  checksum ^= 0xffffffff;
-  checksum = Math.imul(checksum, 9);
-  checksum ^= checksum >>> 11;
-  checksum = Math.imul(checksum, 32769);
-
-  const payload = Uint8Array.of(0x73, 0x65, 0x61, 0, 0, 0, 0);
-  new DataView(payload.buffer).setUint32(3, checksum, true);
+  const payload = initialize(bytes(advertisement));
+  if (!payload) throw new Error("The pod broadcast was too short.");
   return payload;
+}
+
+// One independent session per radio. Keep raw packets for the hardware log and
+// pass the decoded result to the kit so scoring never needs to parse it again.
+export async function startPodSession(transport, onTap) {
+  const controller = new Controller(undefined, (event, packet) => onTap(packet, reading(event)));
+  await controller.start(transport);
+  return {
+    setColor: ([red, green, blue], offOnTap = false) => controller.light(red, green, blue, offOnTap),
+    setLight: lit => controller.light(...(lit ? GREEN : DARK), lit),
+    close: () => controller.end(),
+  };
 }
 
 export function reactionMs(packet) {
@@ -133,72 +131,69 @@ async function setupPod(device, {status,onTap,onDisconnect,onBattery,diagnostics
   status("Waiting for the pod’s Bluetooth broadcast…");
   const { data, rssi } = await readAdvertisement(device, status, signal);
   signal?.throwIfAborted();
-  const payload = handshakePayload(data);
   status("Connecting to the pod…","connecting");
 
-  const onNotification = (event) => onTap(event.target.value);
-  let taps, battery;
+  let server, uart, color, taps, battery, info, onNotification, lostConnection;
   let closed = false;
-  function close() {
-    closed = true;
-    battery?.close();
-    taps?.removeEventListener("characteristicvaluechanged", onNotification);
-    device.removeEventListener("gattserverdisconnected", lostConnection);
-    if (device.gatt.connected) device.gatt.disconnect();
-    release?.();
-  }
-  function lostConnection() {
-    close();
-    onDisconnect();
-  }
-
-  try {
-    const server = await device.gatt.connect();
+  function checkLink() {
     signal?.throwIfAborted();
-    const uart = await characteristic(server, UART);
-    const color = await characteristic(server, COLOR);
-    taps = await characteristic(server, TAP);
-    if (!uart.properties.write || !taps.properties.notify) {
-      throw new Error("The device does not have the expected BlazePod controls.");
-    }
-    if (!color.properties.writeWithoutResponse && !color.properties.write) {
-      throw new Error("The pod’s light control does not accept writes.");
-    }
-
-    signal?.throwIfAborted();
-    await uart.writeValueWithResponse(payload);
-    taps.addEventListener("characteristicvaluechanged", onNotification);
-    await taps.startNotifications();
-    battery = await monitorBattery(server, onBattery);
-    const info = diagnostics ? { ...await readDeviceInfo(server), rssi } : undefined;
-    signal?.throwIfAborted();
-    if (!device.gatt.connected) throw new Error("The pod disconnected during setup.");
-    device.addEventListener("gattserverdisconnected", lostConnection);
-
-    async function setColor(rgb, offOnTap = false) {
-      const value = colorBytes(rgb, offOnTap);
-      if (color.properties.writeWithoutResponse) await color.writeValueWithoutResponse(value);
-      else await color.writeValueWithResponse(value);
-    }
-
-    return {
-      id: device.id,
-      name: device.name || "BlazePod",
-      info,
-      get battery() { return battery; },
-      async enableBattery() {
-        if (!battery.needsPermission || closed) return;
-        battery = await monitorBattery(server, onBattery);
-        if (closed) battery.close();
-      },
-      setColor,
-      setLight(lit) { return setColor(lit ? GREEN : DARK, lit); },
-      close,
-    };
-  } catch (error) {
-    close();
-    throw error;
+    if (closed || !device.gatt.connected) throw new Error("The pod disconnected during setup.");
   }
+  const session = await startPodSession({
+    advertisement: () => data,
+    async connect(drop) {
+      signal?.throwIfAborted();
+      server = await device.gatt.connect();
+      checkLink();
+      lostConnection = () => { drop(); onDisconnect(); };
+      device.addEventListener("gattserverdisconnected", lostConnection);
+      uart = await characteristic(server, UART);
+      color = await characteristic(server, COLOR);
+      taps = await characteristic(server, TAP);
+      if (!uart.properties.write || !taps.properties.notify) {
+        throw new Error("The device does not have the expected BlazePod controls.");
+      }
+      if (!color.properties.writeWithoutResponse && !color.properties.write) {
+        throw new Error("The pod’s light control does not accept writes.");
+      }
+      checkLink();
+    },
+    initialize: payload => uart.writeValueWithResponse(payload),
+    async subscribe(notify) {
+      checkLink();
+      onNotification = event => notify(event.target.value);
+      taps.addEventListener("characteristicvaluechanged", onNotification);
+      await taps.startNotifications();
+      checkLink();
+      battery = await monitorBattery(server, onBattery);
+      if (closed) battery.close();
+      checkLink();
+      if (diagnostics) info = { ...await readDeviceInfo(server), rssi };
+      checkLink();
+    },
+    write(value) {
+      return color.properties.writeWithoutResponse
+        ? color.writeValueWithoutResponse(value) : color.writeValueWithResponse(value);
+    },
+    close() {
+      closed = true;
+      battery?.close();
+      if (onNotification) taps.removeEventListener("characteristicvaluechanged", onNotification);
+      if (lostConnection) device.removeEventListener("gattserverdisconnected", lostConnection);
+      if (device.gatt.connected) device.gatt.disconnect();
+      release?.();
+    },
+  }, onTap);
+
+  return {
+    ...session, id:device.id, name:device.name || "BlazePod", info,
+    get battery() { return battery; },
+    async enableBattery() {
+      if (!battery.needsPermission || closed) return;
+      battery = await monitorBattery(server, onBattery);
+      if (closed) battery.close();
+    },
+  };
 }
 
 export function simulatedPod(onTap, now = () => performance.now()) {

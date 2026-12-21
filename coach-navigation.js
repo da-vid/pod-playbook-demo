@@ -26,7 +26,7 @@ export function coachHistory(history,base,activity=()=>undefined) {
 // History entries for overlays must never restart or replace a session.
 export function coachOverlays($,openKit){
   const panels={more:"filter-panel",names:"name-panel",guide:"guide-panel"};
-  const dialogs=["devices","preset-panel","pl-dialog",...Object.values(panels)];
+  const dialogs=["vault","devices","preset-panel","pl-dialog",...Object.values(panels)];
   for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
   let closingDialog=false;
   function showDialog(id,remember=true) {

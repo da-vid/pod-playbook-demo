@@ -1,13 +1,15 @@
+import {openPersonal} from "./library-db.js";
+const personal=await openPersonal(message=>document.getElementById("c-storage-warning").textContent=message);
 import {prepare} from "./engine/format-4.js?v=81";
 import { starters } from "./starter-library.js?v=79";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=88";
+import { bindCoach } from "./coach.js?v=90";
 import { effectFrame } from "./pod-effects.js?v=79";
-import { bindRehearsal } from "./rehearsal.js?v=81";
-import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=79";
-import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=79";
+import { bindRehearsal } from "./rehearsal.js?v=90";
+import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=91";
+import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=91";
 import { lowBattery } from "./pod-health.js";
 import { bindSimulator } from "./drill-simulator.js?v=81";
 import { bindSoftball } from "./softball.js?v=79";
@@ -147,11 +149,11 @@ document.addEventListener("visibilitychange", () => {
 window.addEventListener("pagehide", () => { leaving = true; auto.sync(false); });
 window.addEventListener("pageshow", () => { leaving = false; refresh(); });
 
-const rehearsal = bindRehearsal(document.querySelector("#rehearsal"), kit, refresh);
+const rehearsal = bindRehearsal(document.querySelector("#rehearsal"), kit, refresh, personal);
 
 const classicHome = document.querySelector("#classic-home");
 const openCoach = document.querySelector("#open-coach");
-const coach = bindCoach({
+const coach = bindCoach({personal,
   kit, refresh, identify, panel:document.querySelector(".pod-kit"),
   starters, native,
   leave() {

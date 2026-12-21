@@ -1,6 +1,7 @@
-import {presetStore} from "./presets.js?v=81";
-export function presetControls($,activity,open){
-  const store=presetStore(), bar=$("presets"), dialog=$("preset-panel");
+import {resolveEntry,pinEntry} from "./playlist-store.js?v=90";
+import {presetStore} from "./presets.js?v=90";
+export function presetControls($,activity,open,personal,current){
+  const store=presetStore(personal), bar=$("presets"), dialog=$("preset-panel");
   const pick=$("preset-choice"), title=$("preset-name"), error=$("preset-error");
   let source,read,apply,active,last=false;
   function draw(message=""){
@@ -19,6 +20,8 @@ export function presetControls($,activity,open){
     apply(active?.options ?? (last ? activity.last(source) : null));
   };
   $("preset-save").onclick=()=>{
+    $("remember-row").hidden=!current().tool;
+    $("remember-names").checked=!!active?.rememberNames;
     title.value=active?.name??"";
     error.textContent="";
     $("preset-update").hidden=$("preset-delete").hidden=!active;
@@ -35,7 +38,7 @@ export function presetControls($,activity,open){
     try{
       const options=read();
       if(!options)throw Error("Check your setup before saving.");
-      active=store.save(source,title.value,options,id);
+      active=store.save(source,title.value,options,id,current(),!!current().tool && $("remember-names").checked);
       last=false;
       done("Saved");
     }catch(e){error.textContent=e.message;}
@@ -53,12 +56,30 @@ export function presetControls($,activity,open){
     active=null;
     done("Preset deleted");
   };
+  const cache=new WeakMap();
+  function pinned(p){
+    if(!cache.has(p))cache.set(p,resolveEntry(p.pin));
+    return cache.get(p);
+  }
   return {
+    pinned,
+    migrate(rows){
+      const byId=new Map(rows.map(r=>[r.id,r]));
+      personal.batch(()=>{
+        for(const p of store.list())if(!p.pin && byId.has(p.source)){
+          p.pin=pinEntry(byId.get(p.source));
+          personal.put("preset",p.id,p,{remember:false});
+        }
+      });
+    },
     entries(rows){
       const byId=new Map(rows.map(e=>[e.id,e]));
-      return store.list().filter(p=>byId.has(p.source)).map(p=>({
-        id:p.id,preset:p,base:byId.get(p.source),category:p.name,definition:byId.get(p.source).definition
-      }));
+      return personal.list("preset").flatMap(({value:p})=>{
+        try{
+          const base=p.pin?pinned(p):byId.get(p.source);
+          return base?[{id:p.id,preset:p,base,category:p.name,definition:base.definition}]:[];
+        }catch{return [];}
+      });
     },
     get id(){return active?.id},
     get active(){return active;},
