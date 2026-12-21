@@ -1,14 +1,17 @@
-import {dragRows} from "./playlist-drag.js";
+import {dragRows} from "./playlist-drag.js?v=92";
 import {pinEntry,playlistStore} from "./playlist-store.js?v=90";
-import {make,button} from "./coach-ui.js?v=90";
+import {make,button,iconButton} from "./coach-ui.js?v=92";
 
-export function playlistPanel({personal,$,activity,browse,show,play,showDialog}){
+export function upwardSwipe(dx,dy){return dy<=-32 && Math.abs(dx)<-dy;}
+
+export function playlistPanel({personal,$,activity,browse,show,play,showDialog,dismiss,removed,menu}){
   const store=playlistStore(personal,bar);
   const q=store.queue;
   function bar(){
     const size=q.list.items.length;
     $("queue").hidden=!size || !!q.list.finished;
     $("queue-count").textContent="Playlist · "+(q.list.cursor ? (q.index+1)+" of "+size : size+" "+(size===1?"activity":"activities"));
+    $("queue-title").textContent=q.current?.preset ?? q.current?.name ?? "";
     $("queue-go").textContent=q.list.cursor?"Continue →":"Start →";
     $("pl-warning").textContent=store.warning;
   }
@@ -106,7 +109,10 @@ export function playlistPanel({personal,$,activity,browse,show,play,showDialog})
   function entry(row,i){
     const line=make("li",undefined,"pl-row");
     if(row.id===q.current.id)line.setAttribute("aria-current","step");
-    const pick=button("",()=>play(row.id),"pl-pick");
+    const pick=button("",()=>{
+      if(drawer.open)dismiss("drawer",()=>play(row.id));
+      else play(row.id);
+    },"pl-pick");
     const title=make("span");
     const n=row.options?.players;
     const count=n && row.override && n+" "+(n===1?"participant":"participants");
@@ -135,7 +141,13 @@ export function playlistPanel({personal,$,activity,browse,show,play,showDialog})
     up.disabled=i===0;
     down.disabled=i===q.list.items.length-1;
     moves.append(up,down);
-    const remove=button("×",()=>{q.remove(row.id);draw();},"pl-action pl-remove");
+    const remove=button("×",()=>{
+      q.remove(row.id);
+      removed(row.id);
+      draw();
+      (host.children[Math.min(i,host.children.length-1)]?.querySelector(".pl-pick") ??
+        (drawer.open?$("drawer-close"):$("pl-add"))).focus({preventScroll:true});
+    },"pl-action pl-remove");
     remove.setAttribute("aria-label","Remove "+(i+1)+" · "+row.name);
     remove.title="Remove from playlist";
     line.append(grip,pick,remove,moves);
@@ -172,7 +184,9 @@ export function playlistPanel({personal,$,activity,browse,show,play,showDialog})
     }
     star.setAttribute("aria-label","Favorite "+saved.name);
     paintStar();
-    line.append(star,pick,remove);
+    const more=iconButton(button("",()=>menu({id:key,playlist:saved,definition:{name:saved.name}}),"pl-action"),"menu","More options for "+saved.name,true);
+    more.setAttribute("aria-haspopup","dialog");
+    line.append(star,pick,more,remove);
     return line;
   }
   const sizeLabel=n=>n+" "+(n===1?"activity":"activities");
@@ -205,14 +219,52 @@ export function playlistPanel({personal,$,activity,browse,show,play,showDialog})
       : ask($("pl-save").textContent,
       !saved?"Reuse these activities and settings on this device.":store.newer(origin)?"The saved version changed. Update replaces it with this practice.":n?"Update the saved playlist or choose a new name for a copy.":"Keep the playlist empty with these player settings.",
       saved?"Update":"Save",name=>store.save(name,origin),saved?.name??"",saved && n && (name=>store.save(name)));
-    $("pl-rows").replaceChildren(...items.map(entry));
+    host.replaceChildren(...items.map(entry));
+    if(drawer.open){
+      $("drawer-title").textContent=saved?.name??"Playlist";
+      $("drawer-empty").hidden=!!n;
+      return;
+    }
     $("pl-saved").replaceChildren(...store.saved.map(savedRow));
     if(!store.saved.length)$("pl-saved").append(make("p","Save a playlist to use it again. Changes during play stay in your working copy.","pl-hint"));
   }
   $("pl-clear").onclick=()=>ask("Start a new playlist?",
     "Clear the current activities and player count. Unsaved changes will be lost. Saved playlists will stay available.",
     "Start fresh",()=>store.clear());
-  $("playlists-tab").onclick=$("queue-view").onclick=open;
+  $("playlists-tab").onclick=open;
+
+  // Keep a single occurrence editor so the drawer and full page share every
+  // drag, keyboard, focus and removal behavior, including duplicate rows.
+  const drawer=$("drawer"),view=$("queue-view"),scroll=$("drawer-scroll");
+  const anchor=document.createComment("playlist rows");
+  const parts=[$("pl-hint"),$("pl-speak"),host];
+  parts[0].before(anchor);
+  function reveal(){
+    if(!q.current || drawer.open)return;
+    scroll.append(...parts);
+    showDialog("drawer");
+    draw();
+    scroll.scrollTop=0;
+    host.querySelector("[aria-current]")?.scrollIntoView({block:"nearest"});
+  }
+  drawer.addEventListener("close",()=>{
+    cancelDrag();
+    anchor.after(...parts);
+  });
+  $("drawer-close").onclick=()=>drawer.close();
+  $("drawer-manage").onclick=()=>dismiss("drawer",open);
+  let touch;
+  view.onpointerdown=e=>{
+    if(!e.isPrimary || e.button)return;
+    touch={x:e.clientX,y:e.clientY,id:e.pointerId};
+    view.setPointerCapture(e.pointerId);
+  };
+  view.onpointercancel=()=>{touch=null;};
+  view.onpointerup=e=>{
+    if(touch?.id===e.pointerId && upwardSwipe(e.clientX-touch.x,e.clientY-touch.y))reveal();
+    touch=null;
+  };
+  view.onclick=reveal;
   $("pl-back").onclick=$("pl-add").onclick=browse;
   $("queue-go").onclick=$("pl-go").onclick=()=>play(q.current.id);
   function results(id){
@@ -228,5 +280,5 @@ export function playlistPanel({personal,$,activity,browse,show,play,showDialog})
     open();
     if(q.list.origin!==saved.id)load(saved);
   }
-  return {open,openSaved,get saved(){return store.saved;},add,detail,results,cancelDrag,queue:q};
+  return {open,openSaved,refresh:draw,get saved(){return store.saved;},add,detail,results,cancelDrag,queue:q};
 }

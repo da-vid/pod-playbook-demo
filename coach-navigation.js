@@ -20,15 +20,26 @@ export function coachHistory(history,base,activity=()=>undefined) {
     history.go(index-current.trail.length);
     return true;
   }
-  return {visit,back,replace:(screen,id,pods)=>visit(screen,id,pods,true),restore:state=>{current=state;}};
+  function browse(view){
+    const trail=[...current.trail,"library"];
+    current={screen:"library",trail,view};
+    history.pushState(current,"",base);
+  }
+  function home(){
+    const index=current?.trail.indexOf("library")??-1;
+    if(index<0)return false;
+    history.go(index-current.trail.length);
+    return true;
+  }
+  return {visit,back,browse,home,replace:(screen,id,pods)=>visit(screen,id,pods,true),restore:state=>{current=state;}};
 }
 
 // History entries for overlays must never restart or replace a session.
 export function coachOverlays($,openKit){
   const panels={more:"filter-panel",names:"name-panel",guide:"guide-panel"};
-  const dialogs=["vault","devices","preset-panel","pl-dialog",...Object.values(panels)];
+  const dialogs=["drawer","vault","devices","preset-panel","pl-dialog",...Object.values(panels)];
   for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
-  let closingDialog=false;
+  let closingDialog=false,pending;
   function showDialog(id,remember=true) {
     if (remember) history.pushState({...history.state,overlay:id},"",location.href);
     $(id).showModal();
@@ -42,10 +53,17 @@ export function coachOverlays($,openKit){
   });
   return {
     show:showDialog,
+    dismiss(id,action){
+      pending=action;
+      $(id).close();
+    },
     restore(route,afterClose){
       if(closingDialog){
         closingDialog=false;
         afterClose();
+        const action=pending;
+        pending=undefined;
+        action?.();
       }else{
         const opened=dialogs.find(id=>$(id).open);
         if(opened)$(opened).close();

@@ -17,13 +17,22 @@ export function edgeSpeed(y,top,bottom){
 // through the preview. Only pointerup can commit a move.
 export function dragRows(host,move){
   let drag,frame;
+  function viewport(){
+    const container=host.closest("#c-drawer-scroll");
+    return container ? {container,...boundsOf(container)} : {container:window,start:0,end:window.innerHeight};
+  }
+  function boundsOf(container){
+    const {top,bottom}=container.getBoundingClientRect();
+    return {start:top,end:bottom};
+  }
   function preview(){
     const {rows,boxes,from,y,offset}=drag;
     const first=boxes[0],last=boxes.at(-1),box=boxes[from];
     const top=host.getBoundingClientRect().top;
     // Keep the lifted title readable even while the finger scrolls at an edge.
     const desired=y-offset+box.top;
-    const visible=Math.max(4,Math.min(window.innerHeight-box.height-4,desired));
+    const {start,end}=viewport();
+    const visible=Math.max(start+4,Math.min(end-box.height-4,desired));
     const dy=Math.max(first.top-box.top,Math.min(last.bottom-box.bottom,visible-top-box.top));
     const to=dropIndex(boxes,from,dy);
     const row=rows[from];
@@ -41,10 +50,11 @@ export function dragRows(host,move){
   }
   function scroll(now){
     if(!drag || !drag.active)return;
-    const speed=edgeSpeed(drag.y,0,window.innerHeight);
+    const {container,start,end}=viewport();
+    const speed=edgeSpeed(drag.y,start,end);
     const bounds=host.getBoundingClientRect();
-    if((speed<0 && bounds.top<0) || (speed>0 && bounds.bottom>window.innerHeight)){
-      window.scrollBy(0,speed*Math.min(now-drag.time,32)/1000);
+    if((speed<0 && bounds.top<start) || (speed>0 && bounds.bottom>end)){
+      container.scrollBy(0,speed*Math.min(now-drag.time,32)/1000);
       preview();
     }
     drag.time=now;

@@ -86,7 +86,7 @@ export function libraryControls($,refresh) {
     refresh();
   };
   $("reset-filters").onclick=()=>{
-    for (const [key,select] of Object.entries(selects)) if (key!=="sport") select.value="";
+    resetFilters();
     refresh();
   };
   function resetFilters(){
@@ -105,6 +105,7 @@ export function libraryControls($,refresh) {
     queryField.focus({preventScroll:true});
   };
   return {
+    sport(name){selects.sport.value=name;},
     reset(){resetFilters();queryField.value="";},
     get selected() { return {players:selects.players.value,pods:selects.pods.value,format:selects.format.value}; },
     options(rows) {
@@ -127,18 +128,20 @@ export function libraryControls($,refresh) {
       $("more").hidden=fit.hidden=!drills;
       $("include").hidden=!sport;
       if (drills && !sport) $("general").checked=false;
-      const active=Object.keys(filters).filter(key=>key!=="sport" && filters[key]);
+      const active=Object.keys(filters).filter(key=>filters[key]);
+      if(available!=null)active.push("fits");
       const n=active.length;
       $("filter-count").hidden=!n;
       $("filter-count").textContent=n;
       $("reset-filters").disabled=!n;
       $("active").replaceChildren(...active.map(key=>{
         const chip=document.createElement("button");
-        const text=selects[key].selectedOptions[0].textContent;
+        const text=key==="fits" ? "Fits my kit" : selects[key].selectedOptions[0].textContent;
         chip.textContent=text+" ×";
-        chip.setAttribute("aria-label","Remove "+facets[key]+" filter, "+text);
+        chip.setAttribute("aria-label","Remove "+(facets[key]??"kit")+" filter, "+text);
         chip.onclick=()=>{
-          selects[key].value="";
+          if(key==="fits")fit.setAttribute("aria-pressed","false");
+          else selects[key].value="";
           refresh();
           $("more").focus();
         };

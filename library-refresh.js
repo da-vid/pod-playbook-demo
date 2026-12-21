@@ -86,3 +86,25 @@ export function undoUpdates(lib,group){
   lib.batch(()=>{for(const row of rows)lib.restore(row.history[0]);});
   return rows.length;
 }
+
+// Small device-local read markers. A new revision or a new incompatibility
+// merits attention. Another copy of the same setup does not.
+export function groupUpdates(plan,previous=[]){
+  const bySource=new Map();
+  for(const change of plan){
+    const {next}=change;
+    if(!bySource.has(next.sourceId))bySource.set(next.sourceId,{next,changes:[]});
+    bySource.get(next.sourceId).changes.push(change);
+  }
+  const groups=[...bySource.values()],seen=[],known=new Set(previous);
+  let unread=0;
+  for(const {next,changes} of groups){
+    let stamp=0;
+    for(let i=0;i<next.source.length;i++)stamp=(Math.imul(stamp,31)+next.source.charCodeAt(i))>>>0;
+    const reasons=new Set(changes.map(c=>c.reason??"ready"));
+    const keys=[...reasons].map(reason=>JSON.stringify([next.sourceId,stamp,reason]));
+    if(keys.some(k=>!known.has(k)))unread++;
+    seen.push(...keys);
+  }
+  return {groups,unread,seen};
+}

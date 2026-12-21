@@ -5,7 +5,7 @@ import { starters } from "./starter-library.js?v=79";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=90";
+import { bindCoach } from "./coach.js?v=92";
 import { effectFrame } from "./pod-effects.js?v=79";
 import { bindRehearsal } from "./rehearsal.js?v=90";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=91";
@@ -400,7 +400,7 @@ async function checkSavedAccess() {
       letterPlan = cleanup;
       const count = cleanup.removed;
       letterPreview.textContent = coach.visible
-        ? "Unused letters? Open Pod diagnostics from the library to review and reassign them."
+        ? "Unused letters? Open Settings → Pod diagnostics to review and reassign them."
         : `Remove ${count} old ${count === 1 ? "letter" : "letters"} without permission. ` +
           cleanup.moves.join(", ") + " Only do this if all your current pods are accounted for.";
       compact.hidden = coach.visible;

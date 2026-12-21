@@ -49,15 +49,8 @@ body.coaching { display:block; place-items:normal; padding:0; background:#f6f7f2
 .c-kit i,.c-role i { display:inline-block; width:10px; height:10px; border-radius:50%; background:#8c9992 }
 .c-kit.online i { background:#259e66; box-shadow:0 0 0 3px #d9eee0 }
 .c-kit.warning i { background:#c94b19; box-shadow:0 0 0 3px #ffe7cc }
-#coach #c-create { display:flex; align-items:center; gap:.4rem; padding-inline:1.15rem }
-#c-create.c-new::before { content:"＋"; font-size:1.32rem; line-height:1; color:#cef999 }
 .c-tools { display:grid; gap:.7rem; margin:1.5rem 0 1rem }
 .c-library-query { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem }
-#c-filters { display:flex; padding:4px; gap:4px; background:#e7ede5; border:1px solid #d2dbd1; border-radius:15px; margin-right:auto }
-#coach #c-filters button { min-height:40px; padding:.5rem .85rem; font-size:.9rem; border-radius:10px; color:#2e5449; box-shadow:0 1px 2px #122f2610 }
-#coach #c-filters button[aria-pressed=true] { background:#153e35; border-color:#153e35; color:white }
-#coach #c-filters button[aria-pressed=true] svg { color:#cbf58c }
-#coach #c-filters button:hover { border-color:#287552 }
 #coach #c-more:has(#c-filter-count:not([hidden])) { background:#e1f2df; border-color:#599775 }
 #c-filter-count { background:#205645; color:white; border-radius:50%; width:1.4rem; font-size:.84rem; line-height:1.4rem }
 #coach select {
@@ -232,10 +225,6 @@ html:has(dialog[open]) { overflow:hidden }
   #c-setup .c-columns:not(:has(#c-interval input))>div:last-child { grid-row:1 }
   #coach .c-back { margin-bottom:.8rem }
 }
-@media(max-width:1020px) {
-  #c-filters { width:100%; margin:0 }
-  #coach #c-filters button { flex:1 }
-}
 @media(min-width:626px) and (max-width:900px) {
   .c-library-query { flex-wrap:nowrap }
   .c-search { flex:1 }
@@ -257,14 +246,9 @@ html:has(dialog[open]) { overflow:hidden }
   .c-brand img { width:30px; height:30px }
   .c-bar .c-line { min-height:64px }
   #coach .c-kit { font-size:.78rem; padding:.44rem .7rem }
-  #coach .c-title h1 { font-size:clamp(1.45rem,6.8vw,2rem) }
-  #coach #c-create { font-size:.81rem; padding:.55rem .7rem; gap:.22rem; min-height:42px }
   #coach .c-search input { font-size:1rem }
   .c-tools { margin:1.15rem 0; gap:.5rem }
-  #coach #c-filters button { padding:.45rem .3rem; font-size:.84rem; gap:.3rem }
-  #coach #c-filters svg { width:15px }
   #coach :is(#c-more,#c-fits) { padding:.5rem; gap:.28rem; font-size:.85rem }
-  .c-library-query #c-sports { flex:1 1 6rem; min-width:0; max-width:100% }
   #coach #c-sport-choice { font-size:.85rem; padding:.5rem; gap:.28rem }
   #c-sports svg { width:1.1rem; height:1.1rem }
   #c-sport-choice::after { margin-inline:.1rem }
@@ -567,13 +551,7 @@ html:has(dialog[open]) { overflow:hidden }
 .c-shelf.expanded { grid-auto-flow:row; grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr)) }
 .c-tile { position:relative; min-width:0; scroll-snap-align:start }
 #coach .c-tile .c-card { width:100%; height:100%; grid-template-rows:auto 1fr }
-#coach .c-tile :is(.c-star,.c-quick) { position:absolute; top:.5rem; right:.5rem; border-radius:50%; padding:0; background:#fffffff5; box-shadow:0 2px 7px #10212625 }
-#coach .c-star[aria-pressed=true] svg { fill:#ffd166; stroke:#734112 }
-#coach .c-tile .c-quick { right:3.65rem; background:#153e35; color:white; border-color:#ffffff8a }
-.c-quick svg { fill:currentColor }
 @media(max-width:625px){
-  #coach #c-filters svg { width:15px; height:15px }
-  #coach #c-filters button { padding:.4rem .2rem; font-size:.8rem; gap:.22rem }
   .c-shelf { gap:.7rem; grid-auto-columns:min(88%,21rem) }
   #coach .c-tile .c-card { grid-template-columns:1fr; align-items:start }
   .c-tile .c-art { height:auto; min-height:116px; aspect-ratio:2.4 }
@@ -624,16 +602,9 @@ html:has(dialog[open]) { overflow:hidden }
   #coach .c-brand { font-size:1rem }
 }
 
-@media(max-width:720px){
-  #coach #c-filters {flex-wrap:wrap}
-  #coach #c-filters button {flex:1 0 26%;white-space:nowrap}
-  #coach #c-filters button:nth-child(-n+2){flex-basis:44%}
-}
 #coach .c-setting input[type=text] {width:min(55%,19rem)}
 #coach #c-settings [hidden]{display:none}
 
-#coach #c-filters { flex-wrap:wrap; min-width:0 }
-#coach #c-filters button { white-space:nowrap }
 #coach #c-preset-panel { max-width:min(94vw,30rem); height:auto }
 #coach #c-preset-delete { color:#9c3527 }
 #coach .c-custom-art { min-width:0; width:100%; background:#133f39 }
@@ -673,7 +644,3 @@ html:has(dialog[open]) { overflow:hidden }
 @media(max-width:700px) { #coach .c-setup-options { grid-template-columns:minmax(0,1fr) } }
 #coach #c-fits[aria-pressed=true] { background:#e1f3d9; border-color:#276649 }
 #coach #c-list .c-copy { overflow-wrap:anywhere }
-@media(max-width:650px){
-  #coach #c-filters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-  #coach #c-filters button { white-space:normal; line-height:1.1 }
-}

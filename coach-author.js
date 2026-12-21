@@ -81,6 +81,15 @@ export function bindCoachAuthor({personal,$,rows,connected,change,library,select
     $("repair").hidden=true;
     reply.removeAttribute("aria-invalid");
   }
+  function draftName({value:v,time}){
+    let title;
+    try{if(v.text)title=JSON.parse(v.text).name;}catch{ /* Incomplete JSON is still a draft. */ }
+    return String(title||v.brief||v.reply||"Untitled").slice(0,46)+" · "+new Date(time).toLocaleString();
+  }
+  function resumeDraft(id,copy){
+    session=copy?book.duplicate(id):book.resume(id);
+    if(session.state.preview)preview();else compose();
+  }
   function draftShelf(){
     const host=$("draft-shelf");
     host.replaceChildren();
@@ -89,18 +98,8 @@ export function bindCoachAuthor({personal,$,rows,connected,change,library,select
     const select=make("select");
     select.setAttribute("aria-label","Resume draft");
     select.add(new Option("Resume draft · "+other.length,""));
-    for(const r of other){
-      const v=r.value;
-      let title;
-      try{if(v.text)title=JSON.parse(v.text).name;}catch{ /* Keep other drafts usable. */ }
-      const name=String(title||v.brief||v.reply||"Untitled");
-      select.add(new Option(name.slice(0,46)+" · "+new Date(r.time).toLocaleString(),r.id));
-    }
-    function resume(copy){
-      if(!select.value)return;
-      session=copy?book.duplicate(select.value):book.resume(select.value);
-      if(session.state.preview)preview();else compose();
-    }
+    for(const r of other)select.add(new Option(draftName(r),r.id));
+    function resume(copy){if(select.value)resumeDraft(select.value,copy);}
     const go=button("Resume",()=>resume(false));
     const dup=button("Duplicate",()=>resume(true));
     go.disabled=dup.disabled=true;
@@ -207,9 +206,9 @@ export function bindCoachAuthor({personal,$,rows,connected,change,library,select
     } catch (error) { if (token===generation) $("check").textContent=error.message; }
   };
 
-  async function edit(definition) {
+  async function edit(definition,revision=entry?.revisionId) {
     session=book.newDraft();
-    session.edit(definition,entry.revisionId);
+    session.edit(definition,revision);
     preview();
     $("copy-panel").open=true;
     $("copy-panel").scrollIntoView({block:"start"});
@@ -345,7 +344,7 @@ export function bindCoachAuthor({personal,$,rows,connected,change,library,select
   $("revert").onclick=resetChanges;
   function resetChanges() {session.update({edits:null});resetJSON();}
   $("export").onclick=()=>copy($("json-status"),()=>portableJSON(entry.definition),"Drill JSON copied.");
-  return {open,remix,detail,cancelCopy,compose,
+  return {open,remix,edit,detail,draftName,resumeDraft,cancelCopy,compose,
     get hasPreview(){return Boolean(session.definition);},
     preview(){ session.back(); preview(); },
     get pending(){return book.list().length;}};

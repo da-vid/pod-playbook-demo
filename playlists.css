@@ -19,16 +19,7 @@
 #coach #c-queue-view {flex:1; display:flex; align-items:center; gap:.55rem; padding:.4rem .65rem; color:white; background:transparent; border:none; text-align:left}
 #c-queue-view>span {color:#cbf58c; font-size:1.4rem}
 #coach #c-queue-go {background:#cbf58c; color:#123b30; border:none; flex:none}
-#c-library:has(#c-queue:not([hidden])) {padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
-@media(max-width:700px){
-  #coach #c-filters {display:grid; grid-template-columns:repeat(12,minmax(0,1fr))}
-  #coach #c-filters button {grid-column:span 3; padding:.35rem .08rem; line-height:1.15; white-space:normal}
-  #coach #c-filters button:nth-child(-n+3) {grid-column:span 4}
-  #coach #c-filters button:nth-child(n+4) svg {display:none}
-}
 @media(max-width:400px){
-  #coach #c-filters button svg {display:none}
-  #coach #c-filters button {font-size:.76rem}
   #coach #c-queue button {font-size:.83rem; padding:.4rem .5rem}
 }
 .pl-columns {display:grid;grid-template-columns:minmax(0,2.15fr) minmax(0,1fr);gap:1.4rem;align-items:start;margin-top:1.45rem}

@@ -8,11 +8,12 @@
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="scoreboard.css?v=85">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=85">
+  <link rel="stylesheet" href="coach.css?v=92">
   <link rel="stylesheet" href="game-tools.css?v=85">
-  <link rel="stylesheet" href="playlists.css?v=88">
-  <link rel="stylesheet" href="personal.css?v=90">
-  <script type="module" src="app.js?v=91"></script>
+  <link rel="stylesheet" href="playlists.css?v=92">
+  <link rel="stylesheet" href="personal.css?v=92">
+  <link rel="stylesheet" href="navigation.css?v=92">
+  <script type="module" src="app.js?v=92"></script>
   <link rel="stylesheet" href="arena.css?v=83">
   <link rel="stylesheet" href="selects.css?v=85">
 </head>
@@ -330,25 +331,26 @@
         <button class="c-kit" id="c-kit" aria-haspopup="dialog"><i aria-hidden="true"></i><span>0 pods</span><small></small></button>
       </div>
     </div>
+    <nav id="c-primary" aria-label="Main" hidden>
+      <button id="c-library-tab"></button>
+      <button id="c-playlists-tab"></button>
+      <button id="c-create"></button>
+    </nav>
+    <div id="c-queue-slot" hidden>
+        <div id="c-queue" hidden>
+          <button id="c-queue-view" aria-haspopup="dialog"><span aria-hidden="true">⌃</span><span class="n-current"><small id="c-queue-count" aria-live="polite"></small><strong id="c-queue-title"></strong></span></button>
+          <button id="c-queue-go">Start</button>
+        </div>
+    </div>
     <div class="c-wrap c-content">
       <p id="c-storage-warning" role="alert"></p>
       <section id="c-library">
-        <div class="c-line c-title"><h1>Drill library</h1><button id="c-vault-open" aria-label="Library tools" title="Library tools" aria-haspopup="dialog">Library tools</button><button id="c-create" class="c-primary">Create with AI</button></div>
         <div class="c-tools">
-          <div id="c-filters" role="group" aria-label="Library views">
-            <button data-filter="browse" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6Z"/></svg>Explore</button>
-            <button data-filter="games" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M6 9h4m-4 6h4m4-6h4m-4 6h4m-6-8v10"/></svg>Game Tools</button>
-            <button data-filter="training" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="14" r="8"/><path d="M10 2h4M12 2v4m6 2 2-2m-8 8 3-4"/></svg>Training Tools</button>
-            <button data-filter="all" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>All drills</button>
-            <button data-filter="saved" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>My drills</button>
-            <button data-filter="presets" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-6 1v4"/></svg>Presets</button>
-            <button id="c-playlists-tab" type="button"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18M3 11h11M3 17h8m5-4 6 4-6 4z"/></svg>Playlists</button>
-          </div>
           <div class="c-library-query">
-            <div class="c-search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="c-query" aria-label="Search library" placeholder="Search"><button id="c-clear-query" type="button" aria-label="Clear search" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button></div>
-            <div id="c-sports"></div>
-            <button id="c-fits" type="button" aria-pressed="false">Fits my kit</button>
+            <h1>Drill library</h1>
+            <div class="c-search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="c-query" aria-label="Search library" placeholder="Search library"><button id="c-clear-query" type="button" aria-label="Clear search" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button></div>
             <button id="c-more" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 6h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Filters</span><span id="c-filter-count" hidden></span></button>
+            <button id="c-bell" hidden aria-haspopup="dialog"></button><button id="c-vault-open" aria-haspopup="dialog"></button>
           </div>
         </div>
         <div class="pb-find">
@@ -356,21 +358,16 @@
           <div id="c-active"></div>
           <button id="c-clear" class="c-link" hidden>Clear filters</button>
         </div>
+        <div id="c-explore">
+          <div id="c-shortcuts"></div>
+          <div id="c-personal">
+            <button data-filter="saved">My drills</button><button data-filter="presets">Presets</button>
+            <button id="c-collections">Collections</button><button id="c-drafts">Drafts</button>
+          </div>
+        </div>
+        <div class="c-line" id="c-location" hidden><button id="c-browse">← Library</button><h2 id="c-category"></h2></div>
         <div id="c-list"></div>
         <p id="c-notice" role="status"></p>
-        <section id="c-removed" hidden>
-          <h2>Removed drills</h2>
-          <div id="c-restore"></div>
-        </section>
-        <div class="c-line c-library-footer">
-          <button id="c-classic" class="c-link">Pod diagnostics</button>
-          <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build 5483fcef</small>
-        </div>
-        <div id="c-queue" hidden>
-          <button id="c-queue-view"><span aria-hidden="true">☷</span><strong id="c-queue-count" aria-live="polite"></strong></button>
-          <button id="c-queue-go">Start</button>
-        </div>
       </section>
       <section id="c-playlists" hidden>
         <div class="c-line">
@@ -451,9 +448,10 @@
         <div class="c-columns">
           <div>
             <div id="c-cover" hidden></div>
-            <h1 id="c-name"></h1>
+            <div class="n-heading"><h1 id="c-name"></h1><button id="c-favorite"></button></div>
             <p id="c-needs"></p>
             <div class="c-actions c-entry"><button class="c-primary" id="c-real">Play with pods</button><button id="c-sim">Simulate</button></div>
+            <button id="c-source-presets" class="c-link" aria-haspopup="dialog" hidden></button>
             <p class="c-hint" id="c-blocker"></p>
             <p id="c-instructions"></p>
           </div>
@@ -645,9 +643,21 @@
       <div id="c-manual" hidden><label for="c-copy-text">Clipboard unavailable. Copy the selected text.</label><textarea id="c-copy-text" rows="6" readonly></textarea></div>
       <p id="c-message" role="alert"></p>
     </div>
+    <dialog id="c-drawer" aria-labelledby="c-drawer-title">
+      <div class="c-line"><h2 id="c-drawer-title">Playlist</h2>
+        <button id="c-drawer-manage">Manage</button><button id="c-drawer-close" aria-label="Close playlist" autofocus>×</button></div>
+      <div id="c-drawer-scroll"></div>
+      <p id="c-drawer-empty" hidden>Playlist empty. Add an activity or manage the playlist.</p>
+    </dialog>
     <dialog id="c-vault" aria-labelledby="c-vault-heading">
       <div class="lib-head"><button id="c-vault-back" aria-label="Back">←</button><h2 tabindex="-1" id="c-vault-heading"></h2><button id="c-vault-close" aria-label="Close">×</button></div>
-      <div id="c-vault-body"></div><p role="status" id="c-vault-note"></p>
+      <div id="c-vault-body"></div>
+        <div class="c-line c-library-footer" id="c-about" hidden>
+          <button id="c-classic" class="c-link">Pod diagnostics</button>
+          <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
+          <small id="c-version">Build d427b405</small>
+        </div>
+      <p role="status" id="c-vault-note"></p>
     </dialog>
     <dialog id="c-pl-dialog" aria-labelledby="c-pl-question">
       <form id="c-pl-form">
@@ -684,6 +694,10 @@
     </dialog>
     <dialog id="c-filter-panel" class="c-panel" aria-labelledby="c-filter-title">
       <form method="dialog" class="c-line"><h2 id="c-filter-title">Filter drills</h2><button aria-label="Close filters">×</button></form>
+      <div class="n-filters">
+            <div id="c-sports"></div>
+            <button id="c-fits" type="button" aria-pressed="false">Fits my kit</button>
+      </div>
       <div id="c-facets"></div>
       <form method="dialog" class="c-line c-panel-actions">
         <button type="button" id="c-reset-filters">Reset filters</button>

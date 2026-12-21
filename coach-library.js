@@ -1,7 +1,9 @@
+import {bindCardHold} from "./library-navigation.js?v=92";
+import {catalogGroups,showCatalog,collectionMatches} from "./library-catalog.js?v=92";
 import {playlistCards} from "./playlist-store.js?v=90";
 import {catalog as tools,gameMode} from "./game-settings.js?v=83";
-import {iconButton,isTrainingTool,collections,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=90";
-import {libraryControls} from "./library-filters.js?v=85";
+import {iconButton,collections,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=92";
+import {libraryControls} from "./library-filters.js?v=92";
 import {layouts} from "./engine/practice.js?v=79";
 import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=90";
 import {cover,toolCover} from "./coach-art.js?v=83";
@@ -17,33 +19,47 @@ const categories = {
 
 // Navigation stays with the coach. Browsing, filtering and activating a
 // verified catalog are local to the library, including its personal copies.
-export function bindLibrary({personal,$,lists,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen}){
-  let rows=[],filter="browse";
+export function bindLibrary({personal,$,lists,changed,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen,browse,back,menu,collection}){
+  let rows=[],filter="browse",groups;
+  function categoriesChanged(){
+    controls.options(rows);
+    changed();
+    groups=catalogGroups(rows);
+    const offsets=[...$("shortcuts").children].map(el=>el.scrollLeft);
+    showCatalog($("shortcuts"),groups,group=>enter(group.sport ? "sport:"+group.sport : group.view));
+    [...$("shortcuts").children].forEach((el,i)=>el.scrollLeft=offsets[i]??0);
+  }
   const controls=libraryControls($,list);
+  const expanded=new Set(),offsets=new Map();
   const activities=()=>[...rows,...tools,...presets.entries([...rows,...tools]),...playlistCards(lists.saved)];
   function list() {
-    $("create").textContent=hasDraft() ? "Create · "+hasDraft()+(hasDraft()===1?" draft":" drafts") : "Create with AI";
-    $("create").classList.toggle("c-new",!hasDraft());
+    const pending=hasDraft();
+    $("drafts").textContent="Drafts"+(pending?" · "+pending:"");
     const extras=presets.entries([...rows,...tools]);
     const source=filter==="presets" ? extras : filter==="games" ? tools :
       filter==="browse" ? [...rows,...tools,...extras,...playlistCards(lists.saved)] : rows;
     const drills=filter!=="games" && filter!=="presets";
     const available=drills && controls.fits ? labels().length : undefined;
+    const subset=groups?.activities.find(group=>group.view===filter)?.ids;
     const candidates=source.filter(({definition:d,saved,id,tool,preset,playlist})=>{
       if(available!=null && (playlist || tool || preset || hardwareBlocker(d) || !layouts(d).some(court=>rolesOf(court).length<=available)))return false;
-      if(filter==="training")return isTrainingTool({definition:d,id});
+      if(subset)return subset.has(id);
       if(filter==="saved")return saved;
       return true;
     });
     const visible=controls.apply(candidates,available,drills);
-    $("show-matches").textContent="Show "+visible.length+(visible.length===1 ? " result" : " results");
+    const matches=collectionMatches(personal.list("collection"),$("query").value,
+      filter!=="browse" || !$("clear").hidden || !$("include").hidden);
+    const total=visible.length+matches.length;
+    $("show-matches").textContent="Show "+total+(total===1 ? " result" : " results");
     const filtered=$("query").value.trim() || !$("clear").hidden;
-    function tile(entry,quick=false){
+    function tile(entry){
       const box=make("div",undefined,"c-tile");
       const {definition:d,category,style,saved}=entry;
       const special=entry.preset || entry.tool;
       const name=entry.preset?.name??d.name;
       const card=button("",()=>open(entry),"c-card");
+      bindCardHold(card,()=>menu(entry));
       const art=make("div",undefined,"c-art");
       if(entry.playlist){
         art.classList.add("lib-stack");
@@ -93,32 +109,36 @@ export function bindLibrary({personal,$,lists,starters,native,labels,activity,pr
         card.append(art,copy);
       }
       if (saved) card.classList.add("c-saved");
-      const star=iconButton(button("",()=>{
-        activity.toggle(entry.id);
-        list();
-        const replacement=[...$("list").querySelectorAll(".c-star")].find(b=>b.dataset.drill===entry.id);
-        replacement?.focus({preventScroll:true});
-      },"c-star"),"star","Favorite "+name,true);
-      star.dataset.drill=entry.id;
-      star.setAttribute("aria-pressed",String(activity.has(entry.id)));
+      const more=iconButton(button("",()=>menu(entry),"n-menu"),"menu","More options for "+name,true);
+      more.setAttribute("aria-haspopup","dialog");
       const plus=button("+",()=>add(entry,plus),"c-add");
       plus.dataset.id=entry.id;
       plus.title="Add to playlist";
       plus.setAttribute("aria-label","Add "+name+" to playlist");
-      box.append(card,star);
+      box.append(card,more);
+      if(activity.has(entry.id)){
+        const star=make("span","★","n-star");
+        star.setAttribute("aria-label","Favorite");
+        box.append(star);
+      }
       if(!entry.playlist)box.append(plus);
-      if(quick && !entry.playlist)box.append(iconButton(button("",()=>{
-        open(entry,true);
-      },"c-quick"),"play","Quick setup "+name,true));
       return box;
     }
     const browse=filter==="browse" && !filtered;
+    $("explore").hidden=!browse;
+    $("location").hidden=browse;
+    $("category").textContent=(filter==="browse"?"Results":$("category").dataset.title)+" · "+total;
     const host=$("list");
-    const expanded=new Set([...host.querySelectorAll(".c-shelf.expanded")].map(s=>s.ariaLabel));
-    const offsets=new Map([...host.querySelectorAll(".c-shelf")].map(s=>[s.ariaLabel,s.scrollLeft]));
+    for(const shelf of host.querySelectorAll(".c-shelf")){
+      if(shelf.classList.contains("expanded"))expanded.add(shelf.ariaLabel);
+      else{
+        expanded.delete(shelf.ariaLabel);
+        offsets.set(shelf.ariaLabel,shelf.scrollLeft);
+      }
+    }
     host.classList.toggle("explore",browse);
     host.classList.toggle("gt-cards",filter==="games");
-    const cards=browse ? collections(visible,activity).map(({title,items,quick})=>{
+    const cards=browse ? collections(visible,activity).map(({title,items})=>{
       const section=make("section"),head=make("div",undefined,"c-line");
       const scroller=make("div",undefined,"c-shelf");
       scroller.setAttribute("aria-label",title);
@@ -133,11 +153,12 @@ export function bindLibrary({personal,$,lists,starters,native,labels,activity,pr
       if(expanded.has(title))more.click();
       more.hidden=items.length<2;
       head.append(make("h2",title),more);
-      scroller.append(...items.map(e=>tile(e,quick)));
+      scroller.append(...items.map(tile));
       dragShelf(scroller);
       section.append(head,scroller);
       return section;
-    }) : visible.map(entry=>tile(entry,filter==="training" || filter==="games" || !!entry.preset));
+    }) : visible.map(tile);
+    cards.unshift(...matches.map(row=>iconButton(button("",()=>collection(row),"n-collection"),"folder",row.value.name+" · Collection")));
     if (!cards.length) {
       const empty=make("div",undefined,"c-empty");
       const hint = available!=null ? "No matching drills fit this kit. Connect more pods or clear the filters." :
@@ -148,19 +169,21 @@ export function bindLibrary({personal,$,lists,starters,native,labels,activity,pr
       if (available!=null) empty.append(button("Manage pods",()=>openKit()));
       cards.push(empty);
     }
+    // Keep the first playable shelf close to search on a phone.
+    const personalLinks=$("personal");
+    if(browse)cards.splice(1,0,personalLinks);
+    else $("explore").append(personalLinks);
     host.replaceChildren(...cards);
     for(const row of host.querySelectorAll(".c-shelf"))row.scrollLeft=offsets.get(row.ariaLabel)??0;
-    $("removed").hidden = filter !== "saved" || !$("restore").childElementCount;
   }
-  async function changeRemoval(id, removed) {
-    try { setRemoved(personal, id, removed); }
+  async function remove(id) {
+    try { setRemoved(personal,id,true); }
     catch {
-      $(removed ? "remove-status" : "notice").textContent = "Couldn’t update this saved drill. Check browser storage and retry.";
+      $("remove-status").textContent="Couldn’t update this saved drill. Check browser storage and retry.";
       return;
     }
     await reopen();
-    if (!$("notice").textContent) $("notice").textContent = removed
-      ? "Drill removed. Restore it under My drills → Removed drills." : "Drill restored.";
+    if (!$("notice").textContent) $("notice").textContent="Drill removed. Restore it under Settings → Recently Deleted.";
   }
   // A library refresh can only replace cards. Setup, live play, results,
   // the author and their selected definitions keep their original objects.
@@ -171,19 +194,23 @@ export function bindLibrary({personal,$,lists,starters,native,labels,activity,pr
     checking=true;
     $("update").disabled=true;
     $("update").textContent="Checking…";
+    const feedback=message=>{
+      if(manual && $("vault").open && !$("about").hidden)$("vault-note").textContent=message;
+      else $("notice").textContent=message;
+    };
     try{
       const changed=await official.update();
       if(idle()){
         checkedAt=Date.now();
         if(changed){
           rows=[...official.rows(),...rows.filter(r=>r.saved)];
-          controls.options(rows);
+          categoriesChanged();
           list();
         }
-        if(manual || changed)$("notice").textContent=changed ? "Drill library updated." : "Your library is up to date.";
+        if(manual || changed)feedback(changed ? "Drill library updated." : "Your library is up to date.");
       }
     }catch{
-      if(manual && idle())$("notice").textContent="Couldn’t update. Your offline drills are still available.";
+      if(manual && idle())feedback("Couldn’t update. Your offline drills are still available.");
     }finally{
       checking=false;
       $("update").disabled=false;
@@ -227,7 +254,6 @@ export function bindLibrary({personal,$,lists,starters,native,labels,activity,pr
     return {entries,failed};
   }
   async function load() {
-    list();
     const {entries,failed}=await (opening??=loadStarters());
     official?.activate();
     rows=official ? official.rows() : [...entries];
@@ -235,36 +261,51 @@ export function bindLibrary({personal,$,lists,starters,native,labels,activity,pr
     try {
       personal.prune();
       const revisions=readRevisions(personal);
-      const removed=readRevisions(personal,{removed:true});
-      $("restore").replaceChildren(...removed.map(r => {
-        const line=make("div",undefined,"c-role");
-        line.append(make("span",r.definition.name+" · "+new Date(r.savedAt).toLocaleString()),
-          button("Restore",()=>void changeRemoval(r.id,false),"c-link"));
-        return line;
-      }));
       for (const r of revisions) rows.push({id:"saved-"+(r.drillId ?? r.id),revisionId:r.id,savedAt:r.savedAt,saved:true,definition:r.definition,
         category:"My drill",style:new Date(r.savedAt).toLocaleDateString()});
     } catch { $("notice").textContent="Local drills unavailable in this browser."; }
     presets.migrate([...rows,...tools,...readRevisions(personal,{removed:true}).map(r=>({
       id:"saved-"+(r.drillId??r.id),revisionId:r.id,definition:r.definition
     }))]);
-    controls.options(rows);
+    categoriesChanged();
     list();
     if(native && window.top===window)void checkUpdates();
   }
   $("query").oninput=list;
-  function chooseView(view){
-    filter=view;
-    for(const tab of $("filters").querySelectorAll("[data-filter]"))tab.setAttribute("aria-pressed",tab.dataset.filter===view);
+  let section;
+  function restore(view){
+    if(view===section)return false;
+    section=view;
+    controls.reset();
+    const sport=view?.startsWith("sport:") && view.slice(6);
+    if(sport)controls.sport(sport);
+    filter=sport || !view ? "browse" : view;
+    $("category").dataset.title=groups?.activities.find(g=>g.view===filter)?.title ??
+      ({saved:"My drills",presets:"Presets"})[filter] ?? "Results";
+    return true;
   }
-  for(const tab of $("filters").querySelectorAll("[data-filter]"))tab.onclick=()=>{chooseView(tab.dataset.filter);list();};
+  function enter(view){
+    browse(view);
+    restore(view);
+    list();
+    window.scrollTo(0,0);
+    $("browse").focus({preventScroll:true});
+  }
+  $("browse").onclick=()=>{
+    if(section && back())return;
+    controls.reset();
+    restore();
+    list();
+    $("query").focus({preventScroll:true});
+  };
+  for(const tab of $("personal").querySelectorAll("[data-filter]"))tab.onclick=()=>enter(tab.dataset.filter);
 
   return {
-    list,load,activities,
+    list,load,activities,restore,open,
     get rows(){return rows;},
     get selected(){return controls.selected;},
-    remove(id){return changeRemoval(id,true);},
-    reset(){controls.reset();chooseView("browse");},
+    remove,
+    reset(){controls.reset();restore();},
     remember(entry){
       const index=rows.findIndex(r=>r.id===entry.id);
       if(index<0)rows.push(entry);

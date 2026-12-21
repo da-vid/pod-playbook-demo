@@ -1,6 +1,14 @@
 // Shared line icons. All paths are local constants. Button names remain available
 // when the compact toolbar hides its text.
 export const paths={
+  settings:"M10 3h4l.7 2.6 1.9 1.1 2.6-.7 2 3.4-1.9 1.9v1.5l1.9 1.9-2 3.4-2.6-.7-1.9 1.1L14 21h-4l-.7-2.5-1.9-1.1-2.6.7-2-3.4 1.9-1.9v-1.5l-1.9-1.9 2-3.4 2.6.7 1.9-1.1zM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+  books:"M3 4h4v16H3zM10 4h3v16h-3zM16 5l3-1 3 15-3 1z",
+  plus:"M12 4v16M4 12h16",
+  menu:"M5 12h.1M12 12h.1M19 12h.1",
+  bell:"M4 17h16l-2-3V9a6 6 0 1 0-12 0v5zM10 20q2 2 4 0",
+  folder:"M3 5h7l2 2h9v12H3z",
+  edit:"M4 20l1-5L17 3l4 4L9 19zM14 6l4 4",
+  grid:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
   list:"M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
   pause:"M7 5v14M17 5v14",
   stop:"M5 5h14v14H5z",
@@ -98,10 +106,12 @@ export function collections(entries,activity){
   const find=ids=>ids.map(id=>lookup.get(id)).filter(Boolean);
   add("Favorites",find(activity.favorites()),true);
   add("Recently played",find(activity.recent()),true);
+  const games=entries.filter(e=>e.tool);
   entries=entries.filter(e=>!e.preset && !e.tool && !e.playlist);
   const select=fn=>entries.filter(e=>!isTrainingTool(e) && fn(e.definition.tags??{}));
   add("What’s New",entries.filter(e=>e.fresh));
   add("Training Tools",entries.filter(isTrainingTool),true);
+  add("Game Tools",games,true);
   add("Agility fundamentals",entries.filter(e=>e.collection==="fundamentals"));
   add("Competitive games",select(t=>["Head to head","Teams","Turn taking"].includes(t.format)));
   const sports=new Set(entries.flatMap(e=>e.definition.tags?.designedFor??[]));
