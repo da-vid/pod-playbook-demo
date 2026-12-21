@@ -23,7 +23,7 @@
     "equipment": "1 floor pod and a controller.",
     "briefing": "Wait for green. Give A one light foot tap to finish the rep, then put that foot back. The wait can change each time.",
     "example": "Green comes on after a long wait. You tap in 0.45 seconds. On the next one you take 0.65 seconds. Your average is 0.55 seconds.",
-    "scoring": "Try 30 seconds each. In a timed match, win by finishing the most reps. In a fixed set, the lowest average time wins. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock.",
+    "scoring": "Try five starts. Lowest average reaction time wins. Timed practice counts taps, but random waits can change how many starts you get.",
     "coaching": "If a player starts rocking to guess the rhythm, ask them to keep the heels quiet until green.",
     "variation": "Use the other foot for the entire next turn and compare best times.",
     "adaptation": "One step is enough. Keep the same starting distance when comparing runs."
@@ -70,34 +70,10 @@
     "runner": "Player 1"
   },
   "settings": {
-    "fixedReps": {
-      "type": "boolean",
-      "label": "Fixed reps",
-      "default": false
-    },
-    "reps": {
-      "type": "integer",
-      "label": "Reps per player",
-      "min": 1,
-      "max": 30,
-      "default": 5
-    },
-    "seconds": {
-      "type": "integer",
-      "label": "Match length",
-      "unit": "s",
-      "min": 15,
-      "default": 30,
-      "max": 300
-    },
-    "resetMs": {
-      "type": "integer",
-      "label": "Recovery time",
-      "unit": "ms",
-      "min": 600,
-      "max": 10000,
-      "default": 1200
-    }
+    "fixedReps": {"type":"boolean","label":"Fixed reps","default":true},
+    "reps": {"type":"integer","label":"Reps per player","min":1,"max":30,"default":5},
+    "seconds": {"type":"integer","label":"Match length","unit":"s","min":15,"default":30,"max":300},
+    "resetMs": {"type":"integer","label":"Recovery time","unit":"ms","min":600,"max":10000,"default":1200}
   },
   "match": {
     "before": "readySetGo",

@@ -1,7 +1,7 @@
-import {pinEntry,resolveEntry} from "./playlist-store.js?v=90";
-import {supported} from "./coach-practice.js?v=84";
+import {pinEntry,resolveEntry} from "./playlist-store.js?v=95";
+import {supported} from "./coach-practice.js?v=95";
 import {validSettings} from "./coach-setup.js?v=79";
-import {defaultPlayers,layouts} from "./engine/practice.js?v=79";
+import {defaultPlayers,layouts} from "./engine/practice.js?v=95";
 import {uuid} from "./personal-library.js";
 
 function adapt(old,next,options){

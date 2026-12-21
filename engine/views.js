@@ -1,4 +1,4 @@
-import { arenaView } from "./presentation.js?v=73";
+import { arenaView } from "./presentation.js?v=95";
 // Separate projections. The virtual court is private to the coach.
 export function courtView(snapshot) {
   return snapshot.lanes.flatMap(lane => lane.pods.map(pod => {
@@ -13,8 +13,9 @@ export function courtView(snapshot) {
   }));
 }
 
-export function publicView({ definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet, repGoal, teamBest }) {
-  const show = definition.scoreboard.show;
+export function publicView({ definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet, repGoal, teamBest, cueOnly }) {
+  const ungraded=cueOnly && definition.match.grading;
+  const show = ungraded ? [] : definition.scoreboard.show;
   // Project just the active public message, never the source state or other choices.
   function message(name) {
     const instruction = phase === "play" && name && definition.states[name]?.instruction;
@@ -24,6 +25,7 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
     title: definition.name, phase, remaining,
     elapsedMs: definition.training?.score==="closest" && scores.every(s=>s.tool.order==null) ? 0 : elapsedMs, runId: runId ?? 0,
     ...(repGoal && {repGoal}),
+    ...(repGoal && definition.match.repSet.accuracy && {accuracy:true}),
     ...(teamBest!=null && {teamBest}),
     showGo: !waiting && definition.match.before === "readySetGo",
     ...(typeof goalMet==="boolean" && !series && {goalMet}),
@@ -33,21 +35,24 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
     ...(waiting && {waiting:true}),
     ...(intermission && {intermission}),
     ...(definition.scope === "match" && {
-      extra: Object.fromEntries(Object.keys(definition.scoreboard.extra ?? {}).map(key => [key,extra[key]])),
+      extra: ungraded ? {} : Object.fromEntries(Object.keys(definition.scoreboard.extra ?? {}).map(key => [key,extra[key]])),
       labels: {...definition.scoreboard.labels,...(series && metric && {points:metric})},
     }),
     rows: scores.map(score => ({
       name: score.name,
       ...(score.tool && {tool:score.tool}),
+      ...(ungraded && {practiceReps:Number(score.tool.value)}),
       // Only publish an active split. An unfinished rep from a previous heat
       // must never resume when the next group starts.
       ...(score.startedMs!==undefined && !waiting && (!series || score.laneId) &&
         (phase==="play" || phase==="paused") && {repMs:Math.max(0,elapsedMs-score.startedMs)}),
       ...(score.lastRepMs!==undefined && {lastRepMs:score.lastRepMs,bestRepMs:score.bestRepMs}),
       ...(repGoal && score.points>0 && {averageMs:score.totalRepMs/score.points}),
+      ...(repGoal && definition.match.repSet.accuracy && {decisions:score.attempts,totalRepMs:score.totalRepMs??0}),
+      ...(score.splits && {splits:score.splits}),
       ...(score.multiplier && {multiplier:score.multiplier}),
       ...(definition.scope === "lane" && (!series || score.laneId) && message(lanes?.find(l => l.id === (score.laneId ?? score.id))?.state)),
-      ...((series || show.includes("points")) && { points: score.points }),
+      ...((!ungraded && series || show.includes("points")) && { points: score.points }),
       ...(!physical && show.includes("bestMs") && { bestMs: score.bestMs }),
       ...(definition.scope === "match" && Object.fromEntries(show.map(key => [key,score[key]]))),
       leading: leaders.includes(score.id),
@@ -58,6 +63,7 @@ export function publicView({ definition, phase, remaining, elapsedMs, runId, sco
 // Shared matches can expose either a ranked row or just a public counter.
 export function scoreSummary(view, row) {
   if(row.tool)return {value:row.tool.value,caption:row.tool.caption};
+  if(view.accuracy)return {value:String(row.points),caption:"Correct · "+row.decisions+" / "+view.repGoal+" attempts"};
   if(view.repGoal)return {value:row.averageMs==null ? "—" : (row.averageMs/1000).toFixed(2),caption:"Average (s) · "+row.points+" / "+view.repGoal+" reps"};
   if(row.heldMs!==undefined)return {value:(row.heldMs/1000).toFixed(1),caption:"Seconds held"};
   const labels = {points:"Points", attempts:"Attempts", misses:"Misses", bestStreak:"Best streak",

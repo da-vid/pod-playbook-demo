@@ -1,12 +1,14 @@
-import { possession } from "./shared-events.js?v=56";
+import { possession } from "./shared-events.js?v=95";
 import { FINISH_MS } from "./visual-cues.js?v=79";
 import { sampleChoice } from "./random-draw.js";
-import { sharedRules } from "./shared-rules.js?v=79";
-import { durationSeconds } from "./format-3.js?v=81";
+import { sharedRules } from "./shared-rules.js?v=95";
+import { durationSeconds } from "./format-3.js?v=95";
 
 export function createSharedSession(definition, settings, render, clock, choose, nextRunId) {
   const rules = sharedRules(definition,settings,choose ?? (request => sampleChoice(request,clock.random())));
   const initialDuration = (durationSeconds(definition,settings) ?? Infinity) * 1000;
+  const grading=definition.match.grading, gradeKey=grading?.enabled.slice(10);
+  const cueOnly=!!grading && !(settings[gradeKey] ?? definition.settings[gradeKey].default);
   const bank=definition.match.timeBank;
   let duration=initialDuration;
   function apply(input){
@@ -19,7 +21,7 @@ export function createSharedSession(definition, settings, render, clock, choose,
   }
   const candidate=definition.presentation?.goal;
   const option=candidate?.unless?.slice(10);
-  const goal=option && (settings[option]??definition.settings[option].default) ? null : candidate;
+  const goal=cueOnly || option && (settings[option]??definition.settings[option].default) ? null : candidate;
   const target=typeof goal?.min==="string" ? settings[goal.min.slice(10)] ?? definition.settings[goal.min.slice(10)].default : goal?.min;
   const idle = () => rules.step(rules.fresh(),0,{type:"preview"});
   let s = idle(), phase = "idle", runId = 0, goAt, elapsedMs = 0, timer, generation = 0, error;
@@ -42,15 +44,17 @@ export function createSharedSession(definition, settings, render, clock, choose,
     return first && first.at<=at ? {at:first.at,type:"expiry",generation:first.generation} : {at,type:"deadline"};
   }
   function publish() {
-    const rank = definition.scoreboard.rankBy;
-    const scores = possession(s,elapsedMs);
+    const rank = !cueOnly && definition.scoreboard.rankBy;
+    const measured = possession(s,elapsedMs);
+    const scores = cueOnly ? measured.map(row=>({...row,
+      tool:{value:String(s.memory[grading.counter]),caption:"Reps",order:null}})) : measured;
     const best = rank && Math.max(...scores.map(row => row[rank]));
     const leaders = rank ? scores.filter(row => row[rank] === best).map(row => row.id) : [];
     const lanes = definition.lanes.map(({id,pods}) => ({id,pods:[...pods],
       lights:phase === "paused" ? [] : s.lights.filter(l => pods.includes(l.pod)).map(l => ({...l,cueId:cue(l.pod)}))}));
     const complete=goal && (phase==="finish" || phase==="done");
     const amount=complete && (definition.scoreboard.show.includes(goal.metric) ? scores[0][goal.metric] : s.extra[goal.metric]);
-    render({ ...(complete && {goalMet:amount>=target}), definition, runId, phase, elapsedMs, remaining:Number.isFinite(duration) ? duration-elapsedMs :
+    render({ ...(cueOnly && {cueOnly:true}), ...(complete && {goalMet:amount>=target}), definition, runId, phase, elapsedMs, remaining:Number.isFinite(duration) ? duration-elapsedMs :
         definition.states[s.state]?.showTimer && s.deadlines.length ? Math.max(0,s.deadlines[0].at-elapsedMs) : null,
       ...(phase==="play" && !s.feedback && (s.notice || definition.states[s.state]?.cue) &&
         {cueAge:elapsedMs-s.enteredMs,notice:s.notice}),

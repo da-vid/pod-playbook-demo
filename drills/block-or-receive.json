@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Block or Receive",
   "scope": "match",
-  "instructions": "Gold on either side means shift to block. Green in the middle means receive at chest height. All red is a fake. Stay still. Once the lights change, report the play with a light foot tap on green A for clean or red C for missed.",
+  "instructions": "Start behind B. Shift toward gold to block. Receive green at chest height. All red means hold still. Recover to the middle between pitches. Practice counts pitches.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Catcher","Blocking","Receiving"],
@@ -12,16 +12,16 @@
   },
   "practice": {"maxPlayers":12,"startPod":"B"},
   "guide": {
-    "summary": "Act out the catcher’s move on a low ball or a strike. Stay still on the fake for a bonus.",
+    "summary": "Shift to block low pitches, receive strikes and hold your stance on a fake.",
     "players": "1 catcher at a time, up to 12 taking turns",
     "objective": "Separate a pitch in the dirt from a clean strike. Keep the body quiet when the pitcher holds the ball.",
     "setup": "Start behind B facing the row. A is to your left, C to your right. Stay behind the row as you shift.",
     "equipment": "Three floor pods. Optional foam ball, glove and practice wall for a separate receiving rep.",
-    "overview": "Gold on either side means shift to block. Green in the middle means receive at chest height. All red is a fake. Stay still. Once the lights change, report the play with a light foot tap on green A for clean or red C for missed.",
-    "briefing": "Gold on either side means shift to block. Green in the middle means receive at chest height. All red is a fake. Stay still. Once the lights change, report the play with a light foot tap on green A for clean or red C for missed.",
-    "example": "Green appears in the center. Show a quiet glove at your chest. When the report lights appear, tap A if you held the receive.",
-    "scoring": "Score 1 for a clean block or receive and 2 for holding on a fake. Judge your own movement before reporting. A miss earns zero.",
-    "coaching": "Keep the glove hand up for the receive. Finish the movement before returning to report.",
+    "overview": "Start behind B. Shift toward gold to block. Receive green at chest height. All red means hold still. Recover to the middle between pitches. The next pitch comes automatically. Turn on Wait until ready to tap blue B before each reset. With Score reps on, report after each play.",
+    "briefing": "Start behind B. Shift toward gold to block. Receive green at chest height. All red means hold still. Recover to the middle between pitches.",
+    "example": "Green appears in the center. Show a quiet glove at your chest, then reset behind B for the next pitch.",
+    "scoring": "Practice counts pitches. With Score reps on, give green A a light foot tap for a clean block, receive or hold (+1), or red C for a miss (0).",
+    "coaching": "Start low enough to block to either side. Keep your glove quiet on a strike.",
     "variation": "Allow a full recovery to the ready position. Shorten the window once the player can stay balanced.",
     "adaptation": "Widen the row when you have more space. Keep the middle receive at chest height."
   },
@@ -46,59 +46,147 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "plays": {"label":"Pitches","type":"integer","min":3,"max":40,"default":10},
-    "moveMs": {"label":"Time to block or receive","type":"integer","unit":"ms","min":1500,"default":2500,"max":6000,"pace":[4500,1750]},
-    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1500,"pace":[2500,1200]},
-    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
+    "moveMs": {
+      "label": "Time to block or receive",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1500,
+      "default": 2500,
+      "max": 6000,
+      "pace": [4500,1750]
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Reset time",
+      "unit": "ms",
+      "min": 1000,
+      "max": 9000,
+      "default": 1500,
+      "pace": [2500,1200]
+    },
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"before":"readySetGo","after":"finish","tapFeedback":false},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "tapFeedback": false,
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"}
+  },
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
   "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true}},
   "start": "ready",
   "states": {
-    "hold": {"instruction":"Tap blue B when set.","lights":[{"pods":"B","color":"instruction"}],"on":[{"event":"tap","when":"=pod == 'B'","feedback":"none","go":"ready"}]},
-    "ready": {"instruction":"Return to your stance in the middle.","after":[{"ms":"=setting.resetMs","go":"read"}]},
+    "hold": {
+      "instruction": "Tap blue B when set.",
+      "lights": [{"pods":"B","color":"instruction"}],
+      "on": [{"event":"tap","when":"=pod == 'B'","feedback":"none","go":"ready"}]
+    },
+    "ready": {
+      "instruction": "Return to your stance in the middle.",
+      "after": [{"ms":"=setting.resetMs","go":"read"}]
+    },
     "read": {
       "instruction": "Gold block · Green receive · Red hold",
       "lights": [
-        {"pods":"=draw.call","color":"=draw.call == 'B' ? 'target' : 'attention'","when":"=draw.call != 'fake'","effect":"countdown"},
+        {
+          "pods": "=draw.call",
+          "color": "=draw.call == 'B' ? 'target' : 'attention'",
+          "when": "=draw.call != 'fake'",
+          "effect": "countdown"
+        },
         {"pods":"=all","color":"avoid","when":"=draw.call == 'fake'","effect":"countdown"}
       ],
       "enter": [{"add":"play","by":1}],
       "draw": [{"from":["B","A","C","fake"],"as":["call"]}],
-      "after": [{"ms":"=setting.moveMs","go":"=draw.call == 'fake' ? 'fakeReport' : 'report'"}]
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "go": "=setting.scoreReps ? 'report' : (play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready'))"
+        }
+      ]
     },
     "report": {
       "instruction": "After the play, report green A for clean or red C for missed.",
       "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'A'","record":"correct","points":1},
-        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'C'","record":"wrong"}
-      ]
-    },
-    "fakeReport": {
-      "instruction": "Held still? Tap green A for 2. Otherwise tap red C.",
-      "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
-      "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'A'","record":"correct","points":2},
-        {"event":"tap","go":"=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')","when":"=pod == 'C'","record":"wrong"}
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')",
+          "when": "=pod == 'A'",
+          "record": "correct",
+          "points": 1
+        },
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : (setting.waitReady ? 'hold' : 'ready')",
+          "when": "=pod == 'C'",
+          "record": "wrong"
+        }
       ]
     }
   },
   "scenarios": [
     {
-      "name": "Finish before reporting",
+      "name": "Practice",
       "demo": true,
       "steps": [
         {"caption":"Set in the middle.","ms":0,"expect":{"state":"ready"}},
         {"caption":"Green in the middle. Receive the pitch.","ms":1500,"expect":{"state":"read"}},
-        {"caption":"Hold the catch at chest height.","ms":1200,"move":{"player":[6,6.5]},"expect":{"points":{"player":0}}},
-        {"caption":"Finish and recover. The two report lights wait.","ms":1800,"move":{"player":[6,6.5]},"expect":{"state":"report"}},
-        {"caption":"Tap A to report a clean play.","ms":1400,"tap":"A","move":{"player":[3,6.5]},"expect":{"points":{"player":1}}}
+        {
+          "caption": "Hold the catch at chest height.",
+          "ms": 1200,
+          "move": {"player":[6,6.5]},
+          "expect": {"points":{"player":0}}
+        },
+        {"ms":1300,"caption":"Reset in the middle without a tap.","expect":{"state":"ready"}}
       ],
       "choices": ["B"]
     },
-    {"name":"Missed play","steps":[{"ms":5000,"tap":"C","expect":{"points":{"player":0}}}]},
-    {"name":"Hold the fake","steps":[{"ms":4500,"tap":"A","expect":{"points":{"player":2}}}],"choices":["fake"]}
+    {
+      "name": "Score reps",
+      "demo": true,
+      "steps": [
+        {"caption":"Set in the middle.","ms":0,"expect":{"state":"ready"}},
+        {"caption":"Green in the middle. Receive the pitch.","ms":1500,"expect":{"state":"read"}},
+        {
+          "caption": "Hold the catch at chest height.",
+          "ms": 1200,
+          "move": {"player":[6,6.5]},
+          "expect": {"points":{"player":0}}
+        },
+        {
+          "caption": "With Score reps on, two lights wait for your decision. Otherwise, just reset.",
+          "ms": 1800,
+          "move": {"player":[6,6.5]},
+          "expect": {"state":"report"}
+        },
+        {
+          "caption": "Tap A to report a clean play.",
+          "ms": 1400,
+          "tap": "A",
+          "move": {"player":[3,6.5]},
+          "expect": {"points":{"player":1}}
+        }
+      ],
+      "choices": ["B"],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Missed play",
+      "steps": [{"ms":5000,"tap":"C","expect":{"points":{"player":0}}}],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Hold the fake",
+      "steps": [{"ms":4500,"tap":"A","expect":{"points":{"player":1}}}],
+      "choices": ["fake"],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [{"ms":4000,"expect":{"state":"ready"}},{"ms":1500,"expect":{"state":"read"}}]
+    }
   ]
 }

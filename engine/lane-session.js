@@ -1,8 +1,8 @@
-import {localTransition} from "./parallel.js?v=79";
+import {localTransition} from "./parallel.js?v=95";
 import { FINISH_MS } from "./visual-cues.js?v=79";
 import { sampleChoice } from "./random-draw.js";
-import { newLane, enter, tapLane, expire } from "./transitions.js?v=81";
-import { durationSeconds, repGoal } from "./format-3.js?v=81";
+import { newLane, enter, tapLane, expire } from "./transitions.js?v=95";
+import { durationSeconds, repGoal } from "./format-3.js?v=95";
 
 export function createLaneSession(definition, settings, render, clock, choose, nextRunId) {
   const goal=repGoal(definition,settings);
@@ -17,6 +17,11 @@ export function createLaneSession(definition, settings, render, clock, choose, n
     return settings[key] ?? definition.settings[key].default;
   };
   for (const state of Object.values(states)) {
+    if(state.draw && state.after && definition.match.deadlines && !resolve(definition.match.deadlines)){
+      delete state.after;
+      for(const light of state.lights)delete light.effect;
+      state.hold=true;
+    }
     const timer=state.after?.[0];
     if (!timer) continue;
     timer.ms=resolve(timer.ms);
@@ -32,7 +37,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
     }
   }
   const context = {
-    states, match: definition.match, start:definition.start,
+    states, goal, match: definition.match, start:definition.start,
     choose: choose ?? (request => sampleChoice(request,clock.random())),
   };
   const local=definition.parallel && localTransition(definition,settings,context);
@@ -49,7 +54,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
     const elapsedMs = pausedAt ?? elapsed();
     render({ definition, phase, effect, runId: context.runId, elapsedMs, remaining: goal ? null : duration - elapsedMs,
       ...(goal && {repGoal:goal}),
-      lanes: structuredClone(lanes.map(({resume, mixes, local, ...lane}) => phase === "paused" ? {...lane,lights:[]} : lane)), scores, leaders });
+      lanes: structuredClone(lanes.map(({resume, mixes, deal, local, ...lane}) => phase === "paused" ? {...lane,lights:[]} : lane)), scores, leaders });
   }
 
   function cancel() {
@@ -118,7 +123,7 @@ export function createLaneSession(definition, settings, render, clock, choose, n
         (cueId === undefined || receiver.lights.some(l => l.pod === pod && l.cueId === cueId))) {
       changeLanes(l => l === receiver ? (local ? local(l,at,"tap",pod) : tapLane(l, pod, deviceMs, at, context)) : l);
     } else if (pod !== undefined && !expired) return;
-    if(goal && lanes[0].score.points>=goal)return finish();
+    if(goal && (definition.match.repSet.accuracy ? lanes[0].score.attempts : lanes[0].score.points)>=goal)return finish();
     schedule(nextDeadline(), update);
     publish();
   }

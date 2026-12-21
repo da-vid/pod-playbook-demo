@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "Fast Feet Pair",
+  "name": "Quick Pairs",
   "scope": "lane",
   "instructions": "Tap green on the left with your left foot, then green on the right with your right foot. Both taps make one rep. Return to your starting spot while the lights are out. If a touch doesn’t register, tap the same target again.",
   "tags": {
@@ -21,7 +21,7 @@
     "overview": "Tap green on the left with your left foot, then green on the right with your right foot. Both taps make one rep. Return to your starting spot while the lights are out. If a touch doesn’t register, tap the same target again.\n\nWhen taking turns, tap blue A to begin your turn. Everyone plays the same number of reps or gets the same amount of time.",
     "setup": "Put A on the left and B on the right, 2 ft apart. Stand just behind the gap.",
     "equipment": "2 floor pods and a controller.",
-    "briefing": "Tap green on the left with your left foot, then green on the right with your right foot. Both taps make one rep.",
+    "briefing": "Left foot, right foot, reset. Each pair is a burst. Wait for green to start the next pair.",
     "example": "Tap left, then right. If the right stays green, tap it again. The clock keeps running until both touches register.",
     "scoring": "Try 30 seconds each. In a timed match, win by finishing the most reps. In a fixed set, the lowest average time wins. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock.",
     "coaching": "Keep the steps small. If shoulders sway side to side, narrow the stance.",

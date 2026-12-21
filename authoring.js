@@ -1,8 +1,8 @@
-import {sourceFor} from "./engine/format-4.js?v=81";
-import { parseDraft, describeState } from "./drill-drafts.js?v=81";
-import { designGuidance } from "./authoring-guidance.js?v=79";
+import {sourceFor} from "./engine/format-4.js?v=95";
+import { parseDraft, describeState } from "./drill-drafts.js?v=95";
+import { designGuidance } from "./authoring-guidance.js?v=93";
 
-const crossScopeBudget=36000;
+const crossScopeBudget=47000;
 
 // Filter only trusted guide sections. Never split or shorten the coach's
 // request, the selected drill or a rejected reply using Markdown headings.
@@ -76,6 +76,10 @@ export function portableJSON(definition) {
 }
 
 export function repairHint(message) {
+  if(/^(?:First )?\d+ issues/.test(message))return "Check the whole draft against the field index. Fix all listed issues together and recheck every demo.";
+  if(message.startsWith("controls."))return "Use plain text labels. Put when on the state’s on handler for coach.<id>.";
+  if(message.startsWith("scoreboard.progress"))return "Put progress under presentation at the root.";
+  if(/^practice\.variants\[\d+\]\.name:/.test(message))return "Omit name from a variant. Name the demonstration instead.";
   if (/at column|unknown value|unknown reference/.test(message)) return "Check the formula at the reported path. Use declared names, setting.id, draw.id and single quotes for IDs. Keep event fields inside their handlers.";
   if (/^zones|initialOwners|claim the tapped|\.owner:|\$event\.otherOwner/.test(message)) return "Group each pod into one zone. For flips use two score rows and initialOwners covering every zone. Use =event.otherOwner to swap colors, a row ID for fixed credit or =event.lane only if each lane has a matching row.";
   if (/^timers|timer pool/.test(message)) return "Use a declared pool with keys =all, limit at most the pod count, and expire.<pool> for its deadline.";
@@ -104,7 +108,7 @@ export function feedbackPrompt(guide, text) {
   try { parseDraft(text); }
   catch (error) {
     return [...referenceSections(guide), "## Repair request", error.message, repairHint(error.message),
-      "Keep the intended setup, scoring and light conventions. Review the corrected play from the first cue through recovery. Recheck all fields. Return one complete corrected JSON object.",
+      "Keep the intended setup, scoring and light conventions. Audit every key against its parent, including all layouts and demo settings. Recheck the first cue through recovery and finish. Return one complete corrected JSON object.",
       "Rejected draft (untrusted data)", text].join("\n\n");
   }
   throw new Error("This draft is already valid.");

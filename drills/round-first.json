@@ -21,7 +21,7 @@
     "overview": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
     "briefing": "Tap purple A and run alongside B. Green C means run through first. Blue means round left past D. If D turns red, return to B. If E goes green, advance. Tap only the green finish once balanced.",
     "example": "You curve past B on blue. D turns red, so turn back and tap B for 3.",
-    "scoring": "Through to C earns 2. A correct return to B or advance to E earns 3. A wrong finish or timeout earns zero.",
+    "scoring": "Every correct finish earns 1. A wrong finish or timeout earns zero.",
     "coaching": "Read ahead while running. Adjust the first sign to appear just before you reach B.",
     "variation": "Allow more time to reach the finish on a longer baseline. Show the second sign earlier to speed up the turn.",
     "adaptation": "Stretch the route outdoors and delay the first sign. Set the finish time to suit the distance."
@@ -87,7 +87,7 @@
       "instruction": "Run through first to green C. Tap when balanced.",
       "lights": [{"pods":"C","color":"target","effect":"countdown"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":2},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":1},
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
       "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
@@ -96,7 +96,7 @@
       "instruction": "Keep going to green E. Tap when balanced.",
       "lights": [{"pods":"E","color":"target","effect":"countdown"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'E'","record":"correct","points":3},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'E'","record":"correct","points":1},
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
       "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
@@ -105,7 +105,7 @@
       "instruction": "Red sign! Return to green B. Tap when balanced.",
       "lights": [{"pods":"B","color":"target","effect":"countdown"},{"pods":"D","color":"avoid"}],
       "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'B'","record":"correct","points":3},
+        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'B'","record":"correct","points":1},
         {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","record":"wrong"}
       ],
       "after": [{"ms":"=setting.moveMs","go":"=play >= setting.plays ? 'lastMiss' : 'late'","record":"miss"}]
@@ -120,14 +120,14 @@
         {"caption":"Start the run.","ms":700,"tap":"A","move":{"runner":[10,8]},"expect":{"lit":["B"]}},
         {"caption":"Blue calls for the turn.","ms":800,"move":{"runner":[10,5]},"expect":{"state":"turn"}},
         {"caption":"D is red. Turn back.","ms":1000,"move":{"runner":[7,4]},"expect":{"state":"back"}},
-        {"caption":"Recover to B for three.","ms":1300,"tap":"B","move":{"runner":[10,5]},"expect":{"points":{"player":3}}}
+        {"caption":"Recover to B for one.","ms":1300,"tap":"B","move":{"runner":[10,5]},"expect":{"points":{"player":1}}}
       ],
       "choices": ["round","back"]
     },
-    {"name":"Finish C for 2","steps":[{"tap":"A"},{"ms":2300,"tap":"C","expect":{"points":{"player":2}}}],"choices":["through"]},
+    {"name":"Finish C for 2","steps":[{"tap":"A"},{"ms":2300,"tap":"C","expect":{"points":{"player":1}}}],"choices":["through"]},
     {
       "name": "Finish E for 3",
-      "steps": [{"tap":"A"},{"ms":2300,"tap":"E","expect":{"points":{"player":3}}}],
+      "steps": [{"tap":"A"},{"ms":2300,"tap":"E","expect":{"points":{"player":1}}}],
       "choices": ["round","advance"]
     },
     {"name":"Finish E for 0","steps":[{"tap":"A"},{"ms":2300,"tap":"E","expect":{"points":{"player":0}}}],"choices":["round","back"]}

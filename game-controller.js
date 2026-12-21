@@ -2,7 +2,7 @@ import {buzzer} from "./engine/buzzer.js?v=86";
 import {pickup,publicBoard} from "./engine/game-tools.js?v=83";
 import {action,gameBoard} from "./game-board.js?v=83";
 import {gameSettings} from "./game-settings.js?v=83";
-import {iconButton} from "./coach-ui.js?v=83";
+import {iconButton} from "./coach-ui.js?v=93";
 
 const pad=n=>String(n).padStart(2,"0");
 function clock(ms,round=Math.ceil){

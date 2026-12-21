@@ -1,8 +1,9 @@
+import {routeStep} from "./fair-sets.js";
 import {measure} from "./rep.js";
 import { lightColor } from "./visual-cues.js?v=79";
 import { drawValues, rangeValue } from "./random-draw.js";
 import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=79";
-import { drawPool } from "./format-3.js?v=81";
+import { drawPool } from "./format-3.js?v=95";
 
 // Format 3 lane rules. All times in a lane are relative to Go.
 export function newLane({ id, pods, groups }, name) {
@@ -12,7 +13,7 @@ export function newLane({ id, pods, groups }, name) {
   };
 }
 
-export function enter(lane, name, at, { states, choose, runId, match }) {
+export function enter(lane, name, at, { states, choose, runId, match, goal }) {
   const state = states[name];
   if(state.rep)lane={...lane,score:measure(lane.score,state.rep,at)};
   const entry = lane.entry + 1;
@@ -37,13 +38,18 @@ export function enter(lane, name, at, { states, choose, runId, match }) {
   }
   const [draw] = state.draw;
   const mixes = { ...lane.mixes };
-  const choices = drawValues(draw,drawPool(lane,draw.from),draw.exclude?.length ? [lane.lastTapped] : [],
+  let choices;
+  if(goal && match.repSet.routes){
+    const {pod,deal}=routeStep(lane,match.repSet.routes,goal,state.rep==="start",request);
+    lane={...lane,deal};
+    choices={[draw.as[0]]:pod};
+  }else choices = drawValues(draw,drawPool(lane,draw.from),draw.exclude?.length ? [lane.lastTapped] : [],
     mixes,name,request);
   const durationMs=ms === undefined ? null : delay();
   const lights = state.lights.map(({ pods, color, mode = "held", effect }) => {
     const pod = choices[pods.slice("$draw.".length)];
     return { pod, color:lightColor(color,match.palette), mode, ...(effect && {effect,enteredMs:at,durationMs}),
-      ...(!state.after && !match.repSet && match.pulseChoices !== false && pulse(at)), cueId: `${runId}:${lane.id}:${entry}:${pod}` };
+      ...(!state.after && !state.hold && !match.repSet && match.pulseChoices !== false && pulse(at)), cueId: `${runId}:${lane.id}:${entry}:${pod}` };
   });
   // A low white light lets us listen for lit taps instead of dark taps. Never replace a real
   // target or decoy with a retry, even on an intermediate home crossing.
@@ -77,8 +83,14 @@ function resolve(lane, rule, deviceMs, at, context) {
   if(rule.rep)lane={...lane,score:measure(lane.score,rule.rep,at)};
   if (!rule.record) return enter({ ...lane, last: null }, rule.go, at, context);
   const score = { ...lane.score };
-  if(rule.rep==="finish" && context.match.repSet)
+  if(rule.rep==="finish" && context.match.repSet){
     score.totalRepMs=(score.totalRepMs??0)+score.lastRepMs;
+    if(lane.deal){
+      const route=lane.deal.prefix.join("–");
+      const {count=0,total=0}=score.splits?.[route]??{};
+      score.splits={...score.splits,[route]:{count:count+1,total:total+score.lastRepMs}};
+    }
+  }
   score.attempts++;
   score.points += rule.points ?? 0;
   const last = { outcome: rule.record, ms: null, source: null };

@@ -1,3 +1,4 @@
+import {fieldNames} from "./source-schema.js";
 import { check, fields, integer, label, list } from "./checks.js?v=23";
 import { point } from "./playbook.js";
 
@@ -6,7 +7,7 @@ function text(value,path,max) {
   check(value.length<=max,path,"maximum "+max+" characters");
 }
 function expectation(d,e,path) {
-  fields(e,path,["heldMs","lit","colors","phase","state","points","extra","lanes"]);
+  fields(e,path,fieldNames("expect"));
   check(Object.keys(e).length,path,"provide an expectation");
   const pods=Object.keys(d.layout.positions);
   if ("lit" in e) check(Array.isArray(e.lit) && new Set(e.lit).size===e.lit.length &&
@@ -34,7 +35,7 @@ export function validateScenarios(d) {
   const names=new Set();
   d.scenarios.forEach((s,i)=>{
     const path="scenarios["+i+"]";
-    fields(s,path,["name","demo","settings","choices","steps"]);
+    fields(s,path,fieldNames("scenario"));
     text(s.name,path+".name",80);
     check(!names.has(s.name),path+".name","use a unique name");
     names.add(s.name);
@@ -48,7 +49,7 @@ export function validateScenarios(d) {
     let elapsed=0;
     s.steps.forEach((step,j)=>{
       const key=path+".steps["+j+"]";
-      fields(step,key,["ms","tap","coach","afterMs","caption","move","expect"]);
+      fields(step,key,fieldNames("step"));
       if (s.demo || "caption" in step) text(step.caption,key+".caption",380);
       for (const field of ["ms","afterMs"]) if (field in step) {
         integer(step[field],key+"."+field,0,120000);

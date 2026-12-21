@@ -20,7 +20,7 @@
     "equipment": "Six floor pods. Dry play needs nothing else. Optional separate hitting station with a bat, tee, foam or plastic perforated ball and a suitable practice wall or net.",
     "briefing": "Gold starts a pitch. Say the purple spot. White in that same spot? Swing on green. Anywhere else, take on blue. Earn your tee swing, then start the next pitch when you're set.",
     "example": "Purple shows right. White shows middle. Choosing Swing costs you the point and the tee swing. Reset on gold. Next time both show left. Swing earns one and a chance to hit.",
-    "scoring": "One point per right decision. A wrong choice or no choice earns zero. Tee contact never changes the score. Play 3–24 pitches, 10 by default. Each decision starts with a 2-second limit by default. There is no clock between pitches. Highest score wins.",
+    "scoring": "One point per right decision. A wrong choice or no choice earns zero. Tee contact never changes the score. Play 3–24 pitches, 10 by default. Each decision starts with a 2-second limit by default. There is no clock between pitches. Highest score wins. Each full set of ten has five swings and five takes in random order. Chases counts swings outside the chosen spot.",
     "coaching": "If the hitter chases every white light, have them repeat the planned third through the dark beat.",
     "variation": "Shorten the decision time and try to beat your previous run of correct takes.",
     "adaptation": "Keep the pod game dry whenever the room cannot fit an entirely separate hitting station with room for a full follow-through and rebound. In a bigger space, set the tee and net well off to one side and keep the choices close together."
@@ -48,8 +48,12 @@
   },
   "match": {"before":"readySetGo","after":"finish"},
   "presentation": {"progress":{"metric":"Pitch","total":"=setting.pitches"}},
-  "scoreboard": {"show":["points"],"extra":{"Pitch":"=pitches"}},
-  "memory": {"pitches":{"type":"integer","min":0,"max":24,"initial":0,"public":true},"plan":{"type":"pod","initial":"B"}},
+  "scoreboard": {"show":["points"],"extra":{"Pitch":"=pitches","Chases":"=chases"}},
+  "memory": {
+    "pitches": {"type":"integer","min":0,"max":24,"initial":0,"public":true},
+    "plan": {"type":"pod","initial":"B"},
+    "chases": {"type":"integer","min":0,"max":30,"public":true,"initial":0}
+  },
   "start": "ready",
   "states": {
     "ready": {
@@ -66,10 +70,13 @@
     },
     "hold": {"instruction":"Keep that third in mind.","after":[{"ms":450,"go":"pitch"}]},
     "pitch": {
-      "draw": [{"from":["B","C","D"],"as":["zone"]}],
+      "draw": [
+        {"counts":[5,5],"as":["call"],"from":["swing","take"]},
+        {"from":["B","C","D"],"exclude":["=plan"],"as":["outside"]}
+      ],
       "enter": [{"add":"pitches","by":1}],
       "lights": [
-        {"pods":"=draw.zone","color":"emphasis"},
+        {"pods":"=draw.call == 'swing' ? plan : draw.outside","color":"emphasis"},
         {"pods":"E","color":"target","effect":"countdown"},
         {"pods":"F","color":"instruction","effect":"countdown"}
       ],
@@ -77,14 +84,14 @@
       "on": [
         {
           "event": "tap",
-          "when": "=(pod == 'E') && (draw.zone == plan)",
+          "when": "=(pod == 'E') && (draw.call == 'swing')",
           "record": "correct",
           "points": 1,
           "go": "=(pitches == setting.pitches) ? end : 'ready'"
         },
         {
           "event": "tap",
-          "when": "=(pod == 'F') && ((draw.zone == plan) == false)",
+          "when": "=(pod == 'F') && ((draw.call == 'swing') == false)",
           "record": "correct",
           "points": 1,
           "go": "=(pitches == setting.pitches) ? end : 'ready'"
@@ -94,19 +101,25 @@
           "when": "=includes(['E', 'F'], pod)",
           "record": "wrong",
           "points": 0,
-          "go": "=(pitches == setting.pitches) ? end : 'ready'"
+          "go": "=(pitches == setting.pitches) ? end : 'ready'",
+          "do": [{"add":"chases","by":1,"when":"=pod == 'E'"}]
         }
       ],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? end : 'ready'"}]
+      "after": [
+        {"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? end : 'ready'"}
+      ]
     }
   },
   "scenarios": [
     {
       "name": "Earn a tee swing",
       "demo": true,
-      "choices": ["D","D"],
+      "choices": ["D","swing","B"],
       "steps": [
-        {"caption":"Start between the two choices. Gold means the hitter controls the pace.","expect":{"lit":["A"]}},
+        {
+          "caption": "Start between the two choices. Gold means the hitter controls the pace.",
+          "expect": {"lit":["A"]}
+        },
         {
           "caption": "Tap A. Purple on D sets the plan for the right third.",
           "tap": "A",
@@ -132,16 +145,22 @@
     },
     {
       "name": "Chase a different third",
-      "choices": ["B","C"],
+      "choices": ["B","take","C"],
       "settings": {"moveMs":1100},
       "steps": [
         {"tap":"A","move":{"hitter":[3,7]},"afterMs":2100,"expect":{"lit":["C","E","F"]}},
-        {"ms":600,"tap":"E","move":{"hitter":[2,9.6]},"afterMs":350,"expect":{"points":{"player":0},"state":"ready"}}
+        {
+          "ms": 600,
+          "tap": "E",
+          "move": {"hitter":[2,9.6]},
+          "afterMs": 350,
+          "expect": {"points":{"player":0},"state":"ready"}
+        }
       ]
     },
     {
       "name": "Let a match pass",
-      "choices": ["C","C"],
+      "choices": ["C","swing","B"],
       "steps": [
         {"tap":"A","move":{"hitter":[3,7]},"afterMs":2100,"expect":{"lit":["C","E","F"]}},
         {"ms":2100,"expect":{"state":"ready","points":{"player":0}}}
@@ -150,14 +169,32 @@
     {
       "name": "Finish with a take",
       "settings": {"pitches":3},
-      "choices": ["D","C","B","B","C","B"],
+      "choices": ["D","take","C","B","swing","C","C","take","B"],
       "steps": [
         {"tap":"A","move":{"hitter":[3,7]},"afterMs":2150,"expect":{"state":"pitch"}},
-        {"ms":650,"tap":"F","move":{"hitter":[4,9]},"afterMs":1200,"expect":{"points":{"player":1},"phase":"play"}},
+        {
+          "ms": 650,
+          "tap": "F",
+          "move": {"hitter":[4,9]},
+          "afterMs": 1200,
+          "expect": {"points":{"player":1},"phase":"play"}
+        },
         {"tap":"A","move":{"hitter":[3,7]},"afterMs":2150,"expect":{"state":"pitch"}},
-        {"ms":650,"tap":"E","move":{"hitter":[2,9.6]},"afterMs":1200,"expect":{"points":{"player":2},"phase":"play"}},
+        {
+          "ms": 650,
+          "tap": "E",
+          "move": {"hitter":[2,9.6]},
+          "afterMs": 1200,
+          "expect": {"points":{"player":2},"phase":"play"}
+        },
         {"tap":"A","move":{"hitter":[3,7]},"afterMs":2150,"expect":{"state":"pitch"}},
-        {"ms":650,"tap":"F","move":{"hitter":[4,9]},"afterMs":1200,"expect":{"points":{"player":3},"phase":"done"}}
+        {
+          "ms": 650,
+          "tap": "F",
+          "move": {"hitter":[4,9]},
+          "afterMs": 1200,
+          "expect": {"points":{"player":3},"phase":"done"}
+        }
       ]
     }
   ]

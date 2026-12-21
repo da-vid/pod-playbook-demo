@@ -1,7 +1,8 @@
+import {fieldNames} from "./source-schema.js";
 import { check, fields, integer, list } from "./checks.js?v=23";
 
 export function validateRange(spec, path, timer = false) {
-  fields(spec,path,timer ? ["range","step"] : ["range","step","as"]);
+  fields(spec,path,fieldNames(timer?"range":"rangeDraw"));
   const bounds = spec.range;
   check(Array.isArray(bounds) && bounds.length === 2,path+".range","provide [minimum, maximum]");
   const limit = timer ? 120000 : 1000000000;

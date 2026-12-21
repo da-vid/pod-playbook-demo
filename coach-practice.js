@@ -1,4 +1,4 @@
-import { practiceOptions, defaultPlayers, resolvePractice } from "./engine/practice.js?v=79";
+import { practiceOptions, defaultPlayers, resolvePractice } from "./engine/practice.js?v=95";
 import { participantName, practiceRoster } from "./engine/roster.js";
 
 const modes={solo:"Solo",simultaneous:"Together",turns:"Take turns",heats:"Heats"};

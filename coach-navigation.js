@@ -1,4 +1,4 @@
-import {restartGesture} from "./coach-ui.js?v=86";
+import {restartGesture} from "./coach-ui.js?v=93";
 
 // Keep only route data and local occurrence IDs in browser history. Never replay a Start.
 export function coachHistory(history,base,activity=()=>undefined) {
@@ -11,7 +11,7 @@ export function coachHistory(history,base,activity=()=>undefined) {
     const trail=replace ? current?.trail ?? [] : [...current.trail,current.screen];
     const query=entry ? "" : screen==="classic" ? "?classic" : screen==="author" || id==="draft" ? "?drill=create"
       : id ? "?coach&drill="+encodeURIComponent(id) : "";
-    current={screen,id,pods,trail,entry};
+    current={screen,id,pods,trail,entry,...(same && current.view ? {view:current.view} : {})};
     history[replace ? "replaceState" : "pushState"](current,"",base+query);
   }
   function back(screen) {
@@ -21,7 +21,7 @@ export function coachHistory(history,base,activity=()=>undefined) {
     return true;
   }
   function browse(view){
-    const trail=[...current.trail,"library"];
+    const trail=[...current.trail,current.screen];
     current={screen:"library",trail,view};
     history.pushState(current,"",base);
   }

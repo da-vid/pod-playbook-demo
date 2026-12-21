@@ -13,7 +13,7 @@
     "briefing": "Use light foot taps. First runner, chase three greens. On blue, exit right and join the back. Next runner, wait for a clear court, tap blue and chase your three. Keep the same order. Time runs even on blue. Stop at the finish lights.",
     "example": "Player 1 finishes B, C, F with 11 seconds left. The team has one route and 16 seconds. Player 2 forgets blue and heads for E. No route starts until Player 2 comes back to tap A. The lost seconds stay lost.",
     "scoring": "Set Players to your group size (default 2). Start with 15 seconds. Score one point per complete route. By default each route adds five seconds to start. The bonus drops by one second every four routes until it reaches one. Next bonus shows the award before limits. The clock holds up to 30 seconds and the whole run ends within 2 minutes. A partial route or a tap at the horn earns nothing. Record the total before replaying.",
-    "coaching": "If the next player chases the previous runner, cue “Blue, clear, go.” Have the outgoing player call “Clear” from the right edge.",
+    "coaching": "Start with two or three runners. Time runs during handoffs too. For a longer line, increase starting time and the bonus so the last runner gets a chance.",
     "variation": "Try a ten-second bonus for longer routes and handoffs. For a challenge, cut the bonus every two routes instead of four.",
     "adaptation": "For a tighter room, shorten both gaps and use quick walking steps. Keep the waiting line outside the court and walk around the back to rejoin it. If the group cannot queue safely, take the same two rows outdoors."
   },

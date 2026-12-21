@@ -8,12 +8,12 @@
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="scoreboard.css?v=85">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=92">
+  <link rel="stylesheet" href="coach.css?v=95">
   <link rel="stylesheet" href="game-tools.css?v=85">
   <link rel="stylesheet" href="playlists.css?v=92">
   <link rel="stylesheet" href="personal.css?v=92">
-  <link rel="stylesheet" href="navigation.css?v=92">
-  <script type="module" src="app.js?v=92"></script>
+  <link rel="stylesheet" href="navigation.css?v=94">
+  <script type="module" src="app.js?v=95"></script>
   <link rel="stylesheet" href="arena.css?v=83">
   <link rel="stylesheet" href="selects.css?v=85">
 </head>
@@ -334,6 +334,7 @@
     <nav id="c-primary" aria-label="Main" hidden>
       <button id="c-library-tab"></button>
       <button id="c-playlists-tab"></button>
+      <button id="c-saved-tab"></button>
       <button id="c-create"></button>
     </nav>
     <div id="c-queue-slot" hidden>
@@ -347,7 +348,7 @@
       <section id="c-library">
         <div class="c-tools">
           <div class="c-library-query">
-            <h1>Drill library</h1>
+            <h1 id="c-library-title">Browse</h1>
             <div class="c-search"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" id="c-query" aria-label="Search library" placeholder="Search library"><button id="c-clear-query" type="button" aria-label="Clear search" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m4 4 8 8m0-8-8 8"/></svg></button></div>
             <button id="c-more" aria-haspopup="dialog"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path d="M3 6h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="6" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg><span>Filters</span><span id="c-filter-count" hidden></span></button>
             <button id="c-bell" hidden aria-haspopup="dialog"></button><button id="c-vault-open" aria-haspopup="dialog"></button>
@@ -360,13 +361,15 @@
         </div>
         <div id="c-explore">
           <div id="c-shortcuts"></div>
-          <div id="c-personal">
-            <button data-filter="saved">My drills</button><button data-filter="presets">Presets</button>
-            <button id="c-collections">Collections</button><button id="c-drafts">Drafts</button>
-          </div>
         </div>
-        <div class="c-line" id="c-location" hidden><button id="c-browse">← Library</button><h2 id="c-category"></h2></div>
+        <div class="c-line" id="c-location" hidden><button id="c-browse">← Browse</button><h2 id="c-category"></h2></div>
         <div id="c-list"></div>
+        <div id="c-personal" hidden>
+          <button id="c-collections" aria-haspopup="dialog"></button>
+          <button data-filter="presets"></button>
+          <button data-filter="saved"></button>
+          <button id="c-drafts" aria-haspopup="dialog"></button>
+        </div>
         <p id="c-notice" role="status"></p>
       </section>
       <section id="c-playlists" hidden>
@@ -422,7 +425,7 @@
             <textarea id="c-brief" rows="5" aria-describedby="c-guidance"></textarea>
             <div class="c-line"><button class="c-primary" id="c-copy-prompt">Copy AI prompt</button>
               <a id="c-download-prompt" hidden href="#" download="pod-playbook-prompt.md">Download prompt (.md)</a>
-              <a href="drills/authoring.md?v=81" target="_blank" rel="noopener">Authoring guide ↗</a></div>
+              <a href="drills/authoring.md?v=95" target="_blank" rel="noopener">Authoring guide ↗</a></div>
             <p id="c-copy-status" role="status"></p>
           </div>
           <div class="c-paper">
@@ -431,9 +434,9 @@
             <textarea id="c-reply" rows="5" spellcheck="false" placeholder="Paste the drill JSON here" aria-describedby="c-check"></textarea>
             <div class="c-line"><button class="c-primary" id="c-preview">Preview drill</button>
               <button class="c-link" id="c-example">Try an example</button></div>
-            <p id="c-check" role="alert"></p>
             <div id="c-repair" hidden><button id="c-feedback">Copy feedback for AI</button>
               <p id="c-feedback-status" role="status"></p></div>
+            <p id="c-check" role="alert"></p>
           </div>
         </div>
         <p class="c-hint" id="c-retention"></p>
@@ -454,6 +457,7 @@
             <button id="c-source-presets" class="c-link" aria-haspopup="dialog" hidden></button>
             <p class="c-hint" id="c-blocker"></p>
             <p id="c-instructions"></p>
+            <div id="c-variations" class="c-line" role="group" aria-label="Ways to play" hidden></div>
           </div>
           <div class="c-visual" id="c-drill-visual">
             <div class="c-demo-tools" id="c-demo-tools">
@@ -655,7 +659,7 @@
         <div class="c-line c-library-footer" id="c-about" hidden>
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build d427b405</small>
+          <small id="c-version">Build dffaac3f</small>
         </div>
       <p role="status" id="c-vault-note"></p>
     </dialog>

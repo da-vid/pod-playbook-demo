@@ -1,5 +1,5 @@
-import {resolveEntry,pinEntry} from "./playlist-store.js?v=90";
-import {presetStore} from "./presets.js?v=90";
+import {resolveEntry,pinEntry} from "./playlist-store.js?v=95";
+import {presetStore} from "./presets.js?v=95";
 export function presetControls($,activity,open,personal,current){
   const store=presetStore(personal), bar=$("presets"), dialog=$("preset-panel");
   const pick=$("preset-choice"), title=$("preset-name"), error=$("preset-error");
@@ -22,7 +22,7 @@ export function presetControls($,activity,open,personal,current){
   $("preset-save").onclick=()=>{
     $("remember-row").hidden=!current().tool;
     $("remember-names").checked=!!active?.rememberNames;
-    title.value=active?.name??"";
+    title.value=active?.name??(source==="best-of-five" ? "Finish Line · Best of "+(read()?.settings.bestOf??5) : "");
     error.textContent="";
     $("preset-update").hidden=$("preset-delete").hidden=!active;
     $("preset-delete").textContent="Delete";

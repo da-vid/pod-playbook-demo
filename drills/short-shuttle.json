@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Short Shuttle",
   "scope": "lane",
-  "instructions": "Face forward behind the center pod. Shuffle to green and tap it. Cross to the other green and tap it. Come back to blue and tap for 1 point. If any leg times out, tap yellow in the middle to start over for no point. The player with the most complete shuttles wins.",
+  "instructions": "Face forward behind the center pod. Shuffle to green and tap it. Cross to the other green and tap it. Come back to blue and tap for 1 point. In the deadline challenge, if any leg times out, tap yellow in the middle to start over for no point. The player with the most complete shuttles wins.",
   "tags": {
     "general": true,
     "skills": ["Agility","Change of direction"],
@@ -40,13 +40,13 @@
           {"id":"second","pods":["D","E","F"],"groups":{"home":["E"],"wings":["D","F"]}}
         ],
         "rows": {"row":"Player 1","second":"Player 2"},
-        "instructions": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Face forward behind the center pod. Shuffle to green and tap it. Cross to the other green and tap it. Come back to blue and tap for 1 point. If any leg times out, tap yellow in the middle to start over for no point. The player with the most complete shuttles wins.",
+        "instructions": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. Face forward behind the center pod. Shuffle to green and tap it. Cross to the other green and tap it. Come back to blue and tap for 1 point. In the deadline challenge, if any leg times out, tap yellow in the middle to start over for no point. The player with the most complete shuttles wins.",
         "guide": {
           "players": "Two players side by side",
-          "overview": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. One end turns green. Shuffle over and tap lightly with the nearer foot. Reverse direction and tap the opposite end. Come back to the blue middle for a point. Either side can light first on the next shuttle.\n\nIf you miss a deadline, tap yellow in the middle to start a new shuttle.",
+          "overview": "Use two separate 12 × 10 ft courts with a 2 ft gap. Player 1 uses A–C, Player 2 uses D–F. One end turns green. Shuffle over and tap lightly with the nearer foot. Reverse direction and tap the opposite end. Come back to the blue middle for a point. Either side can light first on the next shuttle.\n\nIn the optional challenge, if you miss a deadline, tap yellow in the middle to start a new shuttle.",
           "setup": "Use two separate 12 × 10 ft courts with a 2 ft gap. Make two rows side by side, A–B–C and D–E–F. Space the pods 3 ft apart in each row. Face your own row from just behind B or E.",
           "equipment": "Six floor pods.",
-          "scoring": "The player with the most complete shuttles wins. The default is 30 seconds. You get 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+          "scoring": "The player with the most complete shuttles wins. The default is 30 seconds. Lights wait for you. Turn on leg deadlines for 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
           "adaptation": "Keep both ends equally far from center. Try 4 ft each way outdoors and add a second per leg."
         },
         "scenarios": [
@@ -82,7 +82,10 @@
               }
             ]
           },
-          {"name":"Independent timeouts","steps":[{"ms":8000,"expect":{"points":{"row":0,"second":0}}}]}
+          {
+            "name": "Independent timeouts",
+            "steps": [{"ms":8000,"expect":{"points":{"row":0,"second":0}}}]
+          }
         ]
       }
     ]
@@ -91,12 +94,12 @@
     "summary": "Shuffle out to one end, across to the other and back home. Only a full trip earns a point.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Change direction twice while staying balanced. Complete as many out, across and home shuttles as you can in one turn.",
-    "overview": "One end turns green. Shuffle over and tap lightly with the nearer foot. Reverse direction and tap the opposite end. Come back to the blue middle for a point. Either side can light first on the next shuttle.\n\nIf you miss a deadline, tap yellow in the middle to start a new shuttle.",
+    "overview": "One end turns green. Shuffle over and tap lightly with the nearer foot. Reverse direction and tap the opposite end. Come back to the blue middle for a point. Either side can light first on the next shuttle.\n\nIn the optional challenge, if you miss a deadline, tap yellow in the middle to start a new shuttle.",
     "setup": "Put B in the middle of a straight row, with A 3 ft to the left and C 3 ft to the right. Start just behind B, facing the row.",
     "equipment": "3 floor pods.",
-    "briefing": "Go to green, cross to the far end and come home to blue. Yellow means start over.",
-    "example": "Left turns green. You tap it, but the right light goes out before you get there. Tap yellow in the middle to restart with no point. This time right lights first. Tap right, cross to green on the left, then come home and tap blue. That's 1 point.",
-    "scoring": "Most completed shuttles wins. The default is 30 seconds. You get 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
+    "briefing": "Go to green, cross to the far end and come home to blue. Turn on leg deadlines to play with yellow retries.",
+    "example": "Left, right, blue middle earns one shuttle. If you need longer to cross, green waits. In the challenge a late crossing sends you back to yellow for a retry.",
+    "scoring": "Most completed shuttles wins. The default is 30 seconds. Lights wait for you. Turn on leg deadlines for 3 seconds out, 4 across and 3 back. Adjust Pace for wider spacing. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
     "coaching": "Watch the last two steps into each turn. Can the player push back the other way without an extra hop?",
     "variation": "Set Match length to 15 seconds for a quick sprint or 45 seconds to challenge players to keep the same control late in the turn.",
     "adaptation": "Keep both ends equally far from center. Try 4 ft each way outdoors and add a second per leg. With six pods, use two separate 12 × 10 ft spaces for head-to-head play."
@@ -127,10 +130,33 @@
   "rows": {"row":"Player 1"},
   "settings": {
     "seconds": {"type":"integer","label":"Match length","unit":"s","min":15,"max":300,"default":30},
-    "moveMs": {"type":"integer","label":"Time to or from center","unit":"ms","min":1800,"max":8000,"default":3000,"pace":[5400,2100]},
-    "crossMs": {"type":"integer","label":"Time across both ends","unit":"ms","min":2000,"max":12000,"default":4000,"pace":[7000,2750]}
+    "moveMs": {
+      "type": "integer",
+      "label": "Time to or from center",
+      "unit": "ms",
+      "min": 1800,
+      "max": 8000,
+      "default": 3000,
+      "pace": [5400,2100]
+    },
+    "crossMs": {
+      "type": "integer",
+      "label": "Time across both ends",
+      "unit": "ms",
+      "min": 2000,
+      "max": 12000,
+      "default": 4000,
+      "pace": [7000,2750]
+    },
+    "deadlines": {"type":"boolean","label":"Leg deadlines","default":false}
   },
-  "match": {"before":"readySetGo","durationSeconds":"=setting.seconds","after":"finish","tapFeedback":false},
+  "match": {
+    "before": "readySetGo",
+    "durationSeconds": "=setting.seconds",
+    "after": "finish",
+    "tapFeedback": false,
+    "deadlines": "=setting.deadlines"
+  },
   "start": "out",
   "states": {
     "out": {
@@ -165,8 +191,35 @@
   "scoreboard": {"show":["points"],"rankBy":"points"},
   "scenarios": [
     {
-      "name": "Miss the crossing, reset and complete a shuttle",
       "demo": true,
+      "name": "Complete your shuttle",
+      "steps": [
+        {"caption":"Start in the middle. Green on the left.","expect":{"lit":["A"]}},
+        {
+          "ms": 1200,
+          "tap": "A",
+          "move": {"runner":[3,6]},
+          "caption": "Tap left, then cross to the other green.",
+          "expect": {"lit":["C"]}
+        },
+        {
+          "ms": 4600,
+          "tap": "C",
+          "move": {"runner":[9,6]},
+          "caption": "Take your time. Tap right and head back to the middle.",
+          "expect": {"lit":["B"]}
+        },
+        {
+          "ms": 1500,
+          "tap": "B",
+          "move": {"runner":[6,6]},
+          "caption": "Blue finishes one shuttle. Follow the next green.",
+          "expect": {"points":{"row":1}}
+        }
+      ]
+    },
+    {
+      "name": "Miss the crossing, reset and complete a shuttle",
       "choices": ["A","C","B","C","A","B","A"],
       "steps": [
         {
@@ -214,11 +267,12 @@
           "caption": "One complete shuttle, one point. Find the new green and keep going.",
           "expect": {"lit":["A"],"lanes":{"row":"out"},"points":{"row":1}}
         }
-      ]
+      ],
+      "settings": {"deadlines":true}
     },
     {
       "name": "Miss the return and the first leg before time expires",
-      "settings": {"seconds":15},
+      "settings": {"seconds":15,"deadlines":true},
       "steps": [
         {"ms":300,"tap":"C","expect":{"lit":["A"],"lanes":{"row":"out"},"points":{"row":0}}},
         {"ms":800,"tap":"A","expect":{"lit":["C"],"lanes":{"row":"across"}}},

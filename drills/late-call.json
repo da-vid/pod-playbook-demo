@@ -1,12 +1,23 @@
 {
   "settings": {
     "reps": {"label":"Ground balls per player","type":"integer","min":1,"default":6,"max":12},
-    "switchMs": {"type":"integer","unit":"ms","min":400,"default":900,"max":3000,"label":"First possible change","pace":[1500,550]},
-    "changes": {"label":"Allow late changes","type":"boolean","default":true}
+    "switchMs": {
+      "type": "integer",
+      "unit": "ms",
+      "min": 400,
+      "default": 900,
+      "max": 3000,
+      "label": "First possible change",
+      "pace": [1500,550]
+    },
+    "changes": {"label":"Allow late changes","type":"boolean","default":true},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false},
+    "autoFreeze": {"type":"boolean","default":true,"label":"Freeze automatically"},
+    "freezeMs": {"type":"integer","min":500,"max":6000,"default":1600,"unit":"ms","label":"Freeze after"}
   },
   "version": 4,
   "name": "Ground Ball Decisions",
-  "instructions": "Field the ground ball. Call the white signal at pickup and point to first or third, or hold the ball. The coach freezes and scores each decision.",
+  "instructions": "Watch the ball and read the white light at pickup. Call first, third or hold. Point instead of throwing. Practice counts ground balls.",
   "guide": {
     "summary": "Field a ground ball and call the throw. The play can change right up to the moment you pick it up.",
     "players": "1 fielder + coach",
@@ -16,9 +27,9 @@
     "example": "First lights, then Hold comes on before pickup. Freeze on Hold. Calling first scores 0. If you marked Miss but heard “hold,” press Undo and then Correct for 1. Changed calls counts that rep once, even if the signal moved twice.",
     "coaching": "If the fielder commits early, ask which light was on at pickup. Freeze at the same point each time. Watch the player’s decision, since the pods only show the call.",
     "variation": "Switch off late changes to rehearse the two base calls first. Then allow switches to bring Hold into play. Move the first possible change later for slower rolls.",
-    "overview": "Field the ground ball and call the play shown in white at pickup. Left means third, right means first and the near light means hold. The call can change while the ball travels.\n\nThe coach presses Freeze as the ball reaches your glove. Say the call and point to the base or hold the ball. This is a decision drill. No throw or pod tap is needed.",
+    "overview": "Field the ground ball and call the play shown in white at pickup. Left means third, right means first and the near light means hold. The call can change while the ball travels.\n\nThe light locks automatically. Set Freeze after to match a practice roll. A change at or after the lock has no effect. For irregular rolls, switch off Freeze automatically and press Freeze at pickup. Say the call and point or hold the ball. No throw or pod tap. Press Next once both players are ready, or Finish on the last rep.",
     "equipment": "Three floor pods, a glove and a soft ball. A mimed pickup also works.",
-    "scoring": "The coach marks Correct for 1 or Miss for 0. Undo reopens the same call. Choose Next for another roll or Finish after the last ball. Six balls per player is the default.",
+    "scoring": "Practice counts ground balls. With Score reps on, mark Correct for 1 or Miss for 0. Undo reopens the same call before you move on.",
     "adaptation": "Shorten the roll for a smaller space. Keep the near pod beside the ball’s path. If a roll would hit a pod or the fielder can’t see all three signs, rehearse a pretend pickup instead."
   },
   "tags": {
@@ -32,7 +43,35 @@
   },
   "scenarios": [
     {
-      "name": "A late switch to third",
+      "name": "Practice",
+      "demo": true,
+      "choices": ["first",1,"third"],
+      "steps": [
+        {
+          "expect": {"lit":["first"]},
+          "caption": "The coach rolls the ball down the clear lane. First lights up white. The fielder stays ready because the call can still change."
+        },
+        {
+          "ms": 950,
+          "move": {"ball":[4.4,6]},
+          "expect": {"lit":["third"]},
+          "caption": "As the ball travels, the light moves to Third. Keep watching until the ball reaches the glove."
+        },
+        {
+          "ms": 650,
+          "move": {"ball":[4.4,8.1]},
+          "expect": {"state":"judge","lit":["third"]},
+          "caption": "The call locks on Third at pickup. Point left and call third."
+        },
+        {
+          "ms": 900,
+          "caption": "Return the ball. Coach, press Next when ready to roll.",
+          "expect": {"state":"judge"}
+        }
+      ]
+    },
+    {
+      "name": "Score reps",
       "demo": true,
       "choices": ["first",2,"third"],
       "steps": [
@@ -51,15 +90,16 @@
           "coach": "freeze",
           "move": {"ball":[4.4,8.1]},
           "expect": {"state":"judge","lit":["third"]},
-          "caption": "The fielder scoops the ball. The coach presses Freeze. The light stays on Third, even though another switch was possible."
+          "caption": "Here the coach uses manual Freeze at pickup. Usually the light locks automatically."
         },
         {
           "ms": 600,
           "coach": "correct",
           "expect": {"points":{"field":1},"extra":{"Changed calls":1}},
-          "caption": "The fielder calls “third” and points left. The coach presses Correct. That’s one point. Choose Next when both are ready."
+          "caption": "The fielder calls third and points left. With Score reps on, mark Correct. Choose Next when ready."
         }
-      ]
+      ],
+      "settings": {"scoreReps":true,"autoFreeze":false}
     },
     {
       "name": "Correct a missed call",
@@ -68,7 +108,12 @@
         {"coach":"miss","expect":{"points":{"field":0}}},
         {"coach":"undo","expect":{"state":"judge"}},
         {"coach":"correct","expect":{"points":{"field":1}}}
-      ]
+      ],
+      "settings": {"scoreReps":true,"autoFreeze":false}
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [{"ms":1600,"expect":{"state":"judge"}},{"ms":0,"coach":"next","expect":{"state":"signal"}}]
     }
   ],
   "illustration": {
@@ -95,33 +140,62 @@
   },
   "lanes": [{"id":"signals","pods":["first","third","hold"]}],
   "rows": {"field":"Fielder"},
-  "match": {"after":"finish"},
+  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
   "practice": {"maxPlayers":12},
   "scope": "match",
   "controls": {"freeze":"Freeze","correct":"Correct","miss":"Miss","undo":"Undo","next":"Next","finish":"Finish"},
   "memory": {
     "call": {"type":"pod","initial":"first"},
     "switches": {"type":"integer","initial":0,"min":0,"max":2},
-    "changed": {"type":"integer","public":true,"initial":0,"min":0,"max":12}
+    "changed": {"type":"integer","public":true,"initial":0,"min":0,"max":12},
+    "play": {"type":"integer","initial":0,"min":0,"max":100,"public":true}
   },
   "start": "signal",
   "states": {
     "signal": {
       "draw": [{"from":["first","third"],"as":["base"]},{"from":[0,1,2],"as":["count"]}],
-      "enter": [{"set":"call","value":"=draw.base"},{"set":"switches","value":"=setting.changes ? draw.count : 0"}],
+      "enter": [
+        {"set":"call","value":"=draw.base"},
+        {"set":"switches","value":"=setting.changes ? draw.count : 0"},
+        {"add":"play","by":1}
+      ],
       "lights": [{"pods":"=call","color":"#FFFFFF"}],
       "after": [
-        {"ms":"=setting.switchMs","when":"=switches >= 1","do":[{"pick":"call","from":"=all","exclude":["=call"]},{"add":"changed","by":1}]},
-        {"ms":"=setting.switchMs + 400","when":"=switches == 2","do":[{"pick":"call","from":"=all","exclude":["=call"]}]}
+        {"ms":"=setting.freezeMs","when":"=setting.autoFreeze","go":"judge"},
+        {
+          "ms": "=setting.switchMs",
+          "when": "=switches >= 1",
+          "do": [{"pick":"call","from":"=all","exclude":["=call"]},{"add":"changed","by":1}]
+        },
+        {
+          "ms": "=setting.switchMs + 400",
+          "when": "=switches == 2",
+          "do": [{"pick":"call","from":"=all","exclude":["=call"]}]
+        }
       ],
       "on": [{"event":"coach.freeze","go":"judge"}]
     },
     "judge": {
-      "instruction": "Make your call. Wait for the coach.",
+      "instruction": "Call the play. Coach, reset before the next roll.",
       "lights": [{"pods":"=call","color":"#FFFFFF"}],
       "on": [
-        {"event":"coach.correct","saveCall":true,"record":"correct","points":1,"go":"review"},
-        {"event":"coach.miss","saveCall":true,"record":"miss","go":"review"}
+        {
+          "event": "coach.correct",
+          "saveCall": true,
+          "record": "correct",
+          "points": 1,
+          "go": "review",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.miss",
+          "saveCall": true,
+          "record": "miss",
+          "go": "review",
+          "when": "=setting.scoreReps"
+        },
+        {"event":"coach.next","go":"signal","when":"=!setting.scoreReps && play < setting.reps"},
+        {"event":"coach.finish","go":"=end","when":"=!setting.scoreReps && play >= setting.reps"}
       ]
     },
     "review": {

@@ -1,4 +1,4 @@
-import { iconButton } from "./coach-ui.js?v=81";
+import { iconButton } from "./coach-ui.js?v=93";
 import { createAudio, preferences, sounds } from "./audio/sound.js?v=81";
 
 // Fixed production mix. Playground stars and audition settings are independent.

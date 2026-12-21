@@ -1,3 +1,4 @@
+import {librarySelection} from "./starter-library.js?v=93";
 // Shared line icons. All paths are local constants. Button names remain available
 // when the compact toolbar hides its text.
 export const paths={
@@ -107,7 +108,7 @@ export function collections(entries,activity){
   add("Favorites",find(activity.favorites()),true);
   add("Recently played",find(activity.recent()),true);
   const games=entries.filter(e=>e.tool);
-  entries=entries.filter(e=>!e.preset && !e.tool && !e.playlist);
+  entries=librarySelection(entries.filter(e=>!e.preset && !e.tool && !e.playlist));
   const select=fn=>entries.filter(e=>!isTrainingTool(e) && fn(e.definition.tags??{}));
   add("What’s New",entries.filter(e=>e.fresh));
   add("Training Tools",entries.filter(isTrainingTool),true);

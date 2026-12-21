@@ -1,10 +1,10 @@
 import {dragRows} from "./playlist-drag.js?v=92";
-import {pinEntry,playlistStore} from "./playlist-store.js?v=90";
-import {make,button,iconButton} from "./coach-ui.js?v=92";
+import {pinEntry,playlistStore} from "./playlist-store.js?v=95";
+import {make,button,iconButton} from "./coach-ui.js?v=93";
 
 export function upwardSwipe(dx,dy){return dy<=-32 && Math.abs(dx)<-dy;}
 
-export function playlistPanel({personal,$,activity,browse,show,play,showDialog,dismiss,removed,menu}){
+export function playlistPanel({personal,$,activity,browse,addActivities,show,play,showDialog,dismiss,removed,menu}){
   const store=playlistStore(personal,bar);
   const q=store.queue;
   function bar(){
@@ -265,7 +265,8 @@ export function playlistPanel({personal,$,activity,browse,show,play,showDialog,d
     touch=null;
   };
   view.onclick=reveal;
-  $("pl-back").onclick=$("pl-add").onclick=browse;
+  $("pl-back").onclick=browse;
+  $("pl-add").onclick=addActivities;
   $("queue-go").onclick=$("pl-go").onclick=()=>play(q.current.id);
   function results(id){
     const next=q.list.items[q.index+1];

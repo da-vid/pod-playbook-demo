@@ -1,4 +1,4 @@
-import { runScenarios } from "./engine/scenarios.js?v=81";
+import { runScenarios } from "./engine/scenarios.js?v=95";
 import { pulsePeriod, screenBrightness } from "./engine/feedback.js?v=79";
 import { position } from "./playbook-map.js?v=79";
 
@@ -12,6 +12,7 @@ export function playback(count,draw) {
 }
 
 export function demoScores(view,names={}) {
+  if(view.rows[0]?.practiceReps!==undefined)return [{name:"Reps",value:view.rows[0].practiceReps}];
   const scores=view.rows.filter(row=>row.points!==undefined || row.heldMs!==undefined).map(row=>
     row.heldMs!==undefined ? {name:row.name,value:(row.heldMs/1000).toFixed(1),unit:"s"} : ({
     name:row.multiplier>1 ? row.name+" ×"+row.multiplier : row.name, value:row.points, unit:view.labels?.points ?? (Math.abs(row.points)===1 ? "pt" : "pts"),

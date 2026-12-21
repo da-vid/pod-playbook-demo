@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Load and Tap",
   "scope": "match",
-  "instructions": "Tap white C to begin each pitch. Purple B starts a small load. Stay back on gold A, even if B turns blue for a changeup. Tap A only when green. Score one for a fastball and two for a changeup. Lose one for jumping, zero for a late read. Reset at white C and beat your best score.",
+  "instructions": "Tap white C to begin each pitch. Purple B starts a small load. Stay back on gold A, even if B turns blue for a changeup. Tap A only when green. Score one on either pitch. Lose one for jumping, zero for a late read. Reset at white C and beat your best score.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Hitting","Timing","Pitch recognition"],
@@ -18,9 +18,9 @@
     "setup": "In a 12 × 10 ft space face B, the far pitcher cue. Place A 2 ft ahead and C 2 ft to your right. For optional tee work, use a separate clear lane to the right, facing the top wall. Place the tee just ahead of your lead hip. Keep pods and bystanders clear of the swing, ball flight and rebounds.",
     "equipment": "Three floor pods. Dry play needs nothing else. Optional separate station with a bat, tee, foam or plastic perforated ball and suitable practice wall or net.",
     "overview": "For several hitters, tap blue A for the handoff before the countdown. Use light foot taps. Play the timing game empty-handed. Tap white C to call for a pitch.\n\nWhen B turns purple make a small load. A stays gold while you wait. At the first beat, a fastball turns A green. If B turns blue instead, it's a changeup. Stay balanced through one more beat. Commit by tapping A when it turns green. The pods score the timing of the tap. Check the load yourself.\n\nJump early and the pitch is over. Miss the window and reset the same way. Find your balance before you start another pitch with white C.\n\nOptional tee transfer between pitches only. While C waits, move to the separate station, take up the bat and repeat the same rhythm from memory with eyes on the ball. Hit into the practice wall or net. Put the bat down, retrieve and re-tee before returning. After the final pitch the score is set.",
-    "briefing": "White calls for a pitch. Purple means load. Gold means wait. If you see blue, stay back an extra beat. Go on green for one, or two for waiting out a changeup.",
-    "example": "You load on purple. Blue comes up but you tap gold on the first beat and lose one. Next time stay back until A turns green and earn two.",
-    "scoring": "Fastball +1, changeup +2, early tap −1, late or absent tap 0. Each pitch is worth one try. Play 3–24 pitches, 10 by default. Green lasts 1 second by default. Highest score wins. Only tap timing counts. Any swing is a separate rep.",
+    "briefing": "White calls for a pitch. Purple means load. Gold means wait. If you see blue, stay back an extra beat. Go on green for one on either pitch.",
+    "example": "You load on purple. Blue comes up but you tap gold on the first beat and lose one. Next time stay back until A turns green and earn one.",
+    "scoring": "Either pitch earns 1 on green. An early tap costs 1. Late or absent taps earn zero. Only tap timing counts.",
     "coaching": "If the front shoulder drifts early, make the load smaller. Hold the same balanced position as long as A is gold.",
     "variation": "After a round with no early taps, shorten the green window.",
     "adaptation": "Adjust A for a small controlled reach. If you cannot separate the tee from every pod and waiting player, play dry. In a bigger space, move the tee and net farther off to one side while keeping both lights in easy view from the starting spot."
@@ -76,7 +76,7 @@
     "changeup": {
       "instruction": "Tap green A now.",
       "lights": [{"pods":"A","color":"target"}],
-      "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":2,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
+      "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":1,"go":"=(pitches == setting.pitches) ? end : 'ready'"}],
       "after": [{"ms":"=setting.moveMs","record":"miss","go":"=(pitches == setting.pitches) ? 'lastMiss' : 'late'"}]
     }
   },
@@ -102,12 +102,12 @@
         },
         {"caption":"Now A is green. Time to commit.","ms":750,"expect":{"lit":["A"],"colors":{"A":"#00FF00"}}},
         {
-          "caption": "Tap green for two. Balance first, then start again at white.",
+          "caption": "Tap green for one. Balance first, then start again at white.",
           "ms": 400,
           "tap": "A",
           "move": {"hitter":[3,7.7]},
           "afterMs": 350,
-          "expect": {"points":{"player":2},"state":"ready"}
+          "expect": {"points":{"player":1},"state":"ready"}
         }
       ]
     },

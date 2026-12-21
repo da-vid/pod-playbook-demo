@@ -1,14 +1,16 @@
-import {validateTraining} from "./training.js?v=81";
-import {localPlan} from "./parallel.js?v=79";
-import { validatePresentation } from "./presentation.js?v=66";
-import { validatePractice } from "./practice.js?v=79";
-import { validateScenarios } from "./scenario-schema.js?v=79";
+import {fieldNames} from "./source-schema.js";
+import {validateSet} from "./fair-sets.js";
+import {validateTraining} from "./training.js?v=95";
+import {localPlan} from "./parallel.js?v=95";
+import { validatePresentation } from "./presentation.js?v=95";
+import { validatePractice } from "./practice.js?v=95";
+import { validateScenarios } from "./scenario-schema.js?v=95";
 import { point, validateMap, validateTags } from "./playbook.js";
 import { palette } from "./visual-cues.js?v=79";
 import { validateIllustration } from "./illustration.js";
 import { validateMix, validateRange } from "./random-draw.js";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
-import { validateShared } from "./shared-schema.js?v=79";
+import { validateShared } from "./shared-schema.js?v=95";
 
 export function repGoal(d,settings={}) {
   const set=d.match.repSet;
@@ -30,12 +32,35 @@ export function durationSeconds(d, settings) {
 }
 
 function validateMatch(d, settings) {
-  fields(d.match, "match", ["before", "durationSeconds", "after", "palette", "tapFeedback", "pulseChoices", "litOnly", "timeBank", "repSet"]);
+  fields(d.match, "match", fieldNames("match"));
   for (const key of ["tapFeedback","pulseChoices","litOnly"]) {
     if (key in d.match) check(typeof d.match[key] === "boolean", "match."+key, "expected boolean");
   }
   check([undefined, "readySetGo"].includes(d.match.before), "match.before", "unsupported countdown");
   if ("litOnly" in d.match) check(d.scope==="match","match.litOnly","use a shared match");
+  if ("grading" in d.match) {
+    const g=d.match.grading;
+    fields(g,"match.grading",fieldNames("grading"));
+    const ref=g.enabled, counter=d.memory?.[g.counter];
+    const hidden=new Set();
+    for(const k of ["scoredOnly","practiceOnly"])if(k in g){
+      list(g[k],"match.grading."+k);
+      for(const key of g[k]){
+        check(typeof key==="string" && Object.hasOwn(d.settings??{},key) && "$settings."+key!==ref &&
+          !d.settings[key].pace && !hidden.has(key),"match.grading."+k,"use distinct supporting settings without Pace");
+        hidden.add(key);
+      }
+    }
+    check(d.scope==="match" && !d.parallel && !d.zones && !d.practice?.rotation && Object.keys(d.rows).length===1 &&
+      typeof ref==="string" && ref.startsWith("$settings.") && d.settings?.[ref.slice(10)]?.type==="boolean" &&
+      typeof g.counter==="string" && counter?.type==="integer" && counter.public===true && counter.min>=0 && counter.initial===0,
+      "match.grading","use a boolean setting and the name of a public integer rep counter in a single-row match");
+  }
+  if ("deadlines" in d.match) {
+    const ref=d.match.deadlines;
+    check(d.scope==="lane" && !d.parallel && !d.match.repSet && typeof ref==="string" && ref.startsWith("$settings.") &&
+      d.settings?.[ref.slice(10)]?.type==="boolean","match.deadlines","use a boolean setting for a timed lane");
+  }
   if ("palette" in d.match) {
     fields(d.match.palette,"match.palette",Object.keys(palette));
     for (const [key,value] of Object.entries(d.match.palette)) {
@@ -52,9 +77,8 @@ function validateMatch(d, settings) {
   for (const [key, spec] of Object.entries(specs)) {
     const path = "settings." + key;
     id(key, path);
-    const keys=["type", "label", "unit", "min", "max", "default"];
-    if (spec?.unit==="s" || spec?.unit==="ms") keys.push("pace");
-    fields(spec, path, spec?.unit==="ms" ? [...keys,"intervals","addedTo"] : keys);
+    const keys=fieldNames(spec?.unit==="ms"?"msSetting":"integerSetting");
+    fields(spec,path,spec?.unit==="s" || spec?.unit==="ms" ? keys : keys.filter(k=>k!=="pace"));
     label(spec.label, path + ".label");
     if (d.training && spec.type==="text"){
       for(const value of [spec.default,...(Object.hasOwn(settings,key)?[settings[key]]:[])])
@@ -62,7 +86,7 @@ function validateMatch(d, settings) {
       continue;
     }
     if (spec.type === "boolean") {
-      fields(spec,path,["label","type","default"]);
+      fields(spec,path,fieldNames("booleanSetting"));
       check(typeof spec.default === "boolean" && (!Object.hasOwn(settings,key) || typeof settings[key] === "boolean"),path,"expected boolean");
       continue;
     }
@@ -93,7 +117,7 @@ function validateMatch(d, settings) {
   if("timeBank" in d.match){
     const bank=d.match.timeBank;
     check(d.scope==="match" && ref!==undefined,"match.timeBank","use a timed shared match");
-    fields(bank,"match.timeBank",["capSeconds","limitSeconds"]);
+    fields(bank,"match.timeBank",fieldNames("timeBank"));
     integer(bank.capSeconds,"match.timeBank.capSeconds",1,3600);
     integer(bank.limitSeconds,"match.timeBank.limitSeconds",bank.capSeconds,3600);
     const initial=typeof ref==="string" ? specs[ref.slice(10)]?.max : ref;
@@ -106,7 +130,7 @@ function validateMatch(d, settings) {
 }
 
 function validateLayout({ layout, lanes, rows, scope }) {
-  fields(layout, "layout", ["unit", "width", "depth", "mount", "positions", "markers", "routes", "spacing"]);
+  fields(layout, "layout", fieldNames("layout"));
   check(layout.mount === "floor" && layout.unit === "ft", "layout", "use floor positions in feet");
   for (const dimension of ["width", "depth"]) integer(layout[dimension], "layout." + dimension, 1, Number.MAX_SAFE_INTEGER);
   fields(layout.positions, "layout.positions");
@@ -122,7 +146,7 @@ function validateLayout({ layout, lanes, rows, scope }) {
   fields(rows, "rows");
   lanes.forEach((lane, i) => {
     const path = `lanes[${i}]`;
-    fields(lane, path, ["id", "pods", "groups"]);
+    fields(lane, path, fieldNames("lane"));
     id(lane.id, path + ".id");
     check(!teams.has(lane.id), path + ".id", "duplicate lane");
     teams.add(lane.id);
@@ -187,14 +211,14 @@ export function drawPool(lane, from) {
 }
 
 function validateState(state, path, d) {
-  fields(state, path, ["draw", "lights", "on", "after", "instruction","rep"]);
+  fields(state, path, fieldNames("laneState"));
   checkInstruction(state, path);
   // Timer-only pauses cannot score or consume taps. A miss may use the first 300 ms for local feedback.
   if (state.draw === undefined) {
-    fields(state, path, ["after", "instruction"]);
+    fields(state, path, fieldNames("pause"));
     list(state.after, path + ".after", 1);
     const timer = state.after[0], key = path + ".after[0]";
-    fields(timer, key, ["ms", "go"]);
+    fields(timer, key, fieldNames("transition"));
     if (timer.ms?.range !== undefined) validateRange(timer.ms,key+".ms",true);
     else if(typeof timer.ms==="string") validateDelay(timer.ms,key+".ms",d.settings);
     else integer(timer.ms, key + ".ms", 100, 120000);
@@ -204,7 +228,7 @@ function validateState(state, path, d) {
   list(state.draw, path + ".draw", 1);
   const [draw] = state.draw;
   const base = path + ".draw[0]";
-  fields(draw, base, ["from", "exclude", "as", "weights", "counts", "noRepeat"]);
+  fields(draw, base, fieldNames("draw"));
   if (draw.from !== "$lane.pods") {
     check(typeof draw.from === "string" && draw.from.startsWith("$lane.groups."),
       base + ".from", "use $lane.pods or $lane.groups.name");
@@ -230,7 +254,7 @@ function validateState(state, path, d) {
   const modes = new Map();
   state.lights.forEach((light, i) => {
     const key = `${path}.lights[${i}]`;
-    fields(light, key, ["pods", "color", "mode", "effect"]);
+    fields(light, key, fieldNames("laneLight"));
     check(draw.as.some(name => light.pods === "$draw." + name) && !modes.has(light.pods),
       key + ".pods", "use a distinct draw reference");
     check(typeof light.color === "string" && (Object.hasOwn(palette,light.color) || /^#[0-9a-f]{6}$/i.test(light.color)), key + ".color", "expected a cue name or #RRGGBB");
@@ -245,6 +269,7 @@ function validateState(state, path, d) {
     if (rule.points !== undefined) integer(rule.points, key + ".points", -1000000, 1000000);
   }
 
+  if(d.match.deadlines && state.after)check(state.lights.every(l=>l.mode!=="timed"),path,"optional deadlines require held targets");
   const course=!!d.match.repSet;
   if(course)check(!state.after && state.lights.every(l=>l.mode!=="timed"),
     path,"rep sets use held targets without deadlines");
@@ -254,7 +279,7 @@ function validateState(state, path, d) {
   list(state.on, path + ".on", gate ? 1 : 32);
   state.on.forEach((rule, i) => {
     const key = `${path}.on[${i}]`;
-    fields(rule, key, ["event", "when", "record", "points", "go","rep"]);
+    fields(rule, key, fieldNames("laneTap"));
     check(rule.event === "tap", key + ".event", "unsupported event");
     if (rule.when !== undefined) {
       fields(rule.when, key + ".when", ["eq"]);
@@ -283,7 +308,7 @@ function validateState(state, path, d) {
   list(state.after, path + ".after", 1);
   const [timer] = state.after;
   const key = path + ".after[0]";
-  fields(timer, key, ["ms", "record", "points", "go","rep"]);
+  fields(timer, key, fieldNames("laneDelay"));
   validateDelay(timer.ms, key + ".ms", d.settings);
   check(timer.record === "miss", key + ".record", "expected miss");
   outcome(timer, key);
@@ -306,7 +331,7 @@ function validateGuide(guide) {
 
 function validateRepSet(d) {
   const set=d.match.repSet,path="match.repSet";
-  fields(set,path,["fixed","count","home"]);
+  fields(set,path,fieldNames("repSet"));
   check(d.scope==="lane" && !d.parallel && d.lanes.length===1 && d.match.tapFeedback===false &&
     d.match.durationSeconds && d.scoreboard?.rankBy==="points" && Array.isArray(d.scoreboard.show) &&
     d.scoreboard.show.length===1 && d.scoreboard.show[0]==="points",
@@ -342,8 +367,8 @@ export function validateFormat3(d, settings = {}) {
   const shared = d.scope === "match";
   check(shared || d.scope === "lane", "scope", "choose lane or match");
   check(new TextEncoder().encode(JSON.stringify(d)).length <= 65536, "drill", "maximum size is 64 KiB");
-  fields(d, "drill", ["version","training","parallel", "practice", "presentation", "name", "instructions", "guide", "tags", "scenarios", "settings", "layout", "illustration", "lanes", "rows",
-    "scope", "match", "start", "states", "scoreboard", ...(shared ? ["zones","initialOwners","timers","controls", "memory", "derive", "constants"] : [])]);
+  fields(d,"drill",[...fieldNames("root"),...fieldNames("rules"),"training","parallel",
+    ...(shared ? fieldNames("shared") : [])]);
   label(d.name, "name");
   label(d.instructions, "instructions");
   if ("guide" in d) validateGuide(d.guide);
@@ -389,7 +414,7 @@ export function validateFormat3(d, settings = {}) {
     validatePractice(d,validateFormat3);
     return d;
   }
-  fields(d.scoreboard, "scoreboard", ["show", "rankBy"]);
+  fields(d.scoreboard, "scoreboard", fieldNames("laneBoard"));
   list(d.scoreboard.show, "scoreboard.show");
   check(d.scoreboard.show.every(key => ["points", "bestMs"].includes(key)), "scoreboard.show", "unsupported metric");
   check([undefined, "points"].includes(d.scoreboard.rankBy), "scoreboard.rankBy", "rank by points");
@@ -408,7 +433,7 @@ export function validateFormat3(d, settings = {}) {
     for (const rule of [...(state.on ?? []), ...(state.after ?? [])]) reachable.add(rule.go);
   }
   for (const name of names) check(reachable.has(name), "states." + name, "unreachable state");
-  if(d.match.repSet)checkCourse(d);
+  if(d.match.repSet){checkCourse(d);validateSet(d,drawPool);}
   validateScenarios(d);
   validatePractice(d,validateFormat3);
   return d;

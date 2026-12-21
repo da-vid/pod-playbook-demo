@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Dirt Ball Read",
   "scope": "match",
-  "instructions": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Two green ends mean break to C. Two blue ends mean go back to A. Tap your finish once balanced.",
+  "instructions": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Baserunning"],
@@ -18,12 +18,12 @@
     "objective": "Separate the first shuffle from the decision to break. Arrive balanced enough to get back on a clean block.",
     "setup": "Line up A, B and C from left to right at 3 ft intervals. A is the bag, B the end of your lead and C your break toward the next base. Start beside A facing right. Move along the lower side of the row, leaving 3 ft at each end to stop.",
     "equipment": "Three floor pods only. The bag is a spot on the floor beside A.",
-    "overview": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Two green ends mean break to C. Two blue ends mean go back to A. Tap your finish once balanced.",
-    "briefing": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Two green ends mean break to C. Two blue ends mean go back to A. Tap your finish once balanced.",
-    "example": "Move beside B without touching it. The ends turn blue. Get back to A and tap for two.",
+    "overview": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
+    "briefing": "Start beside the bag at A. Tap purple A and wait. Green B means take your lead alongside B. Hold through yellow. Green means break to C. Blue means return to A. Tap your finish once balanced.",
+    "example": "Move beside B without touching it. A turns blue. Get back to A and tap for two.",
     "scoring": "Correct finish earns 2. A wrong finish or a tap on yellow costs 1. No finish earns zero. You judge your own lead.",
     "coaching": "Adjust the lead time so you can settle into a balanced stance before the second read.",
-    "variation": "Give the runner time to move to the bag. Shorten the read once the first step is consistent.",
+    "variation": "Turn on Show the color on both ends to decide by color alone. Remember green means go and blue means return. In Tag Up, hold the bag until the catch. Here you start your decision away from the bag.",
     "adaptation": "Increase the lead time outdoors if you move B farther from A."
   },
   "layout": {
@@ -51,8 +51,24 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
-    "moveMs": {"label":"Time to break or return","type":"integer","unit":"ms","min":1200,"default":1800,"max":5000,"pace":[3250,1250]},
-    "leadMs": {"label":"Time to take the lead","type":"integer","min":700,"max":2500,"default":1300,"unit":"ms"}
+    "moveMs": {
+      "label": "Time to break or return",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1200,
+      "default": 1800,
+      "max": 5000,
+      "pace": [3250,1250]
+    },
+    "leadMs": {
+      "label": "Time to take the lead",
+      "type": "integer",
+      "min": 700,
+      "max": 2500,
+      "default": 1300,
+      "unit": "ms"
+    },
+    "both": {"type":"boolean","label":"Show the color on both ends","default":false}
   },
   "match": {"after":"finish"},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
@@ -60,7 +76,11 @@
   "memory": {"play":{"type":"integer","min":0,"max":20,"initial":0,"public":true}},
   "start": "ready",
   "states": {
-    "late": {"cue":"timeout","instruction":"Too late. Return to the bag.","after":[{"ms":800,"go":"ready"}]},
+    "late": {
+      "cue": "timeout",
+      "instruction": "Too late. Return to the bag.",
+      "after": [{"ms":800,"go":"ready"}]
+    },
     "lastMiss": {"cue":"timeout","instruction":"Time’s up.","after":[{"ms":800,"go":"=end"}]},
     "ready": {
       "instruction": "Set up beside the bag. Tap purple A to begin.",
@@ -70,7 +90,9 @@
     "pitch": {
       "instruction": "Stay on the bag until B turns green.",
       "lights": [{"pods":"B","color":"attention"},{"pods":"C","color":"attention"}],
-      "on": [{"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}],
+      "on": [
+        {"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}
+      ],
       "after": [{"ms":{"range":[700,1700],"step":100},"go":"lead"}]
     },
     "lead": {
@@ -81,13 +103,28 @@
     "settle": {
       "instruction": "Hold your lead until the ends change.",
       "lights": [{"pods":"A","color":"attention"},{"pods":"C","color":"attention"}],
-      "on": [{"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}],
+      "on": [
+        {"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}
+      ],
       "after": [{"ms":{"range":[500,1100],"step":100},"go":"read"}]
     },
     "read": {
-      "instruction": "Green ends, break to C. Blue ends, return to A.",
+      "instruction": "Green sends you to C. Blue sends you back to A.",
       "draw": [{"as":["signal"],"from":["#00FF00","#0000FF"]}],
-      "lights": [{"pods":"A","color":"=draw.signal","effect":"countdown"},{"pods":"C","color":"=draw.signal","effect":"countdown"}],
+      "lights": [
+        {
+          "pods": "A",
+          "color": "=draw.signal",
+          "effect": "countdown",
+          "when": "=setting.both || draw.signal == '#0000FF'"
+        },
+        {
+          "pods": "C",
+          "color": "=draw.signal",
+          "effect": "countdown",
+          "when": "=setting.both || draw.signal == '#00FF00'"
+        }
+      ],
       "on": [
         {
           "event": "tap",
@@ -105,7 +142,14 @@
         },
         {"event":"tap","record":"wrong","points":-1,"go":"=(play >= setting.plays) ? end : 'ready'"}
       ],
-      "after": [{"ms":"=setting.moveMs","record":"miss","points":0,"go":"=(play >= setting.plays) ? 'lastMiss' : 'late'"}]
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "record": "miss",
+          "points": 0,
+          "go": "=(play >= setting.plays) ? 'lastMiss' : 'late'"
+        }
+      ]
     }
   },
   "scenarios": [
@@ -114,14 +158,30 @@
       "demo": true,
       "steps": [
         {"caption":"Stand at the bag.","ms":0,"expect":{"lit":["A"]}},
-        {"caption":"Start the pitch.","ms":700,"tap":"A","move":{"runner":[3,5]},"expect":{"state":"pitch"}},
+        {
+          "caption": "Start the pitch.",
+          "ms": 700,
+          "tap": "A",
+          "move": {"runner":[3,5]},
+          "expect": {"state":"pitch"}
+        },
         {"caption":"Green B releases you.","ms":700,"expect":{"state":"lead"}},
         {"caption":"Settle next to B.","ms":1300,"move":{"runner":[6,5]},"expect":{"state":"settle"}},
-        {"caption":"Two greens. Go!","ms":500,"expect":{"state":"read"}},
-        {"caption":"Finish at C.","ms":1000,"tap":"C","move":{"runner":[9,5]},"expect":{"points":{"player":2}}}
+        {"caption":"Green at C. Go!","ms":500,"expect":{"state":"read"}},
+        {
+          "caption": "Finish at C.",
+          "ms": 1000,
+          "tap": "C",
+          "move": {"runner":[9,5]},
+          "expect": {"points":{"player":2}}
+        }
       ],
       "choices": [700,500,"#00FF00"]
     },
-    {"name":"Wrong way","steps":[{"tap":"A"},{"ms":3200,"tap":"C","expect":{"points":{"player":-1}}}],"choices":[700,500,"#0000FF"]}
+    {
+      "name": "Wrong way",
+      "steps": [{"tap":"A"},{"ms":3200,"tap":"C","expect":{"points":{"player":-1}}}],
+      "choices": [700,500,"#0000FF"]
+    }
   ]
 }

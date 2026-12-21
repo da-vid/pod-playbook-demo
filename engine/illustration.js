@@ -1,3 +1,4 @@
+import {fieldNames} from "./source-schema.js";
 import { check, fields } from "./checks.js?v=23";
 
 const courts = ["plain","grid","court","softball","soccer","basketball","tennis"];
@@ -7,7 +8,7 @@ const color = (value,path) => check(typeof value === "string" && /^#[0-9a-f]{6}$
 export function validateIllustration(art,layout) {
   if (art === undefined) return;
   const root="illustration";
-  fields(art,root,["background","ink","court","lights","players","paths"]);
+  fields(art,root,fieldNames("illustration"));
   for (const key of ["background","ink"]) if (key in art) color(art[key],root+"."+key);
   if ("court" in art) check(courts.includes(art.court),root+".court","choose "+courts.join(", "));
   function pod(id,path) {
@@ -37,7 +38,7 @@ export function validateIllustration(art,layout) {
   art.players?.forEach((xy,i)=>point(xy,root+".players["+i+"]"));
   art.paths?.forEach((path,i)=>{
     const key=root+".paths["+i+"]";
-    fields(path,key,["from","to","via","arrow"]);
+    fields(path,key,fieldNames("path"));
     const a=endpoint(path.from,key+".from");
     const b=endpoint(path.to,key+".to");
     check(a[0]!==b[0] || a[1]!==b[1],key,"start and end must differ");

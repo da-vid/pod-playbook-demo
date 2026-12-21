@@ -26,7 +26,7 @@
     "equipment": "4 floor pods and a controller.",
     "briefing": "Sprint to B and tap it with your foot. If C turns green, brake there and tap. If D lights instead, pass C and tap D. Turn back to blue A to finish the rep.",
     "example": "You reach B and D lights up. Run past C to D and come home to A. Next time C lights and you overrun it. Double back to C before heading home.",
-    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "scoring": "In fixed sets everyone gets the same mix in shuffled order. Lowest average wins. In timed practice, complete as many trips as possible. A restart repeats the route.",
     "coaching": "Watch for runners who slow down before B because they expect the short call. Ask for the same opening steps every time.",
     "variation": "Have the runner call “short” or “deep” before reaching C. Compare times only for trips of the same distance.",
     "adaptation": "Keep space between B and C for the decision. Bring D closer to C for more comparable times on the two routes."
@@ -149,7 +149,8 @@
     "repSet": {
       "fixed": "=setting.fixedReps",
       "count": "=setting.reps",
-      "home": "A"
+      "home": "A",
+      "routes": [["B","C","A"],["B","D","A"]]
     }
   },
   "start": "leg1",

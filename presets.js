@@ -1,4 +1,4 @@
-import {pinEntry} from "./playlist-store.js?v=90";
+import {pinEntry} from "./playlist-store.js?v=95";
 const key="pod-playbook.presets.v1";
 const record=x=>x && typeof x==="object" && !Array.isArray(x);
 function snapshot({players,count,autoPods,coach,pods,settings,layout}){

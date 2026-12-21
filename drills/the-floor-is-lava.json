@@ -2,7 +2,7 @@
   "version": 4,
   "name": "The Floor Is Lava",
   "scope": "match",
-  "instructions": "Each pod is an island. Keep at least four afloat until time runs out. When one turns yellow, tap it to save it. Check across the ring first, because saving one costs the opposite island time. Red means it sank. Tap a purple light to bring all six back.",
+  "instructions": "Save yellow before it goes red. Each save costs the opposite island two seconds. Call across to your partner. Purple restores everyone. Three red ends the game. The harder setting makes each save cost three seconds.",
   "layout": {
     "unit": "ft",
     "mount": "floor",
@@ -31,7 +31,7 @@
     "overview": "All six islands start green. When an island fades to yellow, tap it to buy more time. At the usual pace you have five seconds of yellow and a tap gives the island 20 fresh seconds.\n\nLook across the ring first. Saving A takes two seconds off D, and vice versa. A white flash shows the cost. An island that runs out turns dim red. A normal tap cannot bring it back.\n\nWatch for purple. At the usual pace it appears every 30 seconds for up to five seconds. Tap it to refill all six, even red ones. Its clock still runs, so get there before it sinks.\n\nThree red at once ends the game. Keep at least four alive until time runs out to win together.",
     "setup": "Make a ring outdoors. Place A through F clockwise. Check the three lines through the centre, A–D, B–E and C–F. Player 1 covers A, B and C from above the map. Player 2 covers D, E and F from below. Move along your own edge.",
     "equipment": "Six floor pods and the controller. Leave stopping space outside the ring. Use light foot taps. Never kick or put weight on a pod.",
-    "briefing": "Watch the fading greens. Call out the island you’re saving so your partner can check the one opposite. Go straight for purple. It saves everybody. Three red and we lose.",
+    "briefing": "Save yellow before it goes red. Each save costs the opposite island two seconds. Call across to your partner. Purple restores everyone. Three red ends the game.",
     "example": "A has one second left and D has two. Player 1 saves A without checking D. D goes red. If B had been purple, tapping B first would have saved both.",
     "scoring": "Start with six islands. Each red costs one. Purple restores all six. The first islands to run out are A, D, B, E, C and F in that order. Set the round length separately from island life.",
     "coaching": "At 20 seconds, start with one save every two or three seconds across the team. Take turns covering opposite sides. After purple, start spreading out your saves again before all six turn yellow together.",

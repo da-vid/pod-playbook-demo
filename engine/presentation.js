@@ -1,10 +1,11 @@
+import {fieldNames} from "./source-schema.js";
 import { check, fields, integer } from "./checks.js?v=23";
 
 // Format 3 authors select public components. State-to-sound bindings stay local.
 export function validatePresentation(d) {
   const p=d.presentation;
   if (p===undefined) return;
-  fields(p,"presentation",["goal","liveOnly","primary","accent","rival","spotlight","bankStates","lives","progress","streakEvery","sounds"]);
+  fields(p,"presentation",fieldNames("presentation"));
   const {show,extra={}}=d.scoreboard;
   const numeric=key=>typeof key==="string" && Object.hasOwn(extra,key) && typeof extra[key]==="string" && extra[key].startsWith("$memory.");
   if ("liveOnly" in p) {
@@ -15,7 +16,7 @@ export function validatePresentation(d) {
       "presentation.liveOnly","list distinct secondary public extras");
   }
   if ("goal" in p) {
-    fields(p.goal,"presentation.goal",["metric","min","unless"]);
+    fields(p.goal,"presentation.goal",fieldNames("goal"));
     if("unless" in p.goal)check(Object.entries(d.settings??{}).some(([k,s])=>s.type==="boolean" && p.goal.unless==="$settings."+k),"presentation.goal.unless","choose a boolean setting");
     const {metric,min}=p.goal;
     check(d.scope==="match" && Object.keys(d.rows).length===1 && (numeric(metric) || show.includes(metric)),
@@ -36,7 +37,7 @@ export function validatePresentation(d) {
   if ("lives" in p) check(numeric(p.lives),"presentation.lives","choose a public counter");
   if ("streakEvery" in p) integer(p.streakEvery,"presentation.streakEvery",2,100);
   if ("progress" in p) {
-    fields(p.progress,"presentation.progress",["metric","total"]);
+    fields(p.progress,"presentation.progress",fieldNames("progress"));
     const {metric,total}=p.progress;
     check(show.includes(metric) || numeric(metric),"presentation.progress.metric","choose a public metric");
     if (typeof total==="string") {
@@ -56,6 +57,13 @@ export function arenaView(snapshot,settings) {
   const {definition:d,turn}=snapshot,p=d.presentation ?? {};
   const arena={rival:p.rival ?? "coral",accent:p.accent ?? "lime",ranked:!snapshot.cueOnly && !!(snapshot.series || d.scoreboard.rankBy),
     active:turn?.active ?? [],next:turn?.next,owner:turn?.owner,opening:turn?.opening};
+  if(snapshot.cueOnly && d.match.grading){
+    if(p.progress){
+      const total=p.progress.total;
+      arena.progress={metric:"practiceReps",total:typeof total==="string" ? settings[total.slice(10)]??d.settings[total.slice(10)].default : total};
+    }
+    return arena;
+  }
   if (p.primary && !(snapshot.physical && p.primary==="bestMs")) arena.primary=p.primary;
   // Suppress role labels during role changes, even when the public counter
   // still holds the old value. Keep authored state names off the wire.

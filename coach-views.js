@@ -1,8 +1,8 @@
-import {make,button,rolesOf,countText,paceControl} from "./coach-ui.js?v=86";
+import {make,button,rolesOf,countText,paceControl} from "./coach-ui.js?v=93";
 import {hardwareBlocker,placementColors} from "./pod-run.js?v=86";
 import {clockControl,timingControl} from "./coach-setup.js?v=79";
-import {practiceSummary} from "./coach-practice.js?v=84";
-import {showTags} from "./library-filters.js?v=85";
+import {practiceSummary} from "./coach-practice.js?v=95";
+import {showTags} from "./library-filters.js?v=95";
 import {annotate,guideSections,liveMap} from "./playbook-map.js?v=79";
 import {toolCover} from "./coach-art.js?v=83";
 
@@ -146,7 +146,17 @@ export function renderSettings($,base,practice,settings,setupStatus){
     const more=make("details",undefined,"c-more-settings");
     more.append(make("summary","More settings"));
     const timings=[], paced=new Map(), conditional=new Map();
+    const byMode=new Map(), grading=practice.plan.definition.match.grading;
     function showRelevant(){
+      if(grading)for(const [key,group] of byMode){
+        if(!grading.scoredOnly?.includes(key) && !grading.practiceOnly?.includes(key))continue;
+        const hide=settings[grading.enabled.slice(10)] ? grading.practiceOnly : grading.scoredOnly;
+        group.hidden=hide?.includes(key)??false;
+        const input=group.querySelector("input");
+        if(group.hidden && input && !input.validity.valid)input.value=settings[key]=specs()[key].default;
+      }
+      const gate=practice.plan.definition.match.deadlines;
+      if(gate)for(const node of paceNodes)node.hidden=!settings[gate.slice(10)];
       for(const [key,{group,input}] of conditional){
         group.hidden=key==="count" ? settings.timed : key==="seconds" ? !settings.timed :
           key==="lives" ? settings.stay : settings.manual;
@@ -165,7 +175,7 @@ export function renderSettings($,base,practice,settings,setupStatus){
     if(course){
       const row=make("label",undefined,"c-setting");
       const format=make("select");
-      format.append(new Option("Fixed reps · Lowest average wins","fixed"),
+      format.append(new Option(course.accuracy?"Fixed attempts · Accuracy first":"Fixed reps · Lowest average wins","fixed"),
         new Option("Timed · Most completed reps","timed"));
       format.value=settings[modeKey] ? "fixed" : "timed";
       row.append(make("span","Format"),format);
@@ -199,6 +209,7 @@ export function renderSettings($,base,practice,settings,setupStatus){
         timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
         timing.refresh(settings);
         timings.push(timing);
+        byMode.set(key,timing.group);
         if(practice.plan.definition.training && key==="resetMs")conditional.set(key,timing);
         if(spec.pace)paced.set(key,timing);
         else if(!direct) (practice.plan.definition.training ? $("settings") : more).append(timing.group);
@@ -220,6 +231,7 @@ export function renderSettings($,base,practice,settings,setupStatus){
       const tool=practice.plan.definition.training;
       const clock=practice.plan.definition.match?.durationSeconds==="$settings."+key || (tool && key==="seconds");
       const group=clock || spec.unit==="s" ? clockControl(row,input,spec,clock) : row;
+      byMode.set(key,group);
       if((tool?.type==="count" && ["count","seconds"].includes(key)) || (tool?.type==="pace" && key==="lives"))
         conditional.set(key,{group,input});
       if(course && (clock || course.count==="$settings."+key)){
@@ -229,8 +241,9 @@ export function renderSettings($,base,practice,settings,setupStatus){
       if(spec.pace)paced.set(key,{input,group});
       else $("settings").append(group);
     }
+    const paceNodes=paceControl(specs(),settings,paced);
+    $("settings").append(...paceNodes);
     showRelevant();
-    $("settings").append(...paceControl(specs(),settings,paced));
     if(more.childElementCount>1)$("settings").append(more);
   }
 }

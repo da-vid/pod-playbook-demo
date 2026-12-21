@@ -19,8 +19,8 @@
     "equipment": "Six floor pods in 12 × 10 ft.",
     "overview": "Player 1 taps green to launch. Player 2 taps blue in the middle, then a green wing before the light fades. That green scores a point and starts Player 1’s turn. Keep trading until time runs out. The first green starts the game without scoring. After that, each green passes the clock to your partner. Tap lightly by foot.",
     "briefing": "Green sends the clock to your partner. When blue appears in your row, tap it and chase green. Both taps share one clock.",
-    "example": "Player 1 taps A. Player 2 takes 1 second to tap E, leaving 2 seconds to reach F. Tapping F scores 1 and gives Player 1 just 2.7 seconds for B and the next green.",
-    "scoring": "One team point per completed exchange. The first timeout ends play. Start at 3 seconds and lose 10% per point by default. The minimum is 1 second. A perfect run ends at 100.",
+    "example": "Player 1 taps A. Player 2 takes 1 second to tap E, leaving 4 seconds to reach F. Tapping F scores 1 and gives Player 1 just 4.75 seconds for B and the next green.",
+    "scoring": "One team point per completed exchange. The first timeout ends play. Start at 5 seconds and lose 5% per point by default. The minimum is 1 second. A perfect run ends at 100.",
     "coaching": "Recover to the middle while your partner moves. Watch for blue.",
     "variation": "Try a six-second first handoff when the wings are farther apart. Lower the percentage for a longer rally.",
     "adaptation": "Widen each row outdoors and raise the starting time to match."
@@ -47,8 +47,16 @@
   "lanes": [{"id":"upper","pods":["A","B","C"]},{"id":"lower","pods":["D","E","F"]}],
   "rows": {"team":"Team 1"},
   "settings": {
-    "startMs": {"label":"First handoff","type":"integer","min":2500,"max":8000,"default":3000,"unit":"ms","pace":[5500,2500]},
-    "percent": {"label":"Decrease per point (%)","type":"integer","min":1,"max":20,"default":10}
+    "startMs": {
+      "label": "First handoff",
+      "type": "integer",
+      "min": 2500,
+      "max": 8000,
+      "default": 5000,
+      "unit": "ms",
+      "pace": [5500,2500]
+    },
+    "percent": {"label":"Decrease per point (%)","type":"integer","min":1,"max":20,"default":5}
   },
   "match": {"tapFeedback":false,"litOnly":true,"after":"finish"},
   "scenarios": [
@@ -57,20 +65,36 @@
       "demo": true,
       "steps": [
         {"caption":"Player 1 starts at B. Player 2 waits at E.","ms":0,"expect":{"lit":["A"]}},
-        {"caption":"Tap green A. Player 2 has three seconds for both taps.","ms":900,"tap":"A","move":{"p1":[3,4]},"expect":{"lit":["E"]}},
-        {"caption":"Tap blue E. Two seconds remain for green D.","ms":1000,"tap":"E","move":{"p2":[6,8]},"expect":{"lit":["D"]}},
         {
-          "caption": "D scores. Player 1 now has 2.7 seconds.",
+          "caption": "Tap green A. Player 2 has five seconds for both taps.",
+          "ms": 900,
+          "tap": "A",
+          "move": {"p1":[3,4]},
+          "expect": {"lit":["E"]}
+        },
+        {
+          "caption": "Tap blue E. Four seconds remain for green D.",
+          "ms": 1000,
+          "tap": "E",
+          "move": {"p2":[6,8]},
+          "expect": {"lit":["D"]}
+        },
+        {
+          "caption": "D scores. Player 1 now has 4.75 seconds.",
           "ms": 1200,
           "tap": "D",
           "move": {"p1":[6,4],"p2":[3,8]},
-          "expect": {"points":{"team":1},"extra":{"Allowance ms":2700},"lit":["B"]}
+          "expect": {"points":{"team":1},"extra":{"Allowance ms":4750},"lit":["B"]}
         }
       ]
     },
     {
       "name": "Blue never restarts the timer",
-      "steps": [{"tap":"A"},{"ms":2900,"tap":"E"},{"ms":100,"expect":{"phase":"finish","points":{"team":0}}}]
+      "steps": [
+        {"tap":"A"},
+        {"ms":4900,"tap":"E"},
+        {"ms":100,"expect":{"phase":"finish","points":{"team":0}}}
+      ]
     }
   ],
   "practice": {"maxPlayers":2,"partners":true},

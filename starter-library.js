@@ -59,4 +59,21 @@ export const starters = [
   ...indoorAgility,
   ...fundamentals,
   "green-chase","first-step-showdown","late-call","color-shuffle","bank-or-bust",
-].map(id=>({id,url:"drills/"+id+".json?v=78",...(fundamentals.includes(id) && {collection:"fundamentals"})}));
+].map(id=>({id,url:"drills/"+id+".json?v=93",...(fundamentals.includes(id) && {collection:"fundamentals"})}));
+
+// Keep stable IDs for direct links, pins and saved practice. Group only the
+// discovery surface so each variation can keep its own equipment and rules.
+export const retired=new Set(["charge-or-set","snap-count","sideline-catch"]);
+export const variationParents=Object.freeze({
+  "best-of-five":"finish-line","last-one-standing":"finish-line",
+  "changeup-timing":"first-flash","diamond-dribble":"diamond-dribble-no-taps",
+  "tag-up":"dirt-ball-read"
+});
+export function librarySelection(rows,includeVariations=false){
+  const ids=new Set(rows.map(r=>r.id));
+  return rows.filter(({id})=>!retired.has(id) && (includeVariations || !ids.has(variationParents[id])));
+}
+export function variations(rows,id){
+  const root=variationParents[id]??id;
+  return rows.filter(r=>r.id!==id && (r.id===root || variationParents[r.id]===root));
+}

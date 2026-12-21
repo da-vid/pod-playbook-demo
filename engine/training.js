@@ -1,3 +1,4 @@
+import {trainingOptions,trainingVariant,trainingPractice,turnsPractice} from "./source-schema.js";
 import {check,fields,integer} from "./checks.js";
 
 // A portable preset generates the controller settings. The public source
@@ -7,7 +8,8 @@ const flag=(label,value=false)=>({type:"boolean",label,default:value});
 const text=(label,value="")=>({type:"text",label,default:value});
 const rounds=()=>number("Races",1,30,1);
 export function trainingPlan(t){
-  fields(t,"training",["type","defaults",...(t?.type==="watch"?["pair","turns"]:t?.type==="count"?["pair","teams","unit"]:t?.type==="signals"?["mode"]:t?.type==="race"?["score"]:[])]);
+  const options=typeof t?.type==="string" && Object.hasOwn(trainingOptions,t.type)?trainingOptions[t.type]:[];
+  fields(t,"training",["type","defaults",...options]);
   const settings={};
   let ranked=true, countdown=true;
   switch(t.type){
@@ -92,14 +94,14 @@ export function expandTraining(d){
   if(d.training.turns)check(d.practice?.startPod===d.lanes?.[0]?.pods?.[0] && !!d.practice?.startPod,
     "practice.startPod","start turns on the first pod");
   if(d.practice){
-    fields(d.practice,"practice",d.training.turns?["maxPlayers","startPod"]:["maxPlayers","kind","variants"]);
+    fields(d.practice,"practice",Object.keys(d.training.turns?turnsPractice:trainingPractice));
     if(!d.training.turns){
       const widths=[d,...(d.practice.variants??[])].map(v=>v?.lanes?.length);
       check(d.practice.maxPlayers===Math.max(...widths),"practice.maxPlayers","include a layout for the largest roster");
     }
   }
   for(const variant of d.practice?.variants??[]){
-    fields(variant,"practice.variants",["layout","lanes","rows","guide","instructions","scenarios","illustration"]);
+    fields(variant,"practice.variants",Object.keys(trainingVariant));
     if(!("instructions" in variant))variant.instructions=d.instructions;
   }
 }

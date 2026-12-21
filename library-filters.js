@@ -1,6 +1,6 @@
 import { sportPicker } from "./sport-picker.js?v=85";
-import { supported, matchingOptions } from "./coach-practice.js?v=81";
-import { durationSeconds } from "./engine/format-3.js?v=81";
+import { supported, matchingOptions } from "./coach-practice.js?v=95";
+import { durationSeconds } from "./engine/format-3.js?v=95";
 
 const facets={sport:"Sport",players:"Players",pods:"Pods",skills:"Skill",format:"Game type",
   intensity:"Intensity",duration:"Default match clock",supervision:"Coach involvement",
@@ -40,6 +40,7 @@ function searchNames({id,definition,saved,preset}) {
     names.push(id.replaceAll("-"," "));
     if (id==="diamond-dribble-no-taps") names.push("Dribble to Green");
     if (id==="rescue-relay") names.push("Green to Blue Relay");
+    if (id==="fast-feet-pair") names.push("Fast Feet Pair");
   }
   return names;
 }
@@ -107,6 +108,16 @@ export function libraryControls($,refresh) {
   return {
     sport(name){selects.sport.value=name;},
     reset(){resetFilters();queryField.value="";},
+    snapshot(){
+      return {query:queryField.value,values:Object.fromEntries(Object.entries(selects).map(([k,s])=>[k,s.value])),
+        general:$("general").checked,fits:fit.getAttribute("aria-pressed")};
+    },
+    restore(state){
+      queryField.value=state.query;
+      for(const [key,value] of Object.entries(state.values))selects[key].value=value;
+      $("general").checked=state.general;
+      fit.setAttribute("aria-pressed",state.fits);
+    },
     get selected() { return {players:selects.players.value,pods:selects.pods.value,format:selects.format.value}; },
     options(rows) {
       for (const [key,select] of Object.entries(selects)) {

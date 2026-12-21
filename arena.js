@@ -1,6 +1,7 @@
-import { resultText,viewTime } from "./engine/views.js?v=79";
+import {setOrder} from "./engine/fair-sets.js";
+import { resultText,viewTime } from "./engine/views.js?v=95";
 
-const captions={lastRepMs:"Last",bestRepMs:"Fastest",points:"Points",attempts:"Attempts",bestMs:"Best time",misses:"Misses",bestStreak:"Best streak",hitStreak:"Streak"};
+const captions={practiceReps:"Reps",lastRepMs:"Last",bestRepMs:"Fastest",points:"Points",attempts:"Attempts",bestMs:"Best time",misses:"Misses",bestStreak:"Best streak",hitStreak:"Streak"};
 const metric=(k,v)=>v==null ? "—" : k?.endsWith("RepMs") ? (v/1000).toFixed(2)+" s" : k==="bestMs" ? v+" ms" : v;
 // The display can advance between snapshots. Only the engine records a finish.
 export function repTime(view,row,age) {
@@ -20,7 +21,8 @@ export function boardModel(v){
     other.averageMs!=null && other.averageMs!==r.averageMs && metricSeconds(other)===metricSeconds(r)));
   function metricSeconds(r,places=2){return (r.averageMs/1000).toFixed(places);}
   const rows=v.rows.map((r,index)=>{
-    if(r.tool)return {...r,index,...r.tool};
+    if(r.tool)return {...r,index,...r.tool,...(r.practiceReps!=null && a.progress &&
+      {caption:"of "+a.progress.total+" reps"})};
     if(r.heldMs!==undefined){
       const seconds=r.heldMs/1000;
       return {...r,index,points:r.heldMs,value:seconds.toFixed(closeFinish ? 3 : 1),caption:"Seconds held"};
@@ -31,6 +33,9 @@ export function boardModel(v){
     const details=keys.filter(k=>k!==main && k!==a.progress?.metric).map(k=>labels[k]+" "+metric(k,r[k]));
     const streak=a.streaks?.[index];
     if(streak>=2 && !keys.includes("hitStreak"))details.push(streak+" in a row");
+    if(v.accuracy)return {...r,index,value:String(r.points),caption:"Correct",details:r.averageMs==null?"":metricSeconds(r,closeAverage ? 5 : 2)+" s average"};
+    if(r.splits && end)for(const [route,s] of Object.entries(r.splits))
+      details.push(route+" "+(s.total/s.count/1000).toFixed(2)+" s");
     if(goal)return {...r,index,value:r.averageMs==null ? "—" : metricSeconds(r,closeAverage ? 3+Math.ceil(Math.log10(goal)) : 2),
       caption:"Average (s)",details:details.join(" · ")};
     return {...r,index,value:metric(main,main ? r[main] : extra[counter]),caption:labels[main] || counter || "Score",
@@ -45,8 +50,11 @@ export function boardModel(v){
   const ranks=rows.slice();
   // Incomplete turns show a running average but cannot earn a place.
   const result=r=>r.tool ? r.order : !goal ? r.points : r.points===goal ? -r.averageMs : null;
-  if(a.ranked)ranks.sort((x,y)=>(result(y)??-Infinity)-(result(x)??-Infinity));
-  ranks.forEach((r,i)=>r.rank=result(r)===null ? null : i && result(r)===result(ranks[i-1]) ? ranks[i-1].rank : i+1);
+  const incomplete=r=>v.accuracy ? r.decisions!==goal : result(r)===null;
+  const compare=(x,y)=>v.accuracy ? Number(incomplete(x))-Number(incomplete(y)) || setOrder(x,y)
+    : (result(y)??-Infinity)-(result(x)??-Infinity);
+  if(a.ranked)ranks.sort(compare);
+  ranks.forEach((r,i)=>r.rank=incomplete(r) ? null : i && compare(r,ranks[i-1])===0 ? ranks[i-1].rank : i+1);
   if(rows[0]?.tool && ranks[0]?.order!=null)for(const r of ranks){
     if(r.order!=null && r.order<ranks[0].order && r.caption.endsWith("(s)"))
       r.details=[r.details,"+"+((ranks[0].order-r.order)/100).toFixed(2)+" s"].filter(Boolean).join(" · ");
@@ -56,7 +64,7 @@ export function boardModel(v){
   const focus=end && rows.length>2 ? podium : !end && a.active.length ? rows.filter(r=>a.active.includes(r.index)) : rows.slice(0,2);
   const k=a.progress?.metric;
   const progress=goal && !v.waiting && focus.length===1
-    ? {label:"Reps",value:focus[0].points,total:goal}
+    ? {label:v.accuracy?"Attempts":"Reps",value:focus[0].decisions??focus[0].points,total:goal}
     : k && !a.hiddenExtras?.includes(k) && focus.length===1 &&
       {value:focus[0][k] ?? extra[k],total:a.progress.total,label:labels[k] ?? k};
   const margin=!rows[0]?.tool && !goal && ranks.length>1 && a.ranked ? ranks[0].points-ranks[1].points : null;
@@ -160,7 +168,7 @@ export function arenaDisplay(root){
       if(before && before.caption===r.caption && before.value!==r.value && r.heldMs===undefined)number.classList.add("pop");
       const name=el("name",r.name);
       if(r.multiplier>1 && !m.end)name.append(el("multiplier","×"+r.multiplier));
-      const label=el("label",m.podium.length ? "#"+r.rank+(v.repGoal ? " · Average (s)" : "") : r.caption);
+      const label=el("label",m.podium.length ? "#"+r.rank+(v.accuracy ? " · Correct" : v.repGoal ? " · Average (s)" : "") : r.caption);
       if(r.repMs!=null && !m.end){
         col.classList.add("ar-timed");
         const split=el("split",repTime(v,r,0));
@@ -227,7 +235,7 @@ export function arenaDisplay(root){
         const row=el("rank");
         row.style.setProperty("--seat",r.tone);
         if(!m.end && a.active.includes(r.index))row.classList.add("active");
-        const score=v.repGoal ? r.value+(r.averageMs==null ? "" : " s")
+        const score=v.accuracy ? r.value : v.repGoal ? r.value+(r.averageMs==null ? "" : " s")
           : a.ranked && r.heldMs===undefined ? r.points : r.value;
         row.append(el("place",a.ranked && r.rank ? "#"+r.rank : ""),el("who",r.name),el("points",score));
         list.append(row);

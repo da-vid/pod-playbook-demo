@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Outfield Relay",
   "scope": "match",
-  "instructions": "Coach rolls and selects Show signs as the ball reaches the fielder. Call A green “Going” or blue “Stopped.” With the extra read, call B green “In time” or blue “Late” too. Finish the call before the outfielder throws. Cutoff catches and relays into the net only on Going with time. Otherwise call Hold and keep the ball. Coach scores, then reset. Chase 2 per play.",
+  "instructions": "Coach, show the sign before rolling. Cutoff, call Home on green A or Hold on blue. Eyes back to the ball. Catch the throw and relay to the net on Home, or keep the ball on Hold. Practice counts plays.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Outfield","Relays","Throwing"],
@@ -18,10 +18,10 @@
     "objective": "Connect a clean pickup, catchable throw and smart cutoff decision. Keep the trail runner from advancing on a wasted throw home.",
     "setup": "Face the net up the map. Put the cutoff 28 ft from the net facing the outfielder, who starts 40 ft farther back. Coach stands 21 ft right of the throwing line, between the players. Place A and B 10 ft up from the coach, 9 ft apart, A nearer the line but 9 ft clear. The ball marker shows the start of the roll. Keep the lane and space behind the net clear.",
     "equipment": "One softball, two gloves, a secured throwing net, two floor pods and the coach’s phone.",
-    "overview": "Coach rolls a grounder across to the outfielder. As the ball reaches the fielder, select Show signs on the phone even if the ball gets by. Call A green “Going” or blue “Stopped.” B matches A in the basic game. Assume there is time.\n\nWith Read the play at home on, B adds a second call. Green means “In time” and blue means “Late.” Relay only if the runner is going and there is time. Hold on every other combination.\n\nFinish the call before the outfielder releases the throw. Both players track the ball. The cutoff catches, calls “Home” and throws into the net, or calls “Hold” and keeps it. No pod taps.\n\nCoach selects the result on the phone. On a loose ball, stop play and secure it. Retrieve only when throwing has stopped. Reset everyone with the ball back at the coach before the next roll. Aim for a perfect set.",
-    "briefing": "Field it, hear the whole call, then throw to your partner. Cutoff, catch first. Going with time, call Home and hit the net. Otherwise call Hold and keep it. Wait for the reset.",
-    "example": "A is green but B is blue with the extra read on. Coach calls “Going, late!” The cutoff relays anyway. Even a perfect throw earns zero. Reset with the ball at the coach.",
-    "scoring": "Six plays by default. Coach awards 2 for a clean pickup, catchable throw, secure catch and right finish, including hitting the net on Home. Award 1 for the right decision with a bobble or off-target throw. Wrong play earns 0. Select No play for no response, an unfielded ball or an abandoned rep. Each choice counts one play. Aim for 12.",
+    "overview": "Coach, show the sign before rolling. Cutoff, call Home on green A or Hold on blue. Eyes back to the ball. Catch the throw and relay to the net on Home, or keep the ball on Hold. In practice the lights clear automatically. Start again only once the ball is back with the coach and everyone is set.\n\nWith Read the play at home on, A means the runner is going (green) or stopped (blue). B means in time (green) or late (blue). Only two greens mean Home.\n\nOn a loose ball, wait until throwing stops before retrieving.",
+    "briefing": "Coach, show the sign before rolling. Cutoff, call Home on green A or Hold on blue. Eyes back to the ball. Catch the throw and relay to the net on Home, or keep the ball on Hold.",
+    "example": "A lights green. The cutoff calls Home before the roll, receives the throw, turns and relays into the net.",
+    "scoring": "Practice counts plays. With Score reps on, award 2 for a clean pickup, catchable throw, secure catch and correct finish, including hitting the net on Home. Give 1 for the right decision with a bobble or off-target throw. Wrong play and No play earn zero.",
     "coaching": "Watch for the cutoff turning before securing the catch. Cue “see it in, then turn.” The coach judges the whole play. The lights supply the situation.",
     "variation": "Switch on Read the play at home. Ask the cutoff to explain after a hold which runner the defense protected against.",
     "adaptation": "For a bigger field, increase the outfield throw first. Keep the net within the cutoff’s comfortable range. For younger players, shorten both throws and roll slower. Keep coach and pods well outside the widest throw."
@@ -60,9 +60,10 @@
   "rows": {"player":"Partners"},
   "settings": {
     "plays": {"type":"integer","min":1,"max":20,"default":6,"label":"Plays"},
-    "tactics": {"type":"boolean","default":false,"label":"Read the play at home"}
+    "tactics": {"type":"boolean","default":false,"label":"Read the play at home"},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish"},
+  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
   "presentation": {"liveOnly":["Play"],"progress":{"metric":"attempts","total":"=setting.plays"},"accent":"gold"},
   "scoreboard": {"show":["points","attempts"],"extra":{"Play":"=play"}},
   "controls": {"signal":"Show signs","clean":"Clean play +2","scramble":"Right read, bobble +1","mistake":"Wrong play","missed":"No play"},
@@ -70,88 +71,207 @@
   "start": "reset",
   "states": {
     "reset": {
-      "instruction": "Reset, roll, then select Show signs as the ball reaches the fielder.",
-      "on": [{"event":"coach.signal","do":[{"add":"play","by":1}],"go":"=setting.tactics ? 'twoCalls' : 'oneCall'"}]
+      "instruction": "Choose Show signs before rolling. Cutoff, call the play.",
+      "on": [
+        {
+          "event": "coach.signal",
+          "do": [{"add":"play","by":1}],
+          "go": "=setting.tactics ? 'twoCalls' : 'oneCall'"
+        }
+      ]
     },
     "oneCall": {
-      "instruction": "Call A before the throw. Green going, blue stopped. Judge the play.",
+      "instruction": "Cutoff, call Home on green or Hold on blue.",
       "draw": [{"as":["signal"],"from":["#00FF00","#0000FF"]}],
-      "lights": [{"pods":"A","color":"=draw.signal"},{"pods":"B","color":"=draw.signal"}],
+      "lights": [{"pods":"A","color":"=draw.signal"}],
       "on": [
-        {"event":"coach.clean","record":"correct","points":2,"go":"=(play >= setting.plays) ? end : 'reset'"},
-        {"event":"coach.scramble","record":"correct","points":1,"go":"=(play >= setting.plays) ? end : 'reset'"},
-        {"event":"coach.mistake","record":"wrong","points":0,"go":"=(play >= setting.plays) ? end : 'reset'"},
-        {"event":"coach.missed","record":"miss","points":0,"go":"=(play >= setting.plays) ? end : 'reset'"}
-      ]
+        {
+          "event": "coach.clean",
+          "record": "correct",
+          "points": 2,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.scramble",
+          "record": "correct",
+          "points": 1,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.mistake",
+          "record": "wrong",
+          "points": 0,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.missed",
+          "record": "miss",
+          "points": 0,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        }
+      ],
+      "after": [{"ms":4500,"when":"=!setting.scoreReps","go":"=(play >= setting.plays) ? end : 'reset'"}]
     },
     "twoCalls": {
-      "instruction": "Call A going or stopped, B in time or late. Judge the play.",
-      "draw": [{"as":["signal"],"from":["#00FF00","#0000FF"]},{"as":["chance"],"from":["#00FF00","#0000FF"]}],
+      "instruction": "Home only on two greens. Otherwise hold.",
+      "draw": [
+        {"as":["signal"],"from":["#00FF00","#0000FF"]},
+        {"as":["chance"],"from":["#00FF00","#0000FF"]}
+      ],
       "lights": [{"pods":"A","color":"=draw.signal"},{"pods":"B","color":"=draw.chance"}],
       "on": [
-        {"event":"coach.clean","record":"correct","points":2,"go":"=(play >= setting.plays) ? end : 'reset'"},
-        {"event":"coach.scramble","record":"correct","points":1,"go":"=(play >= setting.plays) ? end : 'reset'"},
-        {"event":"coach.mistake","record":"wrong","points":0,"go":"=(play >= setting.plays) ? end : 'reset'"},
-        {"event":"coach.missed","record":"miss","points":0,"go":"=(play >= setting.plays) ? end : 'reset'"}
-      ]
+        {
+          "event": "coach.clean",
+          "record": "correct",
+          "points": 2,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.scramble",
+          "record": "correct",
+          "points": 1,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.mistake",
+          "record": "wrong",
+          "points": 0,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.missed",
+          "record": "miss",
+          "points": 0,
+          "go": "=(play >= setting.plays) ? end : 'reset'",
+          "when": "=setting.scoreReps"
+        }
+      ],
+      "after": [{"ms":4500,"when":"=!setting.scoreReps","go":"=(play >= setting.plays) ? end : 'reset'"}]
     }
   },
   "scenarios": [
     {
-      "name": "A play at home",
+      "name": "Practice",
       "steps": [
         {
           "ms": 0,
-          "expect": {"lit":[],"state":"reset"},
-          "caption": "Coach rolls toward the outfielder from the side. The cutoff faces the ball."
+          "expect": {"lit":["A"]},
+          "caption": "A lights green. The cutoff calls Home. Now the coach rolls.",
+          "coach": "signal"
         },
-        {"ms":950,"caption":"The outfielder charges the ground ball.","move":{"ball":[25,62],"outfielder":[18,69]}},
+        {
+          "ms": 950,
+          "caption": "The outfielder charges the ground ball.",
+          "move": {"ball":[25,62],"outfielder":[18,69]}
+        },
+        {
+          "ms": 600,
+          "caption": "Field the ball with eyes down. The cutoff is ready for the throw.",
+          "move": {"ball":[21,65],"outfielder":[18,67]}
+        },
+        {
+          "ms": 1600,
+          "caption": "The outfielder throws to the cutoff. Keep your eyes on the ball.",
+          "move": {"ball":[18,51]}
+        },
+        {"ms":500,"caption":"The cutoff secures the throw.","move":{"ball":[18,38]}},
+        {"ms":1150,"caption":"Turn and relay toward the net.","move":{"ball":[18,20]}},
+        {"ms":450,"caption":"The ball hits the target. Throwing stops.","move":{"ball":[18,10]}},
+        {
+          "ms": 900,
+          "caption": "Wait for the ball to come back before showing another sign.",
+          "expect": {"state":"reset"}
+        }
+      ],
+      "demo": true,
+      "choices": ["#00FF00"]
+    },
+    {
+      "name": "Score reps",
+      "steps": [
+        {
+          "ms": 0,
+          "expect": {"colors":{"A":"#00FF00","B":"#00FF00"}},
+          "caption": "In the two-sign challenge, the cutoff sees two greens and calls Home before the roll.",
+          "coach": "signal"
+        },
+        {
+          "ms": 950,
+          "caption": "The outfielder charges the ground ball.",
+          "move": {"ball":[25,62],"outfielder":[18,69]}
+        },
         {
           "ms": 600,
           "expect": {"colors":{"A":"#00FF00","B":"#00FF00"}},
-          "coach": "signal",
-          "caption": "Pickup. Coach calls “Going, in time!” before the throw.",
+          "caption": "Field the ball with eyes down. The cutoff is ready for the throw.",
           "move": {"ball":[21,65],"outfielder":[18,67]}
         },
-        {"ms":1600,"caption":"The outfielder throws to the cutoff. Keep your eyes on the ball.","move":{"ball":[18,51]}},
-        {"ms":500,"caption":"The cutoff catches and calls “Home!”","move":{"ball":[18,38]}},
+        {
+          "ms": 1600,
+          "caption": "The outfielder throws to the cutoff. Keep your eyes on the ball.",
+          "move": {"ball":[18,51]}
+        },
+        {"ms":500,"caption":"The cutoff secures the throw.","move":{"ball":[18,38]}},
         {"ms":1150,"caption":"Turn and relay toward the net.","move":{"ball":[18,20]}},
         {"ms":450,"caption":"The ball hits the target. Throwing stops.","move":{"ball":[18,10]}},
         {
           "ms": 800,
           "expect": {"state":"reset","points":{"player":2},"lit":[]},
           "coach": "clean",
-          "caption": "Coach awards two. Wait for the reset before retrieving the ball."
+          "caption": "With Score reps on, the coach awards two. Wait until throwing stops before retrieving."
         }
       ],
       "demo": true,
-      "settings": {"tactics":true},
+      "settings": {"tactics":true,"scoreReps":true},
       "choices": ["#00FF00","#00FF00"]
     },
     {
       "name": "Forced a late throw",
       "steps": [
         {"ms":1200,"expect":{"colors":{"A":"#00FF00","B":"#0000FF"}},"coach":"signal"},
-        {"ms":4000,"expect":{"points":{"player":0},"state":"reset","extra":{"Play":1}},"coach":"mistake"}
+        {
+          "ms": 4000,
+          "expect": {"points":{"player":0},"state":"reset","extra":{"Play":1}},
+          "coach": "mistake"
+        }
       ],
-      "settings": {"tactics":true},
+      "settings": {"tactics":true,"scoreReps":true},
       "choices": ["#00FF00","#0000FF"]
     },
     {
       "name": "No pickup",
       "steps": [
-        {"ms":1500,"expect":{"colors":{"A":"#00FF00","B":"#00FF00"}},"coach":"signal"},
-        {"ms":3000,"expect":{"points":{"player":0},"state":"reset","extra":{"Play":1}},"coach":"missed"}
-      ]
+        {"ms":1500,"expect":{"colors":{"A":"#00FF00"}},"coach":"signal"},
+        {
+          "ms": 3000,
+          "expect": {"points":{"player":0},"state":"reset","extra":{"Play":1}},
+          "coach": "missed"
+        }
+      ],
+      "settings": {"scoreReps":true}
     },
     {
       "name": "Held on a stopped runner",
       "steps": [
-        {"ms":1200,"expect":{"colors":{"A":"#0000FF","B":"#0000FF"}},"coach":"signal"},
+        {"ms":1200,"expect":{"colors":{"A":"#0000FF"}},"coach":"signal"},
         {"ms":3000,"afterMs":1100,"expect":{"points":{"player":2},"phase":"done"},"coach":"clean"}
       ],
-      "settings": {"plays":1},
+      "settings": {"plays":1,"scoreReps":true},
       "choices": ["#0000FF"]
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [
+        {"ms":0,"coach":"signal","expect":{"state":"oneCall"}},
+        {"ms":4500,"expect":{"state":"reset"}}
+      ]
     }
   ]
 }

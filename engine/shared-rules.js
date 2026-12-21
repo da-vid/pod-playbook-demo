@@ -1,10 +1,10 @@
 import {measure} from "./rep.js";
-import { freshEvents,applyEvent,eventEffect,zoneTap } from "./shared-events.js?v=56";
+import { freshEvents,applyEvent,eventEffect,zoneTap } from "./shared-events.js?v=95";
 import { lightColor } from "./visual-cues.js?v=79";
 import { drawValues, rangeValue } from "./random-draw.js";
 import { FEEDBACK_MS, pulsePeriod, pulse, resultLights, tapResult } from "./feedback.js?v=79";
 import { check, integer } from "./checks.js";
-import { rgb } from "./shared-schema.js?v=79";
+import { rgb } from "./shared-schema.js?v=95";
 
 const whole = v => {
   check(Number.isSafeInteger(v),"number","expected safe integer");
@@ -23,6 +23,7 @@ export function sharedRules(d, settings, choose) {
   const pods = d.lanes.flatMap(l => l.pods);
   const lanes = Object.fromEntries(d.lanes.map(l => [l.id,l.pods]));
   const options = Object.fromEntries(Object.entries(d.settings ?? {}).map(([k,v]) => [k,settings[k] ?? v.default]));
+  const ungraded=d.match.grading && !options[d.match.grading.enabled.slice(10)];
   const rows = Object.keys(d.rows);
   const initial = Object.fromEntries(Object.entries(d.memory ?? {}).map(([k,v]) =>
     [k,v.type==="integer" && typeof v.initial==="string" ? options[v.initial.slice(10)] : v.initial]));
@@ -201,7 +202,7 @@ export function sharedRules(d, settings, choose) {
       s.undo = null;
       if (r.saveCall) s.undo = structuredClone(s);
       if(r.rep)s.scores[0]=measure(s.scores[0],r.rep,at);
-      if (r.record || "points" in r) {
+      if (!ungraded && (r.record || "points" in r)) {
         const id = "to" in r ? read(r.to) : rows[0];
         const row = s.scores.find(score => score.id === id);
         check(row,"to","unknown score row");

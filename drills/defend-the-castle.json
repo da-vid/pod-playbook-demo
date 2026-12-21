@@ -2,20 +2,20 @@
   "version": 4,
   "name": "Defend the Castle",
   "scope": "match",
-  "instructions": "Player 1 is trying to storm the castle in the middle. Tap green gates to turn them blue. Get three open together and the castle turns green. Tap it for a goal. Player 2 defends by tapping blue gates to close them as soon as they brighten. Swap roles at the break. Most goals wins.",
+  "instructions": "Open three green gates to turn the center green. You have three protected seconds to score there, even if the defender repairs a gate. Beat the half clock. Trade roles at the break.",
   "practice": {"maxPlayers":2},
   "tags": {"general":true,"skills":["Agility","Decision making"],"format":"Head to head","intensity":"High","supervision":"Independent"},
   "guide": {
     "summary": "One player opens gates to attack the castle in the middle. The other races to close them.",
     "players": "2 rivals outdoors",
     "objective": "Create a path to the center by opening gates faster than the defender can repair them.",
-    "overview": "Player 1 attacks first. Tap a green gate to open it. Get three gates blue at once and the dim purple castle in the middle turns green. Tap the green castle to score.\n\nPlayer 2 guards the ring. Each new blue gate stays dim for two seconds. It already counts, but only bright blue can be repaired. Tap bright blue to turn it green again. The instant fewer than three gates are open, the castle turns dim purple. A repaired gate can be reopened immediately.\n\nGold means stop. After one second all gates reset to green and the same player attacks again. Goals use up time on the clock.\n\nAfter 30 seconds, the break lights signal a role swap. Trade tracks and wait for five green gates. Player 2 now gets a fresh 30 seconds to attack. Most goals wins.",
+    "overview": "Open three green gates to turn the center green. You have three protected seconds to score there, even if the defender repairs a gate. Beat the half clock. Trade roles at the break. Player 1 works inside the ring. Player 2 stays outside and taps bright blue to repair. Wait for the other player to clear each gate. The fading center marks protection. After it expires, green stays on only while enough gates are open. Gold means reset.",
     "setup": "Outdoors, put F in the center and space A through E clockwise on a ring about 20 ft across, A at the top. Player 1 starts inside near A facing up. Player 2 starts outside near D facing up. Attack along the inside, defend along the outside. Leave the center to the attacker.",
     "equipment": "Six floor pods and a controller. Check that dim blue and bright blue look distinct from across the ring.",
-    "briefing": "Use light foot taps. Player 1, turn three gates blue, then get the green center. Player 2, stay outside and repair bright blue. Let each other clear a gate before moving in. Stop on gold. Go when the gates reset. Swap jobs at the break.",
-    "example": "A and B are blue. Player 1 opens C and races in. Player 2 repairs A first. Player 1 taps F anyway, but purple earns nothing. Opening D makes F green again. This time Player 1 gets there for a goal.",
+    "briefing": "Attacker inside, turn three gates blue and race to green in the middle. Defender outside, repair bright blue. The center stays open for three seconds after it unlocks, up to the horn. Swap roles at the break.",
+    "example": "A, B and C are blue. The defender repairs A. The attacker still reaches fading green in time for a goal.",
     "scoring": "Only a green center tap scores one goal for the current attacker. The pods read color and location. Either player hitting green helps the attack and either hitting bright blue helps the defense. Dim blue and purple taps do nothing. Highest total wins, equal totals draw. Half length defaults to 30 seconds per player. Gate protection starts at two seconds and the castle needs three open gates.",
-    "coaching": "If the attacker keeps losing the center on the way in, cue “check blue before you cut.” Watch for a player camping at one gate to reopen it immediately after each repair.",
+    "coaching": "Encourage repairs before the third gate opens. Adjust Center protection for the run in from the edge.",
     "variation": "If neither player can score, lengthen gate protection. Shorten it if the defender has no useful choice. Only then try two or four required gates.",
     "adaptation": "Keep the inside track for the attacker. Widen the outside track for the defender. At halftime, trade tracks through separate gaps."
   },
@@ -49,16 +49,30 @@
   "settings": {
     "seconds": {"label":"Half length","type":"integer","min":15,"default":30,"max":50,"unit":"s"},
     "guardMs": {"label":"Gate protection","type":"integer","min":500,"default":2000,"max":5000,"unit":"ms"},
-    "needed": {"label":"Open gates required","type":"integer","min":2,"default":3,"max":4}
+    "needed": {"label":"Open gates required","type":"integer","min":2,"default":3,"max":4},
+    "finishMs": {
+      "type": "integer",
+      "unit": "ms",
+      "label": "Center protection",
+      "min": 1000,
+      "max": 9000,
+      "default": 3000,
+      "pace": [5500,1600]
+    }
   },
   "match": {"before":"readySetGo","after":"finish","tapFeedback":false,"pulseChoices":false,"litOnly":true},
   "memory": {"half":{"type":"integer","min":1,"max":2,"initial":1,"public":true}},
-  "timers": {"opened":{"keys":"=all","limit":5},"shield":{"keys":"=all","limit":5},"cheer":{"keys":"=all","limit":1}},
+  "timers": {
+    "opened": {"keys":"=all","limit":5},
+    "shield": {"keys":"=all","limit":5},
+    "cheer": {"keys":"=all","limit":1},
+    "chance": {"keys":"=all","limit":1}
+  },
   "derive": {
     "live": "=count(pending.cheer) == 0",
     "closed": "=without(['A', 'B', 'C', 'D', 'E'], pending.opened)",
     "repairable": "=without(pending.opened, pending.shield)",
-    "canScore": "=live && (count(pending.opened) >= setting.needed)"
+    "canScore": "=live && ((count(pending.opened) >= setting.needed) || (count(pending.chance) > 0))"
   },
   "start": "attack",
   "states": {
@@ -91,47 +105,81 @@
           "when": "=live && (includes(pending.shield, 'E') == false)"
         },
         {"pods":"=pending.shield","color":"instruction","effect":"dim"},
-        {"pods":"F","when":"=canScore","color":"target"},
+        {"pods":"F","when":"=canScore && count(pending.chance) == 0","color":"target"},
         {"pods":"F","when":"=live && (canScore == false)","color":"special","effect":"dim"},
-        {"pods":"=all","color":"attention","when":"=includes(pending.cheer, 'F')"}
+        {"pods":"=all","color":"attention","when":"=includes(pending.cheer, 'F')"},
+        {"pods":"=pending.chance","color":"target"}
       ],
       "on": [
         {
           "event": "tap",
           "when": "=live && includes(closed, pod)",
-          "do": [{"arm":"opened","key":"=pod","ms":120000,"ifFull":"skip"},{"arm":"shield","key":"=pod","ms":"=setting.guardMs","ifFull":"skip"}]
+          "do": [
+            {"arm":"opened","key":"=pod","ms":120000,"ifFull":"skip"},
+            {"arm":"shield","key":"=pod","ms":"=setting.guardMs","ifFull":"skip"},
+            {
+              "arm": "chance",
+              "key": "F",
+              "ms": "=setting.finishMs",
+              "ifFull": "skip",
+              "when": "=count(pending.opened) == setting.needed"
+            }
+          ]
         },
-        {"event":"tap","when":"=live && includes(repairable, pod)","do":[{"cancel":"opened","key":"=pod"}]},
+        {
+          "event": "tap",
+          "when": "=live && includes(repairable, pod)",
+          "do": [{"cancel":"opened","key":"=pod"}]
+        },
         {
           "event": "tap",
           "when": "=canScore && ((pod == 'F') && (half == 1))",
           "points": 1,
           "to": "one",
-          "do": [{"clear":"shield"},{"clear":"opened"},{"arm":"cheer","key":"F","ms":1000,"ifFull":"skip"}]
+          "do": [
+            {"clear":"chance"},
+            {"clear":"shield"},
+            {"clear":"opened"},
+            {"arm":"cheer","key":"F","ms":1000,"ifFull":"skip"}
+          ]
         },
         {
           "event": "tap",
           "when": "=canScore && ((pod == 'F') && (half == 2))",
           "points": 1,
           "to": "two",
-          "do": [{"clear":"shield"},{"clear":"opened"},{"arm":"cheer","key":"F","ms":1000,"ifFull":"skip"}]
+          "do": [
+            {"clear":"chance"},
+            {"clear":"shield"},
+            {"clear":"opened"},
+            {"arm":"cheer","key":"F","ms":1000,"ifFull":"skip"}
+          ]
         },
         {"event":"expire.shield","go":"=stay"},
         {"event":"expire.opened","go":"=stay"},
-        {"event":"expire.cheer","go":"=stay"}
+        {"event":"expire.cheer","go":"=stay"},
+        {"event":"expire.chance","go":"=stay"}
       ],
       "after": [
-        {"ms":"=setting.seconds * 1000","do":[{"clear":"shield"},{"clear":"opened"},{"clear":"cheer"}],"go":"=(half == 1) ? 'swap' : end"}
+        {
+          "ms": "=setting.seconds * 1000",
+          "do": [{"clear":"chance"},{"clear":"shield"},{"clear":"opened"},{"clear":"cheer"}],
+          "go": "=(half == 1) ? 'swap' : end"
+        }
       ],
       "showTimer": true
     },
-    "swap": {"cue":"break","instruction":"Swap roles. Player 2 attacks when the five green gates return.","after":[{"ms":4000,"go":"attack"}]}
+    "swap": {
+      "cue": "break",
+      "instruction": "Swap roles. Player 2 attacks when the five green gates return.",
+      "after": [{"ms":4000,"go":"attack"}]
+    }
   },
   "presentation": {"liveOnly":["Attacking player"]},
   "scoreboard": {"show":["points"],"labels":{"points":"Goals"},"rankBy":"points","extra":{"Attacking player":"=half"}},
   "scenarios": [
     {
-      "name": "Repair beats the first run",
+      "name": "A protected finish",
       "demo": true,
       "steps": [
         {
@@ -145,8 +193,18 @@
           "tap": "A",
           "move": {"p1":[16,7],"p2":[6,23]}
         },
-        {"ms":1400,"caption":"Player 1 opens B. Player 2 circles toward A.","tap":"B","move":{"p1":[25,13],"p2":[5,12]}},
-        {"ms":750,"caption":"Player 1 heads for C. A turns bright blue, so Player 2 can repair it now.","move":{"p1":[23,18],"p2":[9,7]},"expect":{"colors":{"A":"#0000FF"}}},
+        {
+          "ms": 1400,
+          "caption": "Player 1 opens B. Player 2 circles toward A.",
+          "tap": "B",
+          "move": {"p1":[25,13],"p2":[5,12]}
+        },
+        {
+          "ms": 750,
+          "caption": "Player 1 heads for C. A turns bright blue, so Player 2 can repair it now.",
+          "move": {"p1":[23,18],"p2":[9,7]},
+          "expect": {"colors":{"A":"#0000FF"}}
+        },
         {
           "ms": 700,
           "caption": "C makes three. F turns green. Player 1 cuts inside.",
@@ -156,36 +214,17 @@
         },
         {
           "ms": 440,
-          "caption": "Player 2 repairs A first. F closes immediately.",
+          "caption": "The defender repairs A. Green stays open for the protected finish.",
           "tap": "A",
           "move": {"p1":[19,20],"p2":[16,5]},
-          "expect": {"colors":{"A":"#00FF00","F":"#A000A0"}}
+          "expect": {"colors":{"A":"#00FF00","F":"#00FF00"}}
         },
         {
-          "ms": 480,
-          "caption": "Too late. Player 1 taps purple and gets nothing.",
+          "ms": 1100,
+          "caption": "Player 1 reaches green before protection expires and scores.",
           "tap": "F",
           "move": {"p1":[16,17]},
-          "expect": {"points":{"one":0}}
-        },
-        {
-          "ms": 1250,
-          "caption": "Player 1 opens D. B, C and D are blue. F is green again.",
-          "tap": "D",
-          "move": {"p1":[11,23],"p2":[24,7]},
-          "expect": {"colors":{"F":"#00FF00"}}
-        },
-        {
-          "ms": 1050,
-          "caption": "Player 1 gets F before the next repair. One goal. Pause on gold.",
-          "tap": "F",
-          "move": {"p1":[16,17],"p2":[27,12]},
-          "expect": {"points":{"one":1},"colors":{"F":"#FFBF00"}}
-        },
-        {
-          "ms": 1000,
-          "caption": "All five gates reset. Player 1 keeps attacking until the break. Then Player 2 attacks.",
-          "expect": {"colors":{"A":"#00FF00","B":"#00FF00","C":"#00FF00","D":"#00FF00","E":"#00FF00","F":"#A000A0"}}
+          "expect": {"points":{"one":1}}
         }
       ]
     },
@@ -213,7 +252,7 @@
         {"ms":500,"tap":"A"},
         {"ms":499,"tap":"A"},
         {"ms":1,"tap":"B","expect":{"colors":{"F":"#00FF00"}}},
-        {"ms":1,"tap":"A","expect":{"colors":{"A":"#00FF00","F":"#A000A0"}}},
+        {"ms":1,"tap":"A","expect":{"colors":{"A":"#00FF00","F":"#00FF00"}}},
         {"ms":400,"tap":"A","expect":{"colors":{"F":"#00FF00"}}},
         {"ms":13599,"expect":{"state":"swap"}},
         {"ms":19750,"expect":{"phase":"done","points":{"one":0,"two":0}}}
@@ -228,7 +267,7 @@
         {"ms":1200,"tap":"C","expect":{"colors":{"F":"#A000A0"}}},
         {"ms":1200,"tap":"D","expect":{"colors":{"F":"#00FF00"}}},
         {"ms":1399,"tap":"A","expect":{"colors":{"F":"#00FF00"}}},
-        {"ms":100,"tap":"A","expect":{"colors":{"A":"#00FF00","F":"#A000A0"}}},
+        {"ms":100,"tap":"A","expect":{"colors":{"A":"#00FF00","F":"#00FF00"}}},
         {"ms":99151,"expect":{"phase":"done"}}
       ]
     }

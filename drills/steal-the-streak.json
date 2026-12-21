@@ -2,21 +2,21 @@
   "version": 4,
   "name": "Steal the Streak",
   "scope": "match",
-  "instructions": "Stand on opposite sides of the court. Player 1 taps blue and Player 2 taps green. Tap your color twice before your rival answers and you start earning double points. They can steal the bonus by landing two in a row themselves. Be careful where you tap. The points always go to the color you hit.",
+  "instructions": "Stay on opposite sides. Chase blue for Player 1 or green for Player 2. A hit sets up a double. Tap your color again before the other player scores to collect it. Wrong color helps your rival.",
   "practice": {"maxPlayers":2},
   "tags": {"general":true,"skills":["Reaction","Agility"],"format":"Head to head","intensity":"High","supervision":"Independent"},
   "guide": {
-    "summary": "Race for your own color. Land two taps in a row to steal double points from your rival.",
+    "summary": "Chase your color. Score twice in a row to earn a bonus.",
     "players": "2 rivals, one on each side",
-    "objective": "Find your next light quickly enough to score twice before your rival answers, then defend double points by breaking up their pairs.",
-    "overview": "After the countdown, both players go at once. Player 1 follows blue and Player 2 follows green. Use light foot taps. A blue tap gives Player 1 a point and moves blue to a different empty pod. Green stays put. A green tap works the same way for Player 2.\n\nScore two taps of the same color in a row and the second already counts for two. That color starts pulsing twice and ×2 appears beside its score. Tap at any point in the pulse. Each tap of that color keeps scoring two.\n\nOne rival tap starts a steal. Answer before the next one to break up the pair and keep your bonus. Two rival taps in a row transfer the pulse and ×2. Both players keep all their points.\n\nA tap always helps the color you touch, even by mistake. Keep playing until the finish signal.",
+    "objective": "Get two hits before your rival interrupts the pair.",
+    "overview": "Stay on opposite sides. Chase blue for Player 1 or green for Player 2. A hit sets up a double. Tap your color again before the other player scores to collect it. Wrong color helps your rival. A double pulse means the next tap is worth two. After a bonus both colors return to one. The first rival tap steals the opportunity.",
     "setup": "Place A through F in a straight line, 2 ft apart, across the middle of a 12 × 10 ft space. Player 1 faces up the map from behind B and C. Player 2 faces down from behind D and E. Each player stays on their own side for the whole game.",
     "equipment": "Six floor pods and a controller. Position the score display where both players can check it between games.",
-    "briefing": "Blue is Player 1. Green is Player 2. Stay on your side and tap your color. Two straight taps earn double from the second tap on. The pulsing color scores two until the other color gets a pair. Tap the wrong color and you help your rival. Go together after the countdown.",
-    "example": "Blue, blue puts Player 1 ahead 3–0. Green, blue makes it 5–1. Green, green steals ×2 at 5–4. If Player 1 now taps green by mistake, Player 2 gets two more and leads 6–5.",
-    "scoring": "Play for 30 seconds by default. Set match length from 15 to 300 seconds. Each color scores one per tap, or two on the second consecutive tap and while it holds ×2. Only one player can hold ×2. The controller counts taps in the order it receives them, even on close calls. Highest total at the finish wins. Equal totals tie.",
+    "briefing": "Stay on opposite sides. Chase blue for Player 1 or green for Player 2. A hit sets up a double. Tap your color again before the other player scores to collect it. Wrong color helps your rival.",
+    "example": "Blue, blue makes it 3–0. Green, blue breaks the green pair. Green, green ties the game at 4–4.",
+    "scoring": "One per tap. The second consecutive tap of your color earns two, then the streak resets. Most points wins. The order of received taps decides close calls.",
     "coaching": "If players double tap the old pod, cue “lift and look.” Watch for accidental contacts and count disputed steals during the first trial. Let the controller settle close calls.",
-    "variation": "For a tougher game, require three straight hits to earn or steal ×2. The third hit already scores two.",
+    "variation": "Try three in a row for a harder bonus.",
     "adaptation": "Shorten the gaps for quick steps. For longer shuffles, stretch the line outdoors and keep one player on each side."
   },
   "layout": {
@@ -44,7 +44,7 @@
   "rows": {"blue":"Player 1","green":"Player 2"},
   "settings": {
     "seconds": {"type":"integer","min":15,"max":300,"default":30,"label":"Match length","unit":"s"},
-    "triple": {"type":"boolean","label":"Require three straight hits to steal ×2","default":false}
+    "triple": {"type":"boolean","label":"Three straight hits for a bonus","default":false}
   },
   "match": {
     "before": "readySetGo",
@@ -59,8 +59,7 @@
     "greenSpot": {"type":"pod","initial":"F"},
     "last": {"type":"integer","min":0,"max":2,"initial":0},
     "blueFactor": {"type":"integer","min":1,"max":2,"initial":1,"public":true},
-    "greenFactor": {"type":"integer","min":1,"max":2,"initial":1,"public":true},
-    "previous": {"type":"integer","min":0,"max":2,"initial":0}
+    "greenFactor": {"type":"integer","min":1,"max":2,"initial":1,"public":true}
   },
   "start": "chase",
   "states": {
@@ -77,14 +76,13 @@
           "event": "tap",
           "when": "=pod == blueSpot",
           "to": "blue",
-          "points": "=((last == 1) && (setting.triple ? (previous == 1) : true)) ? 2 : blueFactor",
+          "points": "=blueFactor",
           "do": [
             {
               "update": {
-                "previous": "=last",
-                "blueFactor": "=((last == 1) && (setting.triple ? (previous == 1) : true)) ? 2 : blueFactor",
-                "greenFactor": "=((last == 1) && (setting.triple ? (previous == 1) : true)) ? 1 : greenFactor",
-                "last": 1
+                "blueFactor": "=blueFactor == 2 ? 1 : ((setting.triple && !(last == 1)) ? 1 : 2)",
+                "greenFactor": 1,
+                "last": "=blueFactor == 2 ? 0 : 1"
               }
             },
             {"pick":"blueSpot","from":"=all","exclude":["=pod","=greenSpot"]}
@@ -94,14 +92,13 @@
           "event": "tap",
           "when": "=pod == greenSpot",
           "to": "green",
-          "points": "=((last == 2) && (setting.triple ? (previous == 2) : true)) ? 2 : greenFactor",
+          "points": "=greenFactor",
           "do": [
             {
               "update": {
-                "previous": "=last",
-                "greenFactor": "=((last == 2) && (setting.triple ? (previous == 2) : true)) ? 2 : greenFactor",
-                "blueFactor": "=((last == 2) && (setting.triple ? (previous == 2) : true)) ? 1 : blueFactor",
-                "last": 2
+                "greenFactor": "=greenFactor == 2 ? 1 : ((setting.triple && !(last == 2)) ? 1 : 2)",
+                "blueFactor": 1,
+                "last": "=greenFactor == 2 ? 0 : 2"
               }
             },
             {"pick":"greenSpot","from":"=all","exclude":["=pod","=blueSpot"]}
@@ -126,49 +123,49 @@
           "tap": "A",
           "move": {"one":[1,6.5]},
           "expect": {"lit":["B","F"],"colors":{"B":"#0000FF","F":"#00FF00"},"points":{"blue":1,"green":0}},
-          "caption": "Player 1 taps blue at A for one point. Blue moves to B. Green stays on F."
+          "caption": "Blue scores one. Double pulse at B means a bonus is available."
         },
         {
           "ms": 900,
           "tap": "B",
           "move": {"one":[3,6.5]},
           "expect": {"lit":["D","F"],"colors":{"D":"#0000FF","F":"#00FF00"},"points":{"blue":3,"green":0}},
-          "caption": "Another blue scores two right away. Blue now pulses twice at D and Player 1 has ×2."
+          "caption": "Blue takes the double. Both colors reset."
         },
         {
           "ms": 950,
           "tap": "F",
           "move": {"two":[11,3.5]},
           "expect": {"lit":["D","E"],"colors":{"D":"#0000FF","E":"#00FF00"},"points":{"blue":3,"green":1}},
-          "caption": "Player 2 taps green at F. One green is halfway to a steal. Blue keeps ×2."
+          "caption": "Green scores one. Get the pulsing green before blue interrupts."
         },
         {
           "ms": 1000,
           "tap": "D",
           "move": {"one":[7,6.5]},
-          "expect": {"lit":["A","E"],"colors":{"A":"#0000FF","E":"#00FF00"},"points":{"blue":5,"green":1}},
-          "caption": "Player 1 catches the pulsing blue for two more. Green needs a fresh pair."
+          "expect": {"lit":["A","E"],"colors":{"A":"#0000FF","E":"#00FF00"},"points":{"blue":4,"green":1}},
+          "caption": "Blue scores one and breaks the green streak."
         },
         {
           "ms": 900,
           "tap": "E",
           "move": {"two":[9,3.5]},
-          "expect": {"lit":["A","C"],"colors":{"A":"#0000FF","C":"#00FF00"},"points":{"blue":5,"green":2}},
-          "caption": "Player 2 taps green once. Watch the new green at C."
+          "expect": {"lit":["A","C"],"colors":{"A":"#0000FF","C":"#00FF00"},"points":{"blue":4,"green":2}},
+          "caption": "Green steals the chance for a double."
         },
         {
           "ms": 1250,
           "tap": "C",
           "move": {"two":[5,3.5]},
-          "expect": {"lit":["A","B"],"colors":{"A":"#0000FF","B":"#00FF00"},"points":{"blue":5,"green":4}},
-          "caption": "A second green earns two and steals ×2. Green pulses at B. Blue stays at A with five points and loses its pulse."
+          "expect": {"lit":["A","B"],"colors":{"A":"#0000FF","B":"#00FF00"},"points":{"blue":4,"green":4}},
+          "caption": "Green lands a pair. The score is tied."
         },
         {
           "ms": 850,
           "tap": "B",
           "move": {"two":[3,3.5]},
-          "expect": {"lit":["A","E"],"colors":{"A":"#0000FF","E":"#00FF00"},"points":{"blue":5,"green":6}},
-          "caption": "Player 2 taps the pulsing green and takes the lead, 6 to 5. Keep playing until the finish."
+          "expect": {"lit":["A","E"],"colors":{"A":"#0000FF","E":"#00FF00"},"points":{"blue":4,"green":5}},
+          "caption": "Green takes the lead with one more hit."
         }
       ]
     },
@@ -177,12 +174,36 @@
       "settings": {"seconds":15},
       "choices": ["B","E","C","D","A","B"],
       "steps": [
-        {"ms":1000,"tap":"A","expect":{"lit":["B","F"],"colors":{"B":"#0000FF","F":"#00FF00"},"points":{"blue":1,"green":0}}},
-        {"ms":1000,"tap":"F","expect":{"lit":["B","E"],"colors":{"B":"#0000FF","E":"#00FF00"},"points":{"blue":1,"green":1}}},
-        {"ms":1000,"tap":"B","expect":{"lit":["C","E"],"colors":{"C":"#0000FF","E":"#00FF00"},"points":{"blue":2,"green":1}}},
-        {"ms":1000,"tap":"C","expect":{"lit":["D","E"],"colors":{"D":"#0000FF","E":"#00FF00"},"points":{"blue":4,"green":1}}},
-        {"ms":1000,"tap":"E","expect":{"lit":["D","A"],"colors":{"D":"#0000FF","A":"#00FF00"},"points":{"blue":4,"green":2}}},
-        {"ms":9950,"tap":"A","expect":{"lit":["D","B"],"colors":{"D":"#0000FF","B":"#00FF00"},"points":{"blue":4,"green":4}}},
+        {
+          "ms": 1000,
+          "tap": "A",
+          "expect": {"lit":["B","F"],"colors":{"B":"#0000FF","F":"#00FF00"},"points":{"blue":1,"green":0}}
+        },
+        {
+          "ms": 1000,
+          "tap": "F",
+          "expect": {"lit":["B","E"],"colors":{"B":"#0000FF","E":"#00FF00"},"points":{"blue":1,"green":1}}
+        },
+        {
+          "ms": 1000,
+          "tap": "B",
+          "expect": {"lit":["C","E"],"colors":{"C":"#0000FF","E":"#00FF00"},"points":{"blue":2,"green":1}}
+        },
+        {
+          "ms": 1000,
+          "tap": "C",
+          "expect": {"lit":["D","E"],"colors":{"D":"#0000FF","E":"#00FF00"},"points":{"blue":4,"green":1}}
+        },
+        {
+          "ms": 1000,
+          "tap": "E",
+          "expect": {"lit":["D","A"],"colors":{"D":"#0000FF","A":"#00FF00"},"points":{"blue":4,"green":2}}
+        },
+        {
+          "ms": 9950,
+          "tap": "A",
+          "expect": {"lit":["D","B"],"colors":{"D":"#0000FF","B":"#00FF00"},"points":{"blue":4,"green":4}}
+        },
         {"ms":900,"expect":{"phase":"done","points":{"blue":4,"green":4}}}
       ]
     },
@@ -190,7 +211,10 @@
       "name": "No taps in a minute",
       "settings": {"seconds":60},
       "steps": [
-        {"ms":59900,"expect":{"lit":["A","F"],"colors":{"A":"#0000FF","F":"#00FF00"},"points":{"blue":0,"green":0}}},
+        {
+          "ms": 59900,
+          "expect": {"lit":["A","F"],"colors":{"A":"#0000FF","F":"#00FF00"},"points":{"blue":0,"green":0}}
+        },
         {"ms":1000,"expect":{"phase":"done","points":{"blue":0,"green":0}}}
       ]
     }

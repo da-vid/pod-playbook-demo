@@ -1,5 +1,6 @@
+import {fieldNames,actions as actionFields} from "./source-schema.js";
 import {pulsePeriod} from "./feedback.js?v=79";
-import { eventSchema,eventAction } from "./shared-events.js?v=56";
+import { eventSchema,eventAction } from "./shared-events.js?v=95";
 import { palette, breakCues, breakMinimum } from "./visual-cues.js?v=79";
 import { validateMix, validateRange } from "./random-draw.js";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
@@ -19,13 +20,14 @@ export function validateShared(d) {
   names(rows,"rows");
   list(Object.keys(rows),"rows",12);
   names(controls,"controls");
-  for (const map of [rows,controls]) Object.values(map).forEach(v => label(v,"row or control"));
+  for(const [name,map] of Object.entries({rows,controls}))
+    for(const [id,value] of Object.entries(map))label(value,name+"."+id);
   names(memory,"memory");
   for (const [key, spec] of Object.entries(memory)) {
     const path = "memory." + key;
     fields(spec,path);
     if (spec.type === "integer") {
-      fields(spec,path,["type","initial","min","max","public"]);
+      fields(spec,path,fieldNames("integerMemory"));
       check(Number.isSafeInteger(spec.min) && Number.isSafeInteger(spec.max),path,"expected integer bounds");
       if (typeof spec.initial==="string" && spec.initial.startsWith("$settings.")) {
         const source=d.settings?.[spec.initial.slice(10)];
@@ -34,11 +36,11 @@ export function validateShared(d) {
       } else integer(spec.initial,path,spec.min,spec.max);
       check([undefined,true,false].includes(spec.public),path,"expected boolean public flag");
     } else if (["colors","pods"].includes(spec.type)) {
-      fields(spec,path,["type","initial","maxLength"]);
+      fields(spec,path,fieldNames("listMemory"));
       integer(spec.maxLength,path+".maxLength",1,32);
       check(Array.isArray(spec.initial) && spec.initial.length <= spec.maxLength && spec.initial.every(v=>spec.type==="colors" ? rgb(v) : pods.includes(v)),path,"expected bounded "+spec.type+" list");
     } else {
-      fields(spec,path,["type","initial"]);
+      fields(spec,path,fieldNames("podMemory"));
       check(spec.type === "pod" && pods.includes(spec.initial),path,"expected a pod from this layout");
     }
   }
@@ -108,7 +110,7 @@ export function validateShared(d) {
         action=body;
       }
       if("update" in action){
-        fields(action,key,["update"]);
+        fields(action,key,fieldNames("update").filter(k=>k!=="when"));
         fields(action.update,key+".update");
         list(Object.keys(action.update),key+".update",16);
         for(const [name,value] of Object.entries(action.update)){
@@ -118,21 +120,21 @@ export function validateShared(d) {
         return;
       }
       if("awardMs" in action){
-        fields(action,key,["awardMs"]);
+        fields(action,key,fieldNames("awardMs").filter(k=>k!=="when"));
         check(d.match.timeBank,key+".awardMs","declare match.timeBank");
         if(typeof action.awardMs==="number")integer(action.awardMs,key+".awardMs",0,120000);
         else expr(action.awardMs,key+".awardMs",local);
         return;
       }
       if("forEach" in action){
-        fields(action,key,["forEach","do"]);
+        fields(action,key,fieldNames("forEach").filter(k=>k!=="when"));
         check(!local.includes("$item") && Array.isArray(action.do),key,"one loop level only");
         expr(action.forEach,key+".forEach",local);
         actions(action.do,key+".do",[...local,"$item","$index"]);
         return;
       }
       if("clear" in action){
-        fields(action,key,["clear"]);
+        fields(action,key,fieldNames("clear").filter(k=>k!=="when"));
         const name=action.clear;
         check(typeof name==="string" && (memory[name]?.type==="pods")!==Object.hasOwn(d.timers??{},name),
           key,"choose a pod list or timer with a unique name");
@@ -150,7 +152,7 @@ export function validateShared(d) {
         check(spec.type === "integer",key,"expected an integer field");
         integer(action.value,key+".value",spec.min,spec.max);
       }
-      const args = { append:["value"], appendPick:["from"], permute:["from","shuffle"], add:["by"], pick:["from","exclude"], set:["value"] }[op];
+      const args=Object.keys(actionFields[op]);
       fields(action,key,[op,...args]);
       for (const arg of args) if (arg !== "exclude" || arg in action) expr(action[arg],key+"."+arg,local);
     });
@@ -161,15 +163,15 @@ export function validateShared(d) {
     edges.set(name,next);
     const ranges = new Map();
     const lists = ["draw","enter","lights","on","after"];
-    fields(state,path,[...lists,"rep","instruction","cue","showTimer"]);
+    fields(state,path,[...fieldNames("matchState"),"cue"]);
     if("showTimer" in state)check(state.showTimer===true && state.after?.length===1 && !d.match.durationSeconds,
       path+".showTimer","use a single state deadline without a match clock");
     if ("cue" in state) {
-      fields(state,path,["cue","instruction","after"]);
+      fields(state,path,fieldNames("cueState"));
       check(breakCues.includes(state.cue),path+".cue","unknown break cue");
       list(state.after,path+".after",1);
       const end=state.after[0];
-      fields(end,path+".after[0]",["ms","go"]);
+      fields(end,path+".after[0]",fieldNames("transition"));
       const duration=breakMinimum(state.cue,pods,d.layout.positions);
       check(Number.isInteger(end.ms) && end.ms>=duration,path+".after","allow at least "+duration+" ms for the cue");
       check(typeof end.go==="string" && end.go!=="$stay",path+".after","choose a next state or $end");
@@ -186,7 +188,7 @@ export function validateShared(d) {
         validateRange(draw,key);
         ranges.set("$draw."+draw.as[0],draw.range);
       } else {
-        fields(draw,key,["from","as","exclude","weights","counts","noRepeat"]);
+        fields(draw,key,fieldNames("draw"));
         expr(draw.from,key,local);
         if (draw.exclude !== undefined) expr(draw.exclude,key,local);
         validateMix(draw,literal ? draw.from : pools.get(draw.from),key);
@@ -208,7 +210,7 @@ export function validateShared(d) {
     }
     actions(state.enter,path+".enter",local);
     for (const light of state.lights ?? []) {
-      fields(light,path+".lights",["pods","color","when","each","effect","timer","timerKey"]);
+      fields(light,path+".lights",fieldNames("light"));
       if("timerKey" in light)check(light.effect==="timerFade" && pods.includes(light.timerKey),path,"choose a timer key on this court");
       if(light.effect==="timerFade" || "timer" in light)check(light.effect==="timerFade" && typeof light.timer==="string" && Object.hasOwn(d.timers??{},light.timer),path,"timerFade requires a timer pool");
       if ("effect" in light && !pulsePeriod(light.effect) && !["dim","steady","timerFade"].includes(light.effect)) check(["fade","flash","countdown"].includes(light.effect) && state.after?.length === 1,
@@ -240,7 +242,7 @@ export function validateShared(d) {
     }
     for (const kind of ["after","on"]) (state[kind] ?? []).forEach((r,i) => {
       const key = path+"."+kind+"["+i+"]", timed = kind === "after";
-      fields(r,key,[timed ? "ms" : "event","when","record","points","to","do","go","saveCall","undoCall","feedback","rep"]);
+      fields(r,key,[...fieldNames(timed?"after":"on"),"undoCall"]);
       if ("feedback" in r) check(r.event === "tap" && ["correct","wrong","none"].includes(r.feedback),
         key+".feedback","use correct, wrong or none on a tap");
       const coach = Object.keys(controls).some(k => "coach."+k === r.event);
@@ -264,7 +266,7 @@ export function validateShared(d) {
       if ("points" in r) expr(r.points,key+".points",context);
       if ("record" in r) check(["correct","miss","wrong"].includes(r.record),key,"unknown outcome");
       if ("undoCall" in r) {
-        fields(r,key,["event","undoCall"]);
+        fields(r,key,fieldNames("undo"));
         check(coach && r.undoCall === true,key,"coach only");
       }
       if ("saveCall" in r) check(!d.zones && !d.timers && !d.match.timeBank && coach && r.saveCall === true && !state.after && r.record && r.go,key,"save a timer-free coach call");
@@ -276,7 +278,7 @@ export function validateShared(d) {
   for (const name of seen) for (const next of edges.get(name) ?? []) seen.add(next);
   for (const name of Object.keys(states)) check(seen.has(name),"states."+name,"unreachable state");
   check(d.match.durationSeconds || seen.has("$end"),"match","provide a clock or reachable end");
-  fields(board,"scoreboard",["show","extra","rankBy","labels","multipliers"]);
+  fields(board,"scoreboard",fieldNames("matchBoard"));
   fields(board.multipliers ?? {},"scoreboard.multipliers",Object.keys(rows));
   for(const ref of Object.values(board.multipliers ?? {})){
     check(Object.entries(memory).some(([key,v])=>v.public && ref==="$memory."+key && v.min>=1 && v.max<=9),

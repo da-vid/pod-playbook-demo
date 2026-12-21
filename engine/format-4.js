@@ -1,5 +1,6 @@
 // Source is portable data. Only the detached, checked execution plan reaches the runner.
-import {expandTraining} from "./training.js?v=81";
+import {repairError,limit} from "./source-diagnostics.js";
+import {expandTraining} from "./training.js?v=95";
 import {formula,reserved} from './expression.js';
 import {check,fields,id} from './checks.js';
 
@@ -63,11 +64,14 @@ export function prepare(source){
   if(plan.practice?.variants!==undefined)check(Array.isArray(plan.practice.variants),'practice.variants','expected a list');
   if("training" in plan)expandTraining(plan);
   const sections=['match','memory','derive','states','scoreboard','timers','presentation','settings'];
+  const errors=[];
   lowerSection(plan,plan,'');
   for(const [i,v] of (plan.practice?.variants??[]).entries()){
     fields(v,'practice.variants['+i+']');
     lowerSection(v,{...plan,...v},'practice.variants['+i+'].');
   }
+  if(errors.length===1)throw errors[0];
+  if(errors.length)throw repairError(errors.map(e=>e.message));
   rememberSource(plan,source);
   return plan;
 
@@ -85,12 +89,19 @@ export function prepare(source){
     for(const [key,v] of Object.entries(bindings.memory??{}))types.set('$memory.'+key,['pods','colors'].includes(v?.type)?'list':v?.type);
     function lower(v,path){
       if(typeof v==='string'){
-        check(!v.startsWith('$'),path,'use = followed by a Format 4 expression');
-        if(!v.startsWith('='))return v;
-        const expr=formula(v.slice(1),{names,timers:Object.keys(bindings.timers??{})},path);
-        const expected=path.endsWith('.when')?'boolean':/\.(points|by|ms)$/.test(path)?'integer':undefined;
-        inspect(expr,types,path,expected);
-        return expr;
+        if(errors.length>=limit)return v;
+        try{
+          check(!v.startsWith('$'),path,'use = followed by a Format 4 expression');
+          if(!v.startsWith('='))return v;
+          const expr=formula(v.slice(1),{names,timers:Object.keys(bindings.timers??{})},path);
+          const expected=path.endsWith('.when')?'boolean':/\.(points|by|ms)$/.test(path)?'integer':undefined;
+          inspect(expr,types,path,expected);
+          return expr;
+        }catch(error){
+          // Continue through independent expressions but discard the entire plan.
+          errors.push(error);
+          return v;
+        }
       }
       if(Array.isArray(v))return v.map((x,i)=>lower(x,path+'['+i+']'));
       if(v && typeof v==='object'){

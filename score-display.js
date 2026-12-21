@@ -1,4 +1,4 @@
-import { resultText, scoreSummary, viewTime, scoreboardFeed } from "./engine/views.js?v=79";
+import { resultText, scoreSummary, viewTime, scoreboardFeed } from "./engine/views.js?v=95";
 
 export const timestamp = () => performance.timeOrigin + performance.now();
 

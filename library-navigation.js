@@ -1,33 +1,53 @@
-import {iconButton} from "./coach-ui.js?v=92";
+import {iconButton,make} from "./coach-ui.js?v=93";
 
 export function libraryChrome(screen,draft=false){
   return {nav:["library","author","playlists"].includes(screen),
     bar:screen==="library" || (screen==="detail" && !draft)};
 }
 
-export function libraryNavigation(root,$,home){
-  const links=[["library-tab","library","books","Library"],["playlists-tab","playlists","list","Playlists"],["create","author","plus","Create"]];
+export function libraryNavigation(root,$){
+  const links=[["library-tab","library","grid","Browse"],["playlists-tab","playlists","list","Playlists"],
+    ["saved-tab","directory","books","Saved"],["create","author","plus","Create"]];
   for(const [id,,icon,name] of links)iconButton($(id),icon,name);
-  $("library-tab").onclick=home;
   for(const id of ["playlists-tab","create"])$(id).addEventListener("click",event=>{
     if($(id).hasAttribute("aria-current"))event.stopImmediatePropagation();
   },true);
-  let position=0;
   return {
-    leave(){position=window.scrollY;},
-    reset(){position=0;},
-    returnToList(){window.scrollTo(0,position);},
-    show(screen,draft){
+    show(screen,draft,saved=false){
       const {nav,bar}=libraryChrome(screen,draft);
       root.dataset.view=screen;
       root.classList.toggle("with-nav",nav);
       $("primary").hidden=!nav;
       $("queue-slot").hidden=!bar;
       for(const [id,destination] of links){
-        if(destination===screen)$(id).setAttribute("aria-current","page");
+        if(destination===(screen==="library" && saved ? "directory" : screen))$(id).setAttribute("aria-current","page");
         else $(id).removeAttribute("aria-current");
       }
     }
+  };
+}
+
+const directory=[
+  ["collections","folder","Collections","Drills and games grouped together"],
+  ["presets","controls","Presets","Drills and games with your settings"],
+  ["saved","books","My drills","Drills you’ve created or remixed"],
+  ["drafts","edit","Drafts","Drills still in progress"]
+];
+
+export function savedDirectory(host,enter){
+  const entries=directory.map(([key,icon,label,hint])=>{
+    const row=host.querySelector("[data-filter="+key+"], #c-"+key);
+    iconButton(row,icon,label,true);
+    row.removeAttribute("aria-label");
+    row.removeAttribute("title");
+    const copy=make("span"),count=make("span",0,"n-total");
+    copy.append(make("strong",label),make("small",hint));
+    row.append(copy,count);
+    if(row.dataset.filter)row.onclick=()=>enter(key);
+    return [key,count];
+  });
+  return counts=>{
+    for(const [key,node] of entries)node.textContent=counts[key];
   };
 }
 

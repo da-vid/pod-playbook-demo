@@ -2,7 +2,7 @@
   "version": 4,
   "name": "QB Pocket Escape",
   "scope": "match",
-  "instructions": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E for the next snap.",
+  "instructions": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give the white exit on that side a light foot tap. Return behind E for the next snap.",
   "tags": {
     "designedFor": ["Flag Football"],
     "skills": ["Quarterback","Pocket movement","Footwork"],
@@ -17,12 +17,12 @@
     "objective": "Stay ready to pass as you slide away from the rush. Finish balanced and beat your last score.",
     "setup": "Face upfield from behind E. A and C are the two rushers. B and D are the finishes ahead of them.",
     "equipment": "Five floor pods. No ball or extra gear.",
-    "overview": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E for the next snap.",
-    "briefing": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give green a light foot tap. Return behind E for the next snap.",
+    "overview": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give the white exit on that side a light foot tap. Return behind E for the next snap. After a wrong choice, gold shows the open exit. Reset behind E.",
+    "briefing": "Set behind E. Slide away from the red rusher and step up on the open side. Set your feet for a pretend pass, then give the white exit on that side a light foot tap. Return behind E for the next snap.",
     "example": "A is red. Slide right past C, step up to D and set to pass. Tap D for 1.",
-    "scoring": "Each green finish earns 1. Red or time running out ends the snap for zero. Judge your passing stance yourself.",
+    "scoring": "Each correct exit earns 1. The wrong exit, red or time running out ends the snap for zero. Judge your passing stance yourself.",
     "coaching": "Keep both hands ready to throw while you climb.",
-    "variation": "Give the quarterback enough time to finish in balance, then shorten the escape.",
+    "variation": "Switch on Show the open exit for a guided round with a green finish.",
     "adaptation": "Move the rushers wider outdoors and begin with the longer allowance."
   },
   "layout": {
@@ -46,32 +46,82 @@
   "rows": {"qb":"Player 1"},
   "settings": {
     "snaps": {"type":"integer","label":"Snaps","min":2,"max":24,"default":8},
-    "moveMs": {"label":"Time to escape","type":"integer","unit":"ms","min":2200,"default":3500,"max":7500,"pace":[6300,2450]},
-    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":1600,"pace":[2650,1300]},
-    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
+    "moveMs": {
+      "label": "Time to escape",
+      "type": "integer",
+      "unit": "ms",
+      "min": 2200,
+      "default": 3500,
+      "max": 7500,
+      "pace": [6300,2450]
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Reset time",
+      "unit": "ms",
+      "min": 1000,
+      "max": 9000,
+      "default": 1600,
+      "pace": [2650,1300]
+    },
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false},
+    "guided": {"label":"Show the open exit","type":"boolean","default":false}
   },
   "match": {"before":"readySetGo","after":"finish"},
   "presentation": {"progress":{"metric":"Snap","total":"=setting.snaps"}},
   "scoreboard": {"show":["points"],"extra":{"Snap":"=snap"}},
-  "memory": {"snap":{"type":"integer","min":0,"max":24,"initial":0,"public":true}},
+  "memory": {
+    "snap": {"type":"integer","min":0,"max":24,"initial":0,"public":true},
+    "exitPod": {"type":"pod","initial":"B"}
+  },
   "start": "rush",
   "states": {
     "rush": {
       "draw": [{"from":["A","C"],"as":["pressure","open"]}],
-      "enter": [{"add":"snap","by":1}],
-      "instruction": "Slide away from red and climb to green.",
-      "lights": [{"pods":"=draw.pressure","color":"avoid"},{"pods":"=draw.open == 'A' ? 'B' : 'D'","color":"target","effect":"countdown"}],
+      "enter": [{"add":"snap","by":1},{"set":"exitPod","value":"=draw.open == 'A' ? 'B' : 'D'"}],
+      "instruction": "Slide away from red. Step up to the exit on the open side.",
+      "lights": [
+        {"pods":"=draw.pressure","color":"avoid"},
+        {
+          "pods": "B",
+          "color": "=setting.guided ? (draw.open == 'A' ? 'target' : 'avoid') : 'emphasis'",
+          "effect": "countdown"
+        },
+        {
+          "pods": "D",
+          "color": "=setting.guided ? (draw.open == 'C' ? 'target' : 'avoid') : 'emphasis'",
+          "effect": "countdown"
+        }
+      ],
       "on": [
-        {"event":"tap","go":"recover","when":"=pod == (draw.open == 'A' ? 'B' : 'D')","record":"correct","points":1},
-        {"event":"tap","go":"recover","when":"=pod == draw.pressure","record":"wrong"}
+        {"event":"tap","go":"recover","when":"=pod == exitPod","record":"correct","points":1},
+        {
+          "event": "tap",
+          "go": "correction",
+          "when": "=pod == draw.pressure || pod == 'B' || pod == 'D'",
+          "record": "wrong"
+        }
       ],
       "after": [{"ms":"=setting.moveMs","go":"recover","record":"miss"}]
     },
-    "recover": {"instruction":"Play over. Return behind E.","after":[{"ms":"=setting.resetMs","go":"=(snap == setting.snaps) ? end : (setting.waitReady ? 'reset' : 'rush')"}]},
+    "recover": {
+      "instruction": "Play over. Return behind E.",
+      "after": [
+        {
+          "ms": "=setting.resetMs",
+          "go": "=(snap == setting.snaps) ? end : (setting.waitReady ? 'reset' : 'rush')"
+        }
+      ]
+    },
     "reset": {
       "instruction": "Tap blue when set for the next snap.",
       "lights": [{"pods":"E","color":"instruction"}],
       "on": [{"event":"tap","when":"=pod == 'E'","feedback":"none","go":"rush"}]
+    },
+    "correction": {
+      "instruction": "Gold shows the open exit. Reset behind E.",
+      "lights": [{"pods":"=exitPod","color":"attention"}],
+      "after": [{"ms":600,"go":"recover"}]
     }
   },
   "scenarios": [
@@ -79,12 +129,26 @@
       "name": "Slide and climb",
       "demo": true,
       "steps": [
-        {"caption":"Red on the left. Find the open side.","ms":0,"expect":{"lit":["A","D"]}},
+        {"caption":"Red on the left. Find the open side.","ms":0,"expect":{"lit":["A","B","D"]}},
         {"caption":"Slide right past C.","ms":900,"move":{"qb":[9,7]}},
         {"caption":"Step up and set to pass.","ms":950,"move":{"qb":[9,4]}},
-        {"caption":"Tap D for one.","ms":400,"tap":"D","move":{"qb":[9,4]},"expect":{"points":{"qb":1}}}
+        {
+          "caption": "Tap D for one.",
+          "ms": 400,
+          "tap": "D",
+          "move": {"qb":[9,4]},
+          "expect": {"points":{"qb":1}}
+        }
       ]
     },
-    {"name":"Rush wins","steps":[{"ms":3600,"expect":{"points":{"qb":0}}}]}
+    {"name":"Rush wins","steps":[{"ms":3600,"expect":{"points":{"qb":0}}}]},
+    {
+      "name": "Read the other exit",
+      "choices": ["A","C"],
+      "steps": [
+        {"tap":"B","afterMs":350,"expect":{"state":"correction","colors":{"D":"#FFBF00"}}},
+        {"ms":600,"expect":{"state":"recover","lit":[]}}
+      ]
+    }
   ]
 }

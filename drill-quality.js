@@ -1,14 +1,17 @@
 // Advisory checks on validated execution plans. Keep this outside validation,
 // scoring and live play, and keep every finding traceable to one court.
-import {layouts} from "./engine/practice.js?v=79";
-import {runScenarios} from "./engine/scenarios.js?v=81";
+import {layouts} from "./engine/practice.js?v=95";
+import {runScenarios} from "./engine/scenarios.js?v=95";
 import {pulsePeriod} from "./engine/feedback.js?v=79";
-import {authorPrompt} from "./authoring.js?v=81";
+import {authorPrompt} from "./authoring.js?v=95";
 
 const taps=s=>(s.on??[]).filter(r=>r.event==="tap");
 const hit=r=>["correct","hit"].includes(r.record);
 const targets=go=>go?.if ? go.if.slice(1).flatMap(targets) : typeof go==="string" ? [go] : [];
-const guardedPod=r=>r.when?.eq?.[0]==="$event.pod" ? r.when.eq[1] : undefined;
+function guardedPod(rule){
+  const terms=rule.when?.and ?? [rule.when];
+  return terms.find(t=>t?.eq?.[0]==="$event.pod")?.eq[1];
+}
 const pulse=l=>pulsePeriod(l.effect)>0;
 const value=(d,ms,settings={})=>typeof ms==="number" ? ms :
   typeof ms==="string" && ms.startsWith("$settings.") ? (settings[ms.slice(10)]??d.settings?.[ms.slice(10)]?.default) : null;
@@ -69,8 +72,8 @@ function signals(d,name,state,add){
 
   // Shared tap waits automatically pulse every plain light, even indicators.
   // Only diagnose references when every accepted pod can be resolved exactly.
-  if(shared && !state.after){
-    const automatic=!d.timers && !d.zones && d.match.pulseChoices!==false;
+  if(shared && (!state.after || d.match.grading)){
+    const automatic=!state.after && !d.timers && !d.zones && d.match.pulseChoices!==false;
     const pulsing=lamps.filter(l=>(pulse(l) || automatic && !l.effect) &&
       !l.when && typeof l.pods==="string" && !l.pods.startsWith("$"));
     references(rules,pulsing.map(l=>l.pods),where,add);
@@ -157,6 +160,66 @@ function reviewDemo(d,add){
   }});
 }
 
+// Human grades are distinct from a tap that actually completes a move.
+function gradingChecks(d,add){
+  if(d.scope!=="match" || Object.keys(d.rows).length!==1)return;
+  const grading=d.match.grading;
+  const reports=Object.entries(d.states).filter(([key,state])=>{
+    const outcomes=state.on?.filter(r=>r.record || "points" in r) ?? [];
+    return outcomes.length && (/report|grade/i.test(key) || /\breport\b/i.test(state.instruction??"")
+      || outcomes.every(r=>r.event.startsWith("coach.")));
+  });
+  if(reports.length && (!grading || value(d,grading.enabled)))
+    add("required-grading","match","Let the reps flow","A result appears to need a human judgment by default.",
+      "If the cue is the exercise, offer unscored practice first. Keep taps that actually play the game.");
+  if(reports.length && d.match.durationSeconds)
+    add("grading-clock","match.durationSeconds","Check the scoring clock","Time spent reporting may cost the player another rep.",
+      "Use fixed reps or move the review outside the clock.");
+  if(!grading)return;
+  const key=grading.enabled.slice(10), demos=d.scenarios?.filter(s=>s.demo)??[];
+  const scored=s=>s.settings?.[key]??d.settings[key].default;
+  if(!demos.length || scored(demos[0]) || !demos.some(scored))
+    add("grading-demo","scenarios","Show both ways to play","An optional score needs a clear example for each mode.",
+      "Demonstrate practice first, then show a separate scored rep.");
+  for(const [key,state] of reports){
+    if(state.on.every(r=>r.record || "points" in r) && !state.after && state.on.every(r=>!r.when || guardedPod(r))){
+      const incoming=Object.values(d.states).flatMap(s=>[...s.on??[],...s.after??[]]).filter(r=>r.go===key && !r.when);
+      if(d.start===key || incoming.length)
+        add("grade-only","states."+key,"Check the practice path","An unconditional transition can lead to a result-only wait.",
+          "Bypass the grade when scoring is off. Show the recovery or wait for readiness.");
+    }
+  }
+}
+
+function competition(d,add){
+  const targets=d.lanes.find(l=>l.id==="targets")?.pods.length;
+  const stated=/clear all (two|three|four|five|six)\b/i.exec(d.guide?.summary??"");
+  if(targets && stated && ["two","three","four","five","six"].indexOf(stated[1].toLowerCase())+2!==targets)
+    add("target-count","guide.summary","Check the target count","This layout has "+targets+" targets.",
+      "Say every target or give the count for this layout.");
+  const course=d.match.repSet, states=Object.values(d.states);
+  if(course){
+    if(!value(d,course.fixed) && states.some(s=>s.after?.some(t=>t.ms?.range)))
+      add("random-rest","match.repSet","Compare equal opportunities","Random waits consume time in the default timed set.",
+        "Use fixed attempts for a reaction test. Keep timed play for practice.");
+    if(!course.accuracy && states.some(s=>taps(s).some(t=>t.record==="wrong")))
+      add("ignored-errors","match.repSet","Check how errors affect ranking","Wrong taps drop out of the fixed-set average.",
+        "For single decisions use accuracy true. Compare correct count before speed.");
+    if(!course.routes && course.home && states.some(s=>{
+      const group=s.draw?.[0]?.from?.split(".").at(-1), lane=d.lanes[0];
+      const lengths=lane.groups?.[group]?.map(p=>distance(d.layout.positions[p],d.layout.positions[course.home]));
+      return lengths?.length && Math.max(...lengths)-Math.min(...lengths)>2;
+    }))add("unequal-routes","match.repSet","Balance route lengths","The available turns differ by over two feet from home.",
+      "Give each player the same mix with repSet.routes.");
+  }
+  for(const [name,s] of Object.entries(d.states)){
+    const awards=taps(s).filter(hit).map(r=>r.points).filter(n=>Number.isInteger(n)&&n>0);
+    if(s.draw?.some(r=>!r.counts) && new Set(awards).size>1)
+      add("unequal-calls","states."+name,"Check opportunity versus choice","A random call can lead to different rewards for correct taps.",
+        "Pay equally for correct decisions unless the player chooses the risk.");
+  }
+}
+
 export function reviewDrill(definition){
   const courts=layouts(definition),findings=[];
   let scenarios=0;
@@ -171,6 +234,8 @@ export function reviewDrill(definition){
       findings.push({code,level,layout,pods,location,title,detail,advice});
     };
     for(const [name,state] of Object.entries(d.states))signals(d,name,state,add);
+    competition(d,add);
+    gradingChecks(d,add);
     if(layout)compareRules(courts[0],d,add);
     reviewDemo(d,add);
   }
@@ -205,4 +270,21 @@ export function groupFindings(report){
     }
   }
   return [...groups.values()].sort((a,b)=>Number(b.level==="check")-Number(a.level==="check"));
+}
+
+// Advisory only. Ignore copy and art, but retain actual rules, geometry and
+// defaults. Different names for the same playable course merit a second look.
+export function reviewCatalog(entries){
+  const seen=new Map(), findings=[];
+  for(const {id,definition:d} of entries){
+    const key=JSON.stringify(layouts(d).map(c=>[c.scope,c.training,c.layout.positions,c.lanes,
+      c.settings,c.match,c.memory,c.constants,c.derive,c.timers,c.zones,c.initialOwners,
+      c.start,c.states,c.parallel,c.scoreboard]),(key,v)=>key==="instruction"?undefined:v);
+    if(seen.has(key))findings.push({id,code:"same-play",level:"consider",layout:0,
+      pods:Object.keys(d.layout.positions).length,location:"catalog",title:"Consider a variation",
+      detail:"The same rules and pod layout appear in "+seen.get(key)+".",
+      advice:"Use a saved setup, variation or coaching note unless players make a different decision."});
+    else seen.set(key,id);
+  }
+  return findings;
 }

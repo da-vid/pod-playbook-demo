@@ -14,13 +14,13 @@
   "guide": {
     "summary": "Sell an inside cut, then read the defender. Settle for the short pass or break deep.",
     "players": "1 receiver, or up to 12 taking turns",
-    "objective": "Make both routes look the same until the first cut. Only take the bonus when the defender sits on the short route.",
+    "objective": "Make both routes look the same until the first cut. Only break deep when the defender sits on the short route.",
     "setup": "Start behind A on the right, facing up the map. Place B 3 ft left and 2 ft up from A. From B put short C 3 ft left and counter D 2 ft right and 3 ft up. Keep the space past both finishes clear.",
     "equipment": "4 floor pods. No ball needed.",
     "overview": "Tap blue A. Drive inside toward white B. If C turns green, settle left. If C turns red, sell the short cut and break upfield right to D. Show hands and finish with a light foot tap on green.",
     "briefing": "Tap blue A. Drive inside toward white B. If C turns green, settle left. If C turns red, sell the short cut and break upfield right to D. Show hands and finish with a light foot tap on green.",
-    "example": "C turns red. Sell the short route without touching C, then angle up to D for three.",
-    "scoring": "Short earns 1. A successful counter earns 3. Red or a timeout ends the rep for zero.",
+    "example": "C turns red. Sell the short route without touching C, then angle up to D for one.",
+    "scoring": "Either correct route earns 1. Red or a timeout ends the rep for zero. Six routes by default, three of each in random order. Odd sets add a short route.",
     "coaching": "Keep selling the first cut until you read coverage.",
     "variation": "Try a later reveal or shorten the finish window.",
     "adaptation": "Make the first cut longer outdoors. Adjust the reveal to match."
@@ -33,7 +33,11 @@
     "spacing": "recommended",
     "positions": {"A":[9,8],"B":[6,6],"C":[3,6],"D":[8,3]},
     "markers": {"receiver":{"kind":"player","label":"Receiver","at":[9,10],"face":"up"}},
-    "routes": [{"kind":"move","from":"A","to":"B"},{"kind":"move","from":"B","to":"C"},{"kind":"move","from":"B","to":"D","via":[5.5,5]}]
+    "routes": [
+      {"kind":"move","from":"A","to":"B"},
+      {"kind":"move","from":"B","to":"C"},
+      {"kind":"move","from":"B","to":"D","via":[5.5,5]}
+    ]
   },
   "illustration": {
     "court": "grid",
@@ -46,13 +50,36 @@
   "lanes": [{"id":"field","pods":["A","B","C","D"]}],
   "rows": {"receiver":"Player 1"},
   "settings": {
-    "seconds": {"type":"integer","unit":"s","label":"Turn length","min":15,"default":45,"max":300},
-    "moveMs": {"label":"Time to finish the route","type":"integer","unit":"ms","min":2200,"default":3000,"max":7000,"pace":[5400,2200]},
-    "revealMs": {"label":"Reveal after white","type":"integer","min":400,"max":2000,"default":900,"unit":"ms"},
-    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":2300,"pace":[3800,1850]}
+    "plays": {"type":"integer","label":"Routes","min":2,"max":24,"default":6},
+    "moveMs": {
+      "label": "Time to finish the route",
+      "type": "integer",
+      "unit": "ms",
+      "min": 2200,
+      "default": 3000,
+      "max": 7000,
+      "pace": [5400,2200]
+    },
+    "revealMs": {
+      "label": "Reveal after white",
+      "type": "integer",
+      "min": 400,
+      "max": 2000,
+      "default": 900,
+      "unit": "ms"
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Reset time",
+      "unit": "ms",
+      "min": 1000,
+      "max": 9000,
+      "default": 2300,
+      "pace": [3800,1850]
+    }
   },
-  "match": {"durationSeconds":"=setting.seconds","before":"readySetGo","after":"finish"},
-  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "match": {"before":"readySetGo","after":"finish"},
+  "scoreboard": {"show":["points","attempts"],"rankBy":"points"},
   "start": "ready",
   "states": {
     "ready": {
@@ -62,30 +89,76 @@
     },
     "inside": {
       "instruction": "Sell the inside break. Read the next light in stride.",
-      "draw": [{"from":["short","counter"],"weights":[2,1],"as":["coverage"]}],
+      "draw": [{"from":["short","counter"],"as":["coverage"]}],
       "lights": [{"pods":"B","color":"emphasis"}],
-      "after": [{"ms":"=setting.revealMs","go":"=draw.coverage == 'short' ? 'short' : 'counter'"}]
+      "after": [
+        {
+          "ms": "=setting.revealMs",
+          "go": "=2 * (deep + 1) <= setting.plays && (2 * (score.attempts - deep) >= setting.plays || draw.coverage == 'counter') ? 'counter' : 'short'"
+        }
+      ]
     },
     "short": {
       "instruction": "Tap green on the left and settle.",
       "lights": [{"pods":"C","color":"target","effect":"countdown"},{"pods":"D","color":"avoid"}],
       "on": [
-        {"event":"tap","when":"=pod == 'C'","record":"correct","points":1,"go":"finishRoute"},
-        {"event":"tap","when":"=pod == 'D'","record":"wrong","go":"recover"}
+        {
+          "event": "tap",
+          "when": "=pod == 'C'",
+          "record": "correct",
+          "points": 1,
+          "go": "=score.attempts >= setting.plays ? end : 'finishRoute'"
+        },
+        {
+          "event": "tap",
+          "when": "=pod == 'D'",
+          "record": "wrong",
+          "go": "=score.attempts >= setting.plays ? end : 'recover'"
+        }
       ],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"recover"}]
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "record": "miss",
+          "go": "=score.attempts >= setting.plays ? end : 'recover'"
+        }
+      ]
     },
     "counter": {
       "instruction": "Fake left. Break up and right to tap green.",
       "lights": [{"pods":"C","color":"avoid"},{"pods":"D","color":"target","effect":"countdown"}],
       "on": [
-        {"event":"tap","when":"=pod == 'D'","record":"correct","points":3,"go":"finishRoute"},
-        {"event":"tap","when":"=pod == 'C'","record":"wrong","go":"recover"}
+        {
+          "event": "tap",
+          "when": "=pod == 'D'",
+          "record": "correct",
+          "points": 1,
+          "go": "=score.attempts >= setting.plays ? end : 'finishRoute'"
+        },
+        {
+          "event": "tap",
+          "when": "=pod == 'C'",
+          "record": "wrong",
+          "go": "=score.attempts >= setting.plays ? end : 'recover'"
+        }
       ],
-      "after": [{"ms":"=setting.moveMs","record":"miss","go":"recover"}]
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "record": "miss",
+          "go": "=score.attempts >= setting.plays ? end : 'recover'"
+        }
+      ],
+      "enter": [{"add":"deep","by":1}]
     },
-    "finishRoute": {"instruction":"Show hands, then walk back to the line.","after":[{"ms":"=setting.resetMs","go":"ready"}]},
-    "recover": {"instruction":"Reset at the line for the next read.","after":[{"ms":"=setting.resetMs","go":"ready"}]}
+    "finishRoute": {
+      "instruction": "Show hands, then walk back to the line.",
+      "after": [{"ms":"=setting.resetMs","go":"ready"}]
+    },
+    "recover": {
+      "instruction": "Reset at the line for the next read.",
+      "after": [{"ms":"=setting.resetMs","go":"ready"}]
+    }
   },
   "scenarios": [
     {
@@ -94,12 +167,29 @@
       "steps": [
         {"caption":"Set at the line.","ms":0,"expect":{"lit":["A"]}},
         {"caption":"Tap blue to begin.","ms":700,"tap":"A","move":{"receiver":[9,9]}},
-        {"caption":"Run toward white. Stay in stride.","ms":700,"move":{"receiver":[6,7]},"expect":{"lit":["B"]}},
+        {
+          "caption": "Run toward white. Stay in stride.",
+          "ms": 700,
+          "move": {"receiver":[6,7]},
+          "expect": {"lit":["B"]}
+        },
         {"caption":"Sell the short cut and turn right.","ms":200,"expect":{"colors":{"D":"#00FF00"}}},
-        {"caption":"Settle and tap the finish.","ms":1500,"tap":"D","move":{"receiver":[8,4]},"expect":{"points":{"receiver":3}}}
+        {
+          "caption": "Settle and tap the finish.",
+          "ms": 1500,
+          "tap": "D",
+          "move": {"receiver":[8,4]},
+          "expect": {"points":{"receiver":1}}
+        }
       ],
       "choices": ["counter"]
     },
-    {"name":"Wrong finish","steps":[{"tap":"A"},{"ms":2000,"tap":"C","expect":{"points":{"receiver":0}}}],"choices":["counter"]}
-  ]
+    {
+      "name": "Wrong finish",
+      "steps": [{"tap":"A"},{"ms":2000,"tap":"C","expect":{"points":{"receiver":0}}}],
+      "choices": ["counter"]
+    }
+  ],
+  "presentation": {"progress":{"metric":"attempts","total":"=setting.plays"}},
+  "memory": {"deep":{"type":"integer","min":0,"max":24,"public":true,"initial":0}}
 }

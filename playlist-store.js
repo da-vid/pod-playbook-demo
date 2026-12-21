@@ -1,5 +1,5 @@
 import {playlist} from "./playlists.js?v=88";
-import {parseDraft} from "./drill-drafts.js?v=90";
+import {parseDraft} from "./drill-drafts.js?v=95";
 import {sourceFor} from "./engine/plan-source.js";
 import {catalog} from "./game-settings.js?v=83";
 

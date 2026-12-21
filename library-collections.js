@@ -1,4 +1,4 @@
-import {pinEntry} from "./playlist-store.js?v=90";
+import {pinEntry} from "./playlist-store.js?v=95";
 import {uuid} from "./personal-library.js";
 
 export function saveCollection(lib,id,title,ids){

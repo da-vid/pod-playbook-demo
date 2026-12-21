@@ -1,10 +1,10 @@
 import {updatePlan} from "./library-refresh.js";
-import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=81";
-import { confirmDiscard } from "./coach-ui.js?v=90";
-import { bindCopy } from "./coach-copy.js?v=90";
+import {reviewDrill,groupFindings,reviewPrompt} from "./drill-quality.js?v=95";
+import { confirmDiscard } from "./coach-ui.js?v=93";
+import { bindCopy } from "./coach-copy.js?v=95";
 import { drafts } from "./library-drafts.js";
-import {button,make} from "./coach-ui.js?v=90";
-import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=81";
+import {button,make} from "./coach-ui.js?v=93";
+import { exampleText, feedbackPrompt, portableJSON, promptAttachment, repairHint } from "./authoring.js?v=95";
 import { cover } from "./coach-art.js?v=46";
 
 const hints = {
@@ -13,7 +13,7 @@ const hints = {
   remix: ["What would you change?", "The prompt includes the full drill. Your changes will be saved as a separate copy.", "Keep the layout and scoring. Give players another second to react."],
 };
 
-export function bindCoachAuthor({personal,$,rows,connected,change,library,select,back,native=false}) {
+export function bindCoachAuthor({personal,$,rows,connected,change,libraryTitle,library,select,back,native=false}) {
   const book=drafts(personal);
   let session=book.newDraft();
   const download=$("download-prompt");
@@ -21,7 +21,7 @@ export function bindCoachAuthor({personal,$,rows,connected,change,library,select
   let guide, entry, generation=0;
   async function readGuide() {
     if (!guide) {
-      const response=await fetch("drills/authoring.md?v=81");
+      const response=await fetch("drills/authoring.md?v=95");
       if (!response.ok) throw new Error("Couldn’t load the guide. Check the local server and retry.");
       guide=await response.text();
     }
@@ -115,7 +115,7 @@ export function bindCoachAuthor({personal,$,rows,connected,change,library,select
     $("request").open=false;
     brief.value=session.state.brief;
     reply.value=session.state.reply;
-    $("author-back").textContent=session.definition ? "← Back to preview" : "← Drill library";
+    $("author-back").textContent=session.definition ? "← Back to preview" : "← "+libraryTitle();
     $("author").querySelector("h1").textContent=session.definition ? "Revise with AI" : remix ? "Remix with AI" : "Create with AI";
     const intro=$("author").querySelector(".c-lede");
     if (!remix) intro.textContent="Use your own AI chat to design a drill. Try it here before you save it.";

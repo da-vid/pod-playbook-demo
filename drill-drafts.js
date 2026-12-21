@@ -1,9 +1,10 @@
-import { layouts } from "./engine/practice.js?v=79";
-import { runScenarios } from "./engine/scenarios.js?v=81";
+import { layouts } from "./engine/practice.js?v=95";
+import { runScenarios } from "./engine/scenarios.js?v=95";
 import { lightColor } from "./engine/visual-cues.js?v=79";
-import { validateDefinition } from "./engine/definition.js?v=81";
+import { validateDefinition } from "./engine/definition.js?v=95";
 
-import {prepare,sourceFor,parseSource} from "./engine/format-4.js?v=81";
+import {prepare,sourceFor,parseSource} from "./engine/format-4.js?v=95";
+import {sourceIssues,repairError} from "./engine/source-diagnostics.js";
 const prefix = "pod-playbook.revision.v3.";
 
 function validated(d) {
@@ -16,19 +17,34 @@ export function parseDraft(text) {
   const fenced = text.trim().match(/^```(?:json)?\s*\n([\s\S]*)\n\s*```$/i);
   if (fenced) text = fenced[1];
   const definition=parseSource(text);
-  return checked(definition);
+  try{return checked(definition);}
+  catch(error){
+    if(definition?.version!==4)throw error;
+    const problems=sourceIssues(definition);
+    if(!problems.length)throw error;
+    // Avoid reporting the same field twice. Keep unrelated engine errors
+    // (e.g. a bad expression) alongside the structural problems.
+    const original=(error.issues??[error.message]).filter(message=>{
+      const path=message.replace(/(scenarios\[\d+\]) \(.*?\): settings\./,"$1.settings.")
+        .split(":")[0].replace(/^drill\./,"");
+      return !problems.some(m=>m.startsWith(path+":") || m.startsWith(path+".") ||
+        m.startsWith(path+"[") || path.startsWith(m.split(":")[0]+"."));
+    });
+    problems.unshift(...original);
+    throw problems.length===1 ? new Error(problems[0]) : repairError(problems);
+  }
 }
 
 function checked(definition) {
   if(definition?.version===4)definition=prepare(definition);
   validated(definition);
-  for(const [i,layout] of layouts(definition).entries()) {
-    try { runScenarios(layout); }
-    catch(error) {
-      if (!i) throw error;
-      throw new Error("practice.variants["+(i-1)+"]."+error.message);
-    }
+  const failures=[];
+  for(const [i,layout] of layouts(definition).entries()){
+    const prefix=i ? "practice.variants["+(i-1)+"]." : "";
+    runScenarios(layout,{onFailure:message=>failures.push(prefix+message)});
   }
+  if(failures.length===1)throw new Error(failures[0]);
+  if(failures.length)throw repairError(failures);
   return definition;
 }
 

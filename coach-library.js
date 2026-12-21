@@ -1,11 +1,12 @@
-import {bindCardHold} from "./library-navigation.js?v=92";
-import {catalogGroups,showCatalog,collectionMatches} from "./library-catalog.js?v=92";
-import {playlistCards} from "./playlist-store.js?v=90";
+import {librarySelection} from "./starter-library.js?v=93";
+import {bindCardHold,savedDirectory} from "./library-navigation.js?v=94";
+import {catalogGroups,catalogShelves,directoryCounts,showCatalog,collectionMatches} from "./library-catalog.js?v=94";
+import {playlistCards} from "./playlist-store.js?v=95";
 import {catalog as tools,gameMode} from "./game-settings.js?v=83";
-import {iconButton,collections,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=92";
-import {libraryControls} from "./library-filters.js?v=92";
-import {layouts} from "./engine/practice.js?v=79";
-import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=90";
+import {iconButton,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=93";
+import {libraryControls} from "./library-filters.js?v=95";
+import {layouts} from "./engine/practice.js?v=95";
+import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=95";
 import {cover,toolCover} from "./coach-art.js?v=83";
 import {hardwareBlocker} from "./pod-run.js?v=86";
 
@@ -22,7 +23,7 @@ const categories = {
 export function bindLibrary({personal,$,lists,changed,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen,browse,back,menu,collection}){
   let rows=[],filter="browse",groups;
   function categoriesChanged(){
-    controls.options(rows);
+    controls.options(librarySelection(rows,true));
     changed();
     groups=catalogGroups(rows);
     const offsets=[...$("shortcuts").children].map(el=>el.scrollLeft);
@@ -32,13 +33,13 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
   const controls=libraryControls($,list);
   const expanded=new Set(),offsets=new Map();
   const activities=()=>[...rows,...tools,...presets.entries([...rows,...tools]),...playlistCards(lists.saved)];
+  const showCounts=savedDirectory($("personal"),enter);
   function list() {
-    const pending=hasDraft();
-    $("drafts").textContent="Drafts"+(pending?" · "+pending:"");
+    const directory=filter==="directory";
     const extras=presets.entries([...rows,...tools]);
     const source=filter==="presets" ? extras : filter==="games" ? tools :
-      filter==="browse" ? [...rows,...tools,...extras,...playlistCards(lists.saved)] : rows;
-    const drills=filter!=="games" && filter!=="presets";
+      filter==="browse" || directory ? [...rows,...tools,...extras,...playlistCards(lists.saved)] : rows;
+    const drills=!directory && filter!=="games" && filter!=="presets";
     const available=drills && controls.fits ? labels().length : undefined;
     const subset=groups?.activities.find(group=>group.view===filter)?.ids;
     const candidates=source.filter(({definition:d,saved,id,tool,preset,playlist})=>{
@@ -47,12 +48,16 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
       if(filter==="saved")return saved;
       return true;
     });
-    const visible=controls.apply(candidates,available,drills);
+    const results=controls.apply(candidates,available,drills);
+    const filtered=$("query").value.trim() || !$("clear").hidden;
+    const browse=filter==="browse" && !filtered;
+    // Preserve personal shortcuts on Browse. Search and filters can surface
+    // a sport-specific variation even when its parent is a general drill.
+    const visible=browse || directory ? results : librarySelection(results,!!filtered);
     const matches=collectionMatches(personal.list("collection"),$("query").value,
       filter!=="browse" || !$("clear").hidden || !$("include").hidden);
     const total=visible.length+matches.length;
     $("show-matches").textContent="Show "+total+(total===1 ? " result" : " results");
-    const filtered=$("query").value.trim() || !$("clear").hidden;
     function tile(entry){
       const box=make("div",undefined,"c-tile");
       const {definition:d,category,style,saved}=entry;
@@ -124,23 +129,32 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
       if(!entry.playlist)box.append(plus);
       return box;
     }
-    const browse=filter==="browse" && !filtered;
     $("explore").hidden=!browse;
-    $("location").hidden=browse;
+    $("location").hidden=browse || directory;
+    $("browse").textContent="← "+title();
+    $("personal").hidden=!directory;
+    if(directory)showCounts(directoryCounts(source,personal.list("collection").length,hasDraft()));
     $("category").textContent=(filter==="browse"?"Results":$("category").dataset.title)+" · "+total;
     const host=$("list");
     for(const shelf of host.querySelectorAll(".c-shelf")){
-      if(shelf.classList.contains("expanded"))expanded.add(shelf.ariaLabel);
+      if(shelf.classList.contains("expanded"))expanded.add(shelf.dataset.key);
       else{
-        expanded.delete(shelf.ariaLabel);
-        offsets.set(shelf.ariaLabel,shelf.scrollLeft);
+        expanded.delete(shelf.dataset.key);
+        offsets.set(shelf.dataset.key,shelf.scrollLeft);
       }
     }
-    host.classList.toggle("explore",browse);
+    const shelves=filtered ? null : catalogShelves(filter,visible,activity);
+    host.classList.toggle("explore",!!shelves);
     host.classList.toggle("gt-cards",filter==="games");
-    const cards=browse ? collections(visible,activity).map(({title,items})=>{
+    const cards=shelves ? shelves.map(({title,items})=>{
+      if(!items.length){
+        const hint=make("section",undefined,"n-no-stars");
+        hint.append(make("h2","Favorites"),make("p","Star a drill, game, preset or playlist to keep it here."));
+        return hint;
+      }
       const section=make("section"),head=make("div",undefined,"c-line");
       const scroller=make("div",undefined,"c-shelf");
+      scroller.dataset.key=filter+":"+title;
       scroller.setAttribute("aria-label",title);
       scroller.setAttribute("role","region");
       const more=button("See all · "+items.length,()=>{
@@ -150,7 +164,7 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
         scroller.classList.toggle("expanded",!open);
       },"c-show-all");
       more.setAttribute("aria-expanded","false");
-      if(expanded.has(title))more.click();
+      if(expanded.has(scroller.dataset.key))more.click();
       more.hidden=items.length<2;
       head.append(make("h2",title),more);
       scroller.append(...items.map(tile));
@@ -169,12 +183,8 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
       if (available!=null) empty.append(button("Manage pods",()=>openKit()));
       cards.push(empty);
     }
-    // Keep the first playable shelf close to search on a phone.
-    const personalLinks=$("personal");
-    if(browse)cards.splice(1,0,personalLinks);
-    else $("explore").append(personalLinks);
     host.replaceChildren(...cards);
-    for(const row of host.querySelectorAll(".c-shelf"))row.scrollLeft=offsets.get(row.ariaLabel)??0;
+    for(const row of host.querySelectorAll(".c-shelf"))row.scrollLeft=offsets.get(row.dataset.key)??0;
   }
   async function remove(id) {
     try { setRemoved(personal,id,true); }
@@ -232,7 +242,7 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
     }));
     if(native && raw.every(r=>r.status==="fulfilled")){
       try{
-        const {officialLibrary}=await import("./library-updates.js?v=81");
+        const {officialLibrary}=await import("./library-updates.js?v=95");
         const library=officialLibrary({idle});
         await library.open(await (await fetch("library.json")).json(),raw.map(r=>r.value));
         official=library;
@@ -273,23 +283,39 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
   }
   $("query").oninput=list;
   let section;
+  const positions=new Map();
+  const personalView=()=>["directory","saved","presets"].includes(section);
+  const title=()=>personalView() ? "Saved" : "Browse";
+  const leave=()=>positions.set(section,{top:window.scrollY,filters:controls.snapshot()});
+  const returnToList=()=>window.scrollTo(0,positions.get(section)?.top??0);
+  function heading(){
+    const name=title();
+    $("library-title").textContent=name;
+    $("library").classList.toggle("n-directory",section==="directory");
+    $("query").placeholder=({saved:"Search my drills",presets:"Search presets"})[section]??"Search library";
+    $("query").setAttribute("aria-label",$("query").placeholder);
+    if(isVisible())document.title=name+" · Pod Playbook";
+  }
   function restore(view){
     if(view===section)return false;
+    if(isVisible())leave();
     section=view;
     controls.reset();
     const sport=view?.startsWith("sport:") && view.slice(6);
-    if(sport)controls.sport(sport);
+    if(positions.has(view))controls.restore(positions.get(view).filters);
+    else if(sport)controls.sport(sport);
     filter=sport || !view ? "browse" : view;
     $("category").dataset.title=groups?.activities.find(g=>g.view===filter)?.title ??
       ({saved:"My drills",presets:"Presets"})[filter] ?? "Results";
     return true;
   }
   function enter(view){
-    browse(view);
+    if(isVisible() && section===view){
+      window.scrollTo(0,0);
+      return;
+    }
     restore(view);
-    list();
-    window.scrollTo(0,0);
-    $("browse").focus({preventScroll:true});
+    browse(view);
   }
   $("browse").onclick=()=>{
     if(section && back())return;
@@ -298,14 +324,19 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
     list();
     $("query").focus({preventScroll:true});
   };
-  for(const tab of $("personal").querySelectorAll("[data-filter]"))tab.onclick=()=>enter(tab.dataset.filter);
+  $("saved-tab").onclick=()=>enter("directory");
+  const openBrowse=()=>enter(undefined);
+  $("library-tab").onclick=openBrowse;
 
   return {
-    list,load,activities,restore,open,
+    list,load,activities,restore,open,leave,returnToList,heading,
+    openBrowse,
+    get title(){return title();},
+    get personalView(){return personalView();},
     get rows(){return rows;},
     get selected(){return controls.selected;},
     remove,
-    reset(){controls.reset();restore();},
+    reset(){restore();positions.clear();controls.reset();},
     remember(entry){
       const index=rows.findIndex(r=>r.id===entry.id);
       if(index<0)rows.push(entry);

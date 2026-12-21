@@ -26,7 +26,7 @@
     "scoring": "Everyone still in finishes each race. Red marks the last finisher between races. Tied for last? Replay with no life lost. When just one player has lives left, they win.",
     "example": "Three players race. Player 2 finishes last and is out. Only Players 1 and 3 get lights for the final.",
     "coaching": "Check the board for remaining lives. Let the remaining players reset before selecting Next race.",
-    "variation": "Give everyone two lives for a longer contest where one slow finish need not end the game.",
+    "variation": "For more turns, give everyone two lives or switch to Beat Your Best so everyone stays in.",
     "equipment": "One pod per player. Use a light foot tap for floor targets.",
     "adaptation": "The spacing is an example. Keep each player’s station distinct. Use the same task and distance for everyone in a race."
   },

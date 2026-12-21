@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Wall Ball Streak",
   "scope": "match",
-  "instructions": "Face the practice wall. Read the two front lights before tossing. Green means forehand, gold middle, purple backhand. Set up that return with a gentle underhand toss. Watch the ball all the way in. Secure it, then lightly tap green C for clean or red D for bobble with your foot. Three straight clean plays earn a bonus. Your report brings up the next assignment. Take your time. In turns, tap blue C before the countdown.",
+  "instructions": "Face the wall. One front light shows the side to field on. Both mean middle. Shift a little the other way, toss softly down the middle and watch the ball all the way in. Reset between calls. Practice changes calls every six seconds by default.",
   "tags": {
     "designedFor": ["Softball"],
     "skills": ["Infield","Fielding","Glove work"],
@@ -13,15 +13,15 @@
   },
   "practice": {"maxPlayers":12,"startPod":"C"},
   "guide": {
-    "summary": "Read the light, toss against the wall and field the called hop. Three clean plays earn a bonus.",
+    "summary": "Read left, right or middle, toss against a wall and field the rebound on that side.",
     "players": "1 fielder at a time, up to 12 taking turns",
     "objective": "Set up a return on the called side and secure it in one smooth action. Chase a new high score by keeping the ball off the floor after it reaches you.",
     "setup": "Face the practice wall along the top of a 12 × 10 ft space. Stand in the middle, about 7 ft back. Put A and B 2 ft from the wall, 1 ft in from each side. Put C at back left and D at back right, each 2 ft from its side and the back. Use only the central 4 ft for the toss and return. Keep people and gear clear of that lane.",
     "equipment": "Four floor pods, glove, tennis ball or a foam ball that rebounds, and a practice wall suitable for soft tosses.",
-    "overview": "Hold the ball. When taking turns, tap blue C and return to the middle before the countdown ends. Read the matching front lights and name the play. Green means forehand, gold middle, purple backhand.\n\nGlove on your left? Set up forehands to your left and backhands to your right. Glove on your right? Forehands go right and backhands left. Middle comes to your belt line.\n\nAim a gentle underhand toss at the clear center of the wall. For a side return, start a small step to the opposite side of center so the rebound comes to the called side. Watch only the ball from release through the catch. Field the hop out front.\n\nOnce the ball is secure, walk over and give one light foot tap. Green C means clean on the called side. Red D means bobble, miss or wrong side. Retrieve any loose ball first. In Exchange mode, transfer to the throwing hand cleanly too.\n\nThe next assignment appears after your report. Return to the middle and toss when ready.",
-    "briefing": "Name the play first. Soft toss down the middle. Eyes stay with the ball. Secure it, then report green for clean or red for a bobble. Read the next call when ready. Three straight wins a bonus.",
-    "example": "Purple with a left-hand glove means backhand on the right. Start just left of center. You field it but lose the ball on the transfer in Exchange mode. Retrieve it and report red D. Your next clean play starts a new streak.",
-    "scoring": "Choose 3–40 returns, default 10. Report clean for 1 point. Every third consecutive clean play adds 2 more. Exchange mode requires a clean transfer too and raises that bonus to 3. A bobble earns zero and resets the streak. Scores rely on your reports. Beat your best for the same set and mode.",
+    "overview": "Face the wall. One front light shows the side to field on. Both mean middle. Shift a little the other way, toss softly down the middle and watch the ball all the way in. Reset between calls. Keep your eyes on the ball until it is secure. If you chase a loose ball, skip the next cue. Adjust Time per return for your space. In turns, tap blue C before the countdown.\n\nWith Score reps on, report only once the ball is secure. A bobble or playing the wrong side counts as a miss.",
+    "briefing": "Face the wall. One front light shows the side to field on. Both mean middle. Shift a little the other way, toss softly down the middle and watch the ball all the way in. Reset between calls.",
+    "example": "A lights on the left. Start a step right of center so the return comes to your left. Field it out front.",
+    "scoring": "Practice changes calls every six seconds by default. With Score reps on, calls wait for a light foot tap. Green C for clean earns 1, plus 2 on every third straight clean play. Red D for a miss resets the streak. Exchange requires a clean transfer and raises the bonus to 3.",
     "coaching": "If the return drifts wide, make the offset smaller and aim straight at the middle of the wall. Keep the glove in front so you can see the ball enter the pocket.",
     "variation": "Switch on Exchange to finish every play with a transfer. Show the ball in the throwing hand before you report clean. No second throw.",
     "adaptation": "With more room, back up a step and move both report pods back and out with you. Keep the toss gentle. Adjust the release height to make a playable hop while keeping the return well inside the clear middle lane."
@@ -51,23 +51,46 @@
   "rows": {"player":"Player 1"},
   "settings": {
     "plays": {"label":"Returns","type":"integer","min":3,"max":40,"default":10},
-    "challenge": {"label":"Exchange for a bigger bonus","type":"boolean","default":false}
+    "challenge": {"label":"Exchange for a bigger bonus","type":"boolean","default":false},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false},
+    "intervalMs": {
+      "type": "integer",
+      "label": "Time per return",
+      "min": 3000,
+      "max": 15000,
+      "default": 6000,
+      "unit": "ms"
+    }
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "grading": {
+      "enabled": "=setting.scoreReps",
+      "counter": "play",
+      "scoredOnly": ["challenge"],
+      "practiceOnly": ["intervalMs"]
+    }
+  },
   "presentation": {"progress":{"metric":"Return","total":"=setting.plays"}},
   "scoreboard": {"show":["points","hitStreak","bestStreak"],"extra":{"Return":"=play"}},
   "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true},"chain":{"type":"integer","min":0,"max":3,"initial":0}},
   "start": "call",
   "states": {
     "call": {
-      "draw": [{"from":["#00FF00","#FFBF00","#A000A0"],"as":["side"]}],
+      "draw": [{"from":["left","middle","right"],"as":["side"]}],
       "enter": [{"add":"play","by":1}],
-      "instruction": "Read the front pair, then track the ball. Once secure, report clean at green C or bobble at red D.",
-      "lights": [{"pods":"A","color":"=draw.side","effect":"steady"},{"pods":"B","color":"=draw.side","effect":"steady"},{"pods":"C","color":"target"},{"pods":"D","color":"avoid"}],
+      "instruction": "Left, right or both for middle. Read the call before tossing.",
+      "lights": [
+        {"pods":"A","color":"target","effect":"steady","when":"=draw.side != 'right'"},
+        {"pods":"B","color":"target","effect":"steady","when":"=draw.side != 'left'"},
+        {"pods":"C","color":"target","when":"=setting.scoreReps","effect":"slowPulse"},
+        {"pods":"D","color":"avoid","when":"=setting.scoreReps","effect":"slowPulse"}
+      ],
       "on": [
         {
           "event": "tap",
-          "when": "=pod == 'C'",
+          "when": "=setting.scoreReps && pod == 'C'",
           "record": "correct",
           "points": "=(chain == 2) ? (setting.challenge ? 4 : 3) : 1",
           "do": [{"add":"chain","by":1},{"set":"chain","value":"=chain % 3"}],
@@ -75,45 +98,104 @@
         },
         {
           "event": "tap",
-          "when": "=pod == 'D'",
+          "when": "=setting.scoreReps && pod == 'D'",
           "record": "wrong",
           "do": [{"set":"chain","value":0}],
           "go": "=play >= setting.plays ? end : 'call'"
         }
-      ]
-    }
+      ],
+      "after": [{"ms":"=setting.intervalMs - 500","when":"=!setting.scoreReps","go":"gap"}]
+    },
+    "gap": {"after":[{"ms":500,"go":"=play >= setting.plays ? end : 'call'"}]}
   },
   "scenarios": [
     {
-      "name": "The forehand return",
+      "name": "Practice",
       "demo": true,
-      "choices": ["#00FF00"],
+      "choices": ["left","middle"],
       "steps": [
         {
-          "caption": "Both front lights are green. Forehand. This player wears the glove on the left.",
-          "expect": {"colors":{"A":"#00FF00","B":"#00FF00","C":"#00FF00","D":"#FF0000"}}
+          "caption": "A lights on the left. This is a forehand for a left-glove player.",
+          "expect": {"lit":["A"]}
         },
         {
           "ms": 1400,
           "move": {"player":[7,7],"ball":[8.3,6]},
           "caption": "Set up just right of center so the return comes to the left. Eyes to the wall."
         },
-        {"ms":640,"move":{"ball":[6,1.6]},"caption":"Underhand softly toward the center of the wall. Follow the ball."},
-        {"ms":420,"move":{"ball":[5.5,4]},"caption":"Here comes the rebound. Stay with it through the hop."},
-        {"ms":450,"move":{"player":[6.5,7],"ball":[5.2,6]},"caption":"Field it out front on the glove side and secure the ball."},
+        {
+          "ms": 640,
+          "move": {"ball":[6,1.6]},
+          "caption": "Underhand softly toward the center of the wall. Follow the ball."
+        },
+        {
+          "ms": 420,
+          "move": {"ball":[5.5,4]},
+          "caption": "Here comes the rebound. Stay with it through the hop."
+        },
+        {
+          "ms": 450,
+          "move": {"player":[6.5,7],"ball":[5.2,6]},
+          "caption": "Field it out front on the glove side and secure the ball."
+        },
+        {"ms":2600,"caption":"Return to the middle as the lights clear.","expect":{"lit":[]}},
+        {
+          "ms": 500,
+          "caption": "Both lights. Field the next hop down the middle.",
+          "expect": {"lit":["A","B"]}
+        }
+      ]
+    },
+    {
+      "name": "Score reps",
+      "demo": true,
+      "choices": ["left"],
+      "steps": [
+        {
+          "caption": "A lights on the left. This is a forehand for a left-glove player.",
+          "expect": {"lit":["A","C","D"]}
+        },
+        {
+          "ms": 1400,
+          "move": {"player":[7,7],"ball":[8.3,6]},
+          "caption": "Set up just right of center so the return comes to the left. Eyes to the wall."
+        },
+        {
+          "ms": 640,
+          "move": {"ball":[6,1.6]},
+          "caption": "Underhand softly toward the center of the wall. Follow the ball."
+        },
+        {
+          "ms": 420,
+          "move": {"ball":[5.5,4]},
+          "caption": "Here comes the rebound. Stay with it through the hop."
+        },
+        {
+          "ms": 450,
+          "move": {"player":[6.5,7],"ball":[5.2,6]},
+          "caption": "Field it out front on the glove side and secure the ball."
+        },
         {
           "ms": 1900,
           "tap": "C",
           "move": {"player":[3.2,7.7],"ball":[4.8,7.1]},
           "afterMs": 350,
-          "caption": "Once secure, walk to green C and report clean. The next call waits for you.",
+          "caption": "With Score reps on, report a clean return on C. In practice the call changes automatically.",
           "expect": {"state":"call","points":{"player":1}}
         }
-      ]
+      ],
+      "settings": {"scoreReps":true}
     },
     {
       "name": "Bobble advances directly",
-      "steps": [{"tap":"D","afterMs":350,"expect":{"extra":{"Return":2},"state":"call","points":{"player":0}}}]
+      "steps": [
+        {
+          "tap": "D",
+          "afterMs": 350,
+          "expect": {"extra":{"Return":2},"state":"call","points":{"player":0}}
+        }
+      ],
+      "settings": {"scoreReps":true}
     },
     {
       "name": "Three clean exchanges",
@@ -122,7 +204,16 @@
         {"tap":"C","afterMs":350,"expect":{"points":{"player":2}}},
         {"tap":"C","afterMs":350,"expect":{"points":{"player":6}}}
       ],
-      "settings": {"challenge":true}
+      "settings": {"challenge":true,"scoreReps":true}
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [
+        {"expect":{"lit":["A","B"]}},
+        {"ms":5500,"expect":{"lit":[]}},
+        {"ms":500,"expect":{"lit":["B"]}}
+      ],
+      "choices": ["middle","right"]
     }
   ]
 }

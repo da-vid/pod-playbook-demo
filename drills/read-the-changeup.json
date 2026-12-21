@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Read the Changeup",
   "scope": "match",
-  "instructions": "Load on yellow A. Read the moving white light and time imaginary contact for the instant F lights. Finish in balance. Once set, report with a light foot tap on green F for a good rep or red E for a miss. Get set for the next pitch.",
+  "instructions": "Set on purple, load on yellow. Read white out of the hand. Meet it as it reaches F. Hold your finish. Reset for the next pitch. Practice counts pitches.",
   "tags": {"designedFor":["Softball"],"skills":["Hitting"],"format":"Solo","intensity":"Low","supervision":"Independent"},
   "practice": {"maxPlayers":12,"startPod":"F"},
   "guide": {
@@ -11,10 +11,10 @@
     "objective": "Read speed after release and arrive at contact balanced as F first lights. Beat your best total over the same number of pitches.",
     "setup": "Space six pods 2 ft apart in a straight line. A is the rubber, F the plate. Stand beside F, 3 ft to the left as drawn. Face across the line with your lead shoulder toward A. Mirror the stance on the other side for a left-handed hitter. Look toward A.",
     "equipment": "Six floor pods. Rehearse the swing empty-handed. A foam ball and tee are optional in a larger space.",
-    "overview": "For turns, the incoming hitter taps blue F before the countdown. Start in your stance. Purple A means get set. Load on yellow. White at A is release.\n\nFollow the pitch down the line. Judge its pace early enough to start your hands before the plate. Match imaginary contact to the first flash of white at F. Finish, hold your balance and reset in the dark.\n\nWhen both choices light, step over and report. Take as long as needed. Return to your stance during the reset. With Wait until ready on, tap blue F to begin that reset. The last report ends the turn.\n\nThe demo is a slowed walkthrough. Use Simulate for actual pace.",
-    "briefing": "Set on purple, load on yellow. Read white out of the hand. Meet it as it reaches F. Hold your finish. Green for on time and balanced, red for anything else.",
-    "example": "Your hands beat the light to F and your weight tips forward. Report red E. Next time let the pitch travel while your hands stay back.",
-    "scoring": "Green F earns 1 for timing and form together. Red E earns 0 for early, late or off balance. Score yourself honestly. The pods do not measure contact. Default is 8 pitches. Highest total wins in rotation.",
+    "overview": "For turns, the incoming hitter taps blue F before the countdown. Start in your stance. Purple A means get set. Load on yellow. White at A is release.\n\nFollow the pitch down the line. Judge its pace early enough to start your hands before the plate. Match imaginary contact to the first flash of white at F. Finish, hold your balance and reset in the dark.\n\nThe next windup follows automatically. To control the reset, turn on Wait until ready and tap blue F when set. With Score reps on, judge your swing before resetting.\n\nUse Simulate to see the actual pitch speed.",
+    "briefing": "Set on purple, load on yellow. Read white out of the hand. Meet it as it reaches F. Hold your finish. Reset for the next pitch.",
+    "example": "Your hands beat the light to F. Stay loaded a little longer on the next changeup.",
+    "scoring": "Practice counts pitches. With Score reps on, lightly tap green F with your foot for on time and balanced (+1), or red E for early, late or off balance (0). The pods cannot detect contact.",
     "coaching": "If you lunge, keep your head centered and stay loaded a beat longer. Waiting for F to start your swing makes you late.",
     "variation": "Start with a 700 ms fastball and 300 ms of extra time for the changeup. Once you can stay balanced, try 500 ms and 150 ms. A smaller gap makes the pitches harder to tell apart.",
     "adaptation": "In a larger space, lengthen the line evenly from A to F and keep the hitter alongside F. With ample room for a full swing, try a foam ball on a tee into a suitable wall or net. Move the pods well outside the swing and ball path. Read the first lights, then get your eyes to the ball by contact. Reset the tee before starting another pitch."
@@ -39,15 +39,48 @@
   "rows": {"hitter":"Player 1"},
   "settings": {
     "pitches": {"label":"Pitches","type":"integer","min":1,"max":20,"default":8},
-    "fast": {"label":"Fastball flight","type":"integer","unit":"ms","intervals":5,"min":100,"max":240,"default":140},
-    "delay": {"label":"Changeup delay","type":"integer","unit":"ms","intervals":5,"addedTo":"fast","min":20,"max":100,"default":60},
-    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1000,"max":9000,"default":2000,"pace":[3300,1600]},
-    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
+    "fast": {
+      "label": "Fastball flight",
+      "type": "integer",
+      "unit": "ms",
+      "intervals": 5,
+      "min": 100,
+      "max": 240,
+      "default": 140
+    },
+    "delay": {
+      "label": "Changeup delay",
+      "type": "integer",
+      "unit": "ms",
+      "intervals": 5,
+      "addedTo": "fast",
+      "min": 20,
+      "max": 100,
+      "default": 60
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Reset time",
+      "unit": "ms",
+      "min": 1000,
+      "max": 9000,
+      "default": 2000,
+      "pace": [3300,1600]
+    },
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"before":"readySetGo","after":"finish"},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"}
+  },
   "presentation": {"progress":{"metric":"attempts","total":"=setting.pitches"},"accent":"ice","sounds":{"pitchA":"release"}},
   "scoreboard": {"show":["points","attempts"],"labels":{"attempts":"Pitches"}},
-  "memory": {"interval":{"type":"integer","min":100,"max":340,"initial":140}},
+  "memory": {
+    "interval": {"type":"integer","min":100,"max":340,"initial":140},
+    "play": {"type":"integer","initial":0,"min":0,"max":100,"public":true}
+  },
   "start": "setUp",
   "states": {
     "setUp": {"lights":[{"pods":"A","color":"special"}],"after":[{"ms":900,"go":"load"}]},
@@ -56,20 +89,43 @@
       "lights": [{"pods":"A","color":"emphasis"}],
       "after": [{"ms":"=interval","go":"pitchB"}],
       "draw": [{"from":["fast","change"],"weights":[3,2],"as":["pitch"]}],
-      "enter": [{"set":"interval","value":"=setting.fast"},{"add":"interval","by":"=(draw.pitch == 'change') ? setting.delay : 0"}]
+      "enter": [
+        {"set":"interval","value":"=setting.fast"},
+        {"add":"interval","by":"=(draw.pitch == 'change') ? setting.delay : 0"},
+        {"add":"play","by":1}
+      ]
     },
     "pitchB": {"lights":[{"pods":"B","color":"emphasis"}],"after":[{"ms":"=interval","go":"pitchC"}]},
     "pitchC": {"lights":[{"pods":"C","color":"emphasis"}],"after":[{"ms":"=interval","go":"pitchD"}]},
     "pitchD": {"lights":[{"pods":"D","color":"emphasis"}],"after":[{"ms":"=interval","go":"pitchE"}]},
     "pitchE": {"lights":[{"pods":"E","color":"emphasis"}],"after":[{"ms":"=interval","go":"pitchF"}]},
     "pitchF": {"lights":[{"pods":"F","color":"emphasis"}],"after":[{"ms":300,"go":"recover"}]},
-    "recover": {"after":[{"ms":1700,"go":"report"}]},
+    "recover": {
+      "after": [
+        {
+          "ms": 1700,
+          "go": "=setting.scoreReps ? 'report' : (play >= setting.pitches ? end : (setting.waitReady ? 'ready' : 'reset'))"
+        }
+      ]
+    },
     "report": {
       "instruction": "Tap green F for on time and balanced or red E for a miss.",
       "lights": [{"pods":"F","color":"target"},{"pods":"E","color":"avoid"}],
       "on": [
-        {"event":"tap","when":"=pod == 'F'","record":"correct","points":1,"go":"=(score.attempts >= setting.pitches) ? end : (setting.waitReady ? 'ready' : 'reset')"},
-        {"event":"tap","when":"=pod == 'E'","record":"wrong","points":0,"go":"=(score.attempts >= setting.pitches) ? end : (setting.waitReady ? 'ready' : 'reset')"}
+        {
+          "event": "tap",
+          "when": "=pod == 'F'",
+          "record": "correct",
+          "points": 1,
+          "go": "=(score.attempts >= setting.pitches) ? end : (setting.waitReady ? 'ready' : 'reset')"
+        },
+        {
+          "event": "tap",
+          "when": "=pod == 'E'",
+          "record": "wrong",
+          "points": 0,
+          "go": "=(score.attempts >= setting.pitches) ? end : (setting.waitReady ? 'ready' : 'reset')"
+        }
       ]
     },
     "ready": {
@@ -81,20 +137,67 @@
   },
   "scenarios": [
     {
-      "name": "Fastball walkthrough",
+      "name": "Practice",
       "demo": true,
       "choices": ["fast"],
       "steps": [
-        {"caption":"Slowed walkthrough. Use Simulate for actual pace. Set on purple A.","expect":{"colors":{"A":"#A000A0"}}},
+        {
+          "caption": "Slowed walkthrough. Use Simulate for actual pace. Set on purple A.",
+          "expect": {"colors":{"A":"#A000A0"}}
+        },
         {"ms":900,"caption":"Load on yellow.","expect":{"colors":{"A":"#FFBF00"}}},
         {"ms":900,"caption":"Release at A.","expect":{"lit":["A"],"colors":{"A":"#FFFFFF"}}},
         {"ms":140,"caption":"Read the pace at B.","expect":{"lit":["B"],"colors":{"B":"#FFFFFF"}}},
         {"ms":140,"caption":"Track through C.","expect":{"lit":["C"],"colors":{"C":"#FFFFFF"}}},
-        {"ms":140,"caption":"Stay centered through D.","expect":{"lit":["D"],"colors":{"D":"#FFFFFF"}}},
+        {
+          "ms": 140,
+          "caption": "Stay centered through D.",
+          "expect": {"lit":["D"],"colors":{"D":"#FFFFFF"}}
+        },
         {"ms":140,"caption":"Hands moving by E.","expect":{"lit":["E"],"colors":{"E":"#FFFFFF"}}},
-        {"ms":140,"caption":"Contact as F lights. Hold your finish.","expect":{"lit":["F"],"colors":{"F":"#FFFFFF"}}},
+        {
+          "ms": 140,
+          "caption": "Contact as F lights. Hold your finish.",
+          "expect": {"lit":["F"],"colors":{"F":"#FFFFFF"}}
+        },
         {"ms":300,"caption":"Reset in the dark.","expect":{"lit":[]}},
-        {"ms":1700,"caption":"Judge timing and balance together.","expect":{"lit":["E","F"]}},
+        {
+          "ms": 1700,
+          "caption": "The next windup follows the reset. Keep your hands back.",
+          "expect": {"state":"reset"}
+        }
+      ]
+    },
+    {
+      "name": "Score reps",
+      "demo": true,
+      "choices": ["fast"],
+      "steps": [
+        {
+          "caption": "Slowed walkthrough. Use Simulate for actual pace. Set on purple A.",
+          "expect": {"colors":{"A":"#A000A0"}}
+        },
+        {"ms":900,"caption":"Load on yellow.","expect":{"colors":{"A":"#FFBF00"}}},
+        {"ms":900,"caption":"Release at A.","expect":{"lit":["A"],"colors":{"A":"#FFFFFF"}}},
+        {"ms":140,"caption":"Read the pace at B.","expect":{"lit":["B"],"colors":{"B":"#FFFFFF"}}},
+        {"ms":140,"caption":"Track through C.","expect":{"lit":["C"],"colors":{"C":"#FFFFFF"}}},
+        {
+          "ms": 140,
+          "caption": "Stay centered through D.",
+          "expect": {"lit":["D"],"colors":{"D":"#FFFFFF"}}
+        },
+        {"ms":140,"caption":"Hands moving by E.","expect":{"lit":["E"],"colors":{"E":"#FFFFFF"}}},
+        {
+          "ms": 140,
+          "caption": "Contact as F lights. Hold your finish.",
+          "expect": {"lit":["F"],"colors":{"F":"#FFFFFF"}}
+        },
+        {"ms":300,"caption":"Reset in the dark.","expect":{"lit":[]}},
+        {
+          "ms": 1700,
+          "caption": "Practice goes straight into the reset. With Score reps on, judge timing and balance together.",
+          "expect": {"lit":["E","F"]}
+        },
         {
           "ms": 1200,
           "tap": "F",
@@ -103,18 +206,29 @@
           "caption": "On time and balanced earns one. Get set for the next pitch.",
           "expect": {"points":{"hitter":1},"state":"reset"}
         }
-      ]
+      ],
+      "settings": {"scoreReps":true}
     },
     {
       "name": "Changeup and missed swing",
-      "settings": {"pitches":1},
+      "settings": {"pitches":1,"scoreReps":true},
       "choices": ["change"],
       "steps": [
         {"ms":2799,"expect":{"lit":["E"]}},
         {"ms":1,"expect":{"lit":["F"]}},
         {"ms":2000,"expect":{"lit":["E","F"]}},
-        {"ms":2000,"tap":"E","move":{"hitter":[6,9]},"afterMs":1100,"expect":{"phase":"done","points":{"hitter":0}}}
+        {
+          "ms": 2000,
+          "tap": "E",
+          "move": {"hitter":[6,9]},
+          "afterMs": 1100,
+          "expect": {"phase":"done","points":{"hitter":0}}
+        }
       ]
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [{"ms":4500,"expect":{"state":"reset"}},{"ms":2000,"expect":{"state":"setUp"}}]
     }
   ]
 }

@@ -1,6 +1,6 @@
 // One owner per store. A device row is never part of a portable library.
-import {parseDraft} from "./drill-drafts.js?v=90";
-import {decode} from "./playlist-store.js?v=90";
+import {parseDraft} from "./drill-drafts.js?v=95";
+import {decode} from "./playlist-store.js?v=95";
 export const day=86400000;
 export const keyOf=({kind,id})=>kind+":"+id;
 export const uuid=()=>crypto.randomUUID();

@@ -2,7 +2,7 @@
 
 ## Create a Format 4 drill with AI
 
-Open **Create with AI** in the library or **Remix with AI** on an existing drill. Describe the players, space, available pods and a single play. Copy the prompt or attach the same request using **Download prompt (.md)** in the browser. Paste the complete JSON reply and preview. A rejected draft offers **Copy feedback for AI**. Check the field named in the error, the selected court and the expected example step. Simulate a success, a miss and a reset before saving. **Edit drill → Advanced · Drill JSON** lets you inspect a saved copy.
+Open **Create with AI** in the library or **Remix with AI** on an existing drill. Describe the players, space, available pods and a single play. Copy the prompt or attach the same request using **Download prompt (.md)** in the browser. Paste the complete JSON reply and preview. A rejected draft offers **Copy feedback for AI**. Check all reported paths against the [field index](authoring.md#field-index). Recheck every court and example, including setting limits. Preview again after repair to run checks that depended on those fixes. Simulate a success, a miss and a reset before saving. **Edit drill → Advanced · Drill JSON** lets you inspect a saved copy.
 
 A valid draft also gets **Drill review**. It compares signals with tap rules, ready taps with scoring, reset instructions with available time, and selected scoring and handoff rules across layouts. It replays scripted examples to inspect the lights just before a tap. **Copy review for AI** carries the draft, guide and specific suggestions into a new chat. Preserve intentional exceptions such as a steady, hardware-timed light. Recheck any changes in the simulator. The [catalog review](../../tasks/drill-quality-review.md) explains the pacing estimates.
 
@@ -82,15 +82,15 @@ The [coach catalog](../starter-library.js) lists JSON files independently of the
 
 ## Softball examples
 
-[Read the Changeup](read-the-changeup.json) draws once at release with weights 3 and 2. At release, set the interval from `=setting.fast` and add `=setting.delay` only on a changeup. Each of the five timed steps uses this same interval. With `unit: "ms"` and `intervals: 5`, the coach slides the full flight time while rules use one step. The delay's `addedTo: "fast"` shows the resulting total. See [coach settings](../../spec/format-3.md#coach-settings). Test both speeds just before and at arrival. Do not score taps during the flight. Wait for an explicit report after recovery.
+[Read the Changeup](read-the-changeup.json) draws once at release with weights 3 and 2. At release, set the interval from `=setting.fast` and add `=setting.delay` only on a changeup. Each of the five timed steps uses this same interval. With `unit: "ms"` and `intervals: 5`, the coach slides the full flight time while rules use one step. The delay's `addedTo: "fast"` shows the resulting total. See [coach settings](../../spec/format-3.md#coach-settings). Test both speeds just before and at arrival. Do not score taps during the flight. Cycle through the pitches after recovery. Wait for a player judgment only with Score reps on.
 
-[Wall Ball Streak](wall-ball-streak.json) keeps a return untimed until the fielder reports it. [Pitcher's Corners](pitchers-corners.json) separates the sign, ball in play and catcher report. In [Outfield Relay](outfield-relay.json) the coach calls the lights aloud so the players can track the ball. Include recovery and retrieval in the reset. Tag required gear only.
+[Wall Ball Streak](wall-ball-streak.json) shows one side directly or both for middle. The calls rotate automatically unless the player opts into reporting. [Pitcher's Corners](pitchers-corners.json) lets a coach request the sign and optionally grade the pitch without moving the catcher. In [Outfield Relay](outfield-relay.json) the cutoff reads the cue and calls Home or Hold before the coach rolls. Include recovery and retrieval in the reset. Tag required gear only.
 
 ## Flag football examples
 
-[QB Snap Count](snap-count.json) separates the call from the beat and accepts a tap on the lit start pod. [Out or Slant](route-break.json) reveals the route after a timed stem. [Sideline Catch](sideline-catch.json) checks for a second contact while a coach can judge balance. Keep a moving player's marker within 2 ft of the target on the tap step.
+[Out or Slant](route-break.json) reveals the route after a timed stem. Use a sideline hold as a coaching variation. [QB Pocket Escape](pocket-escape.json) shows two neutral exits so the player has to read the rusher. Keep a moving player's marker within 2 ft of the target on the tap step.
 
-Outdoor games demonstrate two ways to score real plays. [Rollout Pass](rollout-pass.json) gives the QB a separate reporting step. [Option Route](option-route.json) lets a coach show the cue and grade a pass. [Flag Pull Alley](flag-pull-alley.json) also allows an unscored replay. Include all participants and the ball on the map. Only count an actual catch or pull when someone reports it.
+Outdoor games default to practice. Enable Score reps for either of these approaches. [Rollout Pass](rollout-pass.json) gives the QB a separate reporting step. [Option Route](option-route.json) lets a coach show the cue and grade a pass. [Flag Pull Alley](flag-pull-alley.json) also allows an unscored replay. Include all participants and the ball on the map. Only count an actual catch or pull when someone reports it.
 
 ## Indoor soccer examples
 
@@ -106,7 +106,7 @@ Time a trip between the farthest pods and include the return to stance. Let the 
 
 ## Coach guide
 
-Use “tap” when either hand or foot works. Teach a light foot tap for upright agility and soccer, using the free foot when controlling a ball. Let a player mime a save or make an actual catch without touching a floor pod. When technique matters, get a player report or a coach judgment afterward. Keep cues consistent across layouts.
+Use “tap” when either hand or foot works. Teach a light foot tap for upright agility and soccer, using the free foot when controlling a ball. Let a player mime a save or make an actual catch without touching a floor pod. When technique determines the score, ask for a judgment after the play only in scored mode. Keep cues consistent across layouts.
 
 Keep the core rules in `instructions`. The optional [guide](authoring.md#coach-guide) adds a searchable summary, players, objective, setup, briefing, example, coaching and variation. For example, Tap Green, Avoid Red explains how a streak changes the time limit. A spoken briefing can leave the numbers to the coach. The app shows only the sections you supply. These notes travel with your drill when you copy it, save it or ask for a remix. Keep personal details out. Use a state’s `instruction` for a short public message during play.
 
@@ -213,3 +213,17 @@ Each match lane has one scoring entry and one or more pods. An optional `setup.p
 A coach event such as `coach.award` can add whole `points` to the claimant. `saveCall` keeps the state, claim and totals from just before that decision. `undoCall` restores them once within the same question when its `go` target matches the saved state. Each accepted transition supersedes the previous undo opportunity. Ignored events leave it available. A `question` value of `next` advances the question number. The definition clears the claimant when opening that question. Stop and play again starts a new match.
 
 **Try six players.** Choose 6, open the first question, and press F followed by A. Orange holds the floor. Award a point, then use Undo to restore the claim and the previous score. Stop the match to choose a new roster.
+
+## Comparing fixed sets
+
+A stopwatch course may set one of two optional fields inside match.repSet. With `accuracy: true` every start is a single decision. A wrong tap cancels its timer and consumes an attempt. Compare completed turns by correct count then total successful time, equivalent to comparing averages at equal accuracy. With `routes: [["B","C","A"],["B","D","A"]]` each path follows one guarded target per step from the sole start to finish. Use plain draws, no counts, weights or noRepeat. A last-tap exclusion between distinct consecutive stops is allowed. List up to 32 routes of up to 32 stops. Repeat the list to the selected count then shuffle independently per turn. A home retry repeats the assigned path. Timed mode keeps ordinary draws and counts finishes. See Short or Deep and Green Among Red.
+
+### Optional leg deadlines
+
+A timed lane match can set `match.deadlines` to a boolean setting reference such as `=setting.deadlines`. Use held or countdown targets, never a device-timed light. When false, drawn targets stay steady and wait for the tap. The match clock and recovery delays continue. Use this on a trip like Short Shuttle where a slower finish is still useful. Keep a true response deadline when reacting before time expires is the skill. Do not combine this option with repSet or parallel.
+
+### Optional human grading
+
+In a single-row shared match use `match.grading` with `{"enabled":"=setting.scoreReps","counter":"play"}`. Declare the boolean setting (Score reps, default false) and a public integer memory counter starting at zero with a nonnegative minimum. Optional `scoredOnly` and `practiceOnly` arrays name distinct non-Pace supporting settings to hide in the other mode. The switch itself stays visible.
+
+Practice shows reps and skips score accumulation, goals and standings. Author the transitions too. Increment the counter once per rep, skip report states and guard grade controls. Never use attempts to end an ungraded path. Preserve readiness before real throws or partner restarts. Use fixed sets for graded calls. Let genuine game taps keep deciding play. Lead with a practice demo, then show scoring separately. See [Block or Receive](block-or-receive.json) and [Ground Ball Decisions](late-call.json).

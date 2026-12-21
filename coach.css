@@ -309,6 +309,7 @@ html:has(dialog[open]) { overflow:hidden }
 @media(min-width:821px) { #coach #c-copy-status,#coach #c-check { display:block; min-height:1.45em } }
 #coach textarea:focus,#coach select:focus { outline:3px solid #319c70; outline-offset:2px }
 #c-repair,.c-author-tools { margin-top:1rem }
+#coach :is(#c-check,#c-json-status,#c-copy-error),#draft-status { white-space:pre-line; overflow-wrap:anywhere }
 #coach #c-check,#coach #c-reply[aria-invalid=true] { color:#953814; border-color:#bb4f26 }
 #coach #c-manual,#coach #c-advanced { margin-top:1.75rem; border-top:1px solid var(--edge); padding-top:1rem }
 #coach #c-advanced summary { cursor:pointer; font-weight:650; color:#276649; padding:.75rem 0 }

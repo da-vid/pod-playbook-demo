@@ -113,9 +113,9 @@
     ]
   },
   "guide": {
-    "summary": "Race from home to each green corner and back. Clear all four to earn the set bonus.",
+    "summary": "Race from home to every green target and back. Visit each one to earn the set bonus.",
     "players": "1 at a time, up to 12 taking turns",
-    "objective": "Finish as many complete sets as you can.",
+    "objective": "Race from home to every green target and back. Visit each one to earn the set bonus.",
     "setup": "Stand just behind A. Space the 5 targets around home as shown.",
     "equipment": "6 floor pods.",
     "overview": "Start behind A. Tap green, then tap blue at home for a point. If green expires, tap yellow at home to retry that target. Finish the set for two extra points. Use light foot taps. Each target comes up once per set in a shuffled order.",

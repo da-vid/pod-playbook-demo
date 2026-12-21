@@ -1,3 +1,4 @@
+import {fieldNames} from "./source-schema.js";
 import {check,fields,integer,id} from "./checks.js";
 
 // Zones group physical positions. Score rows identify who earns possession.
@@ -29,7 +30,7 @@ export function eventSchema(d,pods,refs) {
     integer(entries.length,"timers",1,8);
     for(const [k,t] of entries){
       id(k,"timers");
-      fields(t,"timers."+k,["keys","limit"]);
+      fields(t,"timers."+k,fieldNames("timer"));
       check(t.keys==="$pods","timers."+k,"use $pods");
       integer(t.limit,"timers."+k,1,pods.length);
       refs.add("$pending."+k);
@@ -51,7 +52,7 @@ export function zoneTap(d,s,input,at) {
 
 export function eventAction(d,a,path,local,expr){
   if ("claim" in a){
-    fields(a,path,["claim","owner","lockMs","alternate"]);
+    fields(a,path,fieldNames("claim").filter(k=>k!=="when"));
     check(d.zones && local.includes("$event.zone") && a.claim==="$event.zone" &&
       (!("alternate" in a)||typeof a.alternate==="boolean"),path,"claim the tapped zone");
     if(a.owner==="$event.lane"){

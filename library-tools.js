@@ -1,7 +1,7 @@
-import {savedRow} from "./library-navigation.js?v=92";
+import {savedRow} from "./library-navigation.js?v=94";
 import {bundle,inspectFile,restoreFile,byteLimit} from "./library-files.js";
-import {updatePlan,applyUpdates,undoUpdates,groupUpdates} from "./library-refresh.js?v=92";
-import {button,make} from "./coach-ui.js?v=90";
+import {updatePlan,applyUpdates,undoUpdates,groupUpdates} from "./library-refresh.js?v=95";
+import {button,make} from "./coach-ui.js?v=93";
 import {expand,saveCollection} from "./library-collections.js";
 
 const title=e=>e.preset?.name??e.definition.name;

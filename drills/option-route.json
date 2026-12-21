@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Option Route",
   "scope": "match",
-  "instructions": "The QB calls hut. The receiver runs straight. Coach taps Show read as the receiver nears the break. Both players read the same far light. Break toward green, or away from red in Read coverage. Stay well short of the pods. The QB leads the receiver across the field. Coach awards one point for a catch on the correct route and zero otherwise. Retrieve the ball and reset before the next snap. Beat your pair’s best total.",
+  "instructions": "QB, call hut. Receiver, sell the straight stem. Read the far light together. Break toward green or away from red. Cut across, look back and catch in stride. Bring the ball back and reset. Practice counts plays.",
   "tags": {
     "designedFor": ["Flag Football"],
     "skills": ["Quarterback","Wide Receiver","Route Running","Passing","Catching"],
@@ -13,15 +13,15 @@
   },
   "practice": {"maxPlayers":2,"partners":true},
   "guide": {
-    "summary": "Outdoor QB and receiver read the same late cue and connect on the route while a coach scores.",
+    "summary": "Outdoor QB and receiver read a late cue together and connect on the break. The coach shows the open side or defender.",
     "players": "1 quarterback, 1 receiver and 1 coach",
     "objective": "Make the same read without calling a side. Throw into the break so the receiver can catch in stride.",
     "setup": "Use 36 × 42 ft. Place A and B 6 ft from each side and 3 ft from the far end. Start the receiver in the middle, 27 ft back from the lights. The QB stands 8 ft behind and 6 ft left with the ball. Coach stands off the left edge of the route near the start. Check both lights from both stances. Break after 4 yd and cross for 3 yd, leaving 9 ft to slow down and 15 ft between the route and the pods.",
     "equipment": "2 floor pods, 1 football and the coach’s phone.",
-    "overview": "The quarterback and receiver face the two far lights. Keep the quarterback offset so the receiver never screens a light. The lights are signals only.\n\nThe QB calls hut. The receiver runs a straight stem. Coach taps Show read one stride before the cut. Both players read the same light without calling a side. Green shows open grass. In Read coverage, red marks a defender, so both choose the other side.\n\nThe receiver cuts square across the field and looks back. The QB leads the break. Coach taps Complete for a completed pass on the correct route, Wrong route for a bad read by either player, or Incomplete for a drop, miss or no throw on the correct read.\n\nGet the ball back, line up and wait for the next hut. The coach can wait as long as needed before showing the next read.",
+    "overview": "The quarterback and receiver face the two far lights. Keep the quarterback offset so the receiver never screens a light. The lights are signals only.\n\nThe QB calls hut. The receiver runs a straight stem. Coach taps Show read one stride before the cut. Both players read the same light without calling a side. Green shows open grass. In Read coverage, red marks a defender, so both choose the other side.\n\nThe receiver cuts square across the field and looks back. The QB leads the break. With Score reps on, coach taps Complete for a completed pass on the correct route, Wrong route for a bad read by either player, or Incomplete for a drop, miss or no throw on the correct read.\n\nGet the ball back, line up and wait for the next hut. The coach can wait as long as needed before showing the next read.",
     "briefing": "QB, call hut. Receiver, sell the straight stem. Read the far light together. Break toward green or away from red. Cut across, look back and catch in stride. Bring the ball back and reset.",
-    "example": "In Read coverage, A on the left turns red. The receiver breaks left and catches it. Coach taps Wrong route for zero. Both players needed to go right.",
-    "scoring": "One point for a completed pass on the correct route. Wrong route and Incomplete score zero. Each result uses one play. Aim for a perfect set. The default is 6 plays with green showing the open side.",
+    "example": "In Read coverage, A on the left turns red. The receiver breaks left and catches it. Both players needed to go right.",
+    "scoring": "Practice counts plays. With Score reps on, one point for a completed pass on the correct route. Wrong route and Incomplete score zero. Each result uses one play. Aim for a perfect set. The default is 6 plays with green showing the open side.",
     "coaching": "If the throw trails the receiver, cue the QB to lead the first step out of the cut. If either guesses, hold the straight stem until the light appears.",
     "variation": "Turn on Read coverage. One red light marks the defender. Find the open side opposite that light.",
     "adaptation": "Shorten the stem and move the QB closer for newer passers. Keep the pods well beyond the crossing route. Check both sightlines again before the next snap."
@@ -58,9 +58,10 @@
   "rows": {"pair":"QB and receiver"},
   "settings": {
     "plays": {"type":"integer","label":"Plays","min":1,"default":6,"max":24},
-    "coverage": {"type":"boolean","label":"Read coverage","default":false}
+    "coverage": {"type":"boolean","label":"Read coverage","default":false},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish"},
+  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
   "controls": {"show":"Show read","catchPass":"Complete","wrong":"Wrong route","miss":"Incomplete"},
@@ -68,41 +69,120 @@
   "start": "ready",
   "states": {
     "ready": {
-      "enter": [{"add":"play","by":1}],
       "instruction": "Line up. QB calls hut. Coach taps Show read just before the cut.",
-      "on": [{"event":"coach.show","go":"=setting.coverage ? 'covered' : 'open'"}]
+      "on": [
+        {
+          "event": "coach.show",
+          "go": "=setting.coverage ? 'covered' : 'open'",
+          "do": [{"add":"play","by":1}]
+        }
+      ]
     },
     "open": {
       "draw": [{"from":"=all","as":["side"]}],
       "lights": [{"pods":"=draw.side","color":"target"}],
-      "instruction": "Break toward green. Coach records the pass.",
+      "instruction": "Break toward green.",
       "on": [
-        {"event":"coach.catchPass","record":"correct","points":1,"go":"=(play == setting.plays) ? end : 'ready'"},
-        {"event":"coach.wrong","record":"wrong","go":"=(play == setting.plays) ? end : 'ready'"},
-        {"event":"coach.miss","record":"miss","go":"=(play == setting.plays) ? end : 'ready'"}
-      ]
+        {
+          "event": "coach.catchPass",
+          "record": "correct",
+          "points": 1,
+          "go": "=(play == setting.plays) ? end : 'ready'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.wrong",
+          "record": "wrong",
+          "go": "=(play == setting.plays) ? end : 'ready'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.miss",
+          "record": "miss",
+          "go": "=(play == setting.plays) ? end : 'ready'",
+          "when": "=setting.scoreReps"
+        }
+      ],
+      "after": [{"ms":3500,"when":"=!setting.scoreReps","go":"=(play == setting.plays) ? end : 'ready'"}]
     },
     "covered": {
       "draw": [{"from":"=all","as":["side"]}],
       "lights": [{"pods":"=draw.side","color":"avoid"}],
-      "instruction": "Break away from red. Coach records the pass.",
+      "instruction": "Break away from red.",
       "on": [
-        {"event":"coach.catchPass","record":"correct","points":1,"go":"=(play == setting.plays) ? end : 'ready'"},
-        {"event":"coach.wrong","record":"wrong","go":"=(play == setting.plays) ? end : 'ready'"},
-        {"event":"coach.miss","record":"miss","go":"=(play == setting.plays) ? end : 'ready'"}
-      ]
+        {
+          "event": "coach.catchPass",
+          "record": "correct",
+          "points": 1,
+          "go": "=(play == setting.plays) ? end : 'ready'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.wrong",
+          "record": "wrong",
+          "go": "=(play == setting.plays) ? end : 'ready'",
+          "when": "=setting.scoreReps"
+        },
+        {
+          "event": "coach.miss",
+          "record": "miss",
+          "go": "=(play == setting.plays) ? end : 'ready'",
+          "when": "=setting.scoreReps"
+        }
+      ],
+      "after": [{"ms":3500,"when":"=!setting.scoreReps","go":"=(play == setting.plays) ? end : 'ready'"}]
     }
   },
   "scenarios": [
     {
-      "name": "Lead the right break",
+      "name": "Practice",
       "demo": true,
-      "settings": {"plays":2},
       "choices": ["B"],
       "steps": [
         {
           "caption": "The QB has the ball. Both players face the far lights. The QB calls hut.",
-          "expect": {"state":"ready","lit":[],"extra":{"Play":1}}
+          "expect": {"state":"ready","lit":[],"extra":{"Play":0}}
+        },
+        {
+          "ms": 1100,
+          "move": {"receiver":[18,21]},
+          "coach": "show",
+          "caption": "The receiver runs straight. Coach taps Show read just before the break. Green is on the right.",
+          "expect": {"colors":{"B":"#00FF00"}}
+        },
+        {
+          "ms": 450,
+          "move": {"receiver":[18,18],"football":[14,34]},
+          "caption": "The receiver plants to cut right. The QB starts the throw.",
+          "expect": {"points":{"pair":0}}
+        },
+        {
+          "ms": 500,
+          "move": {"receiver":[22,18],"football":[20,26]},
+          "caption": "The QB leads the break. The receiver looks back for the pass."
+        },
+        {
+          "ms": 550,
+          "move": {"receiver":[27,18],"football":[25,21]},
+          "caption": "The receiver catches in stride on the correct route. Coach checks control.",
+          "expect": {"points":{"pair":0}}
+        },
+        {
+          "ms": 2100,
+          "caption": "Return the ball. The next read waits for the coach.",
+          "expect": {"state":"ready"}
+        }
+      ]
+    },
+    {
+      "name": "Score reps",
+      "demo": true,
+      "settings": {"plays":2,"scoreReps":true},
+      "choices": ["B"],
+      "steps": [
+        {
+          "caption": "The QB has the ball. Both players face the far lights. The QB calls hut.",
+          "expect": {"state":"ready","lit":[],"extra":{"Play":0}}
         },
         {
           "ms": 1100,
@@ -131,8 +211,8 @@
         {
           "ms": 750,
           "coach": "catchPass",
-          "caption": "Coach taps Complete for one point. The lights go dark.",
-          "expect": {"state":"ready","lit":[],"points":{"pair":1},"extra":{"Play":2}}
+          "caption": "With Score reps on, coach taps Complete for one point. In practice, the light clears automatically.",
+          "expect": {"state":"ready","lit":[],"points":{"pair":1},"extra":{"Play":1}}
         },
         {
           "ms": 1800,
@@ -144,7 +224,7 @@
     },
     {
       "name": "Catch into coverage earns nothing",
-      "settings": {"plays":1,"coverage":true},
+      "settings": {"plays":1,"coverage":true,"scoreReps":true},
       "choices": ["A"],
       "steps": [
         {"coach":"show","expect":{"colors":{"A":"#FF0000"},"state":"covered"}},
@@ -153,15 +233,19 @@
     },
     {
       "name": "Drop then reset without a clock",
-      "settings": {"plays":24},
+      "settings": {"plays":24,"scoreReps":true},
       "choices": ["A","B"],
       "steps": [
         {"coach":"show","expect":{"colors":{"A":"#00FF00"}}},
-        {"ms":2000,"coach":"miss","expect":{"state":"ready","points":{"pair":0},"extra":{"Play":2}}},
+        {"ms":2000,"coach":"miss","expect":{"state":"ready","points":{"pair":0},"extra":{"Play":1}}},
         {"ms":20000,"expect":{"lit":[],"state":"ready"}},
         {"coach":"show","expect":{"colors":{"B":"#00FF00"}}},
-        {"ms":2000,"coach":"catchPass","expect":{"points":{"pair":1},"extra":{"Play":3}}}
+        {"ms":2000,"coach":"catchPass","expect":{"points":{"pair":1},"extra":{"Play":2}}}
       ]
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [{"ms":0,"coach":"show","expect":{"state":"open"}},{"ms":3500,"expect":{"state":"ready"}}]
     }
   ]
 }

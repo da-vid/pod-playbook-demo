@@ -2,11 +2,11 @@ import {createTrainingSession} from "./training-session.js?v=81";
 import { finale } from "./visual-cues.js?v=79";
 import { compose } from "./audition-cues.js?v=35";
 import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=79";
-import { createSharedSession } from "./shared-session.js?v=81";
-import { createLaneSession } from "./lane-session.js?v=81";
+import { createSharedSession } from "./shared-session.js?v=95";
+import { createLaneSession } from "./lane-session.js?v=95";
 import { systemClock } from "./clock.js";
 import { createMatchSession } from "./match.js?v=79";
-import { validateDefinition } from "./definition.js?v=81";
+import { validateDefinition } from "./definition.js?v=95";
 
 function freezeTree(value) {
   if (!value || typeof value !== "object" || Object.isFrozen(value)) return;

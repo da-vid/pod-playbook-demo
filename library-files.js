@@ -1,5 +1,5 @@
-import {parseDraft} from "./drill-drafts.js?v=90";
-import {resolveEntry} from "./playlist-store.js?v=90";
+import {parseDraft} from "./drill-drafts.js?v=95";
+import {resolveEntry} from "./playlist-store.js?v=95";
 import {keyOf,snapshot} from "./personal-library.js";
 
 const portable=["drill","preset","playlist","draft","collection","favorite","recent"];

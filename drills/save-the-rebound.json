@@ -2,19 +2,25 @@
   "version": 4,
   "name": "Save the Rebound",
   "scope": "match",
-  "instructions": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss. Return to the middle for the next shot.",
-  "tags": {"designedFor":["Soccer"],"skills":["Goalkeeping","Footwork"],"format":"Solo","intensity":"Moderate","supervision":"Independent"},
+  "instructions": "Tap white B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle. Practice counts plays.",
+  "tags": {
+    "designedFor": ["Soccer"],
+    "skills": ["Goalkeeping","Footwork"],
+    "format": "Solo",
+    "intensity": "Moderate",
+    "supervision": "Independent"
+  },
   "practice": {"maxPlayers":12,"startPod":"B"},
   "guide": {
     "summary": "Shuffle to make a pretend save, then cover a surprise rebound before getting back to the middle.",
     "players": "1 keeper at a time, up to 12 taking turns",
-    "objective": "Stay balanced enough to make a second save. Collect the most points before time runs out.",
+    "objective": "Recover your balance in time for a second save.",
     "equipment": "3 floor pods. No ball.",
     "setup": "Face the row from behind B, between the left post A and right post C. Stay behind the row and make saves at a natural height.",
-    "overview": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss. Return to the middle for the next shot.",
-    "briefing": "Tap white B to start. Shuffle behind green, set your feet and mime the save with both hands. A gold rebound may follow. Recover and save it too. Report after the play with a foot tap on green A for all saved or red C for a miss. Return to the middle for the next shot.",
-    "example": "Green left, then gold right. Recover across goal and make the second save. Report green for 3.",
-    "scoring": "A single save earns 1. A two-save play earns 3 if you make both. Report a missed play for zero before returning to center. Only reports before the horn count.",
+    "overview": "Tap white B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle. Each pair includes a single and a double in random order. An extra play is a single. Turn on Wait until ready to start each play from white B.",
+    "briefing": "Tap white B to start. Shuffle behind green, set your feet and mime a save. Watch for a gold rebound. Recover and save it too, then get back to the middle.",
+    "example": "Green left, then gold right. Recover across goal and make the second save. Together they count as one play.",
+    "scoring": "Practice counts plays. With Score reps on, take your time and give green A a light foot tap for saving the whole play (+1), or red C for a miss (0).",
     "coaching": "Recover your stance after the first save so you can go either way.",
     "variation": "Start with room to recover. The rebound allows slightly less time than the first shot.",
     "adaptation": "Widen the posts outdoors. Keep the default shot time until you can recover across goal."
@@ -39,15 +45,40 @@
   "lanes": [{"id":"goal","pods":["A","B","C"]}],
   "rows": {"saves":"Player 1"},
   "settings": {
-    "seconds": {"type":"integer","label":"Turn length","unit":"s","min":10,"max":300,"default":30},
-    "moveMs": {"label":"Time for the first save","type":"integer","unit":"ms","min":1600,"default":2400,"max":6000,"pace":[4300,1700]},
-    "resetMs": {"type":"integer","label":"Reset time","unit":"ms","min":1200,"max":9000,"default":2500,"pace":[4100,2000]},
-    "waitReady": {"type":"boolean","label":"Wait until ready","default":false}
+    "plays": {"type":"integer","label":"Plays","min":2,"max":30,"default":6},
+    "moveMs": {
+      "label": "Time for the first save",
+      "type": "integer",
+      "unit": "ms",
+      "min": 1600,
+      "default": 2400,
+      "max": 6000,
+      "pace": [4300,1700]
+    },
+    "resetMs": {
+      "type": "integer",
+      "label": "Reset time",
+      "unit": "ms",
+      "min": 1200,
+      "max": 9000,
+      "default": 2500,
+      "pace": [4100,2000]
+    },
+    "waitReady": {"type":"boolean","label":"Wait until ready","default":false},
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"before":"readySetGo","after":"finish","durationSeconds":"=setting.seconds","tapFeedback":false},
+  "match": {
+    "before": "readySetGo",
+    "after": "finish",
+    "tapFeedback": false,
+    "grading": {"enabled":"=setting.scoreReps","counter":"play"}
+  },
   "start": "ready",
   "states": {
-    "reset": {"instruction":"Return to the middle for the next shot.","after":[{"ms":"=setting.resetMs","go":"shot"}]},
+    "reset": {
+      "instruction": "Return to the middle for the next shot.",
+      "after": [{"ms":"=setting.resetMs","go":"shot"}]
+    },
     "ready": {
       "instruction": "Set in the middle and tap white.",
       "lights": [{"pods":"B","color":"emphasis"}],
@@ -55,44 +86,114 @@
     },
     "shot": {
       "instruction": "Shuffle to green and mime a save.",
-      "draw": [{"from":["A","C"],"as":["post"]},{"from":["double","single"],"weights":[2,3],"as":["play"]}],
+      "draw": [{"from":["A","C"],"as":["post"]},{"counts":[1,1],"from":["double","single"],"as":["type"]}],
       "lights": [{"pods":"=draw.post","color":"target","effect":"countdown"}],
-      "after": [{"ms":"=setting.moveMs","go":"=draw.play == 'double' ? 'rebound' : 'report'"}],
-      "enter": [{"set":"value","value":1}]
+      "after": [
+        {
+          "ms": "=setting.moveMs",
+          "go": "=draw.type == 'double' && (play < setting.plays || play % 2 == 0) ? 'rebound' : (setting.scoreReps ? 'report' : (play >= setting.plays ? end : (setting.waitReady ? 'ready' : 'reset')))"
+        }
+      ],
+      "enter": [{"add":"play","by":1}]
     },
     "rebound": {
       "instruction": "Recover to gold for a second save.",
       "lights": [{"pods":"=draw.call","color":"attention","effect":"countdown"}],
       "draw": [{"from":["A","B","C"],"as":["call"]}],
-      "enter": [{"set":"value","value":3}],
-      "after": [{"ms":"=max(1500, setting.moveMs - 200)","go":"report"}]
+      "after": [
+        {
+          "ms": "=max(1500, setting.moveMs - 200)",
+          "go": "=setting.scoreReps ? 'report' : (play >= setting.plays ? end : (setting.waitReady ? 'ready' : 'reset'))"
+        }
+      ]
     },
     "report": {
       "instruction": "Report the whole play. Green A for clean, red C for missed.",
       "lights": [{"pods":"A","color":"target"},{"pods":"C","color":"avoid"}],
       "on": [
-        {"event":"tap","go":"=setting.waitReady ? 'ready' : 'reset'","when":"=pod == 'A'","record":"correct","points":"=value"},
-        {"event":"tap","go":"=setting.waitReady ? 'ready' : 'reset'","when":"=pod == 'C'","record":"wrong"}
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : (setting.waitReady ? 'ready' : 'reset')",
+          "when": "=pod == 'A'",
+          "record": "correct",
+          "points": 1
+        },
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : (setting.waitReady ? 'ready' : 'reset')",
+          "when": "=pod == 'C'",
+          "record": "wrong"
+        }
       ]
     }
   },
-  "scoreboard": {"show":["points"],"rankBy":"points"},
+  "scoreboard": {"show":["points"],"rankBy":"points","extra":{"Play":"=play"}},
   "scenarios": [
     {
-      "name": "Recovery save",
+      "name": "Practice",
       "demo": true,
       "steps": [
         {"caption":"Set behind B.","ms":0,"expect":{"lit":["B"]}},
-        {"caption":"Start the shot.","ms":600,"tap":"B","move":{"keeper":[6,5]},"expect":{"lit":["A"]}},
+        {
+          "caption": "Start the shot.",
+          "ms": 600,
+          "tap": "B",
+          "move": {"keeper":[6,5]},
+          "expect": {"lit":["A"]}
+        },
         {"caption":"Set left and mime the first save.","ms":1400,"move":{"keeper":[3,5]}},
         {"caption":"Rebound across goal!","ms":1000,"expect":{"lit":["C"]}},
         {"caption":"Recover right and save again.","ms":1600,"move":{"keeper":[9,5]}},
-        {"caption":"Now report both saves.","ms":900,"expect":{"state":"report"}},
-        {"caption":"Tap A for a clean double.","ms":2100,"tap":"A","move":{"keeper":[3,5]},"expect":{"points":{"saves":3}}}
+        {
+          "ms": 900,
+          "caption": "Both saves count as one play. Recover to the middle.",
+          "expect": {"state":"reset"}
+        }
       ],
       "choices": ["A","double","C"]
     },
-    {"name":"Miss","steps":[{"tap":"B"},{"ms":5100,"tap":"C","expect":{"points":{"saves":0}}}]}
+    {
+      "name": "Score reps",
+      "demo": true,
+      "steps": [
+        {"caption":"Set behind B.","ms":0,"expect":{"lit":["B"]}},
+        {
+          "caption": "Start the shot.",
+          "ms": 600,
+          "tap": "B",
+          "move": {"keeper":[6,5]},
+          "expect": {"lit":["A"]}
+        },
+        {"caption":"Set left and mime the first save.","ms":1400,"move":{"keeper":[3,5]}},
+        {"caption":"Rebound across goal!","ms":1000,"expect":{"lit":["C"]}},
+        {"caption":"Recover right and save again.","ms":1600,"move":{"keeper":[9,5]}},
+        {
+          "caption": "Practice goes straight to recovery. With Score reps on, judge both saves as one play.",
+          "ms": 900,
+          "expect": {"state":"report"}
+        },
+        {
+          "caption": "Tap A for a clean double.",
+          "ms": 2100,
+          "tap": "A",
+          "move": {"keeper":[3,5]},
+          "expect": {"points":{"saves":1}}
+        }
+      ],
+      "choices": ["A","double","C"],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Miss",
+      "steps": [{"tap":"B"},{"ms":5100,"tap":"C","expect":{"points":{"saves":0}}}],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [{"tap":"B"},{"ms":4600,"expect":{"state":"reset"}},{"ms":4900,"expect":{"state":"reset"}}],
+      "choices": ["A","double","C","C","single"]
+    }
   ],
-  "memory": {"value":{"type":"integer","initial":1,"min":0,"max":3}}
+  "memory": {"play":{"type":"integer","initial":0,"min":0,"max":100,"public":true}},
+  "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}}
 }

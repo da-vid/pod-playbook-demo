@@ -26,7 +26,7 @@
     "scoring": "The board counts starts. The wait varies from half the selected maximum to the full wait.",
     "example": "With a four-second maximum, the start can come after two to four seconds. Green lasts one second.",
     "coaching": "Look for movement before the signal.",
-    "variation": "Choose coach control to wait for the entire group before arming the next start.",
+    "variation": "Choose coach control to wait for the entire group before arming the next start. For a football cadence, the quarterback calls a count through yellow. Leave on green even if it interrupts the count.",
     "equipment": "1–12 pods. No taps.",
     "adaptation": "The spacing is an example. Put the lights where everyone can see them."
   },

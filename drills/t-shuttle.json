@@ -2,16 +2,16 @@
   "version": 4,
   "name": "T Shuttle",
   "scope": "match",
-  "instructions": "Tap green at the junction, shuffle to the lit end, cross to the opposite end, then return through the junction. Tap yellow at home to score. Complete as many trips as you can.",
+  "instructions": "Tap green at the junction, shuffle to the lit end, cross to the opposite end, then return through the junction. Tap blue at home to score. Complete as many trips as you can.",
   "guide": {
     "summary": "Run up the stem of a T, shuffle to both ends in the order shown, then race home.",
     "players": "1 at a time, up to 12 taking turns",
     "objective": "Finish as many full T shuttles as you can before time runs out. Read the first end, change direction under control and turn to face home.",
-    "overview": "Move forward and tap green C lightly with your foot. Shuffle to the green end and tap it. Cross all the way to the other end, passing C without touching it.\n\nTap C on the way back, then turn and tap yellow A at home to score. If you skip a stop, the light waits for you.",
+    "overview": "Move forward and tap green C lightly with your foot. Shuffle to the green end and tap it. Cross all the way to the other end, passing C without touching it.\n\nTap C on the way back, then turn and tap blue A at home to score. If you skip a stop, the light waits for you.",
     "setup": "Place B, C and D across the front, 3 ft apart. Put A 4 ft behind C. Stand just behind and left of A, facing C.",
     "equipment": "4 floor pods.",
-    "briefing": "Up to the middle, out to green, all the way across, middle again, then home to yellow.",
-    "example": "Tap C. B lights first. Tap B and start across. You reach for C out of habit, but D is still green. Keep going to D, tap it, then come back to tap C. Turn toward A and tap yellow to finish. You still earn the point.",
+    "briefing": "Up to the middle, out to green, all the way across, middle again, then home to blue.",
+    "example": "Tap C. B lights first. Tap B and start across. You reach for C out of habit, but D is still green. Keep going to D, tap it, then come back to tap C. Turn toward A and tap blue to finish. You still earn the point.",
     "scoring": "Each complete T earns 1 point. Most points wins. The clock defaults to 45 seconds. The first side is random unless you turn that option off. Compare last and fastest complete trips over the same course. The clock runs from the first green until the home tap.",
     "coaching": "Watch for an early turn at C on the way across. Cue “Far end first, middle on the way back.”",
     "variation": "Turn off Random first side to learn the route starting left. Turn it on to test the first step.",
@@ -83,8 +83,8 @@
       "on": [{"event":"tap","when":"=pod == 'C'","feedback":"correct","go":"home"}]
     },
     "home": {
-      "instruction": "Turn to face home. Tap yellow for one point.",
-      "lights": [{"pods":"A","color":"attention"}],
+      "instruction": "Turn to face home. Tap blue for one point.",
+      "lights": [{"pods":"A","color":"instruction"}],
       "on": [{"event":"tap","when":"=pod == 'A'","record":"correct","points":1,"go":"forward","rep":"finish"}]
     }
   },
@@ -130,8 +130,8 @@
           "ms": 1400,
           "move": {"runner":[5.5,4.25]},
           "tap": "C",
-          "caption": "Shuffle back to tap C. Turn to face yellow A before moving home.",
-          "expect": {"state":"home","lit":["A"],"colors":{"A":"#FFBF00"},"points":{"player":0}}
+          "caption": "Shuffle back to tap C. Turn to face blue A before moving home.",
+          "expect": {"state":"home","lit":["A"],"colors":{"A":"#0000FF"},"points":{"player":0}}
         },
         {
           "ms": 1800,

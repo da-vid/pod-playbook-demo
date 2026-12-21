@@ -26,7 +26,7 @@
     "equipment": "4 floor pods and a controller.",
     "briefing": "Tap the first green with your foot. Cut along the row to a different green and tap it. Tap blue at home to finish the rep.",
     "example": "B lights first, then D across the row. After both taps, turn back to blue A. That’s one complete trip.",
-    "scoring": "Try five reps each. In a fixed set, the lowest average time wins. In a timed match, win by finishing the most reps. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Restarting discards the unfinished rep.",
+    "scoring": "In fixed sets everyone gets the same mix in shuffled order. Lowest average wins. In timed practice, complete as many trips as possible. A restart repeats the route.",
     "coaching": "Watch the head as the first foot lands. Look along the row early enough to turn without a stutter step.",
     "variation": "Compare a shuffle along the row with a crossover step.",
     "adaptation": "Widen the row to make the second cut longer. Leave the approach unchanged."
@@ -149,7 +149,8 @@
     "repSet": {
       "fixed": "=setting.fixedReps",
       "count": "=setting.reps",
-      "home": "A"
+      "home": "A",
+      "routes": [["B","C","A"],["D","B","A"],["C","D","A"],["C","B","A"],["D","C","A"],["B","D","A"]]
     }
   },
   "start": "leg1",

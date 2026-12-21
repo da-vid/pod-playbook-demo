@@ -1,3 +1,4 @@
+import {fieldNames} from "./source-schema.js";
 import { check, fields, id, label, list } from "./checks.js?v=23";
 
 const choices = {
@@ -9,7 +10,7 @@ const lists=["designedFor","alsoFor","equipment","skills","audience"];
 
 export function validateTags(tags) {
   if (tags===undefined) return;
-  fields(tags,"tags",[...lists,...Object.keys(choices),"general"]);
+  fields(tags,"tags",fieldNames("tags"));
   if ("general" in tags) check(typeof tags.general==="boolean","tags.general","use true or false");
   check(!tags.general || !(tags.designedFor || tags.alsoFor),"tags","general games omit sport lists");
   const sports=new Set();
@@ -55,7 +56,7 @@ export function validateMap(layout) {
     const path="layout.markers."+name;
     id(name,path);
     check(!Object.hasOwn(positions,name),path,"marker and pod IDs must differ");
-    fields(m,path,["label","kind","at","face"]);
+    fields(m,path,fieldNames("marker"));
     label(m.label,path+".label");
     check(m.label.length<=50,path+".label","use up to 50 characters");
     check(["player","coach","waiting","ball","equipment"].includes(m.kind),path+".kind","unknown marker type");
@@ -69,7 +70,7 @@ export function validateMap(layout) {
   list(routes,"layout.routes",24);
   routes.forEach((r,i)=>{
     const path="layout.routes["+i+"]";
-    fields(r,path,["kind","from","to","via"]);
+    fields(r,path,fieldNames("route"));
     check(routeKinds.includes(r.kind),path+".kind","choose "+routeKinds.join(", "));
     const a=endpoint(layout,r.from,path+".from"), b=endpoint(layout,r.to,path+".to");
     check(a.join()!==b.join(),path,"start and end must differ");

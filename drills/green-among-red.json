@@ -26,7 +26,7 @@
     "equipment": "3 floor pods and a controller.",
     "briefing": "Scan the row, then tap green with your foot to finish the rep. Tap red and you lose that chance. The next row appears after a changing pause.",
     "example": "The middle is green. Tap B to finish the rep. Next time B is red and the left end is green. A tap on B costs you the chance to score on A.",
-    "scoring": "Try 30 seconds each. In a timed match, win by finishing the most reps. In a fixed set, the lowest average time wins. The rep clock runs from the first green to the last tap. Recovery time only counts against the match clock. Red taps don’t count toward the average.",
+    "scoring": "Take five attempts each. Most correct decisions wins. A red tap uses an attempt. Average time on correct taps breaks ties. Timed practice counts greens before the horn.",
     "coaching": "If players guess, slow the pace and ask them to call the side before moving.",
     "variation": "Have the player name the other two positions aloud before tapping green.",
     "adaptation": "Keep the middle within a step. Widen the two ends equally and increase Recovery time for a longer shuffle."
@@ -91,44 +91,17 @@
     "runner": "Player 1"
   },
   "settings": {
-    "fixedReps": {
-      "type": "boolean",
-      "label": "Fixed reps",
-      "default": false
-    },
-    "reps": {
-      "type": "integer",
-      "label": "Reps per player",
-      "min": 1,
-      "max": 30,
-      "default": 5
-    },
-    "seconds": {
-      "type": "integer",
-      "label": "Match length",
-      "unit": "s",
-      "min": 15,
-      "default": 30,
-      "max": 300
-    },
-    "resetMs": {
-      "type": "integer",
-      "label": "Recovery time",
-      "unit": "ms",
-      "min": 1200,
-      "max": 10000,
-      "default": 2400
-    }
+    "fixedReps": {"type":"boolean","label":"Fixed reps","default":true},
+    "reps": {"type":"integer","label":"Attempts per player","min":1,"max":30,"default":5},
+    "seconds": {"type":"integer","label":"Match length","unit":"s","min":15,"default":30,"max":300},
+    "resetMs": {"type":"integer","label":"Recovery time","unit":"ms","min":1200,"max":10000,"default":2400}
   },
   "match": {
     "before": "readySetGo",
     "durationSeconds": "=setting.seconds",
     "after": "finish",
     "tapFeedback": false,
-    "repSet": {
-      "fixed": "=setting.fixedReps",
-      "count": "=setting.reps"
-    }
+    "repSet": {"fixed":"=setting.fixedReps","count":"=setting.reps","accuracy":true}
   },
   "start": "wait",
   "states": {

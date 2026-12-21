@@ -2,9 +2,7 @@
   "version": 4,
   "name": "Keep Up",
   "scope": "lane",
-  "training": {
-    "type": "pace"
-  },
+  "training": {"type":"pace","defaults":{"lives":3}},
   "instructions": "Do one rep and tap green before it fades. Wait for the next green before starting again. A missed deadline costs a life.",
   "tags": {
     "general": true,
@@ -22,7 +20,7 @@
     "setup": "Everyone starts facing their own pod. Pick a repeatable task and choose enough time for a comfortable first rep.",
     "briefing": "Do one rep and tap green before it fades. Wait for the next green before starting again. A missed deadline costs a life.",
     "overview": "Do one rep and tap green before it fades. Wait for the next green before starting again. A missed deadline costs a life. Each successful round earns one point. Play ends when everyone runs out of lives or reaches the round limit. Most points wins.",
-    "scoring": "Each successful round earns one point. Play ends when everyone runs out of lives or reaches the round limit. Most points wins.",
+    "scoring": "Start with three lives. Each successful round earns one point. Play ends when everyone runs out of lives or reaches the round limit. Most points wins.",
     "example": "Start with six seconds and take off a quarter second each round. The second rep allows 5.75 seconds. The window never drops below one second.",
     "coaching": "A yellow then red flash marks a miss. The next rep starts after a 0.3-second reset. Only players still in the game get green.",
     "variation": "Try three lives. For a fixed deadline, set the decrease to zero and keep playing after misses.",

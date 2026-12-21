@@ -1,3 +1,4 @@
+import {fieldNames} from "./source-schema.js";
 import { check, fields, integer, list, id } from "./checks.js";
 import { participantName } from "./roster.js";
 
@@ -27,10 +28,10 @@ function lastTurn(players,rounds) {
 export function validatePractice(d,validate) {
   const p=d.practice;
   if (p===undefined) return;
-  fields(p,"practice",["maxPlayers","partners","kind","startPod","variants","rotation","metric","group"]);
+  fields(p,"practice",fieldNames("practice"));
   if("group" in p){
     fields(p,"practice",["group","maxPlayers"]);
-    fields(p.group,"practice.group",["min","default","setting"]);
+    fields(p.group,"practice.group",fieldNames("group"));
     check(d.scope==="match" && Object.keys(d.rows).length===1,"practice.group","use one shared score");
     integer(p.maxPlayers,"practice.maxPlayers",1,12);
     integer(p.group.min,"practice.group.min",1,p.maxPlayers);
@@ -54,7 +55,7 @@ export function validatePractice(d,validate) {
     list(p.variants,"practice.variants",11);
     for(const [i,v] of p.variants.entries()) {
       const path="practice.variants["+i+"]";
-      fields(v,path,["layout","lanes","rows","guide","instructions","scenarios","illustration","constants","parallel","timers","zones","initialOwners","states","derive","memory"]);
+      fields(v,path,fieldNames("variant"));
       if("guide" in v) fields(v.guide,path+".guide");
       if("parallel" in v) check(v.parallel===true && d.scope==="match" && !p.rotation && !p.partners &&
         defaultPlayers(d)===1 && d.lanes.length===1 && v.lanes?.[0]?.pods?.join()===d.lanes[0].pods.join(),
@@ -66,7 +67,7 @@ export function validatePractice(d,validate) {
     d.scoreboard.show.length===0 && Object.hasOwn(d.scoreboard.extra ?? {},p.metric) &&
     d.scoreboard.extra[p.metric].startsWith("$memory."),"practice.metric","choose a public numeric counter");
   if ("rotation" in p) {
-    fields(p.rotation,"practice.rotation",["rounds","starts"]);
+    fields(p.rotation,"practice.rotation",fieldNames("rotation"));
     const {rounds}=p.rotation;
     if (typeof rounds==="string") {
       const spec=d.settings?.[rounds.slice("$settings.".length)];

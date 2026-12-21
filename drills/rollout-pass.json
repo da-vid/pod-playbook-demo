@@ -2,7 +2,7 @@
   "version": 4,
   "name": "Rollout Pass",
   "scope": "match",
-  "instructions": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. After the play agree on the result, then tap green C for a catch on the right route or red D otherwise. Return the ball and reset.",
+  "instructions": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. Return the ball and reset before tapping E again. Practice counts calls.",
   "tags": {
     "designedFor": ["Flag Football"],
     "skills": ["Quarterback","Wide Receiver","Passing","Reading coverage"],
@@ -13,15 +13,15 @@
   },
   "practice": {"maxPlayers":2,"partners":true},
   "guide": {
-    "summary": "Outdoor partners roll out and read the safety together. Complete the short pass or go deep for a bonus.",
+    "summary": "Outdoor partners roll out and read the safety together. Complete the short pass or go deep.",
     "players": "2 partners, one quarterback and one receiver",
     "objective": "Read the safety after the rollout. Complete the right pass and beat your shared score.",
     "setup": "On a 30 × 42 ft field, make a row 12 ft from the bottom. Center E. Space the pods 5 ft apart. From left to right, use A, C, E, D, B. QB starts with the ball 4 ft behind E facing upfield. Stay behind the row during the rollout. Receiver faces the QB on the centerline 13 ft beyond E. Agree on a deep spot 9 ft farther upfield with 8 ft left to stop.",
     "equipment": "Five floor pods and one football.",
-    "overview": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. After the play agree on the result, then tap green C for a catch on the right route or red D otherwise. Return the ball and reset.",
-    "briefing": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. After the play agree on the result, then tap green C for a catch on the right route or red D otherwise. Return the ball and reset.",
-    "example": "Roll left. A turns green. Call Go. The receiver runs deep and catches the pass. Report C for two.",
-    "scoring": "A short completion earns 1 and a deep completion earns 2. A drop or wrong route earns zero. The partners judge the catch and route.",
+    "overview": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. Return the ball and reset before tapping E again.",
+    "briefing": "QB taps blue E when both are ready. Roll toward white. When it changes, call Sit on red for a short catch or Go on green for a deep pass. Throw in rhythm. Return the ball and reset before tapping E again.",
+    "example": "Roll left. A turns green. Call Go. The receiver runs deep and catches the pass.",
+    "scoring": "Practice counts calls. With Score reps on, agree on the result and give green C a light foot tap for a catch on the called route (+1) or red D for a miss or wrong route (0).",
     "coaching": "Keep the ball ready throughout the rollout. The receiver reacts to the spoken call.",
     "variation": "Swap roles between sets. Adjust when coverage appears.",
     "adaptation": "Increase the route depth outdoors as throwing range allows. Keep the reporting pods behind the throwing lane."
@@ -56,9 +56,17 @@
   "rows": {"pair":"Partners"},
   "settings": {
     "plays": {"type":"integer","label":"Plays","min":2,"max":24,"default":8},
-    "revealMs": {"label":"Show coverage after","type":"integer","min":1000,"max":3000,"default":1800,"unit":"ms"}
+    "revealMs": {
+      "label": "Show coverage after",
+      "type": "integer",
+      "min": 1000,
+      "max": 3000,
+      "default": 1800,
+      "unit": "ms"
+    },
+    "scoreReps": {"type":"boolean","label":"Score reps","default":false}
   },
-  "match": {"after":"finish"},
+  "match": {"after":"finish","grading":{"enabled":"=setting.scoreReps","counter":"play"}},
   "presentation": {"progress":{"metric":"Play","total":"=setting.plays"}},
   "scoreboard": {"show":["points"],"extra":{"Play":"=play"}},
   "memory": {
@@ -77,34 +85,135 @@
       "instruction": "Roll toward white. Receiver waits for the call.",
       "lights": [{"pods":"=side","color":"emphasis"}],
       "enter": [{"pick":"side","from":["A","B"]}],
-      "after": [{"ms":"=setting.revealMs","go":"report"}]
+      "after": [{"ms":"=setting.revealMs","go":"=setting.scoreReps ? 'report' : 'route'"}]
     },
     "report": {
       "instruction": "Call Sit on red or Go on green. After the pass, report catch C or miss D.",
-      "lights": [{"pods":"=side","color":"=value == 2 ? 'target' : 'avoid'","effect":"steady"},{"pods":"C","color":"target"},{"pods":"D","color":"avoid"}],
-      "on": [
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'C'","record":"correct","points":"=value"},
-        {"event":"tap","go":"=play >= setting.plays ? end : 'ready'","when":"=pod == 'D'","record":"wrong"}
+      "lights": [
+        {"pods":"=side","color":"=value == 2 ? 'target' : 'avoid'","effect":"steady"},
+        {"pods":"C","color":"target"},
+        {"pods":"D","color":"avoid"}
       ],
-      "draw": [{"from":["deep","short"],"as":["call"]}],
-      "enter": [{"set":"value","value":"=draw.call == 'deep' ? 2 : 1"}]
+      "on": [
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : 'ready'",
+          "when": "=pod == 'C'",
+          "record": "correct",
+          "points": 1
+        },
+        {
+          "event": "tap",
+          "go": "=play >= setting.plays ? end : 'ready'",
+          "when": "=pod == 'D'",
+          "record": "wrong"
+        }
+      ],
+      "draw": [{"from":["deep","short"],"as":["call"],"counts":[1,1]}],
+      "enter": [
+        {
+          "set": "value",
+          "value": "=draw.call == 'deep' && (play < setting.plays || play % 2 == 0) ? 2 : 1"
+        }
+      ]
+    },
+    "route": {
+      "instruction": "Call Sit on red or Go on green. Throw and reset together.",
+      "draw": [{"from":["deep","short"],"as":["call"],"counts":[1,1]}],
+      "enter": [
+        {
+          "set": "value",
+          "value": "=draw.call == 'deep' && (play < setting.plays || play % 2 == 0) ? 2 : 1"
+        }
+      ],
+      "lights": [{"pods":"=side","color":"=value == 2 ? 'target' : 'avoid'","effect":"steady"}],
+      "after": [{"ms":4000,"go":"=play >= setting.plays ? end : 'ready'"}]
     }
   },
   "scenarios": [
     {
-      "name": "Roll left and throw deep",
+      "name": "Practice",
       "demo": true,
       "steps": [
         {"caption":"Both players are ready.","ms":0,"expect":{"lit":["E"]}},
-        {"caption":"Tap E. Roll left.","ms":900,"tap":"E","move":{"qb":[15,31],"ball":[16,31]},"expect":{"lit":["A"]}},
-        {"caption":"A turns green. Call Go.","ms":1800,"move":{"qb":[5,32],"ball":[6,32]},"expect":{"state":"report"}},
+        {
+          "caption": "Tap E. Roll left.",
+          "ms": 900,
+          "tap": "E",
+          "move": {"qb":[15,31],"ball":[16,31]},
+          "expect": {"lit":["A"]}
+        },
+        {
+          "caption": "A turns green. Call Go.",
+          "ms": 1800,
+          "move": {"qb":[5,32],"ball":[6,32]},
+          "expect": {"state":"route","lit":["A"]}
+        },
         {"caption":"Throw to the deep spot.","ms":1800,"move":{"wr":[15,8],"ball":[10,18]}},
-        {"caption":"The receiver secures the pass.","ms":700,"move":{"ball":[16,8]},"expect":{"points":{"pair":0}}},
-        {"caption":"Agree it was a catch and report C.","ms":1700,"tap":"C","move":{"qb":[10,31]},"expect":{"points":{"pair":2}}}
+        {
+          "caption": "The receiver secures the pass.",
+          "ms": 700,
+          "move": {"ball":[16,8]},
+          "expect": {"points":{"pair":0}}
+        },
+        {
+          "ms": 1500,
+          "caption": "Return the ball before tapping blue for the next rep.",
+          "expect": {"state":"ready"}
+        }
       ],
       "choices": ["A","deep"]
     },
-    {"name":"Wrong route","steps":[{"tap":"E"},{"ms":4200,"tap":"D","expect":{"points":{"pair":0}}}]},
-    {"name":"Short completion","steps":[{"tap":"E"},{"ms":5000,"tap":"C","expect":{"points":{"pair":1}}}],"choices":["B","short"]}
+    {
+      "name": "Score reps",
+      "demo": true,
+      "steps": [
+        {"caption":"Both players are ready.","ms":0,"expect":{"lit":["E"]}},
+        {
+          "caption": "Tap E. Roll left.",
+          "ms": 900,
+          "tap": "E",
+          "move": {"qb":[15,31],"ball":[16,31]},
+          "expect": {"lit":["A"]}
+        },
+        {
+          "caption": "A turns green. Call Go.",
+          "ms": 1800,
+          "move": {"qb":[5,32],"ball":[6,32]},
+          "expect": {"state":"report"}
+        },
+        {"caption":"Throw to the deep spot.","ms":1800,"move":{"wr":[15,8],"ball":[10,18]}},
+        {
+          "caption": "The receiver secures the pass.",
+          "ms": 700,
+          "move": {"ball":[16,8]},
+          "expect": {"points":{"pair":0}}
+        },
+        {
+          "caption": "With Score reps on, tap C for the catch. Otherwise just reset at E.",
+          "ms": 1700,
+          "tap": "C",
+          "move": {"qb":[10,31]},
+          "expect": {"points":{"pair":1}}
+        }
+      ],
+      "choices": ["A","deep"],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Wrong route",
+      "steps": [{"tap":"E"},{"ms":4200,"tap":"D","expect":{"points":{"pair":0}}}],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Short completion",
+      "steps": [{"tap":"E"},{"ms":5000,"tap":"C","expect":{"points":{"pair":1}}}],
+      "choices": ["B","short"],
+      "settings": {"scoreReps":true}
+    },
+    {
+      "name": "Practice without scoring",
+      "steps": [{"tap":"E"},{"ms":1800,"expect":{"state":"route"}},{"ms":4000,"expect":{"state":"ready"}}]
+    }
   ]
 }

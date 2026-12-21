@@ -1,26 +1,44 @@
 import {sportPath} from "./sport-picker.js?v=85";
-import {button,make,dragShelf,collections} from "./coach-ui.js?v=92";
+import {button,make,dragShelf,collections} from "./coach-ui.js?v=93";
 
 const shortcuts=[
-  ["Agility","Agility & footwork","agility"],["Reaction","Reaction & decisions","reaction"],
-  ["Competition","Competitive games","competition"],["Training Tools","Training Tools","training","training"],
-  ["Memory","Memory","memory"],["Teamwork","Teamwork","teamwork"],["Fundamentals","Agility fundamentals","agility"]
+  ["Training Tools","Training Tools","training","training"],["Agility","Agility & footwork","agility"],["Reaction","Reaction & decisions","reaction"],
+  ["Competition","Competitive games","competition"],
+  ["Memory","Memory","memory"],["Teamwork","Teamwork","teamwork"]
 ];
 
 export function catalogGroups(rows){
   const shelves=collections(rows,{recent:()=>[],favorites:()=>[]});
-  const activities=[{title:"All drills",view:"all",art:"all"}];
+  const activities=[{title:"All drills",view:"all",art:"all"},{title:"Game Tools",view:"games",art:"game"}];
   for(const [title,name,art,view=name] of shortcuts){
     const group=shelves.find(g=>g.title===name);
     if(group)activities.push({title,view,art,ids:new Set(group.items.map(e=>e.id))});
   }
-  activities.splice(5,0,{title:"Game Tools",view:"games",art:"game"});
   const sports=[...new Set(rows.flatMap(e=>e.definition.tags?.designedFor??[]))].sort((a,b)=>{
     const priority=s=>["softball","soccer","flag football"].includes(s.toLowerCase())?0:1;
     return priority(a)-priority(b) || a.localeCompare(b);
   })
     .map(title=>({title,sport:title}));
   return {activities,sports};
+}
+
+// The roots share card identities. Recently played belongs only to Browse.
+export function catalogShelves(view,items,activity){
+  if(view==="directory"){
+    const byId=new Map(items.map(item=>[item.id,item]));
+    return [{title:"Favorites",items:activity.favorites().map(id=>byId.get(id)).filter(Boolean)}];
+  }
+  if(view==="browse")return collections(items,activity).filter(s=>s.title!=="Agility fundamentals");
+  if(view==="Agility & footwork")return [
+    {title:"Agility fundamentals",items:items.filter(item=>item.collection==="fundamentals")},
+    {title:"More agility & footwork",items:items.filter(item=>item.collection!=="fundamentals")}
+  ].filter(group=>group.items.length);
+  return null;
+}
+
+export function directoryCounts(items,collections,drafts){
+  return {collections,presets:items.filter(e=>e.preset).length,
+    saved:items.filter(e=>e.saved && !e.preset).length,drafts};
 }
 
 const artwork={

@@ -1,6 +1,6 @@
 {
   "version": 4,
-  "name": "Mirror and Pull",
+  "name": "Close on the Hip",
   "scope": "match",
   "instructions": "Start centered behind A and B. Face the front four pods. Shuffle to green in the near pair for 1 point. Close on the green hip ahead for 2 more. Use light foot taps. Stay off red. Settle over both feet and mime a flag pull. Red or a timeout ends the play. Return to center while dark. Beat your high score before time runs out.",
   "tags": {
@@ -12,7 +12,7 @@
   },
   "practice": {"maxPlayers":12,"startPod":"A"},
   "guide": {
-    "summary": "Mirror the runner’s first cut, then close on the exposed hip for a pretend flag pull.",
+    "summary": "Read the cut and close on the hip. The second tap marks your approach. For live pulls, try Flag Pull Alley.",
     "players": "1 defender at a time, up to 12 taking turns",
     "objective": "Stay square through a cut and arrive close enough to pull a flag without lunging.",
     "equipment": "6 floor pods. No flags or ball needed.",

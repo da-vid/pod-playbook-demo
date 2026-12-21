@@ -1,6 +1,6 @@
 import { pulsePeriod, screenBrightness } from "./feedback.js?v=79";
-import { createDrillRunner } from "./runner.js?v=81";
-import { courtView, publicView } from "./views.js?v=79";
+import { createDrillRunner } from "./runner.js?v=95";
+import { courtView, publicView } from "./views.js?v=95";
 import { sampleChoice } from "./random-draw.js";
 import { check } from "./checks.js?v=23";
 
@@ -84,9 +84,13 @@ function run(d,s,inspect) {
 }
 
 // Caller supplies a structurally validated definition. Runner validation does not recurse into playback.
-export function runScenarios(d,{inspect}={}) {
+export function runScenarios(d,{inspect,onFailure}={}) {
   return (d.scenarios ?? []).map((s,i)=>{
     try { return run(d,s,inspect); }
-    catch (e) { throw new Error("scenarios["+i+"] ("+s.name+"): "+e.message); }
+    catch (e) {
+      const message="scenarios["+i+"] ("+s.name+"): "+e.message;
+      if(!onFailure)throw new Error(message);
+      onFailure(message);
+    }
   });
 }

@@ -1,4 +1,5 @@
-import { createDrillRunner } from "./runner.js?v=81";
+import {setOrder} from "./fair-sets.js";
+import { createDrillRunner } from "./runner.js?v=95";
 import { pulse } from "./feedback.js?v=79";
 import { participantName } from "./roster.js";
 
@@ -53,9 +54,9 @@ export function createPracticeRunner(render,clock) {
         const best=Math.max(...eligible.map(r=>r.tool.order??-Infinity));
         leaders=eligible.filter(r=>r.tool.order===best).map(r=>r.id);
       }else if(frame.repGoal){
-        const finished=eligible.filter(s=>s.points===frame.repGoal);
-        const fastest=Math.min(...finished.map(s=>s.totalRepMs));
-        leaders=finished.filter(s=>s.totalRepMs===fastest).map(s=>s.id);
+        const finished=eligible.filter(s=>(frame.definition.match.repSet.accuracy?s.attempts:s.points)===frame.repGoal);
+        const best=finished.slice().sort(setOrder)[0];
+        leaders=finished.filter(s=>setOrder(s,best)===0).map(s=>s.id);
       }else{
         const best=Math.max(...eligible.map(s=>s.points));
         leaders=eligible.filter(s=>s.points===best).map(s=>s.id);
@@ -109,9 +110,11 @@ export function createPracticeRunner(render,clock) {
   return {
     load(next,values={},roster) {
       plan=next;
-      // With no player or coach inputs during play, a turn counter measures
-      // scheduled cues, not performance. Preserve turns without declaring ties.
-      cueOnly=!!plan.metric && Object.values(plan.definition.states).every(s=>!s.on);
+      // Practice and hands-free signals count reps even at a turn boundary.
+      // They do not award a win or tie for following the same number of cues.
+      const gradeKey=plan.definition.match.grading?.enabled.slice(10);
+      cueOnly=gradeKey ? !(values[gradeKey]??plan.definition.settings[gradeKey].default) :
+        !!plan.metric && Object.values(plan.definition.states).every(s=>!s.on);
       names=roster ?? Array.from({length:plan.players},(_,i)=>participantName(i,plan.kind));
       settings=plan.group?.setting ? {...values,[plan.group.setting]:plan.players} : values;
       completed=[];
