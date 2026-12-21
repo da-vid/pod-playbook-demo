@@ -1,0 +1,161 @@
+import {dragRows} from "./playlist-drag.js";
+import {pinEntry,playlistStore} from "./playlist-store.js";
+import {make,button} from "./coach-ui.js?v=86";
+
+export function playlistPanel({$,browse,show,play,showDialog}){
+  const store=playlistStore(undefined,bar);
+  const q=store.queue;
+  function bar(){
+    const size=q.list.items.length;
+    $("queue").hidden=!size || !!q.list.finished;
+    $("queue-count").textContent="Playlist · "+(q.list.cursor ? (q.index+1)+" of "+size : size+" "+(size===1?"activity":"activities"));
+    $("queue-go").textContent=q.list.cursor?"Continue →":"Start →";
+    $("pl-warning").textContent=store.warning;
+  }
+  function add(entry,control){
+    q.add(pinEntry(entry));
+    clearTimeout(control.feedback);
+    control.textContent="✓";
+    control.feedback=setTimeout(()=>control.textContent="+",900);
+    if(store.warning)$("notice").textContent=store.warning;
+  }
+  function open(){
+    show();
+    draw();
+  }
+  const dialog=$("pl-dialog"),input=$("pl-title");
+  $("pl-cancel").onclick=()=>dialog.close();
+  function ask(title,help,action,commit,name,copy){
+    $("pl-question").textContent=title;
+    $("pl-help").textContent=help;
+    $("pl-confirm").textContent=action;
+    $("pl-label").hidden=name===undefined;
+    input.value=name??"";
+    $("pl-copy").hidden=!copy;
+    $("pl-error").textContent="";
+    function submit(fn){
+      try{fn(input.value);}
+      catch(error){$("pl-error").textContent=error.message;return;}
+      dialog.close();
+      draw();
+    }
+    $("pl-form").onsubmit=e=>{e.preventDefault();submit(commit);};
+    $("pl-copy").onclick=()=>submit(copy);
+    showDialog("pl-dialog");
+    if(name!==undefined)input.select();
+    else $("pl-cancel").focus();
+  }
+  const host=$("pl-rows");
+  const cancelDrag=dragRows(host,move);
+  function move(from,to,buttons=false,releaseTop){
+    if(from===to || to<0 || to>=q.list.items.length)return;
+    const row=q.list.items[from];
+    q.move(row.id,to-from);
+    draw();
+    const next=host.children[to],handle=next.querySelector(".pl-grip");
+    if(buttons)handle.click();
+    handle.focus({preventScroll:true});
+    next.scrollIntoView({block:"nearest"});
+    $("pl-speak").textContent=row.name+" moved to position "+(to+1)+" of "+q.list.items.length;
+    if(!window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      const dy=releaseTop===undefined ? 0 : releaseTop-next.getBoundingClientRect().top;
+      next.animate([
+        {transform:"translateY("+dy+"px)",backgroundColor:"#d7efcc",borderRadius:"14px"},
+        {transform:"translateY(0)",backgroundColor:"transparent",borderRadius:"14px"}
+      ],{duration:320,easing:"cubic-bezier(.2,.8,.3,1)"});
+    }
+  }
+  function entry(row,i){
+    const line=make("li",undefined,"pl-row");
+    if(row.id===q.current.id)line.setAttribute("aria-current","step");
+    const pick=button("",()=>play(row.id),"pl-pick");
+    const title=make("span");
+    const n=row.options?.players;
+    const count=n && row.override && n+" "+(n===1?"participant":"participants");
+    title.append(make("strong",row.name),make("small",[row.preset,count,"Setup →"].filter(Boolean).join(" · ")));
+    pick.append(make("b",String(i+1)),title);
+    const moves=make("div",undefined,"pl-moves");
+    moves.hidden=true;
+    const grip=button("",()=>{
+      moves.hidden=!moves.hidden;
+      grip.setAttribute("aria-expanded",String(!moves.hidden));
+    },"pl-grip");
+    grip.append(make("span"));
+    grip.title="Drag to reorder or tap for move buttons";
+    grip.disabled=q.list.items.length===1;
+    grip.setAttribute("aria-label","Reorder "+(i+1)+" · "+row.name);
+    grip.setAttribute("aria-expanded","false");
+    grip.setAttribute("aria-describedby","c-pl-hint");
+    grip.onkeydown=e=>{
+      const to={ArrowUp:i-1,ArrowDown:i+1,Home:0,End:q.list.items.length-1}[e.key];
+      if(to===undefined)return;
+      e.preventDefault();
+      move(i,to);
+    };
+    const up=button("↑ Move up",()=>move(i,i-1,true),"pl-up");
+    const down=button("↓ Move down",()=>move(i,i+1,true),"pl-down");
+    up.disabled=i===0;
+    down.disabled=i===q.list.items.length-1;
+    moves.append(up,down);
+    const remove=button("×",()=>{q.remove(row.id);draw();},"pl-action pl-remove");
+    remove.setAttribute("aria-label","Remove "+(i+1)+" · "+row.name);
+    remove.title="Remove from playlist";
+    line.append(grip,pick,remove,moves);
+    return line;
+  }
+  function savedRow(saved){
+    const line=make("div",undefined,"pl-template");
+    function load(){
+      const select=()=>{store.load(saved.id);draw();window.scrollTo(0,0);};
+      if(q.list.items.length && q.list.dirty)ask("Replace current playlist?",
+        "Your unsaved changes will be lost. Saved playlists will stay as they are.","Replace",select);
+      else select();
+    }
+    const pick=button("",load,"pl-load");
+    pick.append(make("strong",saved.name),make("small",sizeLabel(saved.items.length)+" · Load →"));
+    const remove=button("×",()=>ask("Delete "+saved.name+"?",
+      "The current working copy will stay available.","Delete",()=>store.remove(saved.id)),"pl-action");
+    remove.setAttribute("aria-label","Delete saved playlist "+saved.name);
+    line.append(pick,remove);
+    return line;
+  }
+  const sizeLabel=n=>n+" "+(n===1?"activity":"activities");
+  const players=$("pl-players");
+  for(let n=1;n<=12;n++)players.add(new Option(n,n));
+  players.onchange=()=>{q.players(Number(players.value)||null);draw();};
+  function draw(){
+    cancelDrag();
+    players.value=q.list.players??"";
+    const {items,cursor,origin,dirty,finished}=q.list;
+    const saved=store.saved.find(s=>s.id===origin);
+    const n=items.length;
+    $("pl-name").textContent=saved?.name??(n?"Current playlist":"Build a playlist");
+    $("pl-position").textContent=[finished?"Finished":cursor?"Activity "+(q.index+1)+" of "+n:sizeLabel(n),
+      saved && dirty && "Edited"].filter(Boolean).join(" · ");
+    $("pl-hint").hidden=n<2;
+    $("pl-go").hidden=$("pl-save").hidden=$("pl-clear").hidden=!n;
+    $("pl-go").textContent=(cursor?"Continue":finished?"Restart":"Start")+" →";
+    $("pl-save").textContent=saved?"Save changes":"Save playlist";
+    $("pl-save").onclick=()=>ask(saved?"Save changes":"Save playlist",
+      saved?"Update the saved playlist or choose a new name for a copy.":"Reuse these activities and settings on this device.",
+      saved?"Update":"Save",name=>store.save(name,origin),saved?.name??"",saved && (name=>store.save(name)));
+    $("pl-rows").replaceChildren(...items.map(entry));
+    if(!n)$("pl-rows").append(make("li","Tap + on library cards to queue drills, tools or presets.","pl-hint"));
+    $("pl-saved").replaceChildren(...store.saved.map(savedRow));
+    if(!store.saved.length)$("pl-saved").append(make("p","Save a playlist to use it again. Changes during play stay in your working copy.","pl-hint"));
+  }
+  $("pl-clear").onclick=()=>ask("Clear this playlist?","Saved playlists will stay available.","Clear",()=>store.clear());
+  $("playlists-tab").onclick=$("queue-view").onclick=open;
+  $("pl-back").onclick=$("pl-add").onclick=browse;
+  $("queue-go").onclick=$("pl-go").onclick=()=>play(q.current.id);
+  function results(id){
+    const next=q.list.items[q.index+1];
+    $("pl-next").hidden=!id;
+    $("pl-next").textContent=next?"Next drill →":"Restart playlist";
+    $("pl-finish").hidden=!id || !!next;
+  }
+  $("pl-next").onclick=()=>play((q.list.items[q.index+1]??q.list.items[0]).id);
+  $("pl-finish").onclick=()=>{q.finish();browse();};
+  bar();
+  return {open,add,results,cancelDrag,queue:q};
+}

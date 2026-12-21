@@ -16,7 +16,7 @@ const categories = {
 
 // Navigation stays with the coach. Browsing, filtering and activating a
 // verified catalog are local to the library, including its personal copies.
-export function bindLibrary({$,starters,native,labels,activity,presets,openKit,open,isVisible,hasDraft,reopen}){
+export function bindLibrary({$,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen}){
   let rows=[],filter="browse";
   const controls=libraryControls($,list);
   function list() {
@@ -68,7 +68,7 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
             o.settings.seconds && o.settings.seconds+" s",o.settings.moveMs && o.settings.moveMs/1000+" s per light"];
           copy.append(make("span",info.filter(Boolean).join(" · "),"c-summary"));
         }
-        card.append(art,copy,make("span","→","c-arrow"));
+        card.append(art,copy);
       }else{
         art.innerHTML=cover(d);
         art.style.background=art.firstElementChild.style.background;
@@ -81,7 +81,7 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
         copy.append(make("strong",d.name),make("span",d.tags?.format ? [d.tags.skills?.[0],d.tags.format].filter(Boolean).join(" · ") : category+" · "+style));
         if (d.guide?.summary) copy.append(make("span",d.guide.summary,"c-summary"));
         if (entry.fresh && entry.notes) copy.append(make("span",entry.notes));
-        card.append(art,copy,make("span","→","c-arrow"));
+        card.append(art,copy);
       }
       if (saved) card.classList.add("c-saved");
       const star=iconButton(button("",()=>{
@@ -92,7 +92,11 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
       },"c-star"),"star","Favorite "+name,true);
       star.dataset.drill=entry.id;
       star.setAttribute("aria-pressed",String(activity.has(entry.id)));
-      box.append(card,star);
+      const plus=button("+",()=>add(entry,plus),"c-add");
+      plus.dataset.id=entry.id;
+      plus.title="Add to playlist";
+      plus.setAttribute("aria-label","Add "+name+" to playlist");
+      box.append(card,star,plus);
       if(quick)box.append(iconButton(button("",()=>{
         open(entry,true);
       },"c-quick"),"play","Quick setup "+name,true));
@@ -237,9 +241,9 @@ export function bindLibrary({$,starters,native,labels,activity,presets,openKit,o
   $("query").oninput=list;
   function chooseView(view){
     filter=view;
-    for(const tab of $("filters").children)tab.setAttribute("aria-pressed",tab.dataset.filter===view);
+    for(const tab of $("filters").querySelectorAll("[data-filter]"))tab.setAttribute("aria-pressed",tab.dataset.filter===view);
   }
-  for(const tab of $("filters").children)tab.onclick=()=>{chooseView(tab.dataset.filter);list();};
+  for(const tab of $("filters").querySelectorAll("[data-filter]"))tab.onclick=()=>{chooseView(tab.dataset.filter);list();};
 
   return {
     list,load,

@@ -1,16 +1,17 @@
 import {restartGesture} from "./coach-ui.js?v=86";
 
-// Keep only screen names and catalog IDs in browser history. Never replay a Start.
-export function coachHistory(history,base) {
+// Keep only route data and local occurrence IDs in browser history. Never replay a Start.
+export function coachHistory(history,base,activity=()=>undefined) {
   let current;
   function visit(screen,id,pods=false,force=false) {
-    const same=current?.screen===screen && current.id===id;
+    const entry=activity();
+    const same=current?.screen===screen && current.id===id && current.entry===entry;
     const replace=force || !current || same || ["live","gameplay"].includes(current.screen) ||
       (current.id==="draft" && screen==="detail" && id?.startsWith("saved-"));
     const trail=replace ? current?.trail ?? [] : [...current.trail,current.screen];
-    const query=screen==="classic" ? "?classic" : screen==="author" || id==="draft" ? "?drill=create"
+    const query=entry ? "" : screen==="classic" ? "?classic" : screen==="author" || id==="draft" ? "?drill=create"
       : id ? "?coach&drill="+encodeURIComponent(id) : "";
-    current={screen,id,pods,trail};
+    current={screen,id,pods,trail,entry};
     history[replace ? "replaceState" : "pushState"](current,"",base+query);
   }
   function back(screen) {
@@ -25,7 +26,7 @@ export function coachHistory(history,base) {
 // History entries for overlays must never restart or replace a session.
 export function coachOverlays($,openKit){
   const panels={more:"filter-panel",names:"name-panel",guide:"guide-panel"};
-  const dialogs=["devices","preset-panel",...Object.values(panels)];
+  const dialogs=["devices","preset-panel","pl-dialog",...Object.values(panels)];
   for (const [trigger,id] of Object.entries(panels)) $(trigger).onclick=()=>showDialog(id);
   let closingDialog=false;
   function showDialog(id,remember=true) {

@@ -316,7 +316,7 @@ export function gameController({$,session,kit,labels,virtual,activity,presets,ch
     resumeAfterExit(){if(g?.phase==="paused")send("resume");},
     canReplay(){return c.mode!=="pods" || form.config(form.read(false)).labels.join("")===c.labels.join("");},
     preview(){return form.config(form.read(false));},
-    read(){return form.read();},
+    read(report=true){return form.read(report);},
     sync(){form?.update();},
     event(p){if(g && c.mode==="pods" && !virtual())radio.event(p);}
   };

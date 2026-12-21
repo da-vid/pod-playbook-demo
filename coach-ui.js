@@ -1,6 +1,7 @@
 // Shared line icons. All paths are local constants. Button names remain available
 // when the compact toolbar hides its text.
 export const paths={
+  list:"M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1",
   pause:"M7 5v14M17 5v14",
   stop:"M5 5h14v14H5z",
   play:"M6 4l13 8-13 8z",

@@ -1,0 +1,115 @@
+import {playlist} from "./playlists.js";
+import {parseDraft} from "./drill-drafts.js?v=81";
+import {sourceFor} from "./engine/plan-source.js";
+import {catalog} from "./game-settings.js?v=83";
+
+export function pinEntry(entry){
+  const {preset}=entry,base=entry.base??entry;
+  return {sourceId:base.id,name:base.definition.name,revision:base.revisionId,
+    source:base.tool ? undefined : JSON.stringify(sourceFor(base.definition)),
+    preset:preset?.name,options:structuredClone(preset?.options),override:!!preset};
+}
+export function resolveEntry(row){
+  if(typeof row.source==="string")return {id:row.sourceId,definition:parseDraft(row.source)};
+  const tool=catalog.find(t=>t.id===row.sourceId);
+  if(!tool)throw Error("This activity is unavailable.");
+  return tool;
+}
+
+// A single atomic write keeps the list and its pinned sources together.
+// Reusing a drill across lists costs only another settings record.
+const key="pod-playbook.playlists.v1";
+function encode(working,saved){
+  const pool=new Map();
+  function pack(list){
+    return {...list,items:list.items.map(row=>{
+      if(!row.source)return row;
+      if(!pool.has(row.source))pool.set(row.source,pool.size);
+      return {...row,source:pool.get(row.source)};
+    })};
+  }
+  return JSON.stringify({working:pack(working),saved:saved.map(pack),sources:[...pool.keys()]});
+}
+const record=x=>x!==null && typeof x==="object" && !Array.isArray(x);
+function decode(raw){
+  const {working,saved,sources}=JSON.parse(raw);
+  if(!Array.isArray(sources) || !Array.isArray(saved))throw Error();
+  for(const list of [working,...saved]){
+    const ids=new Set();
+    if(!Array.isArray(list.items) || (list.players!=null &&
+      (!Number.isInteger(list.players)||list.players<1||list.players>12)))throw Error();
+    for(const row of list.items){
+      if(typeof row.id!=="string" || ids.has(row.id) || typeof row.name!=="string" ||
+        typeof row.sourceId!=="string")throw Error();
+      if(row.options!==undefined && (!record(row.options) || !record(row.options.settings)))throw Error();
+      ids.add(row.id);
+      if(row.source===undefined)continue;
+      if(!Number.isInteger(row.source) || typeof sources[row.source]!=="string")throw Error();
+      row.source=sources[row.source];
+    }
+    if(!ids.has(list.cursor))delete list.cursor;
+  }
+  if(saved.some(s=>typeof s.name!=="string" || typeof s.id!=="string"))throw Error();
+  return {working,saved};
+}
+
+export function playlistStore(storage,onChange=()=>{}){
+  let working,saved=[],raw,warning="",blocked=false;
+  try{
+    storage??=globalThis.localStorage;
+    raw=storage.getItem(key);
+    if(raw!==null)({working,saved}=decode(raw));
+  }catch{
+    blocked=true;
+    warning="Couldn’t open saved playlists. Changes will last only for this visit.";
+  }
+  const queue=playlist(working,persist);
+  function persist(){
+    if(!blocked)try{
+      if(storage.getItem(key)!==raw){
+        blocked=true;
+        warning="Playlists changed in another window. Changes here will last only for this visit.";
+      }else{
+        const next=encode(queue.list,saved);
+        storage.setItem(key,next);
+        raw=next;
+        warning="";
+      }
+    }catch{warning="Couldn’t save on this device. Changes will last only for this visit.";}
+    onChange();
+  }
+  function template(id){
+    const row=saved.find(s=>s.id===id);
+    if(!row)throw Error("Playlist unavailable.");
+    return row;
+  }
+  return {
+    queue,get saved(){return saved;},get warning(){return warning;},
+    save(title,id){
+      const name=title.trim();
+      if(!name || name.length>60)throw Error("Enter a name of up to 60 characters.");
+      if(!queue.list.items.length)throw Error("Add a drill first.");
+      if(saved.some(s=>s.id!==id && s.name.toLowerCase()===name.toLowerCase()))throw Error("Choose a different name or update the original.");
+      const copy={id:id??crypto.randomUUID(),name,players:queue.list.players,items:structuredClone(queue.list.items)};
+      if(id)Object.assign(template(id),copy);
+      else saved.push(copy);
+      queue.list.origin=copy.id;
+      queue.list.dirty=false;
+      persist();
+      return copy;
+    },
+    load(id){
+      const row=template(id);
+      queue.replace({origin:id,players:row.players,items:row.items.map(item=>({...structuredClone(item),id:crypto.randomUUID()}))});
+    },
+    clear(){queue.replace({items:[]});},
+    remove(id){
+      saved=saved.filter(s=>s.id!==id);
+      if(queue.list.origin===id){
+        delete queue.list.origin;
+        queue.list.dirty=true;
+      }
+      persist();
+    }
+  };
+}
