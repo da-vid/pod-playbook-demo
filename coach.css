@@ -328,6 +328,7 @@ html:has(dialog[open]) { overflow:hidden }
 /* Playbook setup and walkthrough share one floor and orientation. */
 #coach #c-instructions,#coach #c-rules,#coach #c-starting,#coach #c-scoring p { white-space:pre-line; line-height:1.62 }
 #coach #c-starting,#coach #c-rules,#coach #c-scoring p { color:#38574d; font-size:.95rem }
+#coach #c-variations { margin-top:.65rem }
 #coach .pb-map { container-type:inline-size; isolation:isolate }
 #coach .pb-map:before { display:none }
 #coach .pb-map .c-puck { width:clamp(36px,12cqw,55px); font-size:clamp(.68rem,3cqw,.83rem); z-index:1 }
@@ -412,7 +413,7 @@ html:has(dialog[open]) { overflow:hidden }
 #coach #c-name-fields input { min-height:42px; min-width:0; width:100%; padding:.55rem .7rem; background:white; border:1px solid #bfcdc2; border-radius:10px; color:var(--ink); font:inherit; font-weight:550 }
 #coach #c-name-fields label { flex:1 1 9rem; min-width:0 }
 #coach #c-practice p { font-size:.9rem; line-height:1.5; color:#36554a; margin:.65rem 0 }
-#coach #c-practice .practice-check { display:flex; align-items:center; gap:.5rem; margin-bottom:.45rem }
+#coach #c-practice .practice-check { display:flex; align-items:center; gap:.5rem; margin-block:.55rem }
 #coach .practice-check input { width:1.15rem; height:1.15rem; accent-color:#176b4d }
 #coach .c-edit-panel { margin:1rem 0; padding:.6rem 1rem; border:1px solid var(--edge); border-radius:14px; background:white }
 #coach .c-edit-panel summary { cursor:pointer; color:#245c48; font-weight:650; padding:.65rem 0 }
@@ -441,20 +442,26 @@ html:has(dialog[open]) { overflow:hidden }
 #c-colors[aria-pressed=true] + #c-swatches span::before { box-shadow:0 0 9px var(--swatch) }
 
 /* Keep the drill visible behind one focused task or the full coach guide. */
-#coach dialog.c-panel { padding:0 1.4rem 1.4rem; width:min(94vw,610px); overscroll-behavior:contain }
-#coach .c-panel form { background:#f7f9f5; padding:1.1rem 0; text-align:left; position:sticky; top:0; border-bottom:1px solid var(--edge); margin-bottom:1rem }
-#coach #c-filter-panel { padding-bottom:0 }
-#coach .c-panel .c-panel-actions { top:auto; bottom:0; border:0; border-top:1px solid var(--edge); margin:1.25rem 0 0 }
+/* A plain title needs an inset. Sticky header and footer rows carry their own. */
+#coach dialog.c-panel { padding:1rem 1.4rem; width:min(94vw,610px); overscroll-behavior:contain }
+#coach dialog.c-panel:has(>form.c-line:first-child) { padding-top:0 }
+#coach .c-panel > form.c-line:first-child { background:#f7f9f5; padding:.75rem 0; position:sticky; top:0; border-bottom:1px solid var(--edge); margin-bottom:.75rem }
+#coach :is(#c-filter-panel,#c-edit-live) { padding-bottom:0 }
+#coach .c-panel :is(.c-panel-actions,.c-edit-actions) {
+  position:sticky; bottom:0; margin:.75rem 0 0; padding:.75rem 0 calc(.875rem + var(--panel-safe-bottom,0px));
+  background:#f7f9f5; border-top:1px solid var(--edge)
+}
 #coach #c-filter-title+button { font:1.5rem/1 system-ui; padding:.3rem; width:44px }
 #coach #c-facets { display:grid; gap:.9rem; grid-template-columns:repeat(2,minmax(0,1fr)) }
 #coach #c-facets label { display:grid; gap:.3rem; min-width:0; font-size:.9rem; font-weight:650 }
-#coach .c-panel p { color:#36554a; line-height:1.65; white-space:pre-line }
+#coach .c-panel p { color:#36554a; line-height:1.45; white-space:pre-line }
+#coach #c-confirm p { margin-top:.5rem }
 #coach #c-guide-panel { width:min(94vw,680px) }
 #coach #c-notes h3 { margin:1.3rem 0 .3rem; font-size:1.08rem }
 #coach #c-notes h3:first-child { margin-top:0 }
 #coach #c-name-fields { margin:1rem 0 }
 #c-practice:has(.practice-controls label:not([hidden])) .c-roster { margin-top:.7rem }
-#c-settings>.c-link { margin-top:.9rem }
+#coach .c-duration + button { margin-top:.65rem }
 #coach #c-interval .c-setting { color:var(--ink); font-size:.94rem }
 #coach #c-interval strong { font-variant-numeric:tabular-nums; color:#176b4d }
 .c-roster { display:flex; align-items:center; gap:.8rem; font-size:.9rem; color:#36554a }
@@ -466,7 +473,7 @@ html:has(dialog[open]) { overflow:hidden }
 .c-duration>div { display:flex; justify-content:space-between; color:var(--muted); font-size:.83rem; font-weight:600 }
 @media(max-width:540px) {
   #coach dialog.c-panel { padding-inline:1rem }
-  #coach dialog.c-panel form { padding-block:.75rem; gap:.5rem }
+  #coach dialog.c-panel form { gap:.5rem }
   #coach dialog h2 { font-size:1.08rem }
   #coach dialog form button { padding:.55rem .8rem }
   #coach #c-name-fields input,#coach .c-setting input:not([type=checkbox]) { font-size:1rem }
@@ -597,7 +604,10 @@ html:has(dialog[open]) { overflow:hidden }
 #coach .c-setting input[type=text] {width:min(55%,19rem)}
 #coach #c-settings [hidden]{display:none}
 
-#coach #c-preset-panel { max-width:min(94vw,30rem); height:auto }
+#coach #c-preset-panel { max-width:min(94vw,30rem) }
+#coach #c-remember-row:not([hidden]) { display:flex; align-items:center; gap:.5rem; margin-top:.75rem }
+#coach #c-remember-row input { flex:none; margin:0 }
+#coach :is(#c-preset-error,#c-edit-note):not(:empty) { margin-top:.65rem }
 #coach #c-preset-delete { color:#9c3527 }
 #coach .c-custom-art { min-width:0; width:100%; background:#133f39 }
 #coach .c-custom-art[data-kind="quiz"] { background:linear-gradient(135deg,#32165b,#654182) }
@@ -645,9 +655,12 @@ html:has(dialog[open]) { overflow:hidden }
 #coach #c-tracking { font-size:.88rem; padding:.35rem .6rem; border:1px solid #acbfb2; background:#ffffff9c }
 #coach .c-end-options { display:grid; gap:.65rem }
 #coach #c-end { width:min(92vw,410px) }
-#coach #c-end-status { margin-top:0 }
+#coach #c-end-status { margin:.25rem 0 .75rem }
 #coach .c-end-options button { min-height:48px; overflow-wrap:anywhere }
-#coach .c-edit-actions { position:sticky; bottom:0; padding:.9rem 0; background:#f7f9f5; border-top:1px solid var(--edge) }
+#coach #c-edit-live :is(.c-duration,.c-setting) { padding-bottom:.5rem }
+#coach #c-edit-live .c-setting { padding-top:.5rem }
+#coach #c-edit-live .c-duration .c-setting { padding-bottom:0 }
+#coach #c-edit-setup { margin-top:.75rem; min-height:44px }
 #c-edit-fields>h2 { display:none }
 /* A regular drill uses the same form as a playlist / replay setup.
    Both sections remain siblings so one set of controls owns the settings. */

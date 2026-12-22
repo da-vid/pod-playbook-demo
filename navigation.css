@@ -190,7 +190,8 @@ html:has(#c-drawer[open]){overflow:hidden}
 @media(max-width:739px){
   #coach dialog:is(#c-vault,#c-filter-panel,#c-name-panel,#c-guide-panel,#c-devices,#c-preset-panel,#c-drawer,#c-edit-live,#c-end) {
     position:fixed; inset:auto 0 0; margin:0 auto; width:100%; max-width:100%;
-    max-height:94dvh; padding-bottom:calc(1rem + env(safe-area-inset-bottom));
+    --panel-safe-bottom:env(safe-area-inset-bottom);
+    max-height:94dvh; padding-bottom:calc(1rem + var(--panel-safe-bottom));
     border-radius:24px 24px 0 0
   }
   #coach dialog:is(#c-guide-panel,#c-devices) {height:93dvh}
@@ -198,6 +199,8 @@ html:has(#c-drawer[open]){overflow:hidden}
     padding-top:10px;background-image:linear-gradient(#bacbc3,#bacbc3);
     background-size:38px 4px;background-position:center 8px;background-repeat:no-repeat
   }
+  #coach dialog:is(#c-filter-panel,#c-edit-live) {padding-bottom:0}
+  #coach dialog#c-drawer {padding-top:1.125rem}
 }
 
 #coach #c-queue-slot:has(#c-queue[hidden]) {display:none}
