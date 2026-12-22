@@ -9,7 +9,7 @@ import { createDrillRunner } from "./engine/runner.js?v=97";
 import { durationSeconds } from "./engine/format-3.js?v=97";
 import { courtView, viewTime } from "./engine/views.js?v=97";
 import { parseDraft, readRevisions, saveRevision, describeState } from "./drill-drafts.js?v=97";
-import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=97";
+import { scoreDisplay, spectatorLink, timestamp } from "./score-display.js?v=98";
 import { createPodRun, guardPodClock, hardwareBlocker, placementRows } from "./pod-run.js?v=79";
 
 // Light effects are presentation only. Repainting the same activation must not restart its clock.

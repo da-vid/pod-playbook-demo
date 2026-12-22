@@ -532,11 +532,6 @@ html:has(dialog[open]) { overflow:hidden }
 #coach button.c-icon { display:inline-flex; align-items:center; justify-content:center; gap:.45em; min-width:44px; min-height:44px }
 .c-icon svg { width:1.25rem; height:1.25rem; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; stroke-linecap:round }
 #c-mute[aria-pressed=true] { background:#fff1dd; color:#873711 }
-@media(max-width:850px),(max-height:520px) {
-  #coach .ar-tools .c-icon span { display:none }
-  #coach .ar-tools .c-icon,#coach .ar-tools #c-audio button.c-icon { padding:0; width:44px; height:44px }
-  #coach .ar-tools,#coach .ar-tools #c-audio { gap:.25rem }
-}
 #c-list.explore { display:block }
 #c-list.explore section+section { margin-top:1rem }
 #c-list.explore h2 { margin:0; letter-spacing:-.035em }
@@ -551,11 +546,10 @@ html:has(dialog[open]) { overflow:hidden }
 .c-shelf { display:grid; grid-auto-columns:min(84%,21rem); grid-auto-flow:column; gap:1rem; overflow-x:auto; padding:.45rem .15rem .9rem; scroll-snap-type:x proximity; scrollbar-width:thin }
 .c-shelf.expanded { grid-auto-flow:row; grid-template-columns:repeat(auto-fill,minmax(min(100%,18rem),1fr)) }
 .c-tile { position:relative; min-width:0; scroll-snap-align:start }
-#coach .c-tile .c-card { width:100%; height:100%; grid-template-rows:auto 1fr }
+#coach .c-tile .c-card { width:100%; height:100%; grid-template-columns:minmax(0,1fr); grid-template-rows:auto 1fr }
 @media(max-width:625px){
   .c-shelf { gap:.7rem; grid-auto-columns:min(88%,21rem) }
-  #coach .c-tile .c-card { grid-template-columns:1fr; align-items:start }
-  .c-tile .c-art { height:auto; min-height:116px; aspect-ratio:2.4 }
+  #coach .c-tile .c-card { align-items:start }
   .c-tile .c-art svg { height:100% }
   .c-tile .c-count { left:.55rem; transform:none }
   .c-tile .c-arrow { bottom:1.2rem }
@@ -578,9 +572,6 @@ html:has(dialog[open]) { overflow:hidden }
 #c-restart { position:relative; overflow:hidden; user-select:none; -webkit-touch-callout:none; touch-action:manipulation }
 #c-restart.holding::after { content:""; position:absolute; inset:0; background:#6ddb88a0; transform-origin:left; animation:c-hold 1s linear forwards }
 @keyframes c-hold { from { transform:scaleX(0) } to { transform:scaleX(1) } }
-@media(max-width:380px) {
-  #coach .ar-tools :is(#c-final-project,#c-project) { display:none }
-}
 
 /* Keep the count and connection state legible within a phone-width header. */
 #coach .c-kit:has(small:not(:empty)) { display:grid; grid-template-columns:auto auto; column-gap:.55rem; row-gap:.12rem;

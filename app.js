@@ -5,9 +5,10 @@ import { starters } from "./starter-library.js?v=97";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { bindCoach } from "./coach.js?v=97";
+import { offerSpectatorWindow } from "./score-display.js?v=98";
+import { bindCoach } from "./coach.js?v=98";
 import { effectFrame } from "./pod-effects.js?v=79";
-import { bindRehearsal } from "./rehearsal.js?v=97";
+import { bindRehearsal } from "./rehearsal.js?v=98";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=91";
 import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=91";
 import { lowBattery } from "./pod-health.js";
@@ -59,7 +60,9 @@ const radio = podRadio(native, () => kit.savedIds);
 const supported = Boolean(radio.getDevices);
 if (native) {
   document.getElementById("browser-access").hidden = true;
-  document.querySelector("#spectate").hidden = true;
+}
+if (offerSpectatorWindow(native)) {
+  for (const button of document.querySelectorAll("[data-spectator-window]")) button.hidden=false;
 }
 try { autoToggle.checked = supported && localStorage.getItem(preference) === "on"; } catch {}
 let leaving = false;

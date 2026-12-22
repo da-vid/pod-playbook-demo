@@ -46,7 +46,7 @@
 #c-audio-options{flex-basis:100%;gap:1rem;padding:.75rem;background:#e4eee4;border-radius:12px}
 #c-audio-options label{display:flex;align-items:center;gap:.4rem}
 #coach #c-audio-options input{width:auto;accent-color:#245940}
-#coach #c-audio button{font-size:.88rem;padding:.55rem .78rem;min-height:42px}
+#coach #c-audio button{font-size:.88rem;padding:.55rem .78rem;min-height:44px}
 #coach #c-pause{background:#163e35;color:white}
 /* Let the toolbar, judge buttons and recovery messages take their natural
    height. The board and virtual court share all the remaining window space. */
@@ -94,17 +94,7 @@
 @media(max-width:759px), (max-height:550px) {
   #coach:has(:is(#c-live,#c-results):not([hidden])) { --gutter:clamp(6px,1dvh,10px) }
   #coach:has(:is(#c-live,#c-results):not([hidden])) .c-bar .c-line { min-height:48px }
-  #coach .ar-tools,#coach .ar-tools #c-audio { gap:.32rem }
-  #coach .ar-tools { position:relative }
-  #coach .ar-tools #c-audio-options {
-    position:absolute; inset:calc(100% + .35rem) 0 auto auto; z-index:3; width:min(100%,24rem);
-    max-height:64dvh; overflow:auto; box-shadow:0 8px 24px #09271d33; gap:.65rem;
-  }
-  #coach .ar-tools #c-audio { margin-left:0 }
-  #coach .ar-tools button,#coach .ar-tools #c-audio button {
-    padding:.45rem clamp(6px,1.9vw,12px); font-size:.84rem; min-height:44px; white-space:nowrap;
-  }
-  #coach .ar-tools #c-sound span,#coach .ar-tools #c-audio-status:empty { display:none }
+  #coach #c-audio-status:empty {display:none}
   #coach #c-live .c-actions { gap:.4rem }
   #coach #c-live .c-actions button { padding:.45rem .6rem; min-height:44px; font-size:.95rem }
   #coach #c-recovery { font-size:.88rem; line-height:1.3 }
@@ -121,9 +111,6 @@
   #coach .ar-rank { padding:.32em .45em; gap:.35em }
   #coach #c-live .ar-clock { font-size:min(6.5cqw,7dvh) }
   #coach #c-live .ar-grid { gap:1.5cqw }
-}
-@media(max-width:359px) {
-  #coach .ar-tools button,#coach .ar-tools #c-audio button { font-size:.78rem; padding-inline:.28rem }
 }
 @media(max-height:600px), (max-width:420px) and (max-height:650px) {
   #coach:has(:is(#c-live,#c-results):not([hidden])) .c-bar { display:none }
@@ -213,6 +200,10 @@
 .ar-seat .ar-time {color:var(--seat);font-weight:820;font-size:min(24cqw,12dvh);letter-spacing:-.05em}
 .ar-seat .ar-detail {margin:.25em 0 0;font-size:clamp(.8rem,7cqw,3.5dvh)}
 .ar-seat:only-child .ar-time {font-size:min(20cqw,24dvh)}
+#c-results .ar-lanes:has(>:nth-child(4):last-child) {grid-template-columns:repeat(2,minmax(0,1fr))}
+@container (min-width:600px) {
+  #c-results .ar-lanes:has(>:nth-child(4):last-child) {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 .ar-lanes:has(>:nth-child(7)){grid-template-columns:repeat(auto-fit,minmax(min(100%,max(8rem,21%)),1fr))}
 .ar-seat .ar-history {white-space:pre-wrap;max-height:9em;overflow:auto;font-variant-numeric:tabular-nums}
 .ar-lanes:has(>:nth-child(5)) .ar-seat {padding:.35em .2em}
@@ -255,7 +246,8 @@
   top:auto; display:flex; flex-direction:column-reverse; gap:.4rem;
 }
 #coach #c-live .ar-play {margin-top:0}
-#coach #c-live #c-calls {order:2;margin:var(--gutter) 0 0; justify-content:center}
+#coach #c-results .c-result-actions:not(:has(button:not([hidden]))) {display:none}
+#coach #c-results .c-result-actions,#coach #c-live #c-calls {order:2;margin:var(--gutter) 0 0; justify-content:center}
 #coach #c-live #c-calls button {max-width:22rem}
 #coach #c-final {margin-top:0}
 #coach #c-live .ar-tools {
@@ -269,7 +261,6 @@
   padding:4px 0; min-height:52px; border:0; border-radius:27px;
   font-size:.77rem; line-height:1.1; color:white; background:transparent
 }
-#coach #c-live .ar-tools button.c-icon span {display:inline}
 #coach #c-live .ar-tools #c-pause {background:#cbf58c;color:#123b30}
 #coach #c-live .ar-tools #c-stop {color:#ffbcaa}
 #coach #c-live .ar-tools button:hover:enabled {box-shadow:inset 0 0 0 2px #ffffff70}
@@ -277,8 +268,6 @@
 #coach .c-display-options {display:flex;align-items:center;flex-wrap:wrap;gap:.4rem;margin:.8rem 0}
 #coach #c-live-audio:has(#c-audio-options:not([hidden])) {flex-basis:100%}
 #coach #c-live-audio #c-audio-options {display:flex;gap:.7rem;align-items:flex-start}
-#coach #c-live-audio #c-audio-options label {flex-wrap:wrap}
-#coach #c-live-audio #c-audio-options input[type=range] {max-width:100%}
 #coach :is(#c-results,#c-gameplay) .ar-tools {
   width:fit-content; max-width:100%; align-self:center;
   margin-inline:auto; padding:4px; background:white; box-shadow:var(--island-shadow);
@@ -287,22 +276,40 @@
 #coach #c-gameplay .ar-tools {position:relative}
 #coach :is(#c-results,#c-gameplay) .ar-tools #c-audio {margin:0;gap:3px}
 #coach :is(#c-results,#c-gameplay) .ar-tools #c-audio-options {
-  position:absolute;inset:auto 0 calc(100% + 8px) auto; width:min(24rem,94vw);
-  max-height:65dvh; overflow:auto; z-index:5; box-shadow:var(--island-shadow)
+  position:absolute; inset:auto auto calc(100% + 8px) 50%; transform:translateX(-50%);
+  width:min(24rem,94vw); max-height:min(65dvh,100dvh - 7rem); overflow:auto;
+  z-index:5; box-shadow:var(--island-shadow); text-align:left
 }
 #coach :is(#c-results,#c-gameplay) .ar-tools button.c-icon {border-radius:20px}
-@media(max-width:739px),(max-height:550px){
-  #coach :is(#c-results,#c-gameplay) .ar-tools button.c-icon {width:44px;min-height:44px;padding:0}
-  #coach :is(#c-results,#c-gameplay) .ar-tools button.c-icon span {display:none}
+#coach #c-audio-options label {flex-wrap:wrap;max-width:100%}
+#coach #c-audio-options input[type=range] {max-width:100%}
+#coach #c-audio-options #c-audio-status {min-width:0}
+#coach #c-results .ar-tools {margin-top:var(--gutter)}
+/* Results and Game Tools use the same labeled touch targets as live play.
+   Extra playlist actions and score corrections have their own row. */
+@media(max-width:850px),(max-height:550px){
+  #coach :is(#c-results,#c-gameplay) .ar-tools {
+    width:min(100%,35rem); flex:none; padding:5px; gap:2px; border-radius:34px
+  }
+  #coach :is(#c-results,#c-gameplay) .ar-tools #c-audio {display:contents}
+  #coach :is(#c-results,#c-gameplay) .ar-tools button.c-icon {
+    flex:1 1 0; min-width:44px; min-height:52px; padding:4px 0; flex-direction:column;
+    gap:3px; border-radius:26px; border:0; font-size:clamp(.68rem,3vw,.78rem); line-height:1.1;
+  }
+  #coach :is(#c-results,#c-gameplay) .ar-tools :is(#c-game-project,#c-final-project,#c-again) {flex-grow:1.22}
+  #coach #c-results .ar-tools #c-again {border-radius:18px}
   #coach #c-live .ar-tools button.c-icon {font-size:clamp(.68rem,3vw,.78rem)}
-  #coach #c-results .ar-tools {margin-top:5px}
+  #coach #c-results .c-result-actions {gap:4px}
+  #coach #c-results .c-result-actions button {padding:.35rem .55rem;min-height:44px;font-size:.85rem}
+  #coach #c-results #c-final-undo {flex:0 1 10rem}
+  #coach #c-results .c-result-actions:has(#c-pl-next:not([hidden])) #c-final-undo {flex:1 1 auto}
 }
 @media(max-height:550px){
-  #coach #c-live .ar-tools {padding:2px}
-  #coach #c-live .ar-tools button.c-icon {min-height:44px;flex-direction:row;gap:6px}
-  #coach #c-live .ar-tools button.c-icon svg {width:17px;height:17px}
+  #coach :is(#c-live,#c-results,#c-gameplay) .ar-tools {padding:2px}
+  #coach :is(#c-live,#c-results,#c-gameplay) .ar-tools button.c-icon {min-height:44px;flex-direction:row;gap:5px}
+  #coach :is(#c-live,#c-results,#c-gameplay) .ar-tools button.c-icon svg {width:17px;height:17px}
   #coach #c-gameplay .gt-live-controls {gap:.15rem;padding-block:0}
 }
-@media(max-height:550px) and (max-width:520px){
-  #coach #c-live .ar-tools button.c-icon {flex-direction:column}
+@media(max-height:550px) and (max-width:560px){
+  #coach :is(#c-live,#c-results,#c-gameplay) .ar-tools button.c-icon {flex-direction:column;gap:2px}
 }

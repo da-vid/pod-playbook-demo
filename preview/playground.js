@@ -1,3 +1,4 @@
+import {offerSpectatorWindow} from "../score-display.js?v=98";
 import {sequence} from "../effects-playground.js?v=79";
 import {gallery} from "../engine/audition-cues.js?v=35";
 import {sampleCue} from "../engine/visual-cues.js?v=79";
@@ -280,6 +281,7 @@ function boards(){
   }
   return result;
 }
+$("spectator").hidden=!offerSpectatorWindow(location.protocol==="capacitor:");
 $("spectator").onclick=()=>{
   if(viewer && !viewer.closed && boards().length===2){viewer.focus();return;}
   viewer=window.open("","_blank","popup,width=1040,height=720");

@@ -8,7 +8,7 @@ import {drawCourt,showDrillDetails,showToolDetails,renderRoles,renderSettings} f
 import {bindLibrary} from "./coach-library.js?v=97";
 import {sessionLifecycle} from "./coach-session.js?v=86";
 import {catalog,gameMode} from "./game-settings.js?v=97";
-import {gameController} from "./game-controller.js?v=97";
+import {gameController} from "./game-controller.js?v=98";
 import {presetControls} from "./preset-controls.js?v=97";
 import { showConnectionBadge } from "./connection-status.js?v=79";
 import { iconButton, libraryActivity, rolesOf, countText, make, button } from "./coach-ui.js?v=97";
@@ -22,10 +22,10 @@ import { matchCue, sampleCue } from "./engine/visual-cues.js?v=79";
 import { createPracticeRunner } from "./engine/practice-runner.js?v=97";
 import { practiceControls } from "./coach-practice.js?v=97";
 import { courtView, resultText } from "./engine/views.js?v=97";
-import { animateLight } from "./rehearsal.js?v=97";
+import { animateLight } from "./rehearsal.js?v=98";
 import { bindCoachAuthor } from "./coach-author.js?v=97";
 import { createPodRun, hardwareBlocker, guardPodClock } from "./pod-run.js?v=86";
-import { spectatorLink, timestamp } from "./score-display.js?v=97";
+import { spectatorLink, timestamp } from "./score-display.js?v=98";
 import { planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=79";
 
 const demoKit = [..."ABCDEF"];
@@ -35,7 +35,6 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   const $ = id => root.querySelector("#c-"+id);
   if (native) {
     $("version").textContent="iPhone & iPad · Bluetooth trial";
-    $("project").hidden=$("final-project").hidden=true;
   }
   for (const [id,icon,name] of [
     ["restart","restart","Restart"],["adjust","controls","Settings"],["home","back","Browse"],
@@ -159,6 +158,8 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     if(!["live","gameplay"].includes(next))session.playing(false);
     if(next!=="live" && next!=="results" && next!=="gameplay") audio.reset();
     const toolbar=$(next).querySelector(".ar-tools");
+    // Keep the full accessible name when space is shared with game actions.
+    $("sound").querySelector("span").textContent=toolbar && next!=="live" ? "Sound" : "Sound settings";
     if(next==="live"){
       $("stop").before($("mute"));
       $("live-audio").append($("audio"));
@@ -230,7 +231,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
       }
     }
   });
-  const games=gameController({$,session,kit,labels,virtual:()=>demo,activity,presets,change,link,audio,mode:playMode,refresh,native,
+  const games=gameController({$,session,kit,labels,virtual:()=>demo,activity,presets,change,link,audio,mode:playMode,refresh,
     prepare(){
       stopLineup();
       stopPlacement();

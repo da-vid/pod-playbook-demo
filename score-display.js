@@ -74,6 +74,12 @@ export function scoreDisplay(root) {
   return { show, tick };
 }
 
+// An iPad requesting the desktop site can report the same browser identity as a Mac.
+export function offerSpectatorWindow(native, {userAgent,maxTouchPoints}=navigator) {
+  return !native && !/iPhone|iPad|iPod/.test(userAgent) &&
+    !(/Macintosh/.test(userAgent) && maxTouchPoints>1);
+}
+
 export function spectatorLink() {
   const feed = scoreboardFeed();
   const room = crypto.randomUUID();
@@ -90,7 +96,7 @@ export function spectatorLink() {
       channel = new BroadcastChannel(room);
       channel.onmessage = event => send(tool && event.data?.type==="ready" ? tool : feed.receive(event.data));
     }
-    popup = window.open("scoreboard.html?v=97#" + room, "_blank", "popup,width=1100,height=700");
+    popup = window.open("scoreboard.html?v=98#" + room, "_blank", "popup,width=1100,height=700");
     if (popup) popup.opener = null;
     return Boolean(popup);
   }

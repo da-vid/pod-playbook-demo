@@ -176,7 +176,7 @@ export function gameRadio(kit,c,send){
   };
 }
 
-export function gameController({$,session,kit,labels,virtual,activity,presets,change,link,audio,mode,prepare,changed,refresh,native}){
+export function gameController({$,session,kit,labels,virtual,activity,presets,change,link,audio,mode,prepare,changed,refresh}){
   let entry,form,g,c,radio,board,timer,seen,lastView,buttons,confirming=false;
   const live=$("gameplay"),actions=$("game-actions"),host=$("game-board");
   const pause=$("game-pause"),finish=$("game-finish"),undo=$("game-undo"),finalUndo=$("final-undo");
@@ -296,7 +296,6 @@ export function gameController({$,session,kit,labels,virtual,activity,presets,ch
   pause.onclick=()=>send(g.phase==="paused" || g.pausedAt!=null?"resume":"pause");
   finish.onclick=()=>{confirming=!confirming;render();};
   undo.onclick=finalUndo.onclick=()=>send("undo");
-  $("game-project").hidden=native;
   $("game-project").onclick=()=>{$("message").textContent=link.open()?"":"Allow pop-ups to open the spectator window.";};
   return {
     setup,stop,start,get active(){return !!g},

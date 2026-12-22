@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="scoreboard.css?v=85">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=97">
-  <link rel="stylesheet" href="game-tools.css?v=97">
+  <link rel="stylesheet" href="coach.css?v=98">
+  <link rel="stylesheet" href="game-tools.css?v=98">
   <link rel="stylesheet" href="playlists.css?v=97">
   <link rel="stylesheet" href="personal.css?v=92">
-  <link rel="stylesheet" href="navigation.css?v=97">
-  <script type="module" src="app.js?v=97"></script>
-  <link rel="stylesheet" href="arena.css?v=97">
+  <link rel="stylesheet" href="navigation.css?v=98">
+  <script type="module" src="app.js?v=98"></script>
+  <link rel="stylesheet" href="arena.css?v=98">
   <link rel="stylesheet" href="selects.css?v=85">
   <link rel="stylesheet" href="type.css?v=97">
 </head>
@@ -128,7 +128,7 @@
       </section>
       <div class="match-heading">
         <h2 id="match-title"></h2>
-        <button id="spectate" type="button">Open scoreboard <span aria-hidden="true">↗</span></button>
+        <button id="spectate" data-spectator-window hidden type="button">Open scoreboard <span aria-hidden="true">↗</span></button>
       </div>
       <p id="board-error" role="alert" hidden></p>
       <div class="rehearsal-grid">
@@ -533,7 +533,7 @@
             <button id="c-game-pause">Pause</button>
             <button id="c-game-finish">Finish</button>
             <button id="c-game-undo">Undo</button>
-            <button id="c-game-project">Spectator</button>
+            <button id="c-game-project" data-spectator-window hidden>Spectator</button>
           </div>
           <div class="gt-actions" id="c-game-actions"></div>
         </div>
@@ -642,11 +642,13 @@
         <div class="ar-tools">
           <button id="c-again" class="c-primary">Run again</button>
           <button id="c-adjust">Settings</button>
+          <button id="c-home">Back to library</button>
+          <button id="c-final-project" data-spectator-window hidden>Spectator ↗</button>
+        </div>
+        <div class="c-actions c-result-actions">
           <button id="c-pl-next" hidden>Next drill →</button>
           <button id="c-pl-finish" hidden>Finish playlist</button>
           <button id="c-final-undo" hidden>Undo</button>
-          <button id="c-home">Back to library</button>
-          <button id="c-final-project">Spectator ↗</button>
         </div>
         <p id="c-error" role="alert"></p>
         <div id="c-final"></div>
@@ -667,7 +669,7 @@
         <div class="c-line c-library-footer" id="c-about" hidden>
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build 8f4a752c</small>
+          <small id="c-version">Build 3f27b4af</small>
         </div>
       <p role="status" id="c-vault-note"></p>
     </dialog>
@@ -697,7 +699,7 @@
       <h2 id="c-edit-heading">Drill settings</h2>
       <div class="c-display-options">
           <button id="c-compact" aria-pressed="false">Compact</button>
-          <button id="c-project">Spectator ↗</button>
+          <button id="c-project" data-spectator-window hidden>Spectator ↗</button>
         <div id="c-live-audio"></div>
       </div>
       <p>Restarting resets the score and clock.</p>

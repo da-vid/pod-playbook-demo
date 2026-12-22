@@ -158,7 +158,8 @@ html:has(#c-drawer[open]){overflow:hidden}
 #coach .c-shelf-section h2 svg.n-recent {fill:none;stroke:#386458;stroke-width:2}
 #coach .c-tile .c-copy strong {font-size:1.16rem;letter-spacing:-.032em}
 #coach .c-tile .c-copy .c-summary {font-size:.9rem;line-height:1.42}
-#coach #c-list .c-tile .c-art {height:clamp(7.6rem,14vw,9rem)}
+/* Size artwork from the actual card, including full-width search results. */
+#coach #c-list .c-tile .c-art {width:100%;height:auto;aspect-ratio:320/140;min-height:7.6rem;max-height:12rem}
 #coach .c-show-all {min-height:44px}
 @media(max-width:600px){
   #coach .n-category {font-size:.82rem; padding:.4rem .55rem;gap:.2rem}

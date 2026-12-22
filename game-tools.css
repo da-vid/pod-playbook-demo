@@ -51,7 +51,9 @@
 @media(max-width:700px){
  .gt-grid:has(>:nth-child(5)) { --cols:2!important; --rows:4!important }
  .gt-adjust { gap:4px }
- #coach #c-gameplay .ar-tools button { padding-inline:.55rem }
+}
+@media(max-height:600px){
+ #c-gameplay {gap:.25rem}
 }
 @media(max-height:500px){
  #coach:has(#c-gameplay:not([hidden])) .c-bar { display:none }
@@ -92,13 +94,11 @@
   #coach #c-gameplay .gt-seat .gt-value:not(.gt-long){font-size:min(14dvh,20cqw)}
   #coach #c-game-board .gt-status { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:.3rem .65rem }
 }
-@media(min-width:580px) and (orientation:landscape) {
+@media(min-width:520px) and (orientation:landscape) {
   .gt-sim-controls { flex-direction:row; justify-content:center; flex-wrap:wrap }
 }
 @media(max-width:700px) {
   #coach .gt-line input,#coach .gt-line select {width:35%}
-  #coach #c-gameplay .ar-tools {gap:.3rem}
-  #coach #c-gameplay .ar-tools button {font-size:.85rem;padding-inline:.4rem}
 }
 @media(min-width:580px) and (orientation:landscape) {
   .gt-grid:has(>:nth-child(5)) { --cols:3!important; --rows:3!important }
