@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="game-tools.css?v=98">
   <link rel="stylesheet" href="playlists.css?v=97">
   <link rel="stylesheet" href="personal.css?v=92">
-  <link rel="stylesheet" href="navigation.css?v=101">
-  <script type="module" src="app.js?v=100"></script>
+  <link rel="stylesheet" href="navigation.css?v=102">
+  <script type="module" src="app.js?v=102"></script>
   <link rel="stylesheet" href="arena.css?v=100">
   <link rel="stylesheet" href="selects.css?v=85">
   <link rel="stylesheet" href="type.css?v=97">
@@ -362,6 +362,7 @@
             <button id="c-bell" hidden aria-haspopup="dialog"></button><button id="c-vault-open" aria-haspopup="dialog"></button>
           </div>
         </div>
+        <button id="c-saved-sync" class="cloud-link" hidden aria-haspopup="dialog"></button>
         <div class="pb-find">
           <label id="c-include" hidden><input type="checkbox" id="c-general"> Include general-purpose drills</label>
           <div id="c-active"></div>
@@ -386,6 +387,7 @@
           <button class="c-link" id="c-pl-clear" hidden>New playlist</button>
         </div>
         <h1>Playlists</h1>
+        <button id="c-playlist-sync" class="cloud-link" hidden aria-haspopup="dialog"></button>
         <p id="c-pl-warning" role="alert"></p>
         <div class="pl-columns">
           <div id="c-pl-current">
@@ -675,7 +677,7 @@
         <div class="c-line c-library-footer" id="c-about" hidden>
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build 0d98e55e</small>
+          <small id="c-version">Build b5e66e2f</small>
         </div>
       <p role="status" id="c-vault-note"></p>
     </dialog>

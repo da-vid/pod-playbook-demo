@@ -39,18 +39,20 @@ export function quickLabel({settings:s,count,players,style}){
   return [patterns[s.mode],players>1 && (style==="turns"?players+" turns":"Head to head"),count+" pods",target].filter(Boolean).join(" · ");
 }
 
-// One small device record, never part of a shared library or drill source.
+// Signed-in coaches have their own private recent starts. Guests keep the local record.
 export function quickHistory(storage){
+  const lib=storage?.put && storage;
   const key="pod-playbook.quick.v1";
   let rows=[];
+  const current=()=>lib ? lib.get("quick","recent")?.value??[] : rows;
   try{
     storage??=globalThis.localStorage;
     const saved=JSON.parse(storage?.getItem(key)??"[]");
     if(Array.isArray(saved))rows=saved.filter(o=>o?.settings && Object.hasOwn(patterns,o.settings.mode)).slice(0,7);
   }catch{}
   return {
-    last:mode=>structuredClone(rows.find(o=>o.settings.mode===mode)),
-    recent:()=>structuredClone(rows.slice(0,3)),
+    last:mode=>structuredClone(current().find(o=>o.settings.mode===mode)),
+    recent:()=>structuredClone(current().slice(0,3)),
     record({players,count,layout,autoPods,style,settings},specs){
       const values={};
       for(const [k,s] of Object.entries(specs)){
@@ -61,11 +63,12 @@ export function quickHistory(storage){
       const item={players,count,layout,autoPods,style,settings:values};
       const id=JSON.stringify(item);
       const latest=new Set();
-      rows=[item,...rows.filter(o=>JSON.stringify(o)!==id)].filter((o,i)=>{
+      rows=[item,...current().filter(o=>JSON.stringify(o)!==id)].filter((o,i)=>{
         const keep=i<3 || !latest.has(o.settings.mode);
         latest.add(o.settings.mode);
         return keep;
       });
+      if(lib){lib.put("quick","recent",rows);return;}
       try{ storage?.setItem(key,JSON.stringify(rows)); }catch{}
     },
   };

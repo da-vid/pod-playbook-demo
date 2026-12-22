@@ -34,7 +34,7 @@ export function library(initial=[],commit=()=>{},clock=Date.now){
   function put(kind,id,value,{time,deleted=false,group,remember=true}={}){
     const old=get(kind,id);
     const keep=remember && ["drill","playlist","preset"].includes(kind);
-    const history=!old?[]:keep?[snapshot(old),...old.history].slice(0,50):old.history;
+    const history=!old || (deleted && kind==="draft")?[]:keep?[snapshot(old),...old.history].slice(0,50):old.history;
     const row={kind,id,value,version:uuid(),time:time??Math.max(clock(),(old?.time??0)+1),deleted,history,group};
     replace(row);
     return row;

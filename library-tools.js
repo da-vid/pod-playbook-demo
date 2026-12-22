@@ -1,3 +1,4 @@
+import {cloudPanel} from "./cloud-panel.js";
 import {savedRow} from "./library-navigation.js?v=100";
 import {bundle,inspectFile,restoreFile,byteLimit} from "./library-files.js?v=100";
 import {updatePlan,applyUpdates,undoUpdates,groupUpdates} from "./library-refresh.js?v=100";
@@ -6,7 +7,7 @@ import {expand,saveCollection} from "./library-collections.js?v=100";
 
 const title=e=>e.preset?.name??e.definition.name;
 const kind=e=>e.playlist?"Playlist":e.preset?"Preset":e.tool?"Game Tool":"Drill";
-export function libraryTools({$,lib,shelf,lists,activity,editor,show,dismiss}){
+export function libraryTools({$,cloud,lib,shelf,lists,activity,editor,show,dismiss}){
   const panel=$("vault"),body=$("vault-body"),note=$("vault-note");
   const text=t=>make("p",t,"lib-note");
   const action=(label,fn,style="")=>button(label,async()=>{
@@ -71,14 +72,16 @@ export function libraryTools({$,lib,shelf,lists,activity,editor,show,dismiss}){
       body.append(el);
     };
     lib.prune();
+    if(account)link("Account",account.label(),()=>account.open());
     link("Drill updates","Review saved setups or undo the last update.",()=>updates(home));
     link("Backup & transfer","Save a private backup or import a file.",files);
     link("Recently Deleted","Recover removed items for 30 days.",trash);
   }
   const when=r=>new Date(r.time).toLocaleString();
-  const caption=r=>r.value.name??r.value.definition?.name??r.id;
+  const caption=r=>r.kind==="draft"?editor.draftName(r):r.value.name??r.value.definition?.name??r.id;
   function description(r){
     const v=r.value;
+    if(r.kind==="draft")return (v.brief || v.reply || v.text).slice(0,240);
     if(r.kind==="drill")return [v.definition.instructions,v.definition.guide?.summary].filter(Boolean).join(" ");
     if(r.kind==="playlist")return v.items.map(e=>e.preset??e.name).join(" → ")||"Empty playlist";
     if(r.kind==="collection")return v.ids.length+" items";
@@ -219,7 +222,9 @@ export function libraryTools({$,lib,shelf,lists,activity,editor,show,dismiss}){
     if(!rows.length)body.append(text("Work in progress will appear here as you create a drill."));
     for(const row of rows){
       const resume=copy=>dismiss("vault",()=>editor.resumeDraft(row.id,copy));
-      body.append(line(action(editor.draftName(row),()=>resume(false),"lib-link"),action("Duplicate",()=>resume(true))));
+      const link=line(action(editor.draftName(row),()=>resume(false),"lib-link"),action("Duplicate",()=>resume(true)));
+      if(row.history.length)link.append(action("Version history",()=>versions(row,drafts)));
+      body.append(link);
     }
     body.append(action("Create with AI",()=>dismiss("vault",editor.open),"c-primary"));
   }
@@ -311,5 +316,6 @@ export function libraryTools({$,lib,shelf,lists,activity,editor,show,dismiss}){
       lib.remove("collection",row.id);collections();
     },()=>view(row)),"c-link"));
   }
-  return {home,updates,badge,collections,menu,view,drafts,sourcePresets};
+  const account=cloud && cloudPanel({cloud,lib,$,page,action,line,body,text,note,home,confirm});
+  return {syncStatus:account?.update,home,updates,badge,collections,menu,view,drafts,sourcePresets};
 }

@@ -61,7 +61,8 @@ export function bindCoachAuthor({personal,$,rows,connected,change,libraryTitle,l
     $("copy-prompt").disabled=!brief.value.trim() || (state.intent==="remix" && !session.remixSource(rows()));
     download.hidden=native || !guide || $("copy-prompt").disabled;
     $("retention").textContent=session.backedUp
-      ? "Drafts autosave privately on this device. Only paste information you want to share."
+      ? personal.owner ? "Drafts sync privately, including your instructions and pasted replies."
+        : "Drafts autosave privately on this device. Only paste information you want to share."
       : "Storage is unavailable. Save or copy your draft before reloading.";
   }
   function path() {
@@ -316,7 +317,7 @@ export function bindCoachAuthor({personal,$,rows,connected,change,libraryTitle,l
     const row={id:"saved-"+(saved.drillId ?? saved.id),revisionId:saved.id,savedAt:saved.savedAt,saved:true,
       definition:saved.definition,category:"My drill",style:new Date(saved.savedAt).toLocaleDateString()};
     select(row);
-    $("remove-status").textContent="Saved to My drills on this device.";
+    $("remove-status").textContent=personal.owner?"Saved to My drills.":"Saved to My drills on this device.";
     $("related").hidden=!saved.replaces || !updatePlan(personal,[row]).length;
   };
   function pendingEdits() {

@@ -258,3 +258,15 @@ html:has(#c-drawer[open]){overflow:hidden}
 @container (max-width:32rem) {
   #coach .q-recent {width:100%; justify-content:space-between}
 }
+
+/* Optional private library. Keep setup and play free of account controls. */
+#coach #c-library:not(.n-directory) #c-saved-sync{display:none}
+#coach button.cloud-link{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;background:transparent;color:#23624c;font-size:.9rem;border:none;padding:.4rem .3rem;margin:0 0 .55rem}
+#coach button.cloud-link::before{content:"";width:1.26rem;height:1.26rem;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%2323624c' stroke-width='1.9' stroke-linejoin='round'%3E%3Cpath d='M7 19a5 5 0 0 1-1-10 6.5 6.5 0 0 1 12.5 1A4.5 4.5 0 0 1 18 19Z'/%3E%3C/svg%3E")}
+#coach button.cloud-link[hidden]{display:none}
+main.cloud-form{display:grid;gap:1rem}
+#coach .cloud-form{display:grid;gap:1rem;margin-block:1rem}
+#coach .cloud-form label{display:block;text-align:left;font-weight:650}
+#coach .cloud-form [hidden]{display:none}
+#coach .cloud-form input{display:block;margin-top:.45rem;width:100%;min-width:0;font-size:1rem}
+#coach .cloud-email{overflow-wrap:anywhere}

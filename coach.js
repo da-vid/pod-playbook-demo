@@ -2,7 +2,7 @@ import {patterns} from "./engine/setting-options.js";
 import {quickBrief,quickExample,quickHistory} from "./quick-setup.js";
 import {variations} from "./starter-library.js?v=100";
 import {libraryNavigation,showFavorite} from "./library-navigation.js?v=100";
-import {libraryTools} from "./library-tools.js?v=100";
+import {libraryTools} from "./library-tools.js?v=102";
 import {resolveEntry} from "./playlist-store.js?v=100";
 import {entrySetup} from "./playlist-setup.js?v=100";
 import {playlistPanel} from "./playlist-panel.js?v=100";
@@ -13,7 +13,7 @@ import {catalog,gameMode} from "./game-settings.js?v=97";
 import {gameController} from "./game-controller.js?v=100";
 import {presetControls} from "./preset-controls.js?v=100";
 import { showConnectionBadge } from "./connection-status.js?v=79";
-import { iconButton, libraryActivity, rolesOf, countText, make, button } from "./coach-ui.js?v=100";
+import { iconButton, libraryActivity, rolesOf, countText, make, button } from "./coach-ui.js?v=102";
 import { arenaDisplay } from "./arena.js?v=100";
 import { coachAudio } from "./live-sound.js?v=100";
 import { kitColors } from "./placement-palette.js";
@@ -25,14 +25,14 @@ import { createPracticeRunner } from "./engine/practice-runner.js?v=100";
 import { practiceControls } from "./coach-practice.js?v=100";
 import { courtView, resultText } from "./engine/views.js?v=100";
 import { animateLight } from "./rehearsal.js?v=100";
-import { bindCoachAuthor } from "./coach-author.js?v=100";
+import { bindCoachAuthor } from "./coach-author.js?v=102";
 import { createPodRun, hardwareBlocker, guardPodClock } from "./pod-run.js?v=100";
 import { spectatorLink, timestamp } from "./score-display.js?v=100";
 import { planAssignments, validSettings, coachPreferences } from "./coach-setup.js?v=100";
 
 const demoKit = [..."ABCDEF"];
 
-export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,native=false}) {
+export function bindCoach({personal,cloud,kit,refresh,identify,panel,starters,leave,native=false}) {
   const root = document.getElementById("coach");
   const $ = id => root.querySelector("#c-"+id);
   if (native) {
@@ -47,7 +47,10 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
   ]) iconButton($(id),icon,name);
   iconButton($("vault-open"),"settings","Settings",true);
   iconButton($("bell"),"bell","Drill updates",true);
-  const prefs = coachPreferences();
+  const prefs = coachPreferences(personal.owner ? {
+    getItem:key=>personal.get("device",key)?.value??null,
+    setItem:(key,value)=>personal.put("device",key,value)
+  } : undefined);
   const link = spectatorLink();
   const anchor = document.createComment("pod panel");
   panel.before(anchor);
@@ -102,7 +105,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     iconButton($("compact"),small ? "expand":"compact",small ? "Expand" : "Compact");
     $("compact").setAttribute("aria-pressed",String(small));
   }
-  const quickRuns=quickHistory();
+  const quickRuns=quickHistory(personal.owner?personal:undefined);
   const nav=coachHistory(history,location.pathname,()=>playlistId);
   const sessionMode=$("session-mode");
   const modes=Object.fromEntries([...sessionMode.querySelectorAll("input")].map(input=>[input.value,input]));
@@ -343,7 +346,11 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
       if(quick)setup(activity.last(entry.id)?.pods!==false && !hardwareBlocker(current()));
     }
   });
-  const vault=libraryTools({$,lib:personal,shelf,lists,activity,editor,show:overlays.show,dismiss:overlays.dismiss});
+  const vault=libraryTools({$,cloud,lib:personal,shelf,lists,activity,editor,show:overlays.show,dismiss:overlays.dismiss});
+  cloud?.start(vault.syncStatus,async()=>{
+    if(screen==="library" || screen==="playlists")await shelf.load();
+    if(screen==="playlists")lists.refresh();
+  },()=>screen==="library" || screen==="playlists",()=>screen==="author");
   $("bell").onclick=$("related").onclick=()=>vault.updates();
   $("collections").onclick=vault.collections;
   $("drafts").onclick=vault.drafts;
@@ -353,6 +360,7 @@ export function bindCoach({personal,kit,refresh,identify,panel,starters,leave,na
     stopPlacement();
     link.hide();
     change("library",navigating);
+    if(cloud?.sync && personal.queue.pending())cloud.refresh();
     status();
     return shelf.load().then(()=>{if(screen==="library")shelf.returnToList();});
   }

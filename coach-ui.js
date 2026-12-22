@@ -58,13 +58,23 @@ export function libraryActivity(storage){
     return {
       has, favorites:()=>storage.list("favorite").map(r=>r.id),
       recent:()=>storage.list("recent").slice(0,10).map(r=>r.id),
-      last:id=>runs.get(id)??played.get(id),
+      last(id){
+        const prior=runs.get(id)??played.get(id);
+        const synced=storage.get("setup",id);
+        if(!synced || synced.deleted)return prior;
+        const options=structuredClone(synced.value);
+        if(prior?.pods!=null)options.pods=prior.pods;
+        if(["screen","simulate","pods"].includes(prior?.settings?.mode))options.settings.mode=prior.settings.mode;
+        return options;
+      },
       toggle(id){if(has(id))storage.remove("favorite",id);else storage.put("favorite",id,true);},
-      forget(id){storage.batch(()=>{storage.remove("favorite",id);storage.remove("recent",id);played.delete(id);runs.delete(id);record();});},
+      forget(id){storage.batch(()=>{storage.remove("favorite",id);storage.remove("recent",id);storage.remove("setup",id);played.delete(id);runs.delete(id);record();});},
       launch(id,options,source=id){
         storage.batch(()=>{
           storage.put("recent",id,true);
           if(!options)return;
+          storage.put("setup",id,structuredClone(options));
+          if(source!==id)storage.put("setup",source,structuredClone(options));
           played.set(id,structuredClone(options));
           if(source===id)runs.delete(source);else runs.set(source,structuredClone(options));
           record();

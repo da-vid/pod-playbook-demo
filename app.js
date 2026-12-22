@@ -1,12 +1,12 @@
-import {openPersonal} from "./library-db.js?v=100";
-const personal=await openPersonal(message=>document.getElementById("c-storage-warning").textContent=message);
+import {openLibrary} from "./cloud-session.js";
+import {cloudConfig} from "./cloud-config.js";
 import {prepare} from "./engine/format-4.js?v=100";
 import { starters } from "./starter-library.js?v=100";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
 import { offerSpectatorWindow } from "./score-display.js?v=100";
-import { bindCoach } from "./coach.js?v=100";
+import { bindCoach } from "./coach.js?v=102";
 import { effectFrame } from "./pod-effects.js?v=100";
 import { bindRehearsal } from "./rehearsal.js?v=100";
 import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=100";
@@ -15,6 +15,10 @@ import { lowBattery } from "./pod-health.js";
 import { bindSimulator } from "./drill-simulator.js?v=100";
 import { bindSoftball } from "./softball.js?v=100";
 
+const openedLibrary=await openLibrary(cloudConfig,message=>document.getElementById("c-storage-warning").textContent=message);
+// Otherwise the account recovery screen owns the page.
+if(openedLibrary)await startApp(openedLibrary);
+async function startApp({personal,cloud}){
 const connection = document.querySelector("#connection");
 const result = document.querySelector("#result");
 const status = document.querySelector("#status");
@@ -170,7 +174,7 @@ const rehearsal = bindRehearsal(document.querySelector("#rehearsal"), kit, refre
 
 const classicHome = document.querySelector("#classic-home");
 const openCoach = document.querySelector("#open-coach");
-const coach = bindCoach({personal,
+const coach = bindCoach({personal,cloud,
   kit, refresh, identify, panel:document.querySelector(".pod-kit"),
   starters, native,
   leave() {
@@ -639,3 +643,4 @@ window.addEventListener("popstate",({state:route})=>{
   }
   coach.restore(route);
 });
+}
