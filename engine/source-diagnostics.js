@@ -1,12 +1,12 @@
-import {actions,forms,trainingOptions,trainingPractice,trainingVariant,turnsPractice} from "./source-schema.js?v=97";
-import {trainingPlan} from "./training.js?v=97";
+import {actions,forms,trainingOptions,trainingPractice,trainingVariant,turnsPractice} from "./source-schema.js?v=100";
+import {trainingPlan} from "./training.js?v=100";
 
 const object=v=>v!==null && typeof v==="object" && !Array.isArray(v);
 const text=v=>typeof v==="string" && !!v.trim();
 const int=Number.isSafeInteger;
 const xy=v=>Array.isArray(v) && v.length===2 && v.every(Number.isFinite);
 const scalar=v=>text(v)||int(v)||typeof v==="boolean";
-const types={text,int,bool:v=>typeof v==="boolean",xy,endpoint:v=>text(v)||xy(v),
+const types={scalar,text,int,bool:v=>typeof v==="boolean",xy,endpoint:v=>text(v)||xy(v),
   choice:v=>text(v)||int(v),expr:v=>scalar(v)||Array.isArray(v)&&v.every(scalar)};
 const optionKeys=type=>typeof type==="string" && Object.hasOwn(trainingOptions,type)?trainingOptions[type]:[];
 const tips={
@@ -48,7 +48,8 @@ export function sourceIssues(d){
       if(!int(value)||value<spec.min||value>spec.max)
         report(path,"use an integer from "+spec.min+" to "+spec.max+" (got "+short(JSON.stringify(value))+")");
       else if(training && d.training?.score==="series" && key==="bestOf" && value%2===0)report(path,"use an odd number");
-    }else if(spec?.type==="boolean" && typeof value!=="boolean")report(path,"expected boolean");
+    }else if(spec?.type==="choice" && !spec.options?.some?.(o=>o?.value===value))report(path,"select a listed choice");
+    else if(spec?.type==="boolean" && typeof value!=="boolean")report(path,"expected boolean");
     else if(spec?.type==="text" && (typeof value!=="string"||value.length>60))report(path,"use up to 60 characters");
   }
   function fieldsFor(type,v,path){
@@ -71,6 +72,7 @@ export function sourceIssues(d){
       case "on":return "undoCall" in v?forms.undo:forms.on;
       case "memory":return v.type==="integer"?forms.integerMemory:v.type==="pod"?forms.podMemory:forms.listMemory;
       case "setting":{
+        if(v.type==="choice")return forms.choiceSetting;
         if(v.type==="boolean")return forms.booleanSetting;
         if(v.unit==="ms")return forms.msSetting;
         if(v.unit==="s")return forms.integerSetting;
@@ -153,7 +155,7 @@ export function sourceIssues(d){
     if(type==="setting"){
       if(v.type==="integer" && int(v.default))setting(v.default,path.slice("settings.".length),path+".default");
       if(v.type==="integer" && int(v.min) && int(v.max) && v.min>v.max)report(path+".max","must be at least min");
-      if(v.type!=="integer" && v.type!=="boolean")report(path+".type","use integer or boolean");
+      if(!["integer","boolean","choice"].includes(v.type))report(path+".type","use integer, boolean or choice");
     }
     if(type==="memory" && !["pod","integer","pods","colors"].includes(v.type))report(path+".type","use pod, integer, pods or colors");
     if(type==="marker" && !["ball","equipment"].includes(v.kind) && !("face" in v))report(path+".face","give this marker a facing direction");

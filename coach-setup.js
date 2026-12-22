@@ -1,3 +1,4 @@
+import {quickProblem} from "./engine/setting-options.js";
 // A missing role keeps its letter. Suggestions never silently reassign a physical position.
 export function planAssignments(roles, connected, previous = {}) {
   const claimed = new Set();
@@ -16,9 +17,11 @@ export function planAssignments(roles, connected, previous = {}) {
 }
 
 export function validSettings(specs, settings) {
+  if(!settings || typeof settings!=="object")return false;
+  if(specs.mode?.type==="choice" && specs.timeoutMs && specs.homeColor && quickProblem(settings))return false;
   if(specs.bestOf?.label==="Best of" && settings.bestOf%2!==1)return false;
   if(specs.purpleText?.type==="text" && !["green","blue","yellow","purple","red"].some(k=>settings[k]>0))return false;
-  return Object.entries(specs).every(([key,spec]) => spec.type==="text" ? typeof settings[key]==="string" && settings[key].length<=60 :
+  return Object.entries(specs).every(([key,spec]) => spec.type==="choice" ? spec.options.some(o=>o.value===settings[key]) : spec.type==="text" ? typeof settings[key]==="string" && settings[key].length<=60 :
     spec.type === "boolean"
     ? typeof settings[key] === "boolean"
     : Number.isInteger(settings[key]) && settings[key] >= spec.min && settings[key] <= spec.max);
@@ -107,7 +110,7 @@ export function timingLabel(spec,value,settings) {
   return spec.addedTo ? "+"+ms+" ms · "+(ms+settings[spec.addedTo]*n)+" ms total" : timeText(spec,ms);
 }
 
-export function timingControl(spec,value) {
+export function timingControl(spec,value,{zeroLabel,hint}={}) {
   const group=document.createElement("div"), row=document.createElement("div");
   const label=document.createElement("span"), output=document.createElement("strong");
   const input=document.createElement("input"), bounds=document.createElement("div");
@@ -121,12 +124,19 @@ export function timingControl(spec,value) {
   input.setAttribute("aria-label",spec.label);
   for (const t of [spec.min,spec.max]) {
     const end=document.createElement("span");
-    end.textContent=timeText(spec,t*n);
+    end.textContent=t===0 && zeroLabel ? zeroLabel : timeText(spec,t*n);
     bounds.append(end);
   }
   group.append(row,input,bounds);
+  if(hint){
+    const text=document.createElement("p");
+    text.className="q-help";
+    text.textContent=hint;
+    input.setAttribute("aria-description",hint);
+    group.append(text);
+  }
   return {group,input,refresh(settings) {
-    output.textContent=timingLabel(spec,input.valueAsNumber/n,settings);
+    output.textContent=input.valueAsNumber===0 && zeroLabel ? zeroLabel : timingLabel(spec,input.valueAsNumber/n,settings);
     input.setAttribute("aria-valuetext",output.textContent);
   }};
 }

@@ -1,4 +1,4 @@
-import {librarySelection} from "./starter-library.js?v=97";
+import {librarySelection} from "./starter-library.js?v=100";
 // Shared line icons. All paths are local constants. Button names remain available
 // when the compact toolbar hides its text.
 export const paths={

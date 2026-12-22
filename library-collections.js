@@ -1,5 +1,5 @@
-import {pinEntry} from "./playlist-store.js?v=97";
-import {uuid} from "./personal-library.js?v=97";
+import {pinEntry} from "./playlist-store.js?v=100";
+import {uuid} from "./personal-library.js?v=100";
 
 export function saveCollection(lib,id,title,ids){
   const name=title.trim();

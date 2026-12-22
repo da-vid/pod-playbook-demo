@@ -1,7 +1,7 @@
 import { pulsePeriod, changesBrightness } from "./engine/feedback.js?v=79";
 import { matchCue, sampleCue } from "./engine/visual-cues.js?v=79";
-import { renderLights } from "./pod-kit.js?v=91";
-import { effectFrame } from "./pod-effects.js?v=79";
+import { renderLights } from "./pod-kit.js?v=100";
+import { effectFrame } from "./pod-effects.js?v=100";
 import { systemClock } from "./engine/clock.js";
 import { colorAt, placementOrder } from "./placement-palette.js";
 
@@ -99,7 +99,7 @@ export function createPodRun(kit, game, clock = systemClock) {
 
   function flood(color) {
     return Promise.allSettled([...bindings].map(([label, role]) =>
-      kit.light(label, typeof color === "string" ? color : color.get(role) ?? null)));
+      kit.light(label, typeof color === "string" ? color : color.get(role) ?? null,false,null,placing)));
   }
 
   function record(event) {

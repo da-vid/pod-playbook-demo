@@ -1,4 +1,4 @@
-import {offerSpectatorWindow} from "../score-display.js?v=98";
+import {offerSpectatorWindow} from "../score-display.js?v=100";
 import {sequence} from "../effects-playground.js?v=79";
 import {gallery} from "../engine/audition-cues.js?v=35";
 import {sampleCue} from "../engine/visual-cues.js?v=79";

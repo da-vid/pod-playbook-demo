@@ -1,6 +1,6 @@
-import {fieldNames} from "./source-schema.js?v=97";
+import {fieldNames} from "./source-schema.js?v=100";
 import { check, fields, integer, label, list } from "./checks.js?v=23";
-import { point } from "./playbook.js?v=97";
+import { point } from "./playbook.js?v=100";
 
 function text(value,path,max) {
   label(value,path);
@@ -58,6 +58,7 @@ export function validateScenarios(d) {
       check(elapsed<=120000,key,"maximum two minutes per scenario");
       if ("tap" in step) check(typeof step.tap==="string" && Object.hasOwn(d.layout.positions,step.tap) && !("coach" in step),key,"use one known tap or coach action");
       if ("coach" in step) check(typeof step.coach==="string" && (Object.hasOwn(d.controls ?? {},step.coach) ||
+        (step.coach==="nextSet" && (d.training?.type==="quick" || d.training?.mode==="intervals")) ||
         (step.coach==="next" && (d.training?.type==="race" || d.training?.mode==="starts"))),key,"unknown coach action");
       if ("move" in step) {
         fields(step.move,key+".move",Object.keys(d.layout.markers ?? {}));

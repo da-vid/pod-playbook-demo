@@ -1,4 +1,5 @@
-import {trainingOptions,trainingVariant,trainingPractice,turnsPractice} from "./source-schema.js?v=97";
+import {patterns} from "./setting-options.js";
+import {trainingOptions,trainingVariant,trainingPractice,turnsPractice} from "./source-schema.js?v=100";
 import {check,fields,integer} from "./checks.js";
 
 // A portable preset generates the controller settings. The public source
@@ -13,6 +14,30 @@ export function trainingPlan(t){
   const settings={};
   let ranked=true, countdown=true;
   switch(t.type){
+    case "quick": {
+      const choice=(label,options,value=Object.keys(options)[0])=>({type:"choice",label,
+        options:Object.entries(options).map(([value,label])=>({value,label})),default:value});
+      const colors={green:"Green",blue:"Blue",yellow:"Yellow",purple:"Purple",red:"Red"};
+      const show=(s,key,eq)=>({...s,when:{key,eq}});
+      Object.assign(settings,{
+        mode:choice("Pattern",patterns),
+        goalType:choice("Goal",{continuous:"Continuous",time:"Time",hits:"Hits"}),
+        seconds:show(number("Work time",5,300,30,"s"),"goalType","time"),
+        hits:show(number("Target hits",1,100,10),"goalType","hits"),
+        cycles:number("Sets",1,20,1),
+        restSeconds:{...number("Rest",5,120,15,"s"),when:{key:"cycles",gt:1}},
+        restart:choice("Start each round",{blue:"Tap blue",coach:"Coach",auto:"Automatic"}),
+        restartSeconds:show(number("Between rounds",3,120,10,"s"),"restart","auto"),
+        sequenceOrder:show(choice("Order",{forward:"Forward",reverse:"Reverse",outAndBack:"Out and back"}),"mode","sequence"),
+        distractors:show(number("Distractors",1,11,1),"mode","focus"),
+        delayMs:number("Pause before next target",0,3000,0,"ms"),
+        timeoutMs:number("Time to tap",0,10000,0,"ms"),
+        targetColor:choice("Target",colors),
+        homeColor:show(choice("Home",colors,"blue"),"mode","homeBase"),
+        avoidColor:show(choice("Distractors",colors,"red"),"mode","focus"),
+      });
+      break;
+    }
     case "race":
       if(t.score==="series")settings.bestOf=number("Best of",1,15,5);
       else if(t.score==="elimination")settings.lives=number("Lives per player",1,5,1);
@@ -95,7 +120,7 @@ export function expandTraining(d){
     "practice.startPod","start turns on the first pod");
   if(d.practice){
     fields(d.practice,"practice",Object.keys(d.training.turns?turnsPractice:trainingPractice));
-    if(!d.training.turns){
+    if(!d.training.turns && d.training.type!=="quick"){
       const widths=[d,...(d.practice.variants??[])].map(v=>v?.lanes?.length);
       check(d.practice.maxPlayers===Math.max(...widths),"practice.maxPlayers","include a layout for the largest roster");
     }
@@ -113,6 +138,13 @@ export function validateTraining(d){
     check(JSON.stringify(d[k])===JSON.stringify(v),k,"use the generated training plan");
   if(["signals","pool"].includes(d.training.type)){
     check(d.lanes.length===1,"training","use one shared lane");
+    return;
+  }
+  if(d.training.type==="quick"){
+    integer(d.lanes.length,"training.lanes",1,2);
+    const size=d.lanes[0].pods.length;
+    integer(size,"training.lane",2,12/d.lanes.length);
+    check(d.lanes.every(l=>l.pods.length===size),"training.lane","use equal lane sizes");
     return;
   }
   const size=d.training.pair ? 2 : 1;

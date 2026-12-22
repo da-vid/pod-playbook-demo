@@ -1,5 +1,5 @@
 import {startVoice} from "./audio/blue-prompts.js?v=97";
-import { iconButton } from "./coach-ui.js?v=97";
+import { iconButton } from "./coach-ui.js?v=100";
 import { createAudio, preferences, sounds } from "./audio/sound.js?v=97";
 
 // Fixed production mix. Playground stars and audition settings are independent.
@@ -68,7 +68,7 @@ export function liveSound(audio,failed=()=>{}) {
       previous=s;
     },
     tick(ms) {
-      if (!warned && previous?.phase==="play" && ms>0 && ms<=5000) {
+      if (!warned && previous?.phase==="play" && !previous.trainingBreak && ms>0 && ms<=5000) {
         warned=true;
         play("pressure");
       }

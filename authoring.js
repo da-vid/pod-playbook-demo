@@ -1,6 +1,6 @@
-import {sourceFor} from "./engine/format-4.js?v=97";
-import { parseDraft, describeState } from "./drill-drafts.js?v=97";
-import { designGuidance } from "./authoring-guidance.js?v=93";
+import {sourceFor} from "./engine/format-4.js?v=100";
+import { parseDraft, describeState } from "./drill-drafts.js?v=100";
+import { designGuidance } from "./authoring-guidance.js?v=100";
 
 const crossScopeBudget=47000;
 
@@ -18,7 +18,7 @@ export function authorPrompt(guide, brief, starter, {intent = "discover", connec
   if (remix && !starter) throw new Error("Choose a drill to remix.");
   const sections=referenceSections(guide,!remix && starter?.scope==="match");
   // Keep the preset reference with tools and fresh timing/counting requests.
-  const training=starter?.training || /\b(training tools?|race\w*|tim(?:e\w*|ing)|stopwatch|finish\w*|laps?|count\w*|reps?|relay\w*|interval\w*|signals?|pace|colors?|pursuit|work and rest|keep up|team target|chase|best of|beat your best|personal best|every minute|emom|last one standing|elimination|series|buzzers?|quiz|fastest finger|pickup|scorekeepers?)\b/i.test(brief);
+  const training=starter?.training || /\b(quick drills?|home base|focus|sequence|random|training tools?|race\w*|tim(?:e\w*|ing)|stopwatch|finish\w*|laps?|count\w*|reps?|relay\w*|interval\w*|signals?|pace|colors?|pursuit|work and rest|keep up|team target|chase|best of|beat your best|personal best|every minute|emom|last one standing|elimination|series|buzzers?|quiz|fastest finger|pickup|scorekeepers?)\b/i.test(brief);
   const parts = [sections.shift(), "## Work with the coach", designGuidance(intent)];
   if (Number.isInteger(connected) && connected > 0) {
     parts.push(connected + " connected pods right now. The brief determines available equipment.");
@@ -38,6 +38,10 @@ export function authorPrompt(guide, brief, starter, {intent = "discover", connec
   let review;
   for(const section of sections){
     if(section.startsWith("## Work with the coach"))continue;
+    if(section.startsWith("### Quick Drill") && starter?.training?.type!=="quick" &&
+       !/quick drill|home base|focus|sequence|random target/i.test(brief))continue;
+    if(section.startsWith("### Training settings") && starter?.training?.type==="quick")continue;
+    if(section.startsWith("## Optional home") && !remix && !/home|reset|route|shuttle|rep set|course|return|average|retry/i.test(brief))continue;
     if(section.startsWith("### Game Tools") && !/\b(buzzers?|quiz|fastest finger|pickup|scorekeepers?|game tools?|scoreboard)\b/i.test(brief))continue;
     if(!training && (section.startsWith("### Training settings") ||
         (remix && section.startsWith("## Training Tools"))))continue;

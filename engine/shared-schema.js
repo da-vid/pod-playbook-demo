@@ -1,8 +1,8 @@
-import {fieldNames,actions as actionFields} from "./source-schema.js?v=97";
+import {fieldNames,actions as actionFields} from "./source-schema.js?v=100";
 import {pulsePeriod} from "./feedback.js?v=79";
-import { eventSchema,eventAction } from "./shared-events.js?v=97";
+import { eventSchema,eventAction } from "./shared-events.js?v=100";
 import { palette, breakCues, breakMinimum } from "./visual-cues.js?v=79";
-import { validateMix, validateRange } from "./random-draw.js?v=97";
+import { validateMix, validateRange } from "./random-draw.js?v=100";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
 
 export const metrics = ["points","attempts","misses","bestStreak","hitStreak"];
@@ -177,6 +177,13 @@ export function validateShared(d) {
       check(typeof end.go==="string" && end.go!=="$stay",path+".after","choose a next state or $end");
     }
     checkInstruction(state,path);
+    if("ready" in state){
+      const r=state.on?.[0],light=state.lights?.[0];
+      check(state.ready===true && !state.after && state.on?.length===1 && r.event==="tap" &&
+        !r.record && !r.points && !r.do && state.lights?.length===1 &&
+        ["instruction","#0000FF"].includes(light.color) && typeof light.pods==="string" &&
+        Object.hasOwn(d.layout.positions,light.pods),path+".ready","use one blue start pod and an unscored tap");
+    }
     for (const k of lists) if (k in state) list(state[k],path+"."+k);
     check(state.on || state.after || d.match.durationSeconds,path,"no input or deadline");
     for (const [i,draw] of (state.draw ?? []).entries()) {

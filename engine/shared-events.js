@@ -1,4 +1,4 @@
-import {fieldNames} from "./source-schema.js?v=97";
+import {fieldNames} from "./source-schema.js?v=100";
 import {check,fields,integer,id} from "./checks.js";
 
 // Zones group physical positions. Score rows identify who earns possession.

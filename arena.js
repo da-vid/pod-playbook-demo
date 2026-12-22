@@ -1,5 +1,5 @@
 import {setOrder} from "./engine/fair-sets.js";
-import { resultText,viewTime } from "./engine/views.js?v=97";
+import { resultText,viewTime } from "./engine/views.js?v=100";
 
 const captions={practiceReps:"Reps",lastRepMs:"Last",bestRepMs:"Fastest",points:"Points",attempts:"Attempts",bestMs:"Best time",misses:"Misses",bestStreak:"Best streak",hitStreak:"Streak"};
 const metric=(k,v)=>v==null ? "—" : k?.endsWith("RepMs") ? (v/1000).toFixed(2)+" s" : k==="bestMs" ? v+" ms" : v;

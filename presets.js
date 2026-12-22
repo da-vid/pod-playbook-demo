@@ -1,9 +1,9 @@
-import {pinEntry} from "./playlist-store.js?v=97";
+import {pinEntry} from "./playlist-store.js?v=100";
 const key="pod-playbook.presets.v1";
 const record=x=>x && typeof x==="object" && !Array.isArray(x);
-function snapshot({players,count,autoPods,coach,pods,settings,layout,session,raceStart}){
+function snapshot({players,count,autoPods,coach,pods,settings,layout,session,raceStart,style}){
   if(!record(settings))throw Error("Choose settings before saving.");
-  return structuredClone({players,count,autoPods,coach,pods,settings,layout,session,raceStart});
+  return structuredClone({players,count,autoPods,coach,pods,settings,layout,session,raceStart,...(style && {style})});
 }
 
 export function presetStore(storage){

@@ -30,6 +30,7 @@ export const sharedCourtGames=[
   "fire-department","the-floor-is-lava","beat-the-clock-together","musical-lights",
 ];
 export const trainingTools=[
+  "quick-drill",
   "finish-line",
   "start-to-finish",
   "out-and-back",
@@ -61,7 +62,7 @@ export const starters = [
   ...indoorAgility,
   ...fundamentals,
   "green-chase","first-step-showdown","late-call","color-shuffle","bank-or-bust",
-].map(id=>({id,url:"drills/"+id+".json?v=96",...(fundamentals.includes(id) && {collection:"fundamentals"})}));
+].map(id=>({id,url:"drills/"+id+".json?v=100",...(fundamentals.includes(id) && {collection:"fundamentals"})}));
 
 // Keep stable IDs for direct links, pins and saved practice. Group only the
 // discovery surface so each variation can keep its own equipment and rules.

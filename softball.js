@@ -1,4 +1,4 @@
-import { showResponse } from "./pod-effects.js?v=79";
+import { showResponse } from "./pod-effects.js?v=100";
 import {
   AI_PROMPT, DEPTH, LEGACY_KEY, NUMBERS, PODS, POINTS, SAMPLE, WIDTH,
   parseDrill, readLibrary, saveDrill, validateDrill,

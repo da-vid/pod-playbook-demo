@@ -14,6 +14,18 @@ export function podRadio(native, savedIds, web = globalThis.navigator?.bluetooth
 
 export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => performance.now(), open = connectPod, storage }) {
   const slots = new Map();
+  const preference="pod-playbook.brightness.v1";
+  let brightness="bright";
+  try {
+    storage ??= globalThis.localStorage;
+    if(storage?.getItem(preference)==="indoor")brightness="indoor";
+  } catch {}
+  function setBrightness(value){
+    brightness=value==="indoor" ? value : "bright";
+    try { storage?.setItem(preference,brightness); } catch {}
+    return Promise.allSettled([...slots.values()].filter(s=>s.placement && s.color && !s.autoOff)
+      .map(s=>light(s.label,s.color,false,s.cue,true)));
+  }
   const memory = createPodMemory({
     storage, live: () => [...slots].map(([key, slot]) => ({ key, id: slot.pod.id })),
   });
@@ -71,10 +83,14 @@ export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => pe
   }
 
   // Keep writes ordered per radio. A late completion must never relight a stopped cue.
-  function light(label, color, autoOff = false, cue = null) {
+  function light(label, color, autoOff = false, cue = null, placement = false) {
     const slot = slots.get(label);
     if (!slot) return;
-    if (slot.color === color && slot.cue === cue && slot.autoOff === autoOff) return slot.tail;
+    // Only placement can be refreshed without a new game command.
+    const changed=slot.level!==brightness;
+    slot.placement=placement;
+    if (slot.color === color && slot.cue === cue && slot.autoOff === autoOff && !(placement && changed)) return slot.tail;
+    slot.level=brightness;
     slot.color = color;
     slot.cue = cue;
     slot.autoOff = autoOff;
@@ -82,6 +98,9 @@ export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => pe
     const write = slot.tail.then(async () => {
       if (slots.get(label) !== slot || slot.request !== request) return;
       const rgb = color ? color.slice(1).match(/../g).map(channel => parseInt(channel, 16)) : [0, 0, 0];
+      if(slot.level==="indoor")for(const [i,value] of rgb.entries()){
+        if(value)rgb[i]=Math.max(1,Math.round(value*.25));
+      }
       slot.issued = now();
       onEvent?.({ type: "write", at: slot.issued, label, color, autoOff, cue, request });
       await slot.pod.setColor(rgb, autoOff);
@@ -132,6 +151,7 @@ export function createPodKit({ onTap, onLoss, onBattery, onEvent, now = () => pe
   }
 
   return {
+    get brightness(){return brightness;}, setBrightness,
     connect, light, dark, disconnect, inspectAccess,
     compactLetters(plan) {
       const live = [...slots.values()];

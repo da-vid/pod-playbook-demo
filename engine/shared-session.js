@@ -1,8 +1,8 @@
-import { possession } from "./shared-events.js?v=97";
+import { possession } from "./shared-events.js?v=100";
 import { FINISH_MS } from "./visual-cues.js?v=79";
-import { sampleChoice } from "./random-draw.js?v=97";
-import { sharedRules } from "./shared-rules.js?v=97";
-import { durationSeconds } from "./format-3.js?v=97";
+import { sampleChoice } from "./random-draw.js?v=100";
+import { sharedRules } from "./shared-rules.js?v=100";
+import { durationSeconds } from "./format-3.js?v=100";
 
 export function createSharedSession(definition, settings, render, clock, choose, nextRunId, session={}) {
   const rules = sharedRules(definition,settings,choose ?? (request => sampleChoice(request,clock.random())));

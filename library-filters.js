@@ -1,6 +1,6 @@
 import { sportPicker } from "./sport-picker.js?v=97";
-import { supported, matchingOptions } from "./coach-practice.js?v=97";
-import { durationSeconds } from "./engine/format-3.js?v=97";
+import { supported, matchingOptions } from "./coach-practice.js?v=100";
+import { durationSeconds } from "./engine/format-3.js?v=100";
 
 const facets={sport:"Sport",players:"Players",pods:"Pods",skills:"Skill",format:"Game type",
   intensity:"Intensity",duration:"Default match clock",supervision:"Coach involvement",

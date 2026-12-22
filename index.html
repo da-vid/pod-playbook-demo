@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="style.css?v=79">
   <link rel="stylesheet" href="scoreboard.css?v=85">
   <link rel="stylesheet" href="rehearsal.css?v=32">
-  <link rel="stylesheet" href="coach.css?v=99">
+  <link rel="stylesheet" href="coach.css?v=100">
   <link rel="stylesheet" href="game-tools.css?v=98">
   <link rel="stylesheet" href="playlists.css?v=97">
   <link rel="stylesheet" href="personal.css?v=92">
-  <link rel="stylesheet" href="navigation.css?v=99">
-  <script type="module" src="app.js?v=98"></script>
-  <link rel="stylesheet" href="arena.css?v=98">
+  <link rel="stylesheet" href="navigation.css?v=101">
+  <script type="module" src="app.js?v=100"></script>
+  <link rel="stylesheet" href="arena.css?v=100">
   <link rel="stylesheet" href="selects.css?v=85">
   <link rel="stylesheet" href="type.css?v=97">
 </head>
@@ -42,6 +42,11 @@
       <div id="battery-help" hidden>
         <button type="button" id="enable-battery" hidden>Enable battery</button>
         <span></span>
+      </div>
+      <div class="pod-brightness" role="group" aria-label="Pod brightness">
+        <strong>Pod brightness</strong>
+        <button type="button" data-brightness="bright">Bright</button>
+        <button type="button" data-brightness="indoor">Indoor</button>
       </div>
       <div id="auto-options" hidden>
         <label>Auto-connect saved pods<input type="checkbox" id="auto-connect"></label>
@@ -217,7 +222,7 @@
           <button type="button" id="definition-restore">Restore original</button>
         </div>
         <p id="definition-status" role="status"></p>
-        <a href="drills/language.md?v=97" target="_blank" rel="noopener">Drill language guide</a>
+        <a href="drills/language.md?v=100" target="_blank" rel="noopener">Drill language guide</a>
       </details>
     </section>
 
@@ -428,7 +433,7 @@
             <textarea id="c-brief" rows="5" aria-describedby="c-guidance"></textarea>
             <div class="c-line"><button class="c-primary" id="c-copy-prompt">Copy AI prompt</button>
               <a id="c-download-prompt" hidden href="#" download="pod-playbook-prompt.md">Download prompt (.md)</a>
-              <a href="drills/authoring.md?v=97" target="_blank" rel="noopener">Authoring guide ↗</a></div>
+              <a href="drills/authoring.md?v=100" target="_blank" rel="noopener">Authoring guide ↗</a></div>
             <p id="c-copy-status" role="status"></p>
           </div>
           <div class="c-paper">
@@ -581,6 +586,7 @@
                 <div id="c-station" class="c-line" hidden><strong id="c-station-title">Open station</strong>
                   <button type="button" id="c-tracking" class="c-link">Track players</button>
                 </div>
+                <label hidden><span>Play style</span><select id="c-quick-style"></select></label>
                 <div class="practice-controls">
                   <label><span id="c-who">Players</span><select id="c-participants"></select></label>
                   <label><span id="c-format-title">Play style</span><select id="c-format"></select></label>
@@ -669,7 +675,7 @@
         <div class="c-line c-library-footer" id="c-about" hidden>
           <button id="c-classic" class="c-link">Pod diagnostics</button>
           <button type="button" id="c-update" class="c-link" hidden>Check for updates</button>
-          <small id="c-version">Build fe60aa7b</small>
+          <small id="c-version">Build 0d98e55e</small>
         </div>
       <p role="status" id="c-vault-note"></p>
     </dialog>

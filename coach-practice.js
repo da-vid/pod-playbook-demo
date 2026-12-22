@@ -1,7 +1,7 @@
-import { practiceOptions, defaultPlayers, resolvePractice } from "./engine/practice.js?v=97";
+import { practiceOptions, defaultPlayers, resolvePractice } from "./engine/practice.js?v=100";
 import { participantName, practiceRoster } from "./engine/roster.js";
 
-import {raceCourt} from "./engine/practice-runner.js?v=97";
+import {raceCourt} from "./engine/practice-runner.js?v=100";
 const modes={solo:"Solo",simultaneous:"Together",turns:"Take turns",heats:"Heats"};
 export function supported(d) {
   return Array.from({length:d.practice.maxPlayers},(_,i)=>i+1)
@@ -43,12 +43,14 @@ function bestFit(options,connected) {
   return options.find(o=>o.pods<=connected) ?? (sizeOnly(options) ? options.at(-1) : options[0]);
 }
 
-export function practiceMenu(d,{players=defaultPlayers(d),connected=0,layout,simulate=false}={}) {
-  const all=practiceOptions(d,players);
+export function practiceMenu(d,{players=defaultPlayers(d),connected=0,layout,simulate=false,style}={}) {
+  let all=practiceOptions(d,players);
+  if(d.training?.type==="quick" && style && all.some(o=>o.mode===style))all=all.filter(o=>o.mode===style);
   const options=simulate ? all : all.filter(o=>o.pods<=connected);
   // Keep a diagram and a connection requirement even if no size is playable.
   const preferred=d.practice?.variants?.some(v=>v.ready) && all.find(o=>o.layout===0 && (!connected || o.pods<=connected));
-  const fit=preferred || bestFit(all,connected);
+  const split=d.training?.type==="quick" && !connected && style==="simultaneous" && all.find(o=>o.pods===6);
+  const fit=preferred || split || bestFit(all,connected);
   return {options,fit,bySize:sizeOnly(all),selected:options.find(o=>o.layout===layout) ?? fit};
 }
 
@@ -75,10 +77,12 @@ export function practiceControls($,connected,refresh) {
   const roster=practiceRoster();
   const panel=$("practice"), count=$("participants"), format=$("format"), coach=$("coach-start");
   let source, plan, menu, automatic, lastCount, simulate=false;
-  let session;
+  let session,quickStyle;
+  const style=$("quick-style");
+  const quick=()=>source.training?.type==="quick";
   function resolve(players=defaultPlayers(source),layout) {
     lastCount=connected();
-    menu=practiceMenu(source,{players,layout,connected:lastCount,simulate});
+    menu=practiceMenu(source,{players,layout,connected:lastCount,simulate,style:quickStyle});
     if(layout!==menu.selected.layout) automatic=true;
     plan=choosePractice(source,{players,layout:menu.selected.layout,coach:coach.checked});
     plan.session=stationOptions(plan,session);
@@ -120,12 +124,20 @@ export function practiceControls($,connected,refresh) {
       $("rotation").textContent="";
       return;
     }
+    style.parentElement.hidden=!quick();
+    if(quick()){
+      const kinds=[["solo","Solo"],["simultaneous","Head to head"],["turns","Track turns"]];
+      style.replaceChildren(...kinds.filter(([mode])=>(mode==="solo" || source.practice.maxPlayers>=2) && practiceOptions(source,mode==="solo"?1:2).some(o=>o.mode===mode))
+        .map(([value,name])=>new Option(name,value)));
+      style.value=plan.mode;
+      style.parentElement.hidden=style.options.length<2;
+    }
     const options=supported(source);
     const counts=[...new Set(options.filter(o=>!source.training || simulate || !lastCount ||
       o.pods<=lastCount || o.players===players).map(o=>o.players))];
-    count.replaceChildren(...counts.map(n=>new Option(n,n)));
+    count.replaceChildren(...counts.filter(n=>!quick() || n>1).map(n=>new Option(n,n)));
     count.value=players;
-    count.parentElement.hidden=open || counts.length===1 || !!(plan.group && !plan.group.setting);
+    count.parentElement.hidden=quick() && plan.mode!=="turns" || open || counts.length===1 || !!(plan.group && !plan.group.setting);
     $("who").textContent=kind==="team" ? "Teams" : "Players";
     const {options:available,bySize,fit}=menu;
     $("format-title").textContent=bySize ? "Pods" : "Play style";
@@ -145,7 +157,8 @@ export function practiceControls($,connected,refresh) {
       groups.length+(plan.mode==="heats" ? " heats" : " turns")+" · "+
       (plan.definition.match.station?.ready ? "Follow the start signal." : plan.startPod ? "Tap blue to start each one." : "Coach starts each one.") :
       rotation ? (typeof source.practice.rotation.rounds==="number" ? source.practice.rotation.rounds+" turns each · " : "")+(plan.startPod ? "Tap blue to start." : "Coach starts each turn.") : "";
-    $("names").parentElement.hidden=open || !!source.practice.group || ["signals","pool"].includes(source.training?.type);
+    if(quick())$("rotation").textContent=plan.width===2 ? (plan.pods/2)+" pods each" : "";
+    $("names").parentElement.hidden=quick() && players===1 || open || !!source.practice.group || ["signals","pool"].includes(source.training?.type);
     if(source.practice.group)return;
     showNames();
     $("name-fields").replaceChildren(...roster.names(players,kind).map((name,i)=>{
@@ -164,6 +177,11 @@ export function practiceControls($,connected,refresh) {
     session={tracked};
     update(tracked && source.practice.maxPlayers>=2 && practiceOptions(source,2).length ? 2 : 1);
   };
+  style.onchange=()=>{
+    quickStyle=style.value;
+    automatic=true;
+    update(quickStyle==="solo"?1:2);
+  };
   count.onchange=()=>update(Number(count.value),automatic ? undefined : plan.layout);
   format.onchange=()=>{
     automatic=format.value==="auto";
@@ -180,11 +198,17 @@ export function practiceControls($,connected,refresh) {
       simulate=simulation;
       coach.checked=filters.coach===true;
       const filtered=d.practice ? matchingOptions(d,filters) : [];
+      if(quick() && filters.style){
+        const styleChoices=supported(d).filter(o=>o.players===Number(filters.players) && o.mode===filters.style);
+        if(styleChoices.length)filtered.splice(0,filtered.length,...styleChoices);
+      }
       const usable=d.training && connected() && !simulation ? filtered.filter(o=>o.pods<=connected()) : filtered;
+      if(quick() && !usable.length)usable.push(...filtered);
       const preferred=usable.filter(o=>o.players===defaultPlayers(d));
       const choices=preferred.length ? preferred : usable;
       const preferredLayout=filters.layout ?? (d.practice?.variants?.some(v=>v.ready) ? 0 : undefined);
       const choice=choices.find(o=>o.layout===preferredLayout) ?? bestFit(choices,connected());
+      quickStyle=quick() ? filters.style ?? choice?.mode : undefined;
       automatic=!filters.pods && (!filters.format || sizeOnly(choices));
       resolve(choice?.players,choice?.layout);
       draw();
@@ -199,6 +223,7 @@ export function practiceControls($,connected,refresh) {
     },
     get plan(){return plan;},
     get names(){
+      if(quick() && plan.players===1)return ["Open station"];
       if(plan.session && !plan.session.tracked)return plan.partners ? ["Open","station"] : ["Open station"];
       if(source.practice) return roster.names(plan.players,plan.kind);
       return source.scope==="lane" ? source.lanes.map(l=>source.rows[l.id]) : Object.values(source.rows);

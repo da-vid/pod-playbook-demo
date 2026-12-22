@@ -1,4 +1,4 @@
-import {iconButton,make} from "./coach-ui.js?v=97";
+import {iconButton,make} from "./coach-ui.js?v=100";
 
 export function libraryChrome(screen,draft=false){
   return {nav:["library","author","playlists"].includes(screen),

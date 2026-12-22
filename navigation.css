@@ -210,3 +210,51 @@ html:has(#c-drawer[open]){overflow:hidden}
   #coach #c-primary button {transition:color .12s,background-color .12s}
   @keyframes n-appear {from {opacity:0} to {opacity:1}}
 }
+
+/* A compact pattern picker on the shelf, a full-width lead in Training Tools. */
+#coach .q-feature {
+  position:relative; display:flex; flex-direction:column; justify-content:center; padding:1rem;
+  color:white; border-radius:20px; background:radial-gradient(ellipse at 100% 0,#286352,transparent 72%),#113a34;
+  container-type:inline-size;
+}
+#coach #c-list:not(.explore)>.q-feature {grid-column:1/-1}
+#coach .q-feature .q-title {align-self:start;color:white;font-size:1.42rem;font-weight:800;letter-spacing:-.04em;padding:0;border:none;background:none}
+#coach .q-feature p {margin:.1rem 0 .85rem; color:#d0e6dc;font-size:.9rem}
+.q-patterns {display:grid; grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}
+#coach .q-pattern {display:flex;flex-direction:column;gap:.45rem;align-items:center;justify-content:center;
+  padding:.72rem .15rem;border-radius:13px;background:#ffffff0f;color:white;border:1px solid #b9ddd263;font-size:.88rem}
+#coach .q-pattern:is(:hover,:focus-visible){background:#ffffff2b;border-color:#c4f599}
+.q-symbol {display:flex;gap:4px;align-items:center}
+.q-symbol i {border-radius:50%;width:10px;height:10px;background:#71998b}
+.q-pattern .q-symbol i:nth-child(3) {background:#b6fc72;box-shadow:0 0 9px #aafe7666}
+[data-pattern=homeBase] .q-symbol i:first-child{background:#78cbff}
+[data-pattern=focus] .q-symbol i:not(:nth-child(3)){background:#ff8576}
+[data-pattern=sequence] .q-symbol i{background:#b6fc72}
+[data-pattern=sequence] .q-symbol i:nth-child(1){opacity:.35}
+[data-pattern=sequence] .q-symbol i:nth-child(2){opacity:.65}
+[data-pattern=sequence] .q-symbol i:nth-child(4){opacity:.15}
+@container (min-width:34rem) {
+  .q-patterns{grid-template-columns:repeat(4,1fr)}
+  #coach .q-pattern{font-size:1rem;padding:1rem}
+}
+#coach .q-options > button.c-link {display:block;margin-block:.75rem;min-height:44px}
+#coach .q-options .q-help {margin:.4rem 0 0;font-size:.86rem;line-height:1.4;color:var(--muted)}
+#coach .q-options summary {cursor:pointer; padding:.9rem 0;color:#1d604c;font-weight:700}
+#coach .c-setting select {max-width:60%;min-height:44px}
+#coach #c-practice label:has(#c-quick-style) {margin-bottom:.6rem}
+#coach.q-detail #c-practice .practice-controls:has(label[hidden]) {grid-template-columns:1fr}
+@media(max-width:759px){
+  #coach.combined.q-detail .c-visual {order:4}
+  #coach.combined.q-detail #c-detail-options {order:5}
+  #coach.combined.q-detail .c-setup-options {order:3}
+  #coach.combined.q-detail #c-setup .c-columns>div:first-child {order:1}
+  #coach.combined.q-detail #c-drill-visual:has(#c-setup-map:not([hidden])) {order:0}
+}
+.q-recents {margin-top:.9rem; display:flex; gap:.4rem; flex-wrap:wrap; align-items:center}
+.q-recents strong {font-size:.85rem;margin-right:.2rem;color:#d0e6dc}
+#coach .q-recent {border:0; background:#ffffff12; color:white; padding:.5rem .7rem; font-size:.85rem; text-align:left}
+#coach .q-recent::after {content:" ›";color:#b6fc72}
+#coach .q-recent:hover {background:#ffffff28}
+@container (max-width:32rem) {
+  #coach .q-recent {width:100%; justify-content:space-between}
+}

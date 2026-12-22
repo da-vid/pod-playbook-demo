@@ -1,9 +1,9 @@
 import {routeStep} from "./fair-sets.js";
 import {measure} from "./rep.js";
 import { lightColor } from "./visual-cues.js?v=79";
-import { drawValues, rangeValue } from "./random-draw.js?v=97";
+import { drawValues, rangeValue } from "./random-draw.js?v=100";
 import { FEEDBACK_MS, pulse, resultLights, tapResult } from "./feedback.js?v=79";
-import { drawPool } from "./format-3.js?v=97";
+import { drawPool } from "./format-3.js?v=100";
 
 // Format 3 lane rules. All times in a lane are relative to Go.
 export function newLane({ id, pods, groups }, name) {

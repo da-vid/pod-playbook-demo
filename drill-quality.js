@@ -1,9 +1,9 @@
 // Advisory checks on validated execution plans. Keep this outside validation,
 // scoring and live play, and keep every finding traceable to one court.
-import {layouts} from "./engine/practice.js?v=97";
-import {runScenarios} from "./engine/scenarios.js?v=97";
+import {layouts} from "./engine/practice.js?v=100";
+import {runScenarios} from "./engine/scenarios.js?v=100";
 import {pulsePeriod} from "./engine/feedback.js?v=79";
-import {authorPrompt} from "./authoring.js?v=97";
+import {authorPrompt} from "./authoring.js?v=100";
 
 const taps=s=>(s.on??[]).filter(r=>r.event==="tap");
 const hit=r=>["correct","hit"].includes(r.record);
@@ -241,6 +241,16 @@ export function reviewDrill(definition){
       findings.push({code,level,layout,pods,location,title,detail,advice});
     };
     for(const [name,state] of Object.entries(d.states))signals(d,name,state,add);
+    if(d.training?.type==="quick"){
+      const s=d.settings;
+      if(s.mode.default==="focus" && s.distractors.default>=d.lanes[0].pods.length)
+        add("focus-size","training.defaults.distractors","Fit decoys to the smallest lane",
+          "This lane has "+d.lanes[0].pods.length+" pods. One is the target.",
+          "Use fewer distractors or explain why smaller layouts show fewer decoys.");
+      if(s.goalType.default==="continuous" && s.cycles.default>1)
+        add("continuous-sets","training.defaults.cycles","Choose when each set ends",
+          "Continuous play has no set boundary.","Use time or hits for multiple sets.");
+    }
     competition(d,add);
     gradingChecks(d,add);
     if(layout)compareRules(courts[0],d,add);

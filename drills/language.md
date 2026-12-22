@@ -1,5 +1,9 @@
 # Drill language
 
+## Quick Drill and coach starts
+
+Use [Quick Drill](quick-drill.json) for an adjustable Random, Home Base, Focus or Sequence station. Set `training.defaults` to choose a starting pattern and goal. The tool generates its own settings. In [Quick Drill scenarios](../../spec/training-tools.md#quick-drill) include the blue tap when required. Countdown scenarios begin on Go. For your own state machine see [choice settings](../../spec/format-4.md#choice-settings-and-readiness) and [Build a Route](build-a-route.json). Mark only a genuine unscored blue handoff as `"ready":true` so the coach can start it. A home touch that earns a point must still be tapped.
+
 ## Run a station
 
 [Out or Slant](route-break.json) shows a timed source with an optional ready tap. [Double Move](double-move.json) uses a bounded set of plays and repeats it for open practice. Set `match.station` on repeatable single-score drills. Use its `ready` and optional `wait` fields to match first and later starts. Test the finite demo, pause before the first blue tap and cross the set boundary in simulation. [Block & Peel](block-and-peel.json) adds a blue gate only on the five-pod layout. A front light guides movement and never needs a tap. See the [field index](authoring.md#field-index).

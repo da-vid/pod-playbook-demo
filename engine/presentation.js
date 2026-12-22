@@ -1,4 +1,4 @@
-import {fieldNames} from "./source-schema.js?v=97";
+import {fieldNames} from "./source-schema.js?v=100";
 import { check, fields, integer } from "./checks.js?v=23";
 
 // Format 3 authors select public components. State-to-sound bindings stay local.

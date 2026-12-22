@@ -1,6 +1,6 @@
 // Source is portable data. Only the detached, checked execution plan reaches the runner.
-import {repairError,limit} from "./source-diagnostics.js?v=97";
-import {expandTraining} from "./training.js?v=97";
+import {repairError,limit} from "./source-diagnostics.js?v=100";
+import {expandTraining} from "./training.js?v=100";
 import {formula,reserved} from './expression.js';
 import {check,fields,id} from './checks.js';
 

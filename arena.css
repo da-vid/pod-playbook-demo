@@ -313,3 +313,15 @@
 @media(max-height:550px) and (max-width:560px){
   #coach :is(#c-live,#c-results,#c-gameplay) .ar-tools button.c-icon {flex-direction:column;gap:2px}
 }
+
+/* Keep a full-size coach action beside the toolbar on shallow phones.
+   Leave the pod map its measured minimum tap spacing. */
+@media(min-width:650px) and (max-height:350px){
+  #coach #c-live:not([hidden]):has(#c-calls button:only-child) {
+    display:grid; grid-template-columns:minmax(0,1fr) 9rem;
+    grid-template-rows:1fr auto; column-gap:var(--gutter);
+  }
+  #coach #c-live .ar-play {grid-area:1/1/2/-1}
+  #coach #c-live .ar-tools {grid-area:2/1; justify-self:center}
+  #coach #c-live #c-calls {grid-area:2/2; align-self:center}
+}

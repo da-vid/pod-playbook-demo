@@ -1,16 +1,17 @@
-import {fieldNames} from "./source-schema.js?v=97";
+import {checkChoice,checkVisibility,quickProblem} from "./setting-options.js";
+import {fieldNames} from "./source-schema.js?v=100";
 import {validateSet} from "./fair-sets.js";
-import {validateTraining} from "./training.js?v=97";
-import {localPlan} from "./parallel.js?v=97";
-import { validatePresentation } from "./presentation.js?v=97";
-import { validatePractice } from "./practice.js?v=97";
-import { validateScenarios } from "./scenario-schema.js?v=97";
-import { point, validateMap, validateTags } from "./playbook.js?v=97";
+import {validateTraining} from "./training.js?v=100";
+import {localPlan} from "./parallel.js?v=100";
+import { validatePresentation } from "./presentation.js?v=100";
+import { validatePractice } from "./practice.js?v=100";
+import { validateScenarios } from "./scenario-schema.js?v=100";
+import { point, validateMap, validateTags } from "./playbook.js?v=100";
 import { palette } from "./visual-cues.js?v=79";
-import { validateIllustration } from "./illustration.js?v=97";
-import { validateMix, validateRange } from "./random-draw.js?v=97";
+import { validateIllustration } from "./illustration.js?v=100";
+import { validateMix, validateRange } from "./random-draw.js?v=100";
 import { check, checkInstruction, fields, list, id, label, integer } from "./checks.js?v=23";
-import { validateShared } from "./shared-schema.js?v=97";
+import { validateShared } from "./shared-schema.js?v=100";
 
 export function repGoal(d,settings={}) {
   const set=d.match.repSet;
@@ -106,6 +107,12 @@ function validateMatch(d, settings) {
   for (const [key, spec] of Object.entries(specs)) {
     const path = "settings." + key;
     id(key, path);
+    if(spec?.when!==undefined)checkVisibility(specs,key);
+    if(spec?.type==="choice"){
+      label(spec.label,path+".label");
+      checkChoice(spec,path,Object.hasOwn(settings,key)?settings[key]:spec.default);
+      continue;
+    }
     const keys=fieldNames(spec?.unit==="ms"?"msSetting":"integerSetting");
     fields(spec,path,spec?.unit==="s" || spec?.unit==="ms" ? keys : keys.filter(k=>k!=="pace"));
     label(spec.label, path + ".label");
@@ -417,6 +424,11 @@ export function validateFormat3(d, settings = {}) {
   }
   if("training" in d){
     validateTraining(d);
+    if(d.training.type==="quick"){
+      const defaults=Object.fromEntries(Object.entries(d.settings).map(([k,s])=>[k,s.default]));
+      const issue=quickProblem(defaults) || quickProblem({...defaults,...settings});
+      check(!issue,"settings",issue);
+    }
     if(d.training.score==="series")check(d.settings.bestOf.default%2===1 && (settings.bestOf??1)%2===1,
       "training.defaults.bestOf","use an odd number of races");
     if(d.training.mode==="colors")check(["green","blue","yellow","purple","red"].some(k=>(settings[k]??d.settings[k].default)>0),

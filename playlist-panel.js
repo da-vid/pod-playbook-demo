@@ -1,6 +1,7 @@
+import {quickLabel} from "./quick-setup.js";
 import {dragRows} from "./playlist-drag.js?v=92";
-import {pinEntry,playlistStore} from "./playlist-store.js?v=97";
-import {make,button,iconButton} from "./coach-ui.js?v=97";
+import {pinEntry,playlistStore} from "./playlist-store.js?v=100";
+import {make,button,iconButton} from "./coach-ui.js?v=100";
 
 export function upwardSwipe(dx,dy){return dy<=-32 && Math.abs(dx)<-dy;}
 
@@ -34,7 +35,7 @@ export function playlistPanel({personal,$,activity,browse,addActivities,show,pla
       if(store.warning)$("notice").textContent=store.warning;
     });
   }
-  function detail(item,playlistId,preset){
+  function detail(item,playlistId,preset,capture){
     const control=$("pl-append"),status=$("pl-added");
     const label=playlistId?"＋ Add again":"＋ Add to playlist";
     function reset(){
@@ -46,7 +47,13 @@ export function playlistPanel({personal,$,activity,browse,addActivities,show,pla
     status.textContent="";
     control.hidden=!!item.draft;
     control.onclick=()=>{
-      const row=playlistId?q.current:pinEntry({base:item,preset});
+      const setup=capture?.();
+      if(capture && !setup){
+        status.textContent="Check your settings before adding.";
+        status.classList.remove("ar-sr");
+        return;
+      }
+      const row=playlistId?q.current:pinEntry({base:item,preset,setup});
       append(row,()=>added(row));
     };
     function added(row){
@@ -114,9 +121,10 @@ export function playlistPanel({personal,$,activity,browse,addActivities,show,pla
       else play(row.id);
     },"pl-pick");
     const title=make("span");
+    const quick=row.sourceId==="quick-drill" && row.options?.settings?.mode;
     const n=row.options?.players;
     const count=n && row.override && n+" "+(n===1?"participant":"participants");
-    title.append(make("strong",row.name),make("small",[row.preset,count,"Setup →"].filter(Boolean).join(" · ")));
+    title.append(make("strong",row.name),make("small",[row.preset,quick?quickLabel(row.options):count,"Setup →"].filter(Boolean).join(" · ")));
     pick.append(make("b",String(i+1)),title);
     const moves=make("div",undefined,"pl-moves");
     moves.hidden=true;

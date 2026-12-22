@@ -1,4 +1,4 @@
-import {fieldNames} from "./source-schema.js?v=97";
+import {fieldNames} from "./source-schema.js?v=100";
 import { check, fields, integer, list, id } from "./checks.js";
 import { participantName } from "./roster.js";
 
@@ -57,7 +57,7 @@ export function validatePractice(d,validate) {
   if ("kind" in p) check(["team","player"].includes(p.kind),"practice.kind","use team or player");
   if ("startPod" in p) id(p.startPod,"practice.startPod");
   if ("variants" in p) {
-    list(p.variants,"practice.variants",11);
+    list(p.variants,"practice.variants",d.training?.type==="quick"?15:11);
     for(const [i,v] of p.variants.entries()) {
       const path="practice.variants["+i+"]";
       fields(v,path,fieldNames("variant"));
@@ -130,7 +130,9 @@ export function practiceOptions(d,players=defaultPlayers(d)) {
   const options=[];
   for(const [layout,game] of layouts(d).entries()) {
     const width=d.practice?.partners ? 2 : game.scope==="lane" ? game.lanes.length : d.practice?.rotation ? 1 : Object.keys(game.rows).length;
-    if (d.training && !d.practice?.startPod && width!==players)continue;
+    if (d.training?.type==="quick"){
+      if(width===2 && players!==2)continue;
+    }else if (d.training && !d.practice?.startPod && width!==players)continue;
     if (width>players || (!d.practice && players!==defaultPlayers(d))) continue;
     const mode=players===1 ? "solo" : d.practice?.rotation ? "turns" :
       width===players ? "simultaneous" : width===1 ? "turns" : "heats";

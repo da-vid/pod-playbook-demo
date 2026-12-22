@@ -1,10 +1,10 @@
 import {measure} from "./rep.js";
-import { freshEvents,applyEvent,eventEffect,zoneTap } from "./shared-events.js?v=97";
+import { freshEvents,applyEvent,eventEffect,zoneTap } from "./shared-events.js?v=100";
 import { lightColor } from "./visual-cues.js?v=79";
-import { drawValues, rangeValue } from "./random-draw.js?v=97";
+import { drawValues, rangeValue } from "./random-draw.js?v=100";
 import { FEEDBACK_MS, pulsePeriod, pulse, resultLights, tapResult } from "./feedback.js?v=79";
 import { check, integer } from "./checks.js";
-import { rgb } from "./shared-schema.js?v=97";
+import { rgb } from "./shared-schema.js?v=100";
 
 const whole = v => {
   check(Number.isSafeInteger(v),"number","expected safe integer");

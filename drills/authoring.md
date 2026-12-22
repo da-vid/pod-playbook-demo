@@ -88,19 +88,19 @@ Can each player play from lights alone? Show handoffs, urgency and recovery. Pre
 
 Correct taps flash white then green, wrong taps echo red (300 ms). Other lanes continue. Shared taps allow feedback "correct", "wrong" or "none". Untimed choices pulse, coach cues stay steady. Disable with match.tapFeedback or match.pulseChoices false.
 
-**Choose the signal by what the player must do.** Use the standard color names above. Pair meaning with position or rhythm. Avoid depending on blue vs cyan or orange vs gold. Leave unused pods dark. Keep live cues crisp. Use the built-in effects, never a series of states to fake a fade. Put celebrations, chases and finish sequences in real breaks. Sound and the scoreboard are optional. Protect the next target and its whole response window.
+Pair color with position or rhythm. Avoid blue vs cyan and orange vs gold. Keep inactive pods dark. Use built-in fades. Save celebrations for breaks. Protect the next response window.
 
 - Waiting for a player? Pulse only actionable choices. For a ready tap use pulsing blue, an instruction, no points or record and, in match scope, feedback "none". A timed reset or directional reference stays steady. In shared play, set "effect":"steady" on references that would otherwise pulse. If pulseChoices is false, explicitly give ready options "slowPulse". Never wait for a dark tap.
 - A real opportunity expires? In match scope pair a steady yellow direction cue with a green countdown target when helpful. The countdown and scoring deadline must agree. Before a shared reset, use a 300 ms "miss" cue for a quick exchange or a "timeout" cue for at least 800 ms (yellow then red) during a natural break. A miss record alone does not guarantee that animation. Keep unrelated play moving. For independent lanes with one hit target, route the miss to a timer-only state of at least 300 ms. With tapFeedback on, only the missed target flashes yellow then red during that pause. Go straight to the next target for continuous play. A stopwatch route has no leg deadline or countdown.
-- Keep the default 300 ms impact on success and red echo on error when play can pause. For continuous play, timed trips and concurrent actions, disable blocking feedback and immediately reveal the new target or ownership. Never add a second flash over a built-in response. A temporarily unavailable pod should dim and reject the tap until unlocked. Use timerFade for separate expiring targets in shared games. For hidden choices, avoid leaking the answer with light or sound.
+- For continuous play, timed trips and concurrent actions, disable blocking feedback. Reveal the new target or ownership immediately. Never double-flash. Dim unavailable pods and reject taps until unlock. Use timerFade for independent shared deadlines. Keep hidden choices private.
 
-**Example from a six-pod diving drill, match scope.** These are fragments. A and B are center signals. Draw wing C or D on the left, E or F on the right. In reach, score only "=pod == draw.wing". The center cannot earn a point. With manual recovery between reps, the scoring timer records a miss and goes to timeoutReady. On a hit, go straight to confirm after normal feedback.
+**Example from a six-pod diving drill, match scope.** Draw wing C/D left or E/F right. Only =pod == draw.wing scores. A/B signal direction. Miss goes to timeoutReady, hit goes to confirm after feedback.
 
 - reach.lights = `[{"pods":"=(draw.wing == 'C' || draw.wing == 'D') ? 'A' : 'B'","color":"attention","effect":"steady"},{"pods":"=draw.wing","color":"target","effect":"countdown"}]`
 - timeoutReady = `{"cue":"timeout","instruction":"Time's up. Return to center.","after":[{"ms":800,"go":"confirm"}]}`
 - confirm = `{"instruction":"Return to center. Tap either pulsing blue pod when ready, then get set.","lights":[{"pods":["A","B"],"color":"instruction","effect":"slowPulse"}],"on":[{"event":"tap","when":"=pod == 'A' || pod == 'B'","feedback":"none","go":"set"}]}`
 
-The ready tap leads to a timed set state with steady blue. The next target appears after the player can get set. At the rep limit finish without requesting another tap. Adapt the side mapping to every layout. Do not copy these pod IDs into an unrelated game.
+Follow confirm with steady blue set time. Skip confirm after the last rep. Adapt IDs per court.
 
 ## Library illustration
 
@@ -120,6 +120,10 @@ For full trips disable match.tapFeedback. Mark first cue "rep":"start", completi
 
 ## Both scopes
 
+For a dropdown use {"type":"choice","label":"Route","default":"short","options":[{"value":"short","label":"Short"},{"value":"deep","label":"Deep"}]}. Use 2–20 distinct ID values. Compare =setting.route == 'deep'. To hide an irrelevant control add "when":{"key":"route","eq":"deep"} or {"key":"rounds","gt":1} on that setting. Reference an unconditional setting. Hidden values still exist.
+
+Coach Start now accompanies a blue player start. Use station.ready or rotation.starts as usual. For other shared handoffs mark the state "ready":true with one blue instruction light on a named pod and one unscored tap transition. Never mark a required return, timed start or choice as readiness.
+
 Consider a shared court first. A tap identifies which pod, never who tapped it. Match lanes group pods. Credit by turn, color, team or coach. Split lanes for independent races or attribution. Explain movement, scoring and own-color taps. Test both players on one pod.
 
 - Require version 4, name, instructions, scope "lane" or "match", layout, lanes, rows and either training or match, start, states and scoreboard. Max 64 KiB UTF-8. IDs start with a letter then letters or digits. No JS built-ins, device IDs, personal details, code, links or logs.
@@ -133,7 +137,7 @@ Use Player 1, Player 2 or Team 1, Team 2. Keep meaningful roles.
 
 Root "practice":{"maxPlayers":12,"startPod":"A"} enables turns or heats. Default count equals score rows. Optional kind "team" numbers teams. Prefer a reachable startPod in lane one for blue handoffs before each group’s countdown. Omit for coach starts. Explain separately. One group skips handoff. Lane games need points and a single-lane alternative for solo and individual turns. For fixed head-to-head shared play, set maxPlayers to the number of score rows. Shared turns need one points row or metric naming a public numeric extra with empty show. For a pair sharing a score use {"maxPlayers":2,"partners":true}. Preserve rotation on remixes. For adjustable rotation.rounds like "=setting.rounds" (1–32), use lastTurn = players × rounds minus one as "=2 * setting.rounds - 1" for two players. Size turn memory for the maximum.
 
-Each practice.variants[] entry (≤11) requires layout, lanes, rows, instructions and scenarios. Omit name. Training variants may inherit instructions. Override guide fields, illustration, constants, states, zones, initialOwners, memory, derive or timers as needed. Settings stay common. For a variable pod count, supply each supported size and draw from "=all" in shared play when every active pod is eligible. The coach can choose a connected size or Auto for layouts with the same player roles. Simulation offers every size. Use moveMs (unit ms, without pace or linked intervals) for a direct time-between-lights slider beside the pod count. Keep shared row IDs. For independent copies of a timed solo match with one lane, simple taps and state delays, a variant may set parallel true. Keep the first lane, add equal lanes in the same pod order and name one score row per lane. No shared memory, controls, timers or zones in this mode. Use distinct lane capacities or pod counts. Check each court’s draws, spacing, starting letters, directions and demo for every player.
+Each practice.variants[] entry (≤11, Quick Drill ≤15) requires layout, lanes, rows, instructions and scenarios. Omit name. Training variants may inherit instructions. Override guide fields, illustration, constants, states, zones, initialOwners, memory, derive or timers as needed. Settings stay common. For a variable pod count, supply each supported size and draw from "=all" in shared play when every active pod is eligible. The coach can choose a connected size or Auto for layouts with the same player roles. Simulation offers every size. Use moveMs (unit ms, without pace or linked intervals) for a direct time-between-lights slider beside the pod count. Keep shared row IDs. For independent copies of a timed solo match with one lane, simple taps and state delays, a variant may set parallel true. Keep the first lane, add equal lanes in the same pod order and name one score row per lane. No shared memory, controls, timers or zones in this mode. Use distinct lane capacities or pod counts. Check each court’s draws, spacing, starting letters, directions and demo for every player.
 
 ## Independent lanes
 
@@ -334,6 +338,10 @@ For a timer, counter or group signal, use scope "lane" and e.g. "training":{"typ
 
 For a standard pickup scoreboard, quiz or buzzer, suggest Game Tools. Named presets are local setup choices, never drill JSON. For a custom buzzer use a shared match. Capture =pod on the first tap, leave the locked state without tap handlers, light the claimant, then let the coach award to the corresponding row with record correct and saveCall and a review state with undoCall. Test a second tap while locked and an Undo.
 
+### Quick Drill
+
+Quick Drill uses "training":{"type":"quick","defaults":{"mode":"focus","goalType":"time","seconds":30}}. One lane of 2–12 pods, or two equal lanes of 2–6 each. Up to 15 variants. Use maxPlayers up to 12 for solo turns. Modes random (no repeat), homeBase (first pod, outer, return scores), focus (distractor misses), sequence (sequenceOrder forward, reverse, outAndBack). Use goalType continuous by default, time (seconds 5–300) or hits (1–100) for finite turns. Finite sets use cycles 1–20, restSeconds 5–120, restart blue/coach/auto, restartSeconds 3–120. delayMs 0–3000 dark after feedback. timeoutMs 0 (unlimited) or 500–10000. targetColor/homeColor/avoidColor green, blue, yellow, purple or red. Keep active colors distinct. Fit distractors 1–11 to lane size minus one. Script a starter tap for restart blue on finite rounds or continuous solo blue home. Else begin on Go. Home Base opens an outer target. Choose eligible IDs, target then decoys. Allow 300 ms + delayMs after contact.
+
 ### Training settings
 
 Use training.defaults only for these values. Never fade an open finish or hint at a hidden clock. Keep Up adds a 300 ms reset after each window. In choices script enabled color names or wait milliseconds. All except colors take challenge text (60 chars). One pod per lane unless noted. Test repeats, ties and last finish. Scenario coach "next" between races (afterMs 3000) or to rearm manual starts.
@@ -349,15 +357,15 @@ Use training.defaults only for these values. Never fade an open finish or hint a
 
 ## Field index
 
-Use only listed keys at each level. This is a type reference, not JSON. ? means optional. [T] is a list, {T} maps IDs to T. xy = [x,y], endpoint = ID or xy. expr = literal, list or =formula. delay = ms, =formula or range. choice = text or integer. values = declared setting IDs with matching types and bounds.
+Use only listed keys at each level. This is a type reference, not JSON. ? means optional. [T] is a list, {T} maps IDs to T. xy = [x,y], endpoint = ID or xy. expr = literal, list or =formula. delay = ms, =formula or range. choice = text or integer. scalar = text, integer or boolean. values = declared setting IDs with matching types and bounds.
 
-Combine root + rules at the top level. For scope match also add shared. These are field groups, never wrapper keys. For Training Tools use root and a training object instead of rules (lane only). Use laneState and laneBoard for lane, matchState and matchBoard for match. A parallel lane copy uses match states. Only use parallel:true for the documented practice alternative.
+Use root + rules (+ shared for match). These are sibling fields, never wrappers. Lane training uses root + training without rules. Use laneState/laneBoard or matchState/matchBoard by scope. A parallel lane uses match states.
 
 Example siblings in a shared match with a public play counter and reps setting:
 {"controls":{"hit":"Hit","miss":"Miss"},"scoreboard":{"show":["points"],"extra":{"Reps":"=play"}},"presentation":{"progress":{"metric":"Reps","total":"=setting.reps"}}}
 Inside states.<id>.on[] use {"event":"coach.hit","when":"=setting.scoreReps","record":"correct","points":1,"go":"recover"}. Controls and rows hold text only. Never put progress in scoreboard. No name in practice.variants[]. Name the scenario.
 
-Pick one setting by type (msSetting for integer unit ms, pace only on s or ms). Pick memory by type (listMemory for pods/colors). Humans need marker.face. Demo steps need caption. Include scenarios on every court. A grouped practice uses only maxPlayers and group. Use pause for a lane wait, cueState for a shared break, undo for an undo handler, rangeDraw for shared numeric draws. Each action has exactly one operation (add through trim). For arm choose key or pickFrom.
+Use msSetting for ms. Pace needs s or ms. listMemory covers pods/colors. Human markers need face. Every court needs scenarios, every demo step a caption. Use one operation per action. For arm choose key or pickFrom.
 
 ```text
 root  version:int name:text scope:text layout:layout lanes:[lane] rows:{text} instructions:text guide?:guide scenarios?:[scenario] illustration?:illustration tags?:tags practice?:practice presentation?:presentation
@@ -378,9 +386,12 @@ group  min:int default:int setting?:text
 rotation  rounds:expr starts:[text]
 variant  layout:layout lanes:[lane] rows:{text} instructions:text guide?:guide scenarios:[scenario] illustration?:illustration ready?:text parallel?:bool states?:{state} memory?:{memory} derive?:{expr} constants?:{[text]} timers?:{timer} zones?:{[text]} initialOwners?:{text}
 
-booleanSetting  type:text label:text default:bool
-integerSetting  type:text label:text min:int max:int default:int unit?:text pace?:[int]
-msSetting  type:text label:text min:int max:int default:int unit?:text pace?:[int] intervals?:int addedTo?:text
+booleanSetting  type:text label:text default:bool when?:visibility
+choiceSetting  type:text label:text default:text options:[option] when?:visibility
+option  value:text label:text
+visibility  key:text eq?:scalar gt?:int
+integerSetting  type:text label:text min:int max:int default:int unit?:text pace?:[int] when?:visibility
+msSetting  type:text label:text min:int max:int default:int unit?:text pace?:[int] when?:visibility intervals?:int addedTo?:text
 station  count?:text boundary?:text repeat?:text ready?:text wait?:text
 
 match  station?:station before?:text after?:text durationSeconds?:expr palette?:palette tapFeedback?:bool pulseChoices?:bool litOnly?:bool timeBank?:timeBank repSet?:repSet deadlines?:text grading?:grading
@@ -404,7 +415,7 @@ laneDelay  ms:delay record:text points?:int go:text rep?:text
 pause  instruction?:text after:[transition]
 transition  ms:delay go:text
 
-matchState  instruction?:text rep?:text draw?:[draw] enter?:[action] lights?:[light] on?:[on] after?:[after] showTimer?:bool
+matchState  ready?:bool instruction?:text rep?:text draw?:[draw] enter?:[action] lights?:[light] on?:[on] after?:[after] showTimer?:bool
 cueState  cue:text instruction?:text after:[transition]
 light  pods:expr color:expr when?:expr each?:expr effect?:text timer?:text timerKey?:text
 on  event:text when?:expr record?:text points?:expr to?:expr do?:[action] go?:expr saveCall?:bool feedback?:text rep?:text
@@ -443,7 +454,7 @@ trainingVariant  layout:layout lanes:[lane] rows:{text} instructions?:text guide
 ```
 
 Training replaces rules. Use trainingPractice or turnsPractice (watch with turns), and trainingVariant. Allowed keys beyond type and defaults by training.type:
-race (score), watch (pair, turns), count (pair, teams, unit), signals (mode), interval (none), pace (none), pool (none).
+race (score), watch (pair, turns), count (pair, teams, unit), signals (mode), interval (none), pace (none), pool (none), quick (none).
 Only these training.defaults and scenario settings apply per pattern. Omit guardMs on paired watch or count.
 ```text
 race  rounds?:int allTogether?:bool challenge?:text
@@ -460,6 +471,7 @@ signals/colors  calls?:int intervalMs?:int greenText?:text green?:int blueText?:
 interval  seconds?:int cycles?:int challenge?:text
 pace  firstMs?:int dropMs?:int lives?:int limit?:int stay?:bool challenge?:text
 pool  goal?:int seconds?:int guardMs?:int challenge?:text
+quick  mode?:text goalType?:text seconds?:int hits?:int cycles?:int restSeconds?:int restart?:text restartSeconds?:int sequenceOrder?:text distractors?:int delayMs?:int timeoutMs?:int targetColor?:text homeColor?:text avoidColor?:text challenge?:text
 ```
 
 ## Before returning JSON
@@ -468,6 +480,6 @@ Run a silent key audit on the entire draft, including repairs. For each object m
 
 Compare identical players with different draws. Match their opportunities, travel and waits. Pay equally for correct calls unless players choose the risk. For reaction tests use a fixed set. Check if guessing beats accuracy. Check counts against each layout. Use blue for home and yellow for retry. Keep first sets short. For timed lanes with held targets, match.deadlines may reference a boolean setting. False removes leg deadlines and countdown effects while the match clock runs.
 
-Silently walk every layout from the player's position with the screen hidden and sound off. Trace a success, a mistake or missed opportunity, a reset, the next action and the final rep. For each step check which pod lights, who can act, what ends the cue and what counts. Compare those answers to lights, guards, deadlines, score, instructions and demo. Fix mismatches in the rules before writing the reply. A scenario snapshot cannot prove a named cue played. Check its duration and destination separately. Never claim to have run a simulator or tested hardware without doing so.
+Silently walk each layout without sound or screen. Trace a success, mistake or miss, reset, next action and final rep. Match lights, actor, guards, deadlines and scores to instructions and demo. A snapshot cannot prove a named cue played. Check duration and destination separately. Never claim unperformed tests.
 
-Preserve the coach's intent, private answers and chosen difficulty. Check a slow player, a small kit and a long route. When relevant, use adjustable recovery, plain explanations and an example that teaches the first point. When ready to deliver, return just one complete Format 4 JSON object.
+Preserve intent, privacy and difficulty. Try a slow player, small kit and long route. Teach the first point. Return one complete Format 4 JSON object.

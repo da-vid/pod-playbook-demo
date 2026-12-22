@@ -2,21 +2,26 @@ import {systemClock} from "../engine/clock.js";
 
 // Only explicit ready gates speak. The cue color alone is ambiguous.
 export function bluePrompts(say,cancel,clock=systemClock){
-  let lastTurn,token,timer;
+  let lastTurn,token,timer,lastRound;
   function clear(){
     if(token!==undefined)cancel();
     clock.clearTimeout(timer);
     token=undefined;
   }
   return {
-    reset(){clear();lastTurn=undefined;},
+    reset(){clear();lastTurn=lastRound=undefined;},
     show(frame){
       if(!frame.promptBlue || frame.phase!=="play")return clear();
       if(token===frame.token)return;
       clear();
       token=frame.token;
       const turn=frame.turn?.active?.join(",") ?? "open";
-      if(turn!==lastTurn)say(lastTurn===undefined?"start":"next");
+      const round=frame.promptRound;
+      if(turn!==lastTurn || round!==lastRound){
+        const next=lastTurn!==undefined && (turn!==lastTurn || frame.turn?.next);
+        say(next?"next":"start");
+      }
+      lastRound=round;
       lastTurn=turn;
       const current=token;
       timer=clock.setTimeout(()=>{if(token===current)say("start");},5000);

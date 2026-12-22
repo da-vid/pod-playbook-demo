@@ -1,5 +1,5 @@
-import { parseDraft, saveRevision } from "./drill-drafts.js?v=97";
-import { authorPrompt, portableJSON } from "./authoring.js?v=97";
+import { parseDraft, saveRevision } from "./drill-drafts.js?v=100";
+import { authorPrompt, portableJSON } from "./authoring.js?v=100";
 
 const key = "pod-playbook.author.v1";
 const empty = () => ({intent:"discover", source:"", brief:"", reply:"", text:"", edits:null, parent:null, replaces:null, review:false, preview:false});

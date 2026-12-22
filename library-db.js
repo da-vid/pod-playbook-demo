@@ -1,4 +1,4 @@
-import {library,migrate,keyOf} from "./personal-library.js?v=97";
+import {library,migrate,keyOf} from "./personal-library.js?v=100";
 
 function connect(){
   return new Promise((resolve,reject)=>{

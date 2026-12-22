@@ -1,4 +1,4 @@
-import { arenaView } from "./presentation.js?v=97";
+import { arenaView } from "./presentation.js?v=100";
 // Separate projections. The virtual court is private to the coach.
 export function courtView(snapshot) {
   return snapshot.lanes.flatMap(lane => lane.pods.map(pod => {
@@ -13,7 +13,7 @@ export function courtView(snapshot) {
   }));
 }
 
-export function publicView({ continuous, definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet, repGoal, teamBest, cueOnly }) {
+export function publicView({ continuous, trainingBreak, definition, phase, remaining, elapsedMs, runId, scores, leaders, physical, extra, state, lanes, waiting, instruction, intermission, series, metric, goalMet, repGoal, teamBest, cueOnly }) {
   const ungraded=cueOnly && definition.match.grading;
   const show = ungraded ? [] : definition.scoreboard.show;
   // Project just the active public message, never the source state or other choices.
@@ -28,7 +28,7 @@ export function publicView({ continuous, definition, phase, remaining, elapsedMs
     ...(repGoal && {repGoal}),
     ...(repGoal && definition.match.repSet.accuracy && {accuracy:true}),
     ...(teamBest!=null && {teamBest}),
-    showGo: !waiting && definition.match.before === "readySetGo",
+    showGo: !waiting && !trainingBreak && definition.match.before === "readySetGo",
     ...(typeof goalMet==="boolean" && !series && {goalMet}),
     ...(physical && { physical: true }),
     ...(definition.scope==="match" && message(state)),

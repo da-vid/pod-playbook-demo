@@ -1,5 +1,5 @@
-import {authorSession} from "./author-session.js?v=97";
-import {uuid} from "./personal-library.js?v=97";
+import {authorSession} from "./author-session.js?v=100";
+import {uuid} from "./personal-library.js?v=100";
 
 // Each editor owns its own ID. Older callbacks cannot write into a new draft.
 export function drafts(lib){

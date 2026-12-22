@@ -1,14 +1,16 @@
-import {librarySelection} from "./starter-library.js?v=97";
-import {bindCardHold,savedDirectory} from "./library-navigation.js?v=97";
-import {catalogGroups,catalogShelves,directoryCounts,showCatalog,collectionMatches} from "./library-catalog.js?v=97";
-import {playlistCards} from "./playlist-store.js?v=97";
+import {quickLabel} from "./quick-setup.js";
+import {patterns} from "./engine/setting-options.js";
+import {librarySelection} from "./starter-library.js?v=100";
+import {bindCardHold,savedDirectory} from "./library-navigation.js?v=100";
+import {catalogGroups,catalogShelves,directoryCounts,showCatalog,collectionMatches} from "./library-catalog.js?v=100";
+import {playlistCards} from "./playlist-store.js?v=100";
 import {catalog as tools,gameMode} from "./game-settings.js?v=97";
-import {iconButton,lineIcon,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=97";
-import {libraryControls} from "./library-filters.js?v=97";
-import {layouts} from "./engine/practice.js?v=97";
-import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=97";
-import {cover,toolCover} from "./coach-art.js?v=97";
-import {hardwareBlocker} from "./pod-run.js?v=86";
+import {iconButton,lineIcon,dragShelf,rolesOf,countText,make,button} from "./coach-ui.js?v=100";
+import {libraryControls} from "./library-filters.js?v=100";
+import {layouts} from "./engine/practice.js?v=100";
+import {readRevisions,setRemoved,parseDraft} from "./drill-drafts.js?v=100";
+import {cover,toolCover} from "./coach-art.js?v=100";
+import {hardwareBlocker} from "./pod-run.js?v=100";
 
 const categories = {
   "green-chase":["Reaction","Two teams"],
@@ -20,7 +22,7 @@ const categories = {
 
 // Navigation stays with the coach. Browsing, filtering and activating a
 // verified catalog are local to the library, including its personal copies.
-export function bindLibrary({personal,$,lists,changed,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen,browse,back,menu,collection}){
+export function bindLibrary({quickRuns,personal,$,lists,changed,starters,native,labels,activity,presets,openKit,open,add,isVisible,hasDraft,reopen,browse,back,menu,collection}){
   let rows=[],filter="browse",groups;
   function categoriesChanged(){
     controls.options(librarySelection(rows,true));
@@ -58,7 +60,36 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
       filter!=="browse" || !$("clear").hidden || !$("include").hidden);
     const total=visible.length+matches.length;
     $("show-matches").textContent="Show "+total+(total===1 ? " result" : " results");
-    function tile(entry){
+    function featured(entry){
+      const box=make("section",undefined,"c-tile q-feature");
+      const heading=button("Quick Drill",()=>open(entry),"q-title");
+      bindCardHold(heading,()=>menu(entry));
+      const more=iconButton(button("",()=>menu(entry),"n-menu"),"menu","More options for Quick Drill",true);
+      more.setAttribute("aria-haspopup","dialog");
+      const choices=make("div",undefined,"q-patterns");
+      for(const [mode,name] of Object.entries(patterns)){
+        const choice=button(name,()=>open(entry,false,{mode}),"q-pattern");
+        choice.dataset.pattern=mode;
+        const mark=make("span",undefined,"q-symbol");
+        mark.setAttribute("aria-hidden","true");
+        for(let i=0;i<4;i++)mark.append(make("i"));
+        choice.prepend(mark);
+        choices.append(choice);
+      }
+      box.append(heading,more,make("p","Pick a pattern · 2–12 pods"),choices);
+      if(filter==="training"){
+        const recent=quickRuns.recent();
+        if(recent.length){
+          const links=make("div",undefined,"q-recents");
+          links.append(make("strong","Recent"));
+          for(const o of recent)links.append(button(quickLabel(o),()=>open(entry,false,o),"q-recent"));
+          box.append(links);
+        }
+      }
+      return box;
+    }
+    function tile(entry,feature=false){
+      if(feature===true && entry.id==="quick-drill")return featured(entry);
       const box=make("div",undefined,"c-tile");
       const {definition:d,category,style,saved}=entry;
       const special=entry.preset || entry.tool;
@@ -96,7 +127,7 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
             tool==="fastest" && (o.settings.series==="off" ? "Single rounds" : o.settings.rounds+" rounds"),
             o.count && (o.autoPods?"Auto":o.count+" pods"),
             o.settings.seconds && o.settings.seconds+" s",o.settings.moveMs && o.settings.moveMs/1000+" s per light"];
-          copy.append(make("span",info.filter(Boolean).join(" · "),"c-summary"));
+          copy.append(make("span",d.training?.type==="quick"?quickLabel(o):info.filter(Boolean).join(" · "),"c-summary"));
         }
         card.append(art,copy);
       }else{
@@ -176,11 +207,11 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
         heading.prepend(icon);
       }
       head.append(heading,more);
-      scroller.append(...items.map(tile));
+      scroller.append(...items.map(entry=>tile(entry,title==="Training Tools")));
       dragShelf(scroller);
       section.append(head,scroller);
       return section;
-    }) : visible.map(tile);
+    }) : visible.map(entry=>tile(entry,filter==="training" && !filtered));
     cards.unshift(...matches.map(row=>iconButton(button("",()=>collection(row),"n-collection"),"folder",row.value.name+" · Collection")));
     if (!cards.length) {
       const empty=make("div",undefined,"c-empty");
@@ -251,7 +282,7 @@ export function bindLibrary({personal,$,lists,changed,starters,native,labels,act
     }));
     if(native && raw.every(r=>r.status==="fulfilled")){
       try{
-        const {officialLibrary}=await import("./library-updates.js?v=97");
+        const {officialLibrary}=await import("./library-updates.js?v=100");
         const library=officialLibrary({idle});
         await library.open(await (await fetch("library.json")).json(),raw.map(r=>r.value));
         official=library;

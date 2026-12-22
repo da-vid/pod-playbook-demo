@@ -1,7 +1,7 @@
 import { pulsePeriod, screenBrightness } from "./feedback.js?v=79";
-import { createDrillRunner } from "./runner.js?v=97";
-import { courtView, publicView } from "./views.js?v=97";
-import { sampleChoice } from "./random-draw.js?v=97";
+import { createDrillRunner } from "./runner.js?v=100";
+import { courtView, publicView } from "./views.js?v=100";
+import { sampleChoice } from "./random-draw.js?v=100";
 import { check } from "./checks.js?v=23";
 
 // A private, bounded clock. No browser timers, radio writes or spectator messages.
@@ -53,7 +53,8 @@ function run(d,s,inspect) {
   const game=createDrillRunner(frame=>{last=frame;},clock,{choose});
   game.load(d,s.settings ?? {});
   game.advance();
-  if (d.match.before) clock.advance(3000);
+  const lead=last.phase==="countdown" ? 3000 : 0;
+  clock.advance(lead);
   const frames=s.steps.map((step,index)=>{
     try {
       clock.advance(step.ms ?? 0);
@@ -69,7 +70,7 @@ function run(d,s,inspect) {
       clock.advance(step.afterMs ?? 0);
       if (last.error) throw new Error(last.error);
       Object.assign(positions,step.move);
-      const elapsed=clock.now()-(d.match.before ? 3000 : 0);
+      const elapsed=clock.now()-lead;
       const lights=courtView(last).map(({pod,color,effect,enteredMs,durationMs})=>{
         const age=elapsed-enteredMs;
         const brightness=pulsePeriod(effect) || effect==="dim" || age<durationMs ? screenBrightness(effect,age/durationMs) : 1;

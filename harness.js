@@ -4,7 +4,7 @@ import { createPodMemory, LETTERS, reconnectPods } from "./pod-memory.js";
 import { savedSlots } from "./field-checks.js?v=36";
 import { placementPalette } from "./placement-palette.js";
 import { simulatedPod, tapReading } from "./bluetooth.js?v=91";
-import { podRadio } from "./pod-kit.js?v=91";
+import { podRadio } from "./pod-kit.js?v=100";
 import { lowBattery } from "./pod-health.js";
 import { CHECKS, runCheck } from "./harness-checks.js?v=5";
 

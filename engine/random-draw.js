@@ -1,4 +1,4 @@
-import {fieldNames} from "./source-schema.js?v=97";
+import {fieldNames} from "./source-schema.js?v=100";
 import { check, fields, integer, list } from "./checks.js?v=23";
 
 export function validateRange(spec, path, timer = false) {

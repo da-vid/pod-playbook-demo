@@ -1,5 +1,5 @@
 import {playlist} from "./playlists.js?v=97";
-import {parseDraft} from "./drill-drafts.js?v=97";
+import {parseDraft} from "./drill-drafts.js?v=100";
 import {sourceFor} from "./engine/plan-source.js";
 import {catalog} from "./game-settings.js?v=97";
 
@@ -11,10 +11,10 @@ export function playlistCards(saved){
 }
 
 export function pinEntry(entry){
-  const {preset}=entry,base=entry.base??entry;
+  const {preset,setup}=entry,base=entry.base??entry;
   return {sourceId:base.id,name:base.definition.name,revision:base.revisionId,
     source:base.tool ? undefined : JSON.stringify(sourceFor(base.definition)),
-    preset:preset?.name,rememberNames:preset?.rememberNames,options:structuredClone(preset?.options),override:!!preset};
+    preset:preset?.name,rememberNames:preset?.rememberNames,options:structuredClone(setup??preset?.options),override:!!(setup || preset)};
 }
 export function resolveEntry(row){
   if(typeof row.source==="string")return {id:row.sourceId,revisionId:row.revision,definition:parseDraft(row.source)};

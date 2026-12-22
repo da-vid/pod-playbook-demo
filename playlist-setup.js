@@ -1,4 +1,4 @@
-import {supported} from "./coach-practice.js?v=97";
+import {supported} from "./coach-practice.js?v=100";
 
 // A head count suggests how many can play at once. It never signs people
 // up for additional heats or turns, or changes how many teams there are.

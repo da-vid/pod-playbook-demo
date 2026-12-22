@@ -6,7 +6,7 @@ const rule={when:"expr",record:"text",points:"expr",to:"expr",do:"[action]",go:"
 const laneRule={record:"text",points:"int",go:"!text",rep:"text"};
 const court={layout:"!layout",lanes:"![lane]",rows:"!{text}",instructions:"!text",guide:"guide",scenarios:"[scenario]",illustration:"illustration"};
 const shared={memory:"{memory}",derive:"{expr}",constants:"{[text]}",timers:"{timer}",zones:"{[text]}",initialOwners:"{text}"};
-const integer={type:"!text",label:"!text",min:"!int",max:"!int",default:"!int",unit:"text",pace:"[int]"};
+const integer={type:"!text",label:"!text",min:"!int",max:"!int",default:"!int",unit:"text",pace:"[int]",when:"visibility"};
 
 export const actions={
   add:{by:"!expr"},set:{value:"!expr"},pick:{from:"!expr",exclude:"expr"},
@@ -32,7 +32,10 @@ export const forms={
   group:{min:"!int",default:"!int",setting:"text"},
   rotation:{rounds:"!expr",starts:"![text]"},
   variant:{...court,ready:"text",scenarios:"![scenario]",parallel:"bool",states:"{state}",...shared},
-  booleanSetting:{type:"!text",label:"!text",default:"!bool"},
+  booleanSetting:{type:"!text",label:"!text",default:"!bool",when:"visibility"},
+  choiceSetting:{type:"!text",label:"!text",default:"!text",options:"![option]",when:"visibility"},
+  option:{value:"!text",label:"!text"},
+  visibility:{key:"!text",eq:"scalar",gt:"int"},
   integerSetting:integer,
   msSetting:{...integer,intervals:"int",addedTo:"text"},
   station:{count:"text",boundary:"text",repeat:"text",ready:"text",wait:"text"},
@@ -54,7 +57,7 @@ export const forms={
   laneDelay:{ms:"!delay",...laneRule,record:"!text"},
   pause:{instruction:"text",after:"![transition]"},
   transition:{ms:"!delay",go:"!text"},
-  matchState:{instruction:"text",rep:"text",draw:"[draw]",enter:"[action]",lights:"[light]",on:"[on]",after:"[after]",showTimer:"bool"},
+  matchState:{ready:"bool",instruction:"text",rep:"text",draw:"[draw]",enter:"[action]",lights:"[light]",on:"[on]",after:"[after]",showTimer:"bool"},
   cueState:{cue:"!text",instruction:"text",after:"![transition]"},
   light:{pods:"!expr",color:"!expr",when:"expr",each:"expr",effect:"text",timer:"text",timerKey:"text"},
   on:{event:"!text",...rule},
@@ -72,7 +75,7 @@ export const forms={
   training:{type:"!text",defaults:"values",score:"text",pair:"bool",turns:"bool",teams:"bool",unit:"text",mode:"text"}
 };
 
-export const trainingOptions={race:["score"],watch:["pair","turns"],count:["pair","teams","unit"],signals:["mode"],interval:[],pace:[],pool:[]};
+export const trainingOptions={race:["score"],watch:["pair","turns"],count:["pair","teams","unit"],signals:["mode"],interval:[],pace:[],pool:[],quick:[]};
 export const trainingVariant={...court,instructions:"text",scenarios:"![scenario]"};
 export const trainingPractice={maxPlayers:"!int",kind:"text",variants:"[variant]"};
 export const turnsPractice={maxPlayers:"!int",startPod:"!text"};

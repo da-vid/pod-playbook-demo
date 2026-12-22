@@ -1,10 +1,11 @@
-import {make,button,rolesOf,countText,paceControl} from "./coach-ui.js?v=97";
-import {hardwareBlocker,placementColors} from "./pod-run.js?v=86";
-import {clockControl,timingControl} from "./coach-setup.js?v=79";
-import {practiceSummary} from "./coach-practice.js?v=97";
-import {showTags} from "./library-filters.js?v=97";
-import {annotate,guideSections,liveMap} from "./playbook-map.js?v=97";
-import {toolCover} from "./coach-art.js?v=97";
+import {visibleSetting,patterns} from "./engine/setting-options.js";
+import {make,button,rolesOf,countText,paceControl} from "./coach-ui.js?v=100";
+import {hardwareBlocker,placementColors} from "./pod-run.js?v=100";
+import {clockControl,timingControl} from "./coach-setup.js?v=100";
+import {practiceSummary} from "./coach-practice.js?v=100";
+import {showTags} from "./library-filters.js?v=100";
+import {annotate,guideSections,liveMap} from "./playbook-map.js?v=100";
+import {toolCover} from "./coach-art.js?v=100";
 
 export function drawCourt($,host,d,{story,usingKit,assigned,plan,simulatedFlash,live,tap}){
   const {positions,width,depth}=d.layout;
@@ -142,10 +143,28 @@ export function renderSettings($,base,practice,settings,setupStatus){
   $("settings").replaceChildren();
   $("interval").replaceChildren();
   if (practice.plan.session || Object.keys(specs()).length) {
-    $("settings").append(make("h2","Drill settings"));
+    const quick=base.training?.type==="quick", tracked=quick && practice.plan.groups.length>1;
+    if(tracked && settings.goalType==="continuous")settings.goalType="time";
+    const title=make("h2","Drill settings");
+    $("settings").append(title);
+    const advanced=make("details",undefined,"q-options");
+    if(quick)advanced.append(make("summary","Timing, colors & challenge"));
     const timings=[], paced=new Map(), conditional=new Map();
     const byMode=new Map(), grading=practice.plan.definition.match.grading;
     function showRelevant(){
+      if(quick)title.textContent=patterns[settings.mode]+" settings";
+      for(const [key,group] of byMode){
+        const spec=specs()[key];
+        if(spec.when || quick){
+          group.hidden=!visibleSetting(spec,settings) || (quick && settings.goalType==="continuous" &&
+            ["cycles","restSeconds","restart","restartSeconds"].includes(key));
+          if(group.hidden && !group.querySelector("input:invalid"))continue;
+          if(group.hidden){
+            settings[key]=spec.default;
+            group.querySelector("input:invalid").value=spec.default;
+          }
+        }
+      }
       if(grading)for(const [key,group] of byMode){
         if(!grading.scoredOnly?.includes(key) && !grading.practiceOnly?.includes(key))continue;
         const hide=settings[grading.enabled.slice(10)] ? grading.practiceOnly : grading.scoredOnly;
@@ -163,6 +182,14 @@ export function renderSettings($,base,practice,settings,setupStatus){
     }
     function updateSetting(key,value) {
       settings[key]=value;
+      if(quick){
+        const other=settings.mode==="focus"?"avoidColor":settings.mode==="homeBase"?"homeColor":null;
+        if(other && settings[other]===settings.targetColor){
+          const adjust=key===other?"targetColor":other;
+          settings[adjust]=specs()[adjust].options.find(o=>o.value!==settings[other]).value;
+          byMode.get(adjust).querySelector("select").value=settings[adjust];
+        }
+      }
       syncLimits();
       showRelevant();
       for (const timing of timings) timing.refresh(settings);
@@ -232,6 +259,21 @@ export function renderSettings($,base,practice,settings,setupStatus){
     }
     for (const [key,spec] of Object.entries(specs())) {
       if(key===practice.plan.group?.setting || key===modeKey)continue;
+      const host=quick && ["targetColor","avoidColor","homeColor","challenge","delayMs","timeoutMs"].includes(key)?advanced:$("settings");
+      if(spec.type==="choice"){
+        const row=make("label",undefined,"c-setting");
+        const select=make("select");
+        for(const o of spec.options){
+          if(key==="goalType" && tracked && o.value==="continuous")continue;
+          select.add(new Option(o.label,o.value));
+        }
+        select.value=settings[key];
+        select.onchange=()=>updateSetting(key,select.value);
+        row.append(make("span",spec.label),select);
+        byMode.set(key,row);
+        host.append(row);
+        continue;
+      }
       if(practice.plan.definition.training?.score==="series" && key==="bestOf"){
         const row=make("label",undefined,"c-setting"),select=make("select");
         for(let n=spec.min;n<=spec.max;n+=2)select.add(new Option(n+" · "+((n+1)/2)+" to clinch",n));
@@ -243,14 +285,20 @@ export function renderSettings($,base,practice,settings,setupStatus){
       }
       if (spec.unit==="ms") {
         const direct=key==="moveMs" && intervalControl();
-        const timing=direct || timingControl(spec,settings[key]);
-        timing.input.oninput=()=>updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
+        const help=quick && key==="delayMs" ? {zeroLabel:"None",hint:"After the feedback flash, the pods stay dark for this long."}
+          : quick && key==="timeoutMs" ? {zeroLabel:"Unlimited",hint:"The timer starts when the target lights up."} : undefined;
+        const timing=direct || timingControl(spec,settings[key],help);
+        timing.input.oninput=()=>{
+          if(quick && key==="timeoutMs" && timing.input.valueAsNumber<500)
+            timing.input.value=timing.input.valueAsNumber>settings[key]?500:0;
+          updateSetting(key,timing.input.valueAsNumber/(spec.intervals ?? 1));
+        };
         timing.refresh(settings);
         timings.push(timing);
         byMode.set(key,timing.group);
         if(practice.plan.definition.training && key==="resetMs")conditional.set(key,timing);
         if(spec.pace)paced.set(key,timing);
-        else if(!direct) $("settings").append(timing.group);
+        else if(!direct) host.append(timing.group);
         continue;
       }
       const row=make("label",undefined,"c-setting");
@@ -261,10 +309,12 @@ export function renderSettings($,base,practice,settings,setupStatus){
         input.type="checkbox";
         input.checked=settings[key];
       } else {
-        Object.assign(input,{type:"number",min:spec.min,max:spec.max,step:1,required:true,value:settings[key]});
+        const max=quick && key==="distractors"?practice.plan.definition.lanes[0].pods.length-1:spec.max;
+        if(max!==spec.max)settings[key]=Math.min(settings[key],max);
+        Object.assign(input,{type:"number",min:spec.min,max,step:1,required:true,value:settings[key]});
         input.inputMode="numeric";
       }
-      row.append(make("span",spec.label+(spec.type==="integer" ? " ("+spec.min+"–"+spec.max+(spec.unit ? " "+spec.unit : "")+")" : "")),input);
+      row.append(make("span",spec.label+(spec.type==="integer" ? " ("+spec.min+"–"+input.max+(spec.unit ? " "+spec.unit : "")+")" : "")),input);
       input.oninput=()=>updateSetting(key,input.type==="checkbox" ? input.checked : input.type==="text" ? input.value : input.valueAsNumber);
       const tool=practice.plan.definition.training;
       const clock=practice.plan.definition.match?.durationSeconds==="$settings."+key || (tool && key==="seconds");
@@ -277,7 +327,19 @@ export function renderSettings($,base,practice,settings,setupStatus){
         limits.set(key,{input,group});
       }
       if(spec.pace)paced.set(key,{input,group});
-      else $("settings").append(group);
+      else host.append(group);
+    }
+    if(quick){
+      const reset=make("button","Reset pattern settings","c-link");
+      reset.type="button";
+      reset.onclick=()=>{
+        for(const [key,s] of Object.entries(specs()))if(key!=="mode")settings[key]=s.default;
+        renderSettings($,base,practice,settings,setupStatus);
+        setupStatus();
+        $("settings").querySelector("select").focus();
+      };
+      advanced.append(reset);
+      $("settings").append(advanced);
     }
     const paceNodes=paceControl(specs(),settings,paced);
     $("settings").append(...paceNodes);

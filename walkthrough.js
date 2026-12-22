@@ -1,6 +1,6 @@
-import { runScenarios } from "./engine/scenarios.js?v=97";
+import { runScenarios } from "./engine/scenarios.js?v=100";
 import { pulsePeriod, screenBrightness } from "./engine/feedback.js?v=79";
-import { position } from "./playbook-map.js?v=97";
+import { position } from "./playbook-map.js?v=100";
 
 export function playback(count,draw) {
   let index=0;

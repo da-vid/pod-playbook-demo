@@ -1,19 +1,19 @@
-import {openPersonal} from "./library-db.js?v=97";
+import {openPersonal} from "./library-db.js?v=100";
 const personal=await openPersonal(message=>document.getElementById("c-storage-warning").textContent=message);
-import {prepare} from "./engine/format-4.js?v=97";
-import { starters } from "./starter-library.js?v=97";
+import {prepare} from "./engine/format-4.js?v=100";
+import { starters } from "./starter-library.js?v=100";
 import { autoConnect } from "./auto-connect.js?v=79";
 import { connectionPanel, connectionSummary } from "./connection-status.js?v=79";
 import { reconnectPods } from "./pod-memory.js";
-import { offerSpectatorWindow } from "./score-display.js?v=98";
-import { bindCoach } from "./coach.js?v=98";
-import { effectFrame } from "./pod-effects.js?v=79";
-import { bindRehearsal } from "./rehearsal.js?v=98";
-import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=91";
+import { offerSpectatorWindow } from "./score-display.js?v=100";
+import { bindCoach } from "./coach.js?v=100";
+import { effectFrame } from "./pod-effects.js?v=100";
+import { bindRehearsal } from "./rehearsal.js?v=100";
+import { createPodKit, podRadio, renderLights } from "./pod-kit.js?v=100";
 import { choosePod, reactionMs, simulatedPod } from "./bluetooth.js?v=91";
 import { lowBattery } from "./pod-health.js";
-import { bindSimulator } from "./drill-simulator.js?v=97";
-import { bindSoftball } from "./softball.js?v=79";
+import { bindSimulator } from "./drill-simulator.js?v=100";
+import { bindSoftball } from "./softball.js?v=100";
 
 const connection = document.querySelector("#connection");
 const result = document.querySelector("#result");
@@ -104,6 +104,20 @@ const kit = createPodKit({
     refresh();
   },
 });
+
+function reflectBrightness(){
+  for(const button of document.querySelectorAll("[data-brightness]")){
+    button.setAttribute("aria-pressed",String(button.dataset.brightness===kit.brightness));
+  }
+}
+document.addEventListener("click",event=>{
+  const value=event.target.closest("[data-brightness]")?.dataset.brightness;
+  if(value){
+    void kit.setBrightness(value);
+    reflectBrightness();
+  }
+});
+reflectBrightness();
 
 const auto = autoConnect({
   kit, list: radio.getDevices,
@@ -373,7 +387,7 @@ async function identify(label) {
   try {
     await kit.light(label, "#ffffff");
     await new Promise(resolve => setTimeout(resolve, 700));
-    await kit.light(label, coach.lineupColor(label));
+    await kit.light(label, coach.lineupColor(label),false,null,true);
     notice = "";
   } catch (error) {
     notice = error.message;

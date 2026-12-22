@@ -708,3 +708,8 @@ html:has(dialog[open]) { overflow:hidden }
   #coach.combined .c-setup-options {order:1}
   #coach.combined #c-setup>.c-line {display:none}
 }
+
+.pod-brightness { display:flex; align-items:center; flex-wrap:wrap; gap:5px; margin:12px 0; }
+.pod-brightness strong { margin-right:auto; font-size: .9rem; }
+.pod-brightness button { min-height:44px; padding:8px 12px; }
+.pod-brightness button[aria-pressed=true] { background:#124435; border-color:#124435; color:white; }

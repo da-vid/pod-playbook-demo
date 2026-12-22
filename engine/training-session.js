@@ -1,5 +1,7 @@
-import {sampleChoice} from "./random-draw.js?v=97";
-import {signalStep} from "./training-signals.js?v=97";
+import {quickBlueStart} from "./setting-options.js";
+import {quickSets} from "./training-quick.js";
+import {sampleChoice} from "./random-draw.js?v=100";
+import {signalStep} from "./training-signals.js?v=100";
 import {FINISH_MS,palette} from "./visual-cues.js?v=79";
 import {resultLights,FEEDBACK_MS,pulse} from "./feedback.js?v=79";
 
@@ -8,7 +10,7 @@ const best=(current,value)=>Math.min(current??Infinity,value);
 
 // One monotonic timebase for all lanes. Device intervals restart on a light
 // write, so never use them to order simultaneous finishes.
-export function createTrainingSession(d,values,render,clock,choose,nextId){
+export function createTrainingSession(d,values,render,clock,choose,nextId,{quickTurn,turnReleased=false}={}){
   const opts=Object.fromEntries(Object.entries(d.settings).map(([k,s])=>[k,values[k]??s.default]));
   const {type,score:rule}=d.training;
   const draw=choose ?? (request=>sampleChoice(request,clock.random()));
@@ -16,6 +18,33 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
   let lanes=fresh(), phase="idle", origin=0, at=0, round=1, end=Infinity, runId=0;
   let timer,generation=0,serial=0,previous,waiting=false,instruction="",goalMet;
   let teamBest,sound,resetting=false;
+  const quick=type==="quick" && quickSets(opts,draw,()=>++serial);
+  const blueStart=quick && quickBlueStart(opts,lanes.length);
+  let replay=false,arming=false,nextSet=false;
+  function armQuick(){
+    arming=true;
+    phase="play";at=0;origin=clock.now();
+    instruction="Tap blue to start";
+    light(lanes[0],[lanes[0].pods[0]],"instruction",pulse(0));
+    publish();
+  }
+  function replayWait(){
+    phase="play";replay=true;at=now();
+    const blue=opts.restart==="blue";
+    end=opts.restart==="auto"?at+opts.restartSeconds*1000:Infinity;
+    instruction=blue?"Tap blue to start":opts.restart==="coach"?"Wait for the coach":"Next round";
+    if(blue)light(lanes[0],[lanes[0].pods[0]],"instruction",pulse(at));
+    else if(Number.isFinite(end))for(const l of lanes)light(l,l.pods,"instruction",{effect:"dim"});
+    if(opts.restart==="auto" && opts.restartSeconds===3)return repeat();
+    schedule(end-3000,repeat);
+    publish();
+  }
+  function repeat(){
+    cancel();replay=false;
+    if(quickTurn==="next"){phase="done";return publish();}
+    lanes=fresh();runId=nextId();end=Infinity;
+    startRound();
+  }
   // Stay full through most of the exercise. Reopening a target cannot reset the warning.
   const warning=()=>Number.isFinite(end) && (type==="count" || type==="pool") ?
     {effect:"countdown",enteredMs:end-5000,durationMs:5000} : {};
@@ -37,6 +66,11 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     const useBest=result && rule!=="pursuit" && !opts.allTogether;
     const time=useBest ? l.best : l.time;
     const row={id:l.id,name:l.name,points:l.points};
+    if(quick){
+      const tool=quick.score(l);
+      if(lanes.length===1 && !quickTurn)tool.order=null;
+      return {...row,tool};
+    }
     const live=l.start!=null && l.time==null && !waiting;
     if(live)row.startedMs=l.start;
     const tool={order:time==null || opts.allTogether ? null : -Math.round(time/10),
@@ -109,17 +143,24 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     }
     return {...row,tool};
   }
+  const resting=()=>type==="signals" && d.training.mode==="intervals" && lanes[0].working===false;
   function publish(){
     const scores=lanes.map(score);
     const top=Math.max(...scores.map(r=>r.tool.order??-Infinity));
     const leaders=scores.filter(r=>r.tool.order===top).map(r=>r.id);
-    const left=type==="signals"?lanes[0].until:end;
-    const prompt=[opts.challenge?.trim(),instruction].filter(Boolean).join(" · ");
+    const left=quick && !replay && !arming?quick.until:type==="signals"?lanes[0].until:end;
+    const blue=arming || replay && opts.restart==="blue";
+    const prompt=[opts.challenge?.trim(),quick && !replay && !arming && phase!=="countdown" ? quick.instruction : instruction].filter(Boolean).join(" · ");
     const rearm=type==="signals" && opts.manual && lanes[0].step==="wait";
     render({definition:d,phase,elapsedMs:at,runId,remaining:!resetting && Number.isFinite(left) && phase==="play"?Math.max(0,left-at):null,
       lanes:lanes.map(l=>({id:l.id,pods:l.pods,state:"active",...(l.retired && {retired:true}),...(l.delay && phase==="countdown" && {delayed:true}),lights:phase==="play"?l.lights:[],dueMs:Number.isFinite(l.due)?l.due:null})),
       scores,leaders,goalMet,trainingSound:sound,instruction:prompt,teamBest,token:token(),
-      controls:phase==="play" && (waiting || rearm) ? {next:rearm?"Arm next start":"Next race"}:{}});
+      ...(quick && {continuous:opts.goalType==="continuous" && !arming,
+        promptBlue:phase==="play" && blue,
+        ...(blue && {promptRound:arming?runId:runId+1}),
+        trainingBreak:arming || replay || quick.resting}),
+      controls:phase==="play" && arming ? {startRound:"Start now"} : phase==="play" && replay ? {nextRound:"Start now"} :
+        phase==="play" && (resting() || quick.resting) ? {nextSet:"Start next set"} : phase==="play" && (waiting || rearm) ? {next:rearm?"Arm next start":"Next race"}:{}});
     sound=undefined;
   }
   function cancel(){
@@ -136,7 +177,10 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     lanes.forEach(clear);
     waiting=false;
     phase="finish";
-    schedule(at+FINISH_MS,()=>{phase="done";publish();});
+    schedule(at+FINISH_MS,()=>{
+      if(quick && quickTurn!=="last" && (opts.restart!=="coach" || quickTurn==="next"))return replayWait();
+      phase="done";publish();
+    });
   }
   function between({done,message,marked=[],color}){
     if(done)return finish();
@@ -180,6 +224,12 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
   function begin(){
     phase="play";
     at=0;
+    if(quick){
+      if(nextSet)quick.work(lanes,0);
+      else quick.start(lanes);
+      nextSet=false;
+      return update();
+    }
     if(type==="signals"){signal(lanes[0],0);return update();}
     if(type==="pool"){
       const l=lanes[0];
@@ -218,7 +268,9 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     }
     update();
   }
-  function startRound(){
+  function startRound(continuing=false){
+    nextSet=continuing;
+    arming=false;
     waiting=false;
     at=0;
     instruction="";
@@ -228,7 +280,7 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
       l.start=l.time=null;
     }
     origin=clock.now();
-    if(!d.match.before)return begin();
+    if(!d.match.before || blueStart && !nextSet)return begin();
     phase="countdown";
     origin+=3000;
     schedule(0,begin);
@@ -306,6 +358,7 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     });
   }
   function tap(l,pod){
+    if(quick){sound=quick.tap(l,pod,at);return;}
     if(type==="interval"){
       if(l.hit)return;
       l.points++;
@@ -355,15 +408,30 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     }else if(lanes.every(x=>x.retired || x.time!=null))conclude();
   }
   function due(){
-    return Math.min(end,...lanes.map(l=>l.due));
+    return Math.min(end,quick?quick.deadline:Infinity,...lanes.map(l=>l.due));
   }
   function update(pod,deviceMs,cueId){
     if(phase!=="play" || waiting || (type==="signals" && pod!=null))return;
     at=now();
     const lane=lanes.find(l=>l.pods.includes(pod));
     const before=lane?.lights.find(x=>x.pod===pod);
+    if(arming){
+      if(lane===lanes[0] && before?.cueId!=null && (cueId==null || cueId===before.cueId))startRound();
+      return;
+    }
+    if(replay){
+      if(at>=end-3000 || (opts.restart==="blue" && lane===lanes[0] && before?.cueId!=null &&
+          (cueId==null || cueId===before.cueId)))repeat();
+      return;
+    }
     while(due()<=at && phase==="play"){
       const time=due();
+      if(quick && time===quick.deadline){
+        if(quick.resting)return startRound(true);
+        sound=quick.boundary(lanes,time);
+        if(quick.done){at=time;finish();break;}
+        continue;
+      }
       if(time===end){
         if(type==="interval"){interval(time);continue;}
         if(type==="pace"){pace(time);continue;}
@@ -379,7 +447,11 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
           const {pod,mode,cueId}=l.lights[0];
           l.lights=[{pod,mode,cueId,color:palette.attention}];
           l.due=Infinity;
-        }else if(type==="interval")rest(l,time);
+        }else if(quick){
+          sound=quick.tick(l,lanes,time)??sound;
+          if(quick.done){at=time;finish();break;}
+        }
+        else if(type==="interval")rest(l,time);
         else if(type==="pool")rearmPool(l,time);
         else if(type==="signals")signal(l,time);
         else if(type==="watch" && l.points<opts.attempts)arm(l,time);
@@ -403,10 +475,23 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     publish,dispose:cancel,tap:update,
     advance(){
       if(!["idle","done","stopped"].includes(phase))return;
-      lanes=fresh();runId=nextId();round=1;resetting=false;end=Infinity;goalMet=teamBest=undefined;
+      lanes=fresh();runId=nextId();replay=false;round=1;resetting=false;end=Infinity;goalMet=teamBest=undefined;
+      if(blueStart && !turnReleased)return armQuick();
       startRound();
     },
-    coach(action,expected){
+    coach(action,expected=token()){
+      if(quick && phase==="play" && expected===token()){
+        if(arming && action==="startRound")return startRound();
+        if(replay && action==="nextRound")return repeat();
+        if(quick.resting && action==="nextSet" && now()<quick.until){
+          return startRound(true);
+        }
+      }
+      if(action==="nextSet" && phase==="play" && resting() && expected===token() && now()<lanes[0].until){
+        lanes[0].step="work";
+        lanes[0].due=now();
+        return update();
+      }
       if(action==="next" && phase==="play" && opts.manual && lanes[0].step==="wait" && (expected==null || expected===token())){
         lanes[0].due=now();
         return update();
@@ -424,10 +509,12 @@ export function createTrainingSession(d,values,render,clock,choose,nextId){
     },
     resume(){
       if(phase!=="paused")return;
-      if(previous==="countdown")return startRound();
+      if(previous==="countdown")return startRound(nextSet);
       phase="play";origin=clock.now()-at;
       for(const l of lanes)l.lights=l.lights.map(x=>x.cueId==null ? x : {...x,cueId:++serial});
-      if(waiting)publish();else update();
+      if(arming)publish();
+      else if(replay){schedule(end-3000,repeat);publish();}
+      else if(waiting)publish();else update();
     },
     stop(){
       if(["done","idle","stopped"].includes(phase))return;

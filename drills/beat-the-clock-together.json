@@ -89,6 +89,7 @@
       ]
     },
     "handoff": {
+      "ready": true,
       "instruction": "Next runner, tap blue when the court is clear.",
       "lights": [{"pods":"A","color":"instruction","effect":"slowPulse"}],
       "on": [{"event":"tap","when":"=pod == 'A'","go":"first"}]

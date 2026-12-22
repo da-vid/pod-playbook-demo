@@ -27,7 +27,7 @@ export function effectFrame(snapshot, elapsed) {
   // Bound the total update rate when several pods fade together.
   const step = 30 * Math.max(1, moving);
   function sample(light) {
-    if (!light.effect) return light;
+    if (!light.effect || light.effect==="steady") return light;
     const age = Math.max(0, elapsed - light.enteredMs);
     // Hold a low, steady color while unavailable. Wake once at unlock.
     if (light.effect==="protect" || light.effect==="dim") {

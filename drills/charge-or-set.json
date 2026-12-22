@@ -56,7 +56,7 @@
   "memory": {"play":{"type":"integer","min":0,"max":40,"initial":0,"public":true}},
   "start": "ready",
   "states": {
-    "hold": {"instruction":"Tap blue B when set.","lights":[{"pods":"B","color":"instruction"}],"on":[{"event":"tap","when":"=pod == 'B'","feedback":"none","go":"ready"}]},
+    "hold": {"ready":true,"instruction":"Tap blue B when set.","lights":[{"pods":"B","color":"instruction"}],"on":[{"event":"tap","when":"=pod == 'B'","feedback":"none","go":"ready"}]},
     "ready": {"instruction":"Return to your stance in the middle.","after":[{"ms":"=setting.resetMs","go":"read"}]},
     "read": {
       "instruction": "Read the hop and mime the exchange.",

@@ -1,8 +1,8 @@
-import {savedRow} from "./library-navigation.js?v=97";
-import {bundle,inspectFile,restoreFile,byteLimit} from "./library-files.js?v=97";
-import {updatePlan,applyUpdates,undoUpdates,groupUpdates} from "./library-refresh.js?v=97";
-import {button,make} from "./coach-ui.js?v=97";
-import {expand,saveCollection} from "./library-collections.js?v=97";
+import {savedRow} from "./library-navigation.js?v=100";
+import {bundle,inspectFile,restoreFile,byteLimit} from "./library-files.js?v=100";
+import {updatePlan,applyUpdates,undoUpdates,groupUpdates} from "./library-refresh.js?v=100";
+import {button,make} from "./coach-ui.js?v=100";
+import {expand,saveCollection} from "./library-collections.js?v=100";
 
 const title=e=>e.preset?.name??e.definition.name;
 const kind=e=>e.playlist?"Playlist":e.preset?"Preset":e.tool?"Game Tool":"Drill";
@@ -63,6 +63,7 @@ export function libraryTools({$,lib,shelf,lists,activity,editor,show,dismiss}){
   }
   function home(){
     page("Settings",null);
+    body.append(document.querySelector(".pod-kit .pod-brightness").cloneNode(true));
     $("about").hidden=false;
     const link=(name,hint,fn)=>{
       const el=action("",fn,"lib-link");

@@ -1,8 +1,8 @@
-import {parseDraft} from './drill-drafts.js?v=97';
-import {layouts} from './engine/practice.js?v=97';
+import {parseDraft} from './drill-drafts.js?v=100';
+import {layouts} from './engine/practice.js?v=100';
 
 const origin='https://da-vid.github.io/pod-playbook-demo/';
-const capabilities=new Set(['format-4','lane','match','rep-clock','rep-set','fair-sets','optional-deadlines','optional-grading','stations','pace','extended-layouts','training']);
+const capabilities=new Set(['format-4','lane','match','rep-clock','rep-set','fair-sets','optional-deadlines','optional-grading','stations','pace','extended-layouts','training','quick-drill','coach-ready','setting-choices']);
 const indexLimit=128*1024;
 function requireValid(ok){
   if(!ok)throw Error('Invalid or incompatible official library');

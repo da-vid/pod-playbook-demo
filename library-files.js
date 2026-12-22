@@ -1,6 +1,6 @@
-import {parseDraft} from "./drill-drafts.js?v=97";
-import {resolveEntry} from "./playlist-store.js?v=97";
-import {keyOf,snapshot} from "./personal-library.js?v=97";
+import {parseDraft} from "./drill-drafts.js?v=100";
+import {resolveEntry} from "./playlist-store.js?v=100";
+import {keyOf,snapshot} from "./personal-library.js?v=100";
 
 const portable=["drill","preset","playlist","draft","collection","favorite","recent"];
 const shareable=["drill","preset","playlist"];

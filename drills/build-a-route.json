@@ -58,6 +58,7 @@
   "start": "handoff",
   "states": {
     "handoff": {
+      "ready": true,
       "instruction": "Next player, tap blue when ready.",
       "lights": [{"pods":"A","color":"instruction"}],
       "on": [{"event":"tap","go":"=(count(route) == 0) ? 'addStop' : 'recall'"}]
